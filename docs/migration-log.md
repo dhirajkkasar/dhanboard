@@ -308,6 +308,42 @@ not a state, 0, year 0. The API reads JSON strictly where pydantic is lax (numbe
 duplicate keys, NaN); documents written by Python read back unchanged. Validation messages
 are Rust's own wording.
 
+## B6, part 1: taxes paid, losses, 112A and gain periods (2026-12-25)
+
+B6 is done in three parts, each reviewed and pushed on its own: this one; foreign assets
+and income with Schedule AL; and the pre-filled file with the comparison of figures.
+
+**Built:** tax already paid (the checks, the rows of both forms and the TaxesPaid cells),
+filling it in from Form 26AS, the AIS and challan receipts (the statements' data types are
+in `dhan_domain::statements`, so the importers in phase C can produce them), Schedules CFL,
+BFLA and 112A, the advance-tax periods of dividends and gains, holdings at cost, and
+Python's `Decimal.quantize` for the 112A columns.
+
+**Checked:** 11 tests ported from the Python tests of CFL, BFLA, 112A and the gain periods,
+4 new ones, and a parity test against `tools/parity/reference/itr_schedules.json`, recorded
+from the Python app: 450 returns through every taxes-paid function and merge (237 of them
+built into both forms), 400 CFL and 300 BFLA schedules, 500 Schedules 112A and 500 period
+splits. All identical. The bug reviewer compared about 6 million more cases (600,000 decimal
+roundings, 4.75 million integer readings, 300,000 schedules and splits, 43,000 returns
+through taxes paid, 40,000 holdings at cost).
+
+**Bug review:** figures below 1e-12 (left over from float arithmetic on units) rounded to
+themselves instead of to zero in Schedule 112A; `int()` accepted the separators 0x1C to 0x1F;
+a challan serial of 39 digits or more could match a serial that is not a number. All fixed.
+
+**Security review:** totals of long lists could overflow and panic: totals now hold at the
+largest figure, and `problems()` refuses lists of more than 1,000 rows. Period splits cannot
+overflow on figures out of range. Merging Form 26AS is no longer quadratic. Debug output of
+the statements leaves out names, warnings and the PAN. For phase C: the importers must refuse
+figures that are not finite or beyond ±1e15, normalise TANs, sections, BSR codes and dates,
+group 26AS credits by TAN and section and AIS payers by kind as Python's dicts do, and scrub
+PAN-shaped text from names and warnings. For phase F: check TAN, BSR and serial digits in
+ASCII (Python accepts other scripts, which the department refuses).
+
+**Deliberate differences from Python:** where Python raises (an assessment year that is not a
+number in CFL, a superscript digit as a challan serial), Rust answers: no blocks, not a
+number.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -326,3 +362,8 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
    reporting 60,000 and 40,000 and a typed claim of 30,000, the salaries carry 30,000 each,
    60,000 in all, and Schedule S shows twice the deduction. Rust keeps this until decided.
    (Found in B5.)
+5. `app/engine/itr/schedule_taxes_paid.py` (`problems` and `build`): a challan date typed as
+   `20260315` or `2026-W11-7` passes the check, since `date.fromisoformat` reads it, but is
+   written into the file as typed, which the form's YYYY-MM-DD pattern refuses, and a payment
+   made in March counts as self-assessment tax instead of advance tax, because the dates are
+   compared as text. Rust keeps this until decided. (Found in B6.)

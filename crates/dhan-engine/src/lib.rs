@@ -22,7 +22,8 @@ pub use allocation::{
     top_movers,
 };
 pub use capital_gains::{
-    Bucket, CrossSetOff, PerBucket, SetOff, SetOffApplied, apply_setoff, bucket_for, whole_rupees,
+    Bucket, CrossSetOff, PerBucket, SetOff, SetOffApplied, apply_setoff, bucket_for, py_quantize,
+    whole_rupees,
 };
 pub use deposits::{
     applicable_rate, calendar_months, deposit_maturity, fd_current_value, fd_maturity, is_pension,

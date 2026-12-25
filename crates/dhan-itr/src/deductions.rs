@@ -182,7 +182,7 @@ pub fn employer_nps(inp: &ReturnInput) -> Vec<i64> {
             ))
         })
         .collect();
-    let total: i64 = out.iter().sum();
+    let total = crate::taxes_paid::total(out.iter().copied());
     if let Some(first) = out.first_mut()
         && total < left
     {
@@ -316,7 +316,7 @@ pub fn schedules(inp: &ReturnInput) -> Map<String, Value> {
             .iter()
             .map(|r| json!({"Amount": rupees(r.amount), "IdentificationNo": head(pytext::strip(&r.reference), 50)}))
             .collect();
-        let total: i64 = rows.iter().map(|r| rupees(r.amount)).sum();
+        let total = crate::taxes_paid::total(rows.iter().map(|r| rupees(r.amount)));
         out.insert(
             "Schedule80C".into(),
             json!({"Schedule80CDtls": details, "TotalAmt": total}),

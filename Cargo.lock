@@ -207,6 +207,7 @@ dependencies = [
  "jiff",
  "proptest",
  "regex",
+ "rust_decimal",
  "serde",
  "serde_json",
  "thiserror",

@@ -9,6 +9,10 @@
 use dhan_domain::{Fy, py_date_fromisoformat};
 
 use crate::rounding::AMOUNT_LIMIT;
+
+/// The most rows a list in the return may hold. With figures within ±1e15 each, no total
+/// of a list can overflow.
+pub const MAX_ROWS: usize = 1_000;
 use dhan_engine::pytext;
 pub use dhan_rules::Regime;
 use indexmap::IndexMap;
@@ -539,6 +543,13 @@ impl ReturnInput {
         pytext::strip(&self.pan).to_uppercase().chars().nth(3) == Some('H')
     }
 
+    /// The first year of the financial year label (`2025` for `2025-26`), as Python's
+    /// `int(fy_label[:4])`; `None` when it is not a number.
+    pub fn fy_start(&self) -> Option<i32> {
+        let head: String = self.fy_label.chars().take(4).collect();
+        pytext::py_int(&head).and_then(|y| i32::try_from(y).ok())
+    }
+
     /// The first year of the assessment year label (`2026` for `2026-27`), as Python's
     /// `int(ay_label[:4])`; `None` when it is not a number.
     pub fn ay_start(&self) -> Option<i32> {
@@ -625,6 +636,7 @@ impl ReturnInput {
         if !(rc.is_empty() || (rc.len() == 1 && (b'1'..=b'9').contains(&rc[0]))) {
             out.push("residence_condition must be one digit from 1 to 9, or empty".into());
         }
+        self.too_many_rows(&mut out);
         match serde_json::to_value(self) {
             Ok(doc) => out_of_range(&doc, "", &mut out),
             // Only a figure that is not a finite number stops serde_json writing a number.
@@ -644,6 +656,48 @@ impl ReturnInput {
             out.push("ay_label must be the year after fy_label".into());
         }
         out
+    }
+
+    /// A list longer than [`MAX_ROWS`].
+    fn too_many_rows(&self, out: &mut Vec<String>) {
+        let lists = [
+            ("bank_accounts", self.bank_accounts.len()),
+            ("salary", self.salary.len()),
+            ("employers", self.employers.len()),
+            ("section_80c", self.deductions.section_80c.len()),
+            ("tds_credits", self.tds_credits.len()),
+            ("tcs_credits", self.tcs_credits.len()),
+            ("challans", self.challans.len()),
+            ("fa_asset_overrides", self.foreign.fa_asset_overrides.len()),
+            ("settled", self.settled.len()),
+            (
+                "immovable",
+                self.assets_liabilities
+                    .as_ref()
+                    .map_or(0, |al| al.immovable.len()),
+            ),
+            (
+                "prefill.salary",
+                self.prefill.as_ref().map_or(0, |p| p.salary.len()),
+            ),
+            (
+                "prefill.tds",
+                self.prefill.as_ref().map_or(0, |p| p.tds.len()),
+            ),
+            (
+                "prefill.challans",
+                self.prefill.as_ref().map_or(0, |p| p.challans.len()),
+            ),
+            (
+                "prefill.losses",
+                self.prefill.as_ref().map_or(0, |p| p.losses.len()),
+            ),
+        ];
+        for (what, n) in lists {
+            if n > MAX_ROWS {
+                out.push(format!("{what} has more than {MAX_ROWS} rows"));
+            }
+        }
     }
 
     /// Reads a document and refuses it with [`ReturnInput::problems`] when it has any. The

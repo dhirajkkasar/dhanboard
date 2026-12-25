@@ -176,11 +176,12 @@ pub fn decimal(c: char) -> Option<u32> {
     (value < 10).then_some(value)
 }
 
-/// Python's `int(text)` for a base-10 integer: Python whitespace around it, an optional sign,
+/// Python's `int(text)` for a base-10 integer: whitespace around it, an optional sign,
 /// decimal digits of any script, single underscores between digits. `None` where Python
 /// raises (and for values beyond `i128`).
 pub fn py_int(text: &str) -> Option<i128> {
-    let t = strip(text);
+    // `int()` strips Unicode whitespace only; unlike `str.strip`, not 0x1C to 0x1F.
+    let t = text.trim_matches(char::is_whitespace);
     let (negative, digits) = match t.strip_prefix('-') {
         Some(rest) => (true, rest),
         None => (false, t.strip_prefix('+').unwrap_or(t)),
@@ -225,6 +226,7 @@ mod tests {
         assert_eq!(py_int("２０２６"), Some(2026));
         assert_eq!(py_int("2_026"), Some(2026));
         assert_eq!(py_int("+7"), Some(7));
+        assert_eq!(py_int("1\x1c"), None);
         assert_eq!(py_int("-0"), Some(0));
         for bad in ["", "_1", "1_", "1__0", "²", "1.0", "+", " - 1", "abcd"] {
             assert_eq!(py_int(bad), None, "{bad}");

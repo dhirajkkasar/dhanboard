@@ -16,6 +16,7 @@ dhan-domain.workspace = true
 dhan-rules.workspace = true
 jiff.workspace = true
 regex.workspace = true
+rust_decimal.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 

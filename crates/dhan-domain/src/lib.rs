@@ -10,6 +10,7 @@ mod id;
 mod macros;
 mod member;
 mod money;
+pub mod statements;
 mod txn;
 mod year;
 

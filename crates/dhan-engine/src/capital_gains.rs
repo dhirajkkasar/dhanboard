@@ -56,6 +56,47 @@ pub fn whole_rupees(x: f64) -> f64 {
     }
 }
 
+/// Python's `float(Decimal(str(x)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP))` for
+/// `places` decimal places: the shortest decimal form of `x`, rounded half away from zero.
+/// `None` where Python raises: a figure that is not finite, or too large for 28 digits.
+pub fn py_quantize(x: f64, places: u32) -> Option<f64> {
+    use rust_decimal::{Decimal, RoundingStrategy};
+    if !x.is_finite() {
+        return None;
+    }
+    let text = py_float_str(x);
+    let parsed = if text.contains('e') {
+        Decimal::from_scientific(&text).ok()
+    } else {
+        text.parse::<Decimal>().ok()
+    };
+    let Some(d) = parsed else {
+        // More than 28 decimal places: only figures far below the last place, which Python
+        // quantizes to a zero of the figure's sign.
+        let half_place = 0.5 / 10f64.powi(i32::try_from(places).ok()?);
+        return (x.abs() < half_place).then_some(0.0_f64.copysign(x));
+    };
+    let rounded = d.round_dp_with_strategy(places, RoundingStrategy::MidpointAwayFromZero);
+    // Python's context holds 28 digits; a result with more raises.
+    let digits = rounded
+        .mantissa()
+        .unsigned_abs()
+        .checked_ilog10()
+        .map_or(1, |l| l + 1);
+    if digits
+        .checked_add(places.saturating_sub(rounded.scale()))
+        .is_none_or(|n| n > 28)
+    {
+        return None;
+    }
+    let out: f64 = rounded.to_string().parse().ok()?;
+    Some(if out == 0.0 && x.is_sign_negative() {
+        -0.0
+    } else {
+        out
+    })
+}
+
 /// The bucket of a gain. A long-term gain taxed at slab is deemed short term (s.50AA).
 pub fn bucket_for(is_short_term: bool, slab_rated: bool, exempt_eligible: bool) -> Bucket {
     if slab_rated {

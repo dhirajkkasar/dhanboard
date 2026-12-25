@@ -51,13 +51,13 @@ pub fn salary_parts(inp: &ReturnInput, regime: Regime, rules: &IncomeTax) -> Sal
                 0
             };
             left -= standard;
-            out.gross += gross;
-            out.exempt += exempt;
-            out.standard += standard;
-            out.professional += professional;
+            out.gross = out.gross.saturating_add(gross);
+            out.exempt = out.exempt.saturating_add(exempt);
+            out.standard = out.standard.saturating_add(standard);
+            out.professional = out.professional.saturating_add(professional);
             gross - exempt - standard - professional
         };
-        out.net += net;
+        out.net = out.net.saturating_add(net);
         out.by_employer.push(net);
     }
     out
