@@ -206,6 +206,7 @@ dependencies = [
  "dhan-rules",
  "jiff",
  "proptest",
+ "regex",
  "serde",
  "serde_json",
  "thiserror",

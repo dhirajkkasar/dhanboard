@@ -1,0 +1,209 @@
+//! Python's text rules where results depend on them: what counts as whitespace (`str.split`,
+//! `str.strip`, `\s`), as a word character (`\w`), and how `re.IGNORECASE` compares letters.
+//! Searches here are linear in the text, unlike a regex restarted after every near-match.
+
+use std::sync::LazyLock;
+
+use regex::Regex;
+
+/// Python's `str.isspace()`: Unicode whitespace plus the four ASCII separators 0x1C to 0x1F.
+pub fn is_space(c: char) -> bool {
+    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
+}
+
+/// Python's `str.strip()`.
+pub fn strip(s: &str) -> &str {
+    s.trim_matches(is_space)
+}
+
+/// Python's `str.split()` with no argument.
+pub fn split(s: &str) -> impl Iterator<Item = &str> {
+    s.split(is_space).filter(|w| !w.is_empty())
+}
+
+static WORD: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[\p{L}\p{N}_]$").expect("fixed pattern"));
+
+/// Python's `\w` in a `str` pattern: a letter, a number or `_`. (Rust's `is_alphanumeric`
+/// also counts vowel signs and other marks, which Python does not.)
+pub fn is_word(c: char) -> bool {
+    if c.is_ascii() {
+        return c.is_ascii_alphanumeric() || c == '_';
+    }
+    let mut buf = [0; 4];
+    WORD.is_match(c.encode_utf8(&mut buf))
+}
+
+/// Letters `re.IGNORECASE` treats as one beyond plain lower case (Python's
+/// `sre_compile._equivalences`).
+const EQUIVALENT: &[&[char]] = &[
+    &['i', 'ı'],
+    &['s', 'ſ'],
+    &['µ', 'μ'],
+    &['\u{345}', 'ι', 'ι'],
+    &['ΐ', 'ΐ'],
+    &['ΰ', 'ΰ'],
+    &['β', 'ϐ'],
+    &['ε', 'ϵ'],
+    &['θ', 'ϑ'],
+    &['κ', 'ϰ'],
+    &['π', 'ϖ'],
+    &['ρ', 'ϱ'],
+    &['ς', 'σ'],
+    &['φ', 'ϕ'],
+    &['ṡ', 'ẛ'],
+    &['ﬅ', 'ﬆ'],
+];
+
+/// One letter as `re.IGNORECASE` compares it: its simple lower case (one letter, so `İ` is
+/// `i`), then the first of its equivalents.
+pub fn fold(c: char) -> char {
+    let lower = if c == 'İ' {
+        'i'
+    } else {
+        let mut l = c.to_lowercase();
+        match (l.next(), l.next()) {
+            (Some(one), None) => one,
+            _ => c,
+        }
+    };
+    EQUIVALENT
+        .iter()
+        .find(|set| set.contains(&lower))
+        .map_or(lower, |set| set[0])
+}
+
+/// Every start (in chars) where `needle` occurs in `hay`, overlapping ones included, by the
+/// Knuth-Morris-Pratt method: linear in both lengths.
+pub fn occurrences(hay: &[char], needle: &[char]) -> Vec<usize> {
+    if needle.is_empty() {
+        return (0..=hay.len()).collect();
+    }
+    let mut fail = vec![0usize; needle.len()];
+    let mut k = 0;
+    for i in 1..needle.len() {
+        while k > 0 && needle[i] != needle[k] {
+            k = fail[k - 1];
+        }
+        if needle[i] == needle[k] {
+            k += 1;
+        }
+        fail[i] = k;
+    }
+    let mut out = Vec::new();
+    k = 0;
+    for (i, c) in hay.iter().enumerate() {
+        while k > 0 && *c != needle[k] {
+            k = fail[k - 1];
+        }
+        if *c == needle[k] {
+            k += 1;
+        }
+        if k == needle.len() {
+            out.push(i + 1 - k);
+            k = fail[k - 1];
+        }
+    }
+    out
+}
+
+/// Text prepared once for case-insensitive word searches.
+#[derive(Clone, Debug)]
+pub struct Folded {
+    original: Vec<char>,
+    folded: Vec<char>,
+}
+
+impl Folded {
+    pub fn new(text: &str) -> Folded {
+        let original: Vec<char> = text.chars().collect();
+        let folded = original.iter().map(|&c| fold(c)).collect();
+        Folded { original, folded }
+    }
+
+    /// Python's `re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, re.I) is not None`.
+    pub fn has_word(&self, word: &[char]) -> bool {
+        occurrences(&self.folded, word).into_iter().any(|start| {
+            let before = start.checked_sub(1).map(|i| self.original[i]);
+            let after = self.original.get(start + word.len()).copied();
+            !before.is_some_and(is_word) && !after.is_some_and(is_word)
+        })
+    }
+}
+
+/// A word folded for [`Folded::has_word`].
+pub fn fold_word(word: &str) -> Vec<char> {
+    word.chars().map(fold).collect()
+}
+
+/// Python's `re.sub(pattern, replacement, text, flags=re.I)` for a plain-letter `pattern`:
+/// every non-overlapping match, left to right.
+pub fn replace_ci(text: &str, pattern: &str, replacement: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let folded: Vec<char> = chars.iter().map(|&c| fold(c)).collect();
+    let pat = fold_word(pattern);
+    let mut out = String::with_capacity(text.len());
+    let mut next = 0;
+    for start in occurrences(&folded, &pat) {
+        if start < next {
+            continue;
+        }
+        out.extend(&chars[next..start]);
+        out.push_str(replacement);
+        next = start + pat.len();
+    }
+    out.extend(&chars[next..]);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn whitespace_and_words_as_python() {
+        assert_eq!(
+            split("Lake\x1cView  flat").collect::<Vec<_>>(),
+            ["Lake", "View", "flat"]
+        );
+        assert_eq!(strip("\x1f a \u{a0}"), "a");
+        assert!(
+            is_word('_') && is_word('क') && is_word('٣') && !is_word('\u{93f}') && !is_word('Ⓐ')
+        );
+    }
+
+    #[test]
+    fn ignorecase_as_python() {
+        assert_eq!(fold('İ'), 'i');
+        assert_eq!(fold('ı'), 'i');
+        assert_eq!(fold('K'), 'k'); // the Kelvin sign
+        assert_eq!(fold('Σ'), 'ς');
+        assert_eq!(
+            replace_ci(
+                "State Bank of İndia, state bank of ındia",
+                "state bank of india",
+                "SBI"
+            ),
+            "SBI, SBI"
+        );
+    }
+
+    #[test]
+    fn overlapping_occurrences() {
+        let hay: Vec<char> = "aaaa".chars().collect();
+        assert_eq!(occurrences(&hay, &['a', 'a']), [0, 1, 2]);
+        let t = Folded::new("aaa aa");
+        assert!(t.has_word(&fold_word("aa")));
+        assert!(Folded::new("SBI\u{93f}").has_word(&fold_word("SBI")));
+        assert!(Folded::new("किसान").has_word(&fold_word("क"))); // a vowel sign is no \w
+    }
+
+    #[test]
+    fn long_near_matches_stay_fast() {
+        let text = "a".repeat(100_000);
+        let word: String = "a".repeat(5_000);
+        let start = std::time::Instant::now();
+        assert!(!Folded::new(&text).has_word(&fold_word(&word)));
+        assert!(start.elapsed() < std::time::Duration::from_secs(2));
+    }
+}

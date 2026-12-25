@@ -230,6 +230,38 @@ integers from the rules files (a marginal rate of 30, an 87A rebate of 12500, a 
 loss of 0) come out of the Rust as floats; JSON shows `30.0` where Python shows `30`, the same
 number to any reader.
 
+## B4: portfolio maths (2026-12-25)
+
+**Built:** allocation by asset class and against the owner's targets (drift, the band, how much
+to move or to add with new money), the target checks, top gainers and losers, goal projections
+(projected value, on track or behind, the extra monthly saving needed), net money put in by a
+day and since when the history is complete, and which family cards are missing for the
+holdings. A small `pytext` module copies Python's text rules where results depend on them:
+whitespace (`split`, `strip`, `\s`, which in Python include the separators 0x1C to 0x1F),
+word characters (`\w`), and the letters `re.IGNORECASE` treats as one (so "İndia" and
+"ındia" still read as "india").
+
+**Checked:** 23 unit tests, and the bug reviewer's comparison with the Python engine on 108,000
+random cases (allocation, targets, movers, goals, history and card matching, Unicode included):
+all identical apart from the integer zero below.
+
+**Bug review:** card matching treated an empty bank name or identifier as present (Python reads
+an empty string as none), counted vowel signs and other marks as word characters, split names
+on fewer kinds of whitespace, and missed Python's case equivalences: all fixed. Two notes for
+phase F: duplicate class targets keep the last one, as a Python dict does; a target outside 0 to
+100 gives Python's "between 0 and 100" message.
+
+**Security review:** a figure that is not a finite number could crash the sort of top movers
+(Rust's sort panics on an inconsistent comparison): such returns now count as none, and a total
+or goal that is not finite gives no result. Card matching recompiled a pattern for every card
+and word and could take quadratic time on long near-matches; it now prepares each card once and
+searches in linear time (100,000 characters against a 5,000-character word in well under a
+second). Phase F should still cap the length of card text and names.
+
+**Deliberate differences from Python:** where Python's net money put in is the integer 0 (no
+flows yet), the Rust gives 0.0; where Python sorts a NaN return somewhere unpredictable, the
+Rust leaves the item out.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
