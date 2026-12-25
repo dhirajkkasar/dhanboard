@@ -4,6 +4,7 @@
 //! This crate has no I/O and no clock. Everything else in the workspace builds on it.
 
 mod asset;
+mod deposit;
 mod error;
 mod id;
 mod macros;
@@ -13,6 +14,7 @@ mod txn;
 mod year;
 
 pub use asset::{Asset, AssetClass, AssetType};
+pub use deposit::{Compounding, DepositType, Instrument, InterestRate};
 #[doc(hidden)]
 pub use error::echo as __echo;
 pub use error::{DomainError, echo};

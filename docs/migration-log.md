@@ -171,6 +171,27 @@ units that are not finite. A lot without its own ID is still named after its tra
 as in Python, so a statement whose lot ID is a bare number like "17" could merge with
 transaction 17's lot; no supported statement uses such IDs.
 
+## B2: deposits, PPF and EPF (2026-12-25)
+
+**Built:** fixed and recurring deposit maturity and current value, calendar months, maturity in
+paise, PPF/EPF rate lookup, the pension-row test, the latest valuation, and Rule 9D taxable PF
+interest. `dhan-domain` gains `DepositType`, `Compounding`, `Instrument` and `InterestRate`.
+
+**Checked:** 10 tests ported from `test_fd_engine.py` and `test_ppf_epf_engine.py` with every
+value taken from the Python engine to the last bit (Rule 9D had no unit test in Python; its
+values come from running the Python function). The bug reviewer ran 17,000 random cases through
+both: no difference in any bit.
+
+**Bug review:** where Python raises (a complex power, `OverflowError`, `ZeroDivisionError`),
+the deposit maths now returns `None` instead of NaN or infinity, as CAGR does; the rate lookup
+returns the whole rate row (the API shows its `fy_label`); `years_between` is public for callers
+that measure tenure themselves.
+
+**Security review:** EPF contributions are a fixed array of 12 months, so a month number out of
+range can no longer give negative interest. For phase F, the API must refuse what Python lets
+through: a negative or absurd rate (allow 0 to 50%), a maturity before the start, a principal
+of zero or less, and dates outside 1900 to 2999 (`check_date`), which also bounds the RD loop.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
