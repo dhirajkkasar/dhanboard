@@ -25,6 +25,18 @@ dhan-adapters = { path = "crates/dhan-adapters" }
 dhan-api = { path = "crates/dhan-api" }
 dhan-testkit = { path = "crates/dhan-testkit" }
 
+# Third-party crates, one version for the whole workspace.
+hex = "0.4.3"
+# chrono and chrono-tz are marked unmaintained (RUSTSEC-2026-0543, -0555); jiff replaces them.
+jiff = { version = "1.1.1", default-features = false, features = ["std", "serde", "tzdb-bundle-always"] }
+proptest = "1.12.0"
+rust_decimal = { version = "1.43.0", features = ["serde-with-float"] }
+rust_decimal_macros = "1.40.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10.9"
+thiserror = "2.0.24"
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_debug_implementations = "warn"
@@ -40,6 +52,7 @@ pedantic = { level = "warn", priority = -1 }
 # Pedantic lints that add noise without catching bugs in this code base.
 module_name_repetitions = "allow"
 must_use_candidate = "allow"
+return_self_not_must_use = "allow"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 # Not in pedantic: keep debugging leftovers and panics out of shipped code.
@@ -49,6 +62,8 @@ unwrap_used = "warn"
 print_stdout = "warn"
 
 [profile.release]
+# Money is i64 paise: an overflow must stop the program, never wrap silently.
+overflow-checks = true
 lto = "thin"
 codegen-units = 1
 strip = true

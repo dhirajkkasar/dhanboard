@@ -70,6 +70,33 @@ obviously fake entries in `tools/allowed-values.txt`.
 **Changed from the plan:** API responses are compared live in phase F instead of being recorded
 here, because the Rust API has 55 routes in place of 93.
 
+## A3: core types (2026-12-25)
+
+**Built:** `dhan-domain`: `AssetType`, `AssetClass` and `TxnType` (stored names as in Python, and
+each Python grouping of transaction types as a named predicate), `Paise` and `Inr`, `Pan`, `Fy`
+and `Ay`, `india()` time zone, `stable_hash`/`sha256_hex` for IDs, `py_float_str`, and `Asset`,
+`Txn`, `Member`. Dates use `jiff`: `cargo deny` flags `chrono` and `chrono-tz` as unmaintained
+(RUSTSEC-2026-0543, -0555), so the plan's crate table changes there.
+
+**Checked:** 37 tests, including the ported `test_itr_ay.py`, rupee-to-paise rounding against 40
+values computed by CPython, float printing against 27 CPython `repr()` values, and property tests
+for PANs, year labels and money round trips.
+
+**Bug review (12 findings) and security review (10 findings), settled:**
+- API amounts were rounded as exact decimals, so `10.005` became 1000 paise where Python stores
+  1001: now rounded like Python.
+- Amounts are limited to ±₹10^13, release builds stop on overflow, and `i64::MIN` can no longer
+  reach the arithmetic; `1e28` in JSON is refused instead of panicking.
+- `Pan` lost `Display` (a `{pan}` in a log line would have printed it whole).
+- Financial years are limited to 1900..=2998 and every date function is total; year labels with
+  leading zeros (`02024-25`, `2024-0025`) parse as in Python.
+- `Asset.member_id` is optional, as in the Python schema; domain structs no longer derive serde
+  (the API will have its own types); the lot-ID and stock-unit groupings Python uses elsewhere
+  are added; error messages echo at most 32 characters of the input.
+- Left as deliberate differences from Python: only ASCII digits and letters count in year labels
+  and PANs (Python also accepts e.g. Arabic-Indic digits, or `ı` upper-cased to `I`), and years
+  outside 1900..=2998 are refused.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -77,3 +104,6 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
 1. `app/importers/cas_importer.py:103`: the "CAS PDF is password-protected" message looks for
    "encrypt" or "password" in the error text, but pdfplumber's error for a locked PDF has empty
    text, so the message never shows and the raw error is raised instead. (Found in A2.)
+2. `app/api/tax.py:33-38` (`set_income`, `add_payment`): the year label is checked with
+   `parse_fy` but stored as typed, so `2024-025` and `2024-25` become two different years. Rust
+   stores the normal form `2024-25`. (Found in A3.)

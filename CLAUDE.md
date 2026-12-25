@@ -41,8 +41,16 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
 - **Unsafe code:** forbidden in every crate. If a binding ever needs it, the exception is agreed
   first and the workspace lint is relaxed for that one crate only.
 
-- **Money:** paise as `i64` everywhere inside; decimal rupees only at the API edge. Floats only for
-  rates and XIRR.
+- **Money:** `Paise` (signed `i64`) everywhere inside; `Inr` (decimal rupees) only at the API edge.
+  Amounts from outside are limited to ±₹10^13 (`Paise::new`, `Paise::from_rupees_f64`), and
+  release builds stop on overflow. Rupees become paise the way Python's `round(x * 100)` does.
+  Floats only for units, rates and XIRR.
+- **Dates:** `jiff` (chrono is flagged unmaintained). Dates from outside go through
+  `dhan_domain::check_date`; financial years are `Fy`/`Ay` within 1900..=2998.
+- **PAN:** `Pan` has no `Display` and a masked `Debug`, so it cannot slip into a log line. Use
+  `as_str()` only where the whole PAN is needed (API, ITR file).
+- **IDs that must match Python:** `stable_hash` for SHA-256 IDs and `py_float_str` for floats
+  inside them.
 - **No duplicated helpers:** number, date, financial-year, hashing and masking helpers live in one
   place each. Look before adding one.
 - **Tests first:** port or write the failing test, then the code.
