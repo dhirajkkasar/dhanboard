@@ -1,0 +1,14 @@
+[package]
+name = "dhan-engine"
+description = "Pure portfolio and tax maths: lots, XIRR, capital gains, slab tax, deposits, goals."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

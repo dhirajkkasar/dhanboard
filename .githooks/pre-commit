@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Stops a commit that would publish personal data. Enable with:
+#   git config core.hooksPath .githooks
+exec python3 -I tools/check_no_personal_data.py --staged

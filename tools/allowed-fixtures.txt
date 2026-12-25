@@ -1,0 +1,2 @@
+# Statement-like files (PDF, CSV, spreadsheets, JSON, databases, archives) that may be committed.
+# Each line: <sha256>  <path>. Only made-up files belong here, never a real statement.

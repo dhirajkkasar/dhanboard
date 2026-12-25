@@ -1,0 +1,57 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "Apache-2.0"
+repository = "https://github.com/dhirajkkasar/dhanboard"
+publish = false
+
+[workspace.dependencies]
+# Internal crates. Layering is checked by tools/check-layers.sh.
+dhan-domain = { path = "crates/dhan-domain" }
+dhan-rules = { path = "crates/dhan-rules" }
+dhan-engine = { path = "crates/dhan-engine" }
+dhan-itr = { path = "crates/dhan-itr" }
+dhan-ports = { path = "crates/dhan-ports" }
+dhan-pdf = { path = "crates/dhan-pdf" }
+dhan-importers = { path = "crates/dhan-importers" }
+dhan-store = { path = "crates/dhan-store" }
+dhan-services = { path = "crates/dhan-services" }
+dhan-adapters = { path = "crates/dhan-adapters" }
+dhan-api = { path = "crates/dhan-api" }
+dhan-testkit = { path = "crates/dhan-testkit" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.cargo]
+# The internal crates are declared up front and used as the migration reaches them.
+unused_workspace_dependencies = "allow"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Pedantic lints that add noise without catching bugs in this code base.
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# Not in pedantic: keep debugging leftovers and panics out of shipped code.
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+print_stdout = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 1

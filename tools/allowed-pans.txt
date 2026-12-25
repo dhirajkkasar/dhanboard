@@ -1,0 +1,16 @@
+# Made-up PANs used in tests and the demo seed. Never add a real one.
+# Every entry must start with AAA, ABC, BBB, XYZ or ZZZ; changes need the owner's review.
+ABCPE1234F
+ABCHE1234F
+ABCPF1234G
+ABCPX1234F
+AAAPA0000A
+AAAHT1234K
+AAACT0000R
+AAACT1111H
+AAACT2222G
+AAACS0000K
+AAACX0000X
+BBBPB1111B
+XYZAB5678G
+ZZZPZ9999Z

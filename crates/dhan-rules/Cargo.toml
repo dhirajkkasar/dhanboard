@@ -1,0 +1,14 @@
+[package]
+name = "dhan-rules"
+description = "Bundled data: tax rates per financial year, ITR schemas, SBI TT rates, mutual fund scheme list."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

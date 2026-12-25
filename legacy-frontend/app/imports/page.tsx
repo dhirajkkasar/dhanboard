@@ -1,0 +1,122 @@
+'use client'
+import { useState } from 'react'
+import { api } from '@/lib/api'
+import { useImports } from '@/hooks/useImports'
+import { statusChanged } from '@/hooks/useStatus'
+import { usePrivateMoney } from '@/hooks/usePrivateMoney'
+import { useMembers } from '@/context/MemberContext'
+import { statementLabel } from '@/constants'
+import { formatDate, formatDateTime } from '@/lib/formatters'
+import { BatchRow, WaitingFile } from '@/components/domain/ImportRows'
+import { ErrorBanner } from '@/components/ui/ErrorBanner'
+import { RowsSkeleton } from '@/components/ui/Skeleton'
+import { CheckResult, MissingStatement } from '@/types'
+
+function summary(r: CheckResult): string {
+  const count = (s: string) => r.files.filter((f) => f.status === s).length
+  const parts = [`${count('saved')} saved`, `${count('matched')} already in the tracker`, `${count('waiting')} waiting`]
+  if (r.ignored) parts.push(`${r.ignored} other ${r.ignored === 1 ? 'email' : 'emails'} ignored`)
+  return `Check finished: ${parts.join(', ')}.`
+}
+
+export default function ImportsPage() {
+  const { status, waiting, recentFiles, missing, batches, loading, error, reload } = useImports()
+  const { members } = useMembers()
+  const { hideAmounts } = usePrivateMoney()
+  const [checking, setChecking] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const name = (id: number | null) => members.find((m) => m.id === id)?.name ?? 'Owner not known'
+  const changed = () => { void reload(); statusChanged() }
+
+  async function checkNow() {
+    setChecking(true)
+    setMessage(null)
+    setProblem(null)
+    try {
+      setMessage(summary(await api.inbox.check()))
+    } catch (e) {
+      setProblem((e as Error).message)
+    } finally {
+      setChecking(false)
+      changed()
+    }
+  }
+
+  async function later(m: MissingStatement) {
+    try {
+      const { hidden_until } = await api.inbox.remindLater(m.member_id, m.kind)
+      setProblem(null)
+      setMessage(`The reminder for ${statementLabel(m.kind)} (${name(m.member_id)}) is back on ${formatDate(hidden_until)}.`)
+      changed()
+    } catch (e) {
+      setProblem((e as Error).message)
+    }
+  }
+
+  const notes = recentFiles.filter((f) => f.reasons.length > 0).slice(0, 10)
+  return (
+    <div className="wrap pt-8">
+      <h1>Imports</h1>
+      {error && <div className="mt-6"><ErrorBanner message={error} onRetry={reload} /></div>}
+      {loading ? <div className="mt-6"><RowsSkeleton /></div> : status && (
+        <>
+          <div className="mt-2 text-secondary">
+            <p>
+              Last mailbox check {formatDateTime(status.statements.last_ok)}. {status.enabled ? `Next check ${formatDate(status.statements.next)}.` : 'Automatic checks are off, because this server was not started at login.'}{' '}
+              <button className="lnk ml-1" onClick={checkNow} disabled={checking}>{checking ? 'Checking the mailbox…' : 'Check now'}</button>
+            </p>
+            <p>Prices updated {formatDateTime(status.prices.last_ok)}.</p>
+            {status.backup.last_ok && <p>Backed up to Google Drive {formatDateTime(status.backup.last_ok)}.</p>}
+            {status.statements.last_error && <p className="text-warn">The last check failed: {status.statements.last_error}</p>}
+            {status.backup.last_error && <p className="text-warn">The last Google Drive backup failed: {status.backup.last_error}</p>}
+            {status.prices.last_error && <p className="text-warn">The last price update failed: {status.prices.last_error}</p>}
+          </div>
+          {message && <p role="status" className="mt-4 rounded-xl border border-border bg-card px-4 py-3">{message}</p>}
+          {problem && <p role="alert" className="mt-4 rounded-xl border border-loss/30 bg-loss-subtle px-4 py-3 text-loss">{problem}</p>}
+
+          {waiting.length > 0 ? (
+            <section className="att mt-8">
+              <h2 className="mb-3">Waiting for you</h2>
+              {waiting.map((f) => <WaitingFile key={f.id} file={f} owner={name(f.member_id)} members={members} onDone={changed} />)}
+            </section>
+          ) : <p className="mt-8">No statement is waiting for you.</p>}
+
+          {missing.length > 0 && (
+            <section className="mt-12">
+              <h2 className="mb-3">Not received</h2>
+              {missing.map((m) => (
+                <div className="ln" key={`${m.member_id}-${m.kind}`}>
+                  <span><b className="font-medium">{statementLabel(m.kind)}</b> <span className="ml-1 text-sm text-secondary">{name(m.member_id)}</span><span className="block text-sm text-secondary">Usually monthly. The last one came on {formatDate(m.last_received)}.</span></span>
+                  <button className="lnk" onClick={() => later(m)}>Remind me next month</button>
+                </div>
+              ))}
+            </section>
+          )}
+
+          <section className="mt-12">
+            <h2 className="mb-4">Recent imports</h2>
+            {batches.length === 0 ? <p className="text-secondary">No imports yet.</p> : (
+              <table className="tbl">
+                <thead><tr><th>Statement</th><th className="only-wide">When</th><th>Rows</th><th><span className="sr-only">Undo</span></th></tr></thead>
+                <tbody>{batches.slice(0, 20).map((b) => <BatchRow key={b.id} batch={b} owner={name(b.member_id)} onDone={changed} />)}</tbody>
+              </table>
+            )}
+          </section>
+
+          {notes.length > 0 && (
+            <section className="mt-12">
+              <h2 className="mb-3">Saved, with a note</h2>
+              {notes.map((f) => (
+                <div className="border-t border-border py-3.5" key={f.id}>
+                  <p><b className="font-medium">{statementLabel(f.kind)}</b> <span className="ml-1 text-sm text-secondary">{name(f.member_id)}, {f.filename}</span></p>
+                  <ul className="mt-1 text-sm text-secondary">{f.reasons.map((r) => <li key={r}>{hideAmounts(r)}</li>)}</ul>
+                </div>
+              ))}
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
