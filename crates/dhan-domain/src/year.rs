@@ -340,3 +340,111 @@ mod tests {
         }
     }
 }
+
+/// Python's `date.fromisoformat` (the C version in Python 3.13): `YYYY-MM-DD`, `YYYYMMDD`, and ISO
+/// week dates (`YYYY-Www`, `YYYY-Www-D`, `YYYYWwwD`), years 1 to 9999. Like Python it reads
+/// a 10-character text without a dash (`20250401xx`) by its first 8 characters.
+pub fn py_date_fromisoformat(text: &str) -> Option<Date> {
+    let b = text.as_bytes();
+    if !matches!(b.len(), 7 | 8 | 10) {
+        return None;
+    }
+    let digits = |at: usize, n: usize| -> Option<i32> {
+        let part = b.get(at..at + n)?;
+        part.iter()
+            .all(u8::is_ascii_digit)
+            .then(|| part.iter().fold(0, |v, d| v * 10 + i32::from(d - b'0')))
+    };
+    let year = digits(0, 4)?;
+    let dash = b.get(4) == Some(&b'-');
+    let mut at = 4 + usize::from(dash);
+    let found = if b.get(at) == Some(&b'W') {
+        at += 1;
+        let week = digits(at, 2)?;
+        at += 2;
+        let day = if at < b.len() {
+            if dash {
+                if b.get(at) != Some(&b'-') {
+                    return None;
+                }
+                at += 1;
+            }
+            digits(at, 1)?
+        } else {
+            1
+        };
+        let weekday = jiff::civil::Weekday::from_monday_one_offset(i8::try_from(day).ok()?).ok()?;
+        jiff::civil::ISOWeekDate::new(i16::try_from(year).ok()?, i8::try_from(week).ok()?, weekday)
+            .ok()?
+            .date()
+    } else {
+        let month = digits(at, 2)?;
+        at += 2;
+        if dash {
+            if b.get(at) != Some(&b'-') {
+                return None;
+            }
+            at += 1;
+        }
+        let day = digits(at, 2)?;
+        Date::new(
+            i16::try_from(year).ok()?,
+            i8::try_from(month).ok()?,
+            i8::try_from(day).ok()?,
+        )
+        .ok()?
+    };
+    (1..=9999).contains(&found.year()).then_some(found)
+}
+
+#[cfg(test)]
+mod fromisoformat_tests {
+    use super::*;
+
+    #[test]
+    fn as_python() {
+        let ok = [
+            ("2025-04-01", "2025-04-01"),
+            ("20250401", "2025-04-01"),
+            ("20250401xx", "2025-04-01"),
+            ("2025-W01", "2024-12-30"),
+            ("2025W011", "2024-12-30"),
+            ("2025-W01-1", "2024-12-30"),
+            ("2026-W53-1", "2026-12-28"),
+        ];
+        for (text, want) in ok {
+            assert_eq!(
+                py_date_fromisoformat(text)
+                    .map(|d| d.to_string())
+                    .as_deref(),
+                Some(want),
+                "{text}"
+            );
+        }
+        for text in [
+            "2025-W011",
+            "2025W01-1",
+            "2025-04",
+            "2025-4-01",
+            "0000-01-01",
+            "2025-02-30",
+            " 2025-04-01",
+            "2025-04-01 ",
+            "2025-0401",
+            "२०२५-04-01",
+            "2025-W53-1",
+            "2025W01xx",
+            "2025-W01xx",
+            "2025-04-0x",
+            "2025-04-01T00",
+            "2025/04/01",
+            "2025-W00-1",
+            "2025-W01-8",
+            "2025-W01-0",
+            "9999-W52-7",
+            "",
+        ] {
+            assert_eq!(py_date_fromisoformat(text), None, "{text}");
+        }
+    }
+}

@@ -22,4 +22,4 @@ pub use id::{py_float_str, py_max, py_min, py_round, py_sum, sha256_hex, stable_
 pub use member::{Member, Pan};
 pub use money::{Inr, Paise};
 pub use txn::{Txn, TxnType};
-pub use year::{Ay, FIRST_YEAR, Fy, LAST_YEAR, check_date, india};
+pub use year::{Ay, FIRST_YEAR, Fy, LAST_YEAR, check_date, india, py_date_fromisoformat};

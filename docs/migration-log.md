@@ -262,6 +262,52 @@ second). Phase F should still cap the length of card text and names.
 flows yet), the Rust gives 0.0; where Python sorts a NaN return somewhere unpredictable, the
 Rust leaves the item out.
 
+## B5: ITR core (2026-12-25)
+
+**Built:** the return's input document (`ReturnInput`, read and written in Python's exact
+JSON shape, field and key order included), whole rupees, salary for each regime, Chapter
+VI-A claims and limits (80CCE, 80D, 80TTA, the employer's NPS) with Schedules 80C and 80D,
+the whole-return tax for both regimes (special rates, the unused free slab, the 87A rebate
+and its marginal relief, surcharge relief, the 15% cap on gains and dividends, cess, the
+foreign tax credit), the comparison of regimes, the tax estimate (moved here from B3), the
+choice of ITR-1 or ITR-2, the filing type and its dates, and the identity checks and cells.
+Also Python's `date.fromisoformat` and `int()` (digits of any script) for the dates and
+codes the input keeps as text. The pre-filled file and the comparison with the department's
+figures move to B6, because they need the taxes-paid and carry-forward schedules.
+
+**Checked:** 50 unit tests (ported from the Python tests of the tax computation, deductions,
+form choice, identity, HUF returns and filing type, and new ones), and a parity test against
+`tools/parity/reference/itr_core.json`, which `record.sh` now records from the Python app:
+1,200 tax computations over every year and both regimes, 300 comparisons, 700 generated
+returns through salary, deductions, identity and filing, 400 estimates and 400 form choices.
+All identical to the bit and word for word. The bug reviewer also compared 3,000 random
+returns, 46,000 tax computations (40,000 of them around every surcharge and rebate
+threshold), 1,500 estimates and 60,000 date strings: identical apart from what is below.
+
+**Bug review:** `problems()` missed the zero-or-more checks on the pre-filled file's TDS,
+challans and basic pay; ten-rupee rounding of figures above 9e15 rounded twice; state codes
+and the assessment year written in other scripts' digits read differently from Python. All
+fixed. Python returns some figures as integers (an 87A rebate at its maximum, the slab rate
+of the estimate); Rust returns the same values as floats.
+
+**Security review:** amounts far beyond any income (1e19) could overflow the whole-rupee sums
+and panic: `rupees` now holds figures at ±1e15, and `problems()` refuses any figure that is
+not finite or beyond ±1e15, with year labels that are malformed or do not follow each other;
+`ReturnInput::parse_validated` reads and checks in one step and never repeats the document's
+values. Debug output of the input no longer shows PAN, Aadhaar, account and policy numbers,
+address, phone or email. The dates in filing notes cannot panic. `serde_json::Map::remove`
+is barred, as it reorders keys. For phase F: run `parse_validated` on every write and every
+read, limit body and list sizes, refuse negative claims (a negative 80C claim lets 80CCC pass
+the shared cap, in Python too), check PAN, Aadhaar, IFSC and receipt numbers in ASCII digits
+(Python accepts other scripts, which the department refuses), whitelist section names, never
+log documents or raw errors, and catch panics as a clean error.
+
+**Deliberate differences from Python:** where Python raises (a superscript digit as a state
+code, a figure that is not a number, an assessment year that is not a number), Rust answers:
+not a state, 0, year 0. The API reads JSON strictly where pydantic is lax (numbers as text,
+duplicate keys, NaN); documents written by Python read back unchanged. Validation messages
+are Rust's own wording.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -275,3 +321,8 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
 3. Grandfathering (s.112A) is never applied: `services/tax/strategies/fifo_base.py:117` passes no
    31 January 2018 price, so equity bought before 1 February 2018 is taxed on its actual cost,
    and the ITR shows a warning for each such lot. Rust keeps this until decided. (Found in B1.)
+4. `app/engine/itr/deductions.py:94-99` (`employer_nps`): each Form 16's share of the
+   employer's NPS is capped at the whole claim, not at what is left of it. With two employers
+   reporting 60,000 and 40,000 and a typed claim of 30,000, the salaries carry 30,000 each,
+   60,000 in all, and Schedule S shows twice the deduction. Rust keeps this until decided.
+   (Found in B5.)

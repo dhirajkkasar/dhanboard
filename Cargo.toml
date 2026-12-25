@@ -28,6 +28,8 @@ dhan-testkit = { path = "crates/dhan-testkit" }
 # Third-party crates, one version for the whole workspace.
 csv = "1.4.0"
 hex = "0.4.3"
+# Maps that keep insertion order, as Python dicts do (JSON documents, claims by section).
+indexmap = { version = "2.12", features = ["serde"] }
 # chrono and chrono-tz are marked unmaintained (RUSTSEC-2026-0543, -0555); jiff replaces them.
 jiff = { version = "1.1.1", default-features = false, features = ["std", "serde", "tzdb-bundle-always"] }
 proptest = "1.12.0"
@@ -35,7 +37,8 @@ regex = "1.13.2"
 rust_decimal = { version = "1.43.0", features = ["serde-with-float"] }
 rust_decimal_macros = "1.40.0"
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = { version = "1.0", features = ["float_roundtrip"] }
+# preserve_order: objects keep their keys in the order written, as Python dicts do.
+serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order"] }
 # serde_yaml is unmaintained (RUSTSEC-2024-0320); serde_norway is its maintained fork.
 serde_norway = "0.9.42"
 sha2 = "0.10.9"

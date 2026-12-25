@@ -1,3 +1,8 @@
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-print-in-tests = true
+# serde_json keeps Python's key order (preserve_order); Map::remove swaps the last key into
+# the hole and breaks it.
+disallowed-methods = [
+    { path = "serde_json::Map::remove", reason = "reorders keys; use shift_remove to keep Python's order" },
+]
