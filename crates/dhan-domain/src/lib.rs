@@ -16,7 +16,7 @@ pub use asset::{Asset, AssetClass, AssetType};
 #[doc(hidden)]
 pub use error::echo as __echo;
 pub use error::{DomainError, echo};
-pub use id::{py_float_str, sha256_hex, stable_hash};
+pub use id::{py_float_str, py_round, py_sum, sha256_hex, stable_hash};
 pub use member::{Member, Pan};
 pub use money::{Inr, Paise};
 pub use txn::{Txn, TxnType};

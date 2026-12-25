@@ -106,7 +106,7 @@ both regimes, the AMFI scheme list with `classify_mf` and `fund_tax_class`, the 
 table, and the AY 2026-27 ITR-1 and ITR-2 schemas. All compiled in, read once on first use.
 YAML is read with `serde_norway` (serde_yaml is unmaintained).
 
-**Checked:** 41 unit tests, ported from `test_tax_rule_resolver.py`, `test_fund_tax_rules.py`,
+**Checked:** 37 unit tests, ported from `test_tax_rule_resolver.py`, `test_fund_tax_rules.py`,
 `test_schema_loader.py`, `test_mf_classifier.py` and `test_itr_fx.py`, and 4 parity tests against
 `tools/parity/reference/rules.json`, which `record.sh` now records from Python: 12,096
 capital-gains answers (every year, asset type, class, eight ISINs and four purchase dates), the
@@ -136,6 +136,41 @@ keys, rates outside 0 to 100, and a missing `income_tax` block or key are refuse
 ignores them or falls back to zero tax or 4% cess); `YYYY-MM` months are parsed, not compared as
 strings; a year's rules come only from the bundled files (adding a year is a file plus one line).
 
+## B1: lots and returns (2026-12-25)
+
+**Built:** `dhan-engine`: tax lots from transactions, sale matching (FIFO, or the lot a sale
+names), unrealised gain, grandfathered cost, gains by holding period; XIRR (a port of the
+pyxirr 0.10.8 solver the Python app calls, public domain), the app's `compute_xirr` guards and
+rounding, CAGR and absolute return. `dhan-domain` gains `py_round` (Python's `round`) and
+`py_sum` (Python's compensated `sum()` of floats).
+
+**Checked:** 26 tests, ported from `test_lot_engine.py` and `test_returns.py`, a property test
+that the faster matching gives exactly what Python's loop gives, and all 129 XIRR calls the
+Python suite made: every one within 1e-9 and identical after the app's 6-decimal rounding (121
+identical to the bit; the bug reviewer's 9,036 random cases were all identical to the bit).
+Fixed inputs pin each solver path (Newton, Brent, the scan, no solution).
+`test_ppf_xirr.py` tests the PPF returns strategy, a service, so it moves to phase E.
+
+**Bug review:** unrealised gains were added with `+=` where Python's `sum()` compensates
+(0.1 + 0.2 + 0.3 gives 0.6 in Python): now `py_sum`. `min`/`max` now keep Python's argument
+order. The solver test now reaches Brent's method and the scan. Notes for later callers:
+`itr/foreign_holdings.py` calls `match_lots` without a threshold (365, though its lots were
+built for 730); transactions must come in Python's order (`list_by_asset`), since rows on one
+date keep their order; the API must send match fields under Python's names
+(`realised_gain_inr`).
+
+**Security review:** NaN or infinite units are refused with an error (a NaN sale used to sell
+every lot at a fake loss); matching no longer rescans used-up lots for every sale (20,000 lots
+and sales took 3.5 s in Python's way, now milliseconds). Ratios (`absolute_return`) can still be
+infinite for absurd input: the API must not send non-finite numbers.
+
+**Deliberate differences from Python:** where Python stops with an exception the engine returns
+`None` or an error: CAGR for a negative end value (complex number) or a huge rate over a short
+time (`OverflowError`); rows sharing a lot ID that add up to no units (`ZeroDivisionError`);
+units that are not finite. A lot without its own ID is still named after its transaction's ID,
+as in Python, so a statement whose lot ID is a bare number like "17" could merge with
+transaction 17's lot; no supported statement uses such IDs.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -146,3 +181,6 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
 2. `app/api/tax.py:33-38` (`set_income`, `add_payment`): the year label is checked with
    `parse_fy` but stored as typed, so `2024-025` and `2024-25` become two different years. Rust
    stores the normal form `2024-25`. (Found in A3.)
+3. Grandfathering (s.112A) is never applied: `services/tax/strategies/fifo_base.py:117` passes no
+   31 January 2018 price, so equity bought before 1 February 2018 is taxed on its actual cost,
+   and the ITR shows a warning for each such lot. Rust keeps this until decided. (Found in B1.)

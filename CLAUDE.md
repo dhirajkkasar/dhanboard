@@ -54,6 +54,10 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
   and impossible values; `tools/parity/reference/rules.json` pins what Python reads from them.
 - **IDs that must match Python:** `stable_hash` for SHA-256 IDs and `py_float_str` for floats
   inside them.
+- **Float results that must match Python:** where Python adds floats with `sum()`, use
+  `dhan_domain::py_sum` (compensated, as CPython does); where it uses `+=` in a loop, use `+=`.
+  `py_round` is Python's `round(x, n)`. Keep Python's operation order, and its `min`/`max`
+  argument order where NaN could reach them.
 - **No duplicated helpers:** number, date, financial-year, hashing and masking helpers live in one
   place each. Look before adding one.
 - **Tests first:** port or write the failing test, then the code.

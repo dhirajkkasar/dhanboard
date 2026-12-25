@@ -72,9 +72,69 @@ pub fn py_float_str(x: f64) -> String {
     }
 }
 
+/// Python's `round(x, ndigits)` for a float: the nearest value with `ndigits` decimals,
+/// rounding the exact binary value, ties to even (`round(0.0078125, 6) == 0.007812`).
+pub fn py_round(x: f64, ndigits: usize) -> f64 {
+    format!("{x:.ndigits$}").parse().unwrap_or(x)
+}
+
+/// Python's `sum()` over floats (Python 3.12 and later): Neumaier's compensated
+/// summation, the compensation added at the end only when it is non-zero and finite. Plain
+/// `+=` gives a different last bit, e.g. 0.1 + 0.2 + 0.3 = 0.6000000000000001 where `sum()`
+/// gives 0.6. An empty sum is 0.
+pub fn py_sum(values: impl IntoIterator<Item = f64>) -> f64 {
+    let mut it = values.into_iter();
+    let Some(first) = it.next() else { return 0.0 };
+    // `sum` starts from the int 0; the first float turns it into 0 + x.
+    let mut total = 0.0 + first;
+    let mut c = 0.0_f64;
+    for x in it {
+        let t = total + x;
+        if total.abs() >= x.abs() {
+            c += (total - t) + x;
+        } else {
+            c += (x - t) + total;
+        }
+        total = t;
+    }
+    if c != 0.0 && c.is_finite() {
+        total += c;
+    }
+    total
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn py_sum_matches_python() {
+        // Values from CPython 3.13's sum().
+        assert_eq!(py_sum([0.1, 0.2, 0.3]), 0.6);
+        assert_eq!(py_sum([1e16, 1.0, -1e16, 0.1]), 1.1);
+        assert_eq!(py_sum([]), 0.0);
+        assert!(py_sum([-0.0]).is_sign_positive());
+        assert_eq!(py_sum([f64::INFINITY, 1.0]), f64::INFINITY);
+        assert!(py_sum([f64::INFINITY, f64::NEG_INFINITY]).is_nan());
+    }
+
+    #[test]
+    fn py_round_matches_python() {
+        // Values from CPython's round(x, 6).
+        for (x, want) in [
+            (0.0078125, 0.007812),
+            (0.0234375, 0.023438),
+            (2.5e-7, 0.0),
+            (-0.0078125, -0.007812),
+            (1.0000005, 1.000001),
+            (0.14457308894411947, 0.144573),
+            (0.08000000000000007, 0.08),
+        ] {
+            assert_eq!(py_round(x, 6), want, "{x}");
+        }
+        assert!(py_round(f64::NAN, 6).is_nan());
+        assert!(py_round(-1e-9, 6).is_sign_negative());
+    }
 
     #[test]
     fn matches_python_hashlib() {

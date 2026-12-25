@@ -201,6 +201,13 @@ dependencies = [
 [[package]]
 name = "dhan-engine"
 version = "0.1.0"
+dependencies = [
+ "dhan-domain",
+ "jiff",
+ "proptest",
+ "serde_json",
+ "thiserror",
+]
 
 [[package]]
 name = "dhan-importers"
