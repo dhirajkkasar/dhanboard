@@ -41,6 +41,9 @@
 !**/fixtures/**
 # Made-up recordings of the Python app (see tools/parity/README.md)
 !tools/parity/reference/**
+# Public reference data compiled into dhan-rules (AMFI scheme list, CBDT ITR schemas).
+!crates/dhan-rules/data/mf/mf_schemes.csv
+!crates/dhan-rules/data/itr_schemas/AY*/ITR-*_Main_V*.json
 # Secrets and credentials
 .env
 .env.*

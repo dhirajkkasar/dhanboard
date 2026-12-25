@@ -1,0 +1,207 @@
+# FY 2027-28 (provisional — rates carried from 2026-27; update after Budget 2027) tax rules: Finance Act 2024 rates continued (Budget 2026 made no
+# rate changes; Income-tax Act, 2025 in force from 01-Apr-2026, same rates).
+# Holding periods: listed equity 12 months; nearly all other assets 24 months.
+# Rates: equity STCG 20% / LTCG 12.5% above Rs 1.25L; others LTCG 12.5%
+# without indexation; STCG at slab. Specified MF units (>65% debt) bought
+# on/after 01-Apr-2023 are deemed short-term (slab) irrespective of holding.
+# SGB RBI-redemption exemption (Budget 2026 amendment w.e.f. 01-Apr-2026):
+# exempt ONLY for bonds subscribed at primary issuance AND held continuously
+# to 8-year maturity. Secondary-market purchases redeemed with RBI are taxable
+# (12.5% LTCG if held >12m, slab if <=12m) even on RBI redemption.
+#
+# stcg_rate_pct / ltcg_rate_pct: null = slab rate
+# overrides: ordered list — all matching overrides merge top-to-bottom
+
+STOCK_IN:
+  stcg_rate_pct: 20.0
+  ltcg_rate_pct: 12.5
+  stcg_days: 365
+  ltcg_exemption_inr: 125000
+  ltcg_exempt_eligible: true
+
+STOCK_US:
+  stcg_rate_pct: null
+  ltcg_rate_pct: 12.5
+  stcg_days: 730
+
+RSU:
+  stcg_rate_pct: null
+  ltcg_rate_pct: 12.5
+  stcg_days: 730
+  ltcg_exemption_inr: 0
+  ltcg_exempt_eligible: false
+
+GOLD:
+  stcg_rate_pct: null
+  ltcg_rate_pct: 12.5
+  stcg_days: 730
+  overrides:
+    - match:
+        fund_units: true      # gold ETFs are listed: long-term after 12 months
+      stcg_days: 365
+
+SGB:
+  stcg_rate_pct: null
+  ltcg_rate_pct: 12.5
+  stcg_days: 365
+  ltcg_exemption_inr: 0
+  ltcg_exempt_eligible: false
+
+REAL_ESTATE:
+  stcg_rate_pct: null
+  ltcg_rate_pct: 12.5
+  stcg_days: 730
+
+MF:
+  stcg_rate_pct: 20.0
+  ltcg_rate_pct: 12.5
+  stcg_days: 365
+  ltcg_exemption_inr: 125000
+  ltcg_exempt_eligible: true
+
+  DEBT:
+    stcg_rate_pct: null
+    ltcg_rate_pct: 12.5
+    stcg_days: 730
+    ltcg_exemption_inr: 0
+    ltcg_exempt_eligible: false
+    overrides:
+      - match:
+          bought_on_or_after: "2023-04-01"
+        ltcg_rate_pct: null
+
+  # Overseas, gold and silver funds: under 65% in Indian shares, so no 112A rate or exemption.
+  # Not "specified" funds either: from 01-Apr-2025 that means over 65% in debt
+  # (s.50AA as amended; s.76(5)(b) of the 2025 Act).
+  NON_EQUITY:
+    stcg_rate_pct: null
+    ltcg_rate_pct: 12.5
+    stcg_days: 730
+    ltcg_exemption_inr: 0
+    ltcg_exempt_eligible: false
+
+  NON_EQUITY_LISTED:
+    stcg_rate_pct: null
+    ltcg_rate_pct: 12.5
+    stcg_days: 365
+    ltcg_exemption_inr: 0
+    ltcg_exempt_eligible: false
+
+NPS:
+  stcg_rate_pct: null
+  ltcg_rate_pct: null
+  stcg_days: 730
+  ltcg_exemption_inr: 0
+  ltcg_exempt_eligible: false
+
+EPF:
+  stcg_rate_pct: null
+  ltcg_rate_pct: null
+  stcg_days: 365
+  ltcg_exemption_inr: 0
+  ltcg_exempt_eligible: false
+
+# ── Income tax (new regime) ───────────────────────────────────────────────────
+# Slab rates on total income (salary + interest + capital gains).
+# Surcharge applies on tax; capped at 15% for capital gains u/s 111A/112/112A.
+# Cess 4% on (tax + surcharge). 87A rebate for income ≤ threshold.
+income_tax:
+  slabs:
+    - up_to_inr: 400000
+      rate_pct: 0
+    - up_to_inr: 800000
+      rate_pct: 5
+    - up_to_inr: 1200000
+      rate_pct: 10
+    - up_to_inr: 1600000
+      rate_pct: 15
+    - up_to_inr: 2000000
+      rate_pct: 20
+    - up_to_inr: 2400000
+      rate_pct: 25
+    - up_to_inr: null
+      rate_pct: 30
+  surcharge:
+    - income_above_inr: 5000000
+      rate_pct: 10
+      cap_pct_for_capital_gains: 15
+    - income_above_inr: 10000000
+      rate_pct: 15
+      cap_pct_for_capital_gains: 15
+    - income_above_inr: 20000000
+      rate_pct: 25
+      cap_pct_for_capital_gains: 15
+    - income_above_inr: 50000000
+      rate_pct: 25   # s.115BAC caps surcharge at 25%
+      cap_pct_for_capital_gains: 15
+  cess_pct: 4
+  rebate_87a:
+    # New regime: Rs 12L threshold, Rs 60,000 max rebate (assumed unchanged for FY 2027-28; check the Finance Act).
+    income_threshold_inr: 1200000
+    max_rebate_inr: 60000
+  # Chapter VI-A sections still allowed under s.115BAC (schema section names):
+  # employer NPS contribution, 80CCD(2), and Agnipath, 80CCH.
+  new_regime_chapter_via: [Section80CCDEmployer, AnyOthSec80CCH]
+  standard_deduction_inr: 75000
+  schedule_al_above_inr: 10000000      # total income; Rs 50 lakh before AY 2025-26
+  # Chapter VI-A limits, by schema section name. Sections not listed (80E, 80G, ...)
+  # have no simple cap and pass through as claimed.
+  chapter_via_limits:
+    shared:                      # s.80CCE
+      cap: 150000
+      sections: [Section80C, Section80CCC, Section80CCDEmployeeOrSE]
+    flat:
+      Section80CCD1B: 50000
+      Section80D: 75000          # 25,000 + senior parents 50,000; itemised claims use the exact split
+      Section80DD: 125000
+      Section80DDB: 40000
+      Section80EE: 50000
+      Section80EEA: 150000
+      Section80EEB: 150000
+      Section80GG: 60000
+      Section80U: 125000
+      Section80QQB: 300000
+      Section80RRB: 300000
+      Section80TTA: 10000
+      Section80TTB: 0            # senior citizens only
+      AnyOthSec80CCH: 288000
+    employer_nps_pct_of_pay: {new: 14, old: 10}
+    individuals_only: [Section80CCC, Section80CCDEmployeeOrSE, Section80CCD1B, Section80CCDEmployer, Section80E,
+                       Section80EE, Section80EEA, Section80EEB, Section80GG, Section80U, Section80QQB, Section80RRB,
+                       Section80TTB, AnyOthSec80CCH]
+  itr_rates:
+    stcg_111a_rate_pct: 20.0
+    ltcg_112a_rate_pct: 12.5
+    ltcg_other_rate_pct: 12.5
+    ltcg_112a_exemption_inr: 125000
+  # Old regime — see 2025-26.yaml for the full note (unchanged across these FYs).
+  old_regime:
+    standard_deduction_inr: 50000
+    slabs:
+      - up_to_inr: 250000
+        rate_pct: 0
+      - up_to_inr: 500000
+        rate_pct: 5
+      - up_to_inr: 1000000
+        rate_pct: 20
+      - up_to_inr: null
+        rate_pct: 30
+    surcharge:
+      - income_above_inr: 5000000
+        rate_pct: 10
+        cap_pct_for_capital_gains: 15
+      - income_above_inr: 10000000
+        rate_pct: 15
+        cap_pct_for_capital_gains: 15
+      - income_above_inr: 20000000
+        rate_pct: 25
+        cap_pct_for_capital_gains: 15
+      - income_above_inr: 50000000
+        rate_pct: 37
+        cap_pct_for_capital_gains: 15
+    cess_pct: 4
+    rebate_87a:
+      # OLD-regime 87A: total income <= Rs 5L; rebate applies to the whole tax
+      # (including special-rate gains) and has no marginal relief.
+      income_threshold_inr: 500000
+      max_rebate_inr: 12500

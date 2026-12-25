@@ -13,7 +13,9 @@ mod txn;
 mod year;
 
 pub use asset::{Asset, AssetClass, AssetType};
-pub use error::DomainError;
+#[doc(hidden)]
+pub use error::echo as __echo;
+pub use error::{DomainError, echo};
 pub use id::{py_float_str, sha256_hex, stable_hash};
 pub use member::{Member, Pan};
 pub use money::{Inr, Paise};

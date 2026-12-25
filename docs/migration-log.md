@@ -97,6 +97,45 @@ for PANs, year labels and money round trips.
   and PANs (Python also accepts e.g. Arabic-Indic digits, or `ı` upper-cased to `I`), and years
   outside 1900..=2998 are refused.
 
+## A4: bundled rules (2026-12-25)
+
+**Built:** `dhan-rules`: the four tax-rate files (FY 2024-25 to 2027-28) with the capital-gains
+resolver (asset type, then type overrides, then tax class, then class overrides; a fund's
+holdings per the AMFI list outrank the class it is reported under), the income-tax block for
+both regimes, the AMFI scheme list with `classify_mf` and `fund_tax_class`, the Rule 115 TT Buy
+table, and the AY 2026-27 ITR-1 and ITR-2 schemas. All compiled in, read once on first use.
+YAML is read with `serde_norway` (serde_yaml is unmaintained).
+
+**Checked:** 41 unit tests, ported from `test_tax_rule_resolver.py`, `test_fund_tax_rules.py`,
+`test_schema_loader.py`, `test_mf_classifier.py` and `test_itr_fx.py`, and 4 parity tests against
+`tools/parity/reference/rules.json`, which `record.sh` now records from Python: 12,096
+capital-gains answers (every year, asset type, class, eight ISINs and four purchase dates), the
+income-tax blocks of every year and regime, a SHA-256 of the whole scheme list as Python reads
+it (18,873 ISINs), the class of every fund in it, and `classify_mf` for every category. All
+match. Breaking the override merge makes the parity test fail, so it is not vacuous.
+
+**Bug review:** no bugs for any input from the bundled files. Settled: a recorded ISIN that was
+in no list replaced by a real overseas bond fund, so the "debt whatever the reported class" path
+is now pinned against Python; `null` is refused where Python reads it differently (days,
+exemption, eligibility, match conditions); `ItrRates::PYTHON_DEFAULTS` added for callers that,
+like Python, must not fail for a year without rules. For phase B: Python's income-tax readers
+never fail (a missing year gives zero standard deduction, no Schedule AL, no caps), so each
+caller must keep its own fallback.
+
+**Security review:** settled: the `.gitignore` exception for the data folder now names the two
+files only (it re-allowed backups and database files there), and the scanner also treats
+`.bak`, `.backup`, `.dump` and SQLite side files as statement-like; the TT Buy table refuses
+repeated months or currencies (also `usd` beside `USD`) and rates outside 0 to 10,000, and an
+explicit rate is checked too; error messages cut the input they repeat. The user's own TT Buy
+table will live in the data directory (phase E), never in the repository. `unsafe-libyaml-norway`
+(under serde_norway) is the one crate here with unsafe code; it only reads bundled files and the
+user's small rate table.
+
+**Deliberate differences from Python:** unknown keys, unknown asset types and classes, repeated
+keys, rates outside 0 to 100, and a missing `income_tax` block or key are refused (Python
+ignores them or falls back to zero tax or 4% cess); `YYYY-MM` months are parsed, not compared as
+strings; a year's rules come only from the bundled files (adding a year is a file plus one line).
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

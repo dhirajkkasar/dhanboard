@@ -44,7 +44,8 @@ EMAIL_OK = re.compile(r"@(example\.(com|org|net)|users\.noreply\.github\.com)$|^
 SECRET = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|GOCSPX-[A-Za-z0-9_-]{10,}|ya29\.[A-Za-z0-9_-]{20,}"
                     rb"|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}")
 ALLOW_MARK = b"personal-data: allow"
-STATEMENT_FILE = re.compile(r"\.(pdf|xlsx?|csv|tsv|jsonl|ndjson|json|db|sqlite3?|zip|7z|tar|gz|tgz|eml|ofx|qif|p12|pfx|pem|key)$",
+STATEMENT_FILE = re.compile(r"\.(pdf|xlsx?|csv|tsv|jsonl|ndjson|json|db|sqlite3?|zip|7z|tar|gz|tgz|eml|ofx|qif|p12|pfx|pem|key|bak|backup|dump|"
+                            r"(db|sqlite3?)-(wal|shm|journal))$",
                             re.IGNORECASE)
 NOT_STATEMENTS = re.compile(r"(^|/)(package(-lock)?\.json|tsconfig[^/]*\.json|components\.json|"
                             r"\.eslintrc\.json|manifest\.json)$")

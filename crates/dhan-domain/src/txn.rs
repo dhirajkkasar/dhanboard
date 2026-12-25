@@ -1,7 +1,7 @@
 use jiff::civil::Date;
 
 use crate::Paise;
-use crate::macros::string_enum;
+use crate::string_enum;
 
 string_enum! {
     /// What a transaction did. The sign of its amount follows from this (see [`TxnType::signed`]).

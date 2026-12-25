@@ -49,6 +49,9 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
   `dhan_domain::check_date`; financial years are `Fy`/`Ay` within 1900..=2998.
 - **PAN:** `Pan` has no `Display` and a masked `Debug`, so it cannot slip into a log line. Use
   `as_str()` only where the whole PAN is needed (API, ITR file).
+- **Bundled rules:** tax rates, ITR schemas, the AMFI scheme list and the empty TT Buy table live
+  in `crates/dhan-rules/data/` and are compiled in. Readers refuse unknown keys, repeated keys
+  and impossible values; `tools/parity/reference/rules.json` pins what Python reads from them.
 - **IDs that must match Python:** `stable_hash` for SHA-256 IDs and `py_float_str` for floats
   inside them.
 - **No duplicated helpers:** number, date, financial-year, hashing and masking helpers live in one

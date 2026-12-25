@@ -1,4 +1,4 @@
-use crate::macros::string_enum;
+use crate::string_enum;
 
 string_enum! {
     /// What kind of holding an asset is. Decides how its value, returns and tax are worked out.

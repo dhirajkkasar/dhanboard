@@ -4,8 +4,8 @@ use thiserror::Error;
 /// huge or sensitive value is not echoed back whole.
 const ECHO_LIMIT: usize = 32;
 
-/// The start of `input`, for an error message.
-pub(crate) fn echo(input: &str) -> String {
+/// The start of a bad input, for an error message: at most 32 characters.
+pub fn echo(input: &str) -> String {
     let mut out: String = input.chars().take(ECHO_LIMIT).collect();
     if input.chars().count() > ECHO_LIMIT {
         out.push('…');

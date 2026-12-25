@@ -1,0 +1,28 @@
+# Dhanboard: this bundled copy stays empty. Keep your own table in the app's data directory,
+# never in this file: the repository is public, and the months show when you had foreign income.
+#
+# Rule 115 / SBI TT Buy rate table (foreign currency -> INR).
+#
+# This file is intentionally EMPTY of rates: the app must never guess a foreign
+# exchange rate, and an official rate card cannot be bundled (it changes daily).
+# Populate it from the SBI "TT Buy" card (https://sbi.co.in/web/interest-rates/
+# exchange-rates/forex-card) for the months you actually have foreign activity in.
+#
+# Rule 115 (Income-tax Rules) — which rate applies:
+#   * capital gains: the TT Buy rate on the last day of the month IMMEDIATELY
+#     PRECEDING the month of transfer   -> use `rule115_rate()`
+#   * anything else (dividends, balances): the TT Buy rate for the month of the
+#     transaction                     -> use `ttbr_rate()`
+#
+# Keys are "YYYY-MM". A missing month falls back to the closest EARLIER month; if
+# there is no earlier entry the conversion is refused (HTTP 422 at generate time)
+# rather than falling back to a wrong rate. A per-entry `fx_rate` on a Schedule FA
+# override always wins over this table.
+#
+# Example (remove the leading "#" to use):
+#   rates:
+#     USD:
+#       "2025-05": 84.55
+#       "2025-06": 85.75
+
+rates: {}

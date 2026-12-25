@@ -1,6 +1,8 @@
 /// Declares a closed enum whose variants are stored and sent as their upper-case names
 /// (`STOCK_IN`, `BUY`, ...), the way the Python app stores them. Gives `ALL`, `as_str`,
 /// `Display`, `FromStr` and serde in one place, so no enum hand-writes its own copy.
+/// Other crates use it as `dhan_domain::string_enum!`; they need `serde` as a dependency.
+#[macro_export]
 macro_rules! string_enum {
     (
         $(#[$meta:meta])*
@@ -34,7 +36,7 @@ macro_rules! string_enum {
                     $($text => Ok($name::$variant),)+
                     _ => Err($crate::DomainError::UnknownName {
                         kind: stringify!($name),
-                        value: $crate::error::echo(s),
+                        value: $crate::__echo(s),
                     }),
                 }
             }
@@ -54,5 +56,3 @@ macro_rules! string_enum {
         }
     };
 }
-
-pub(crate) use string_enum;
