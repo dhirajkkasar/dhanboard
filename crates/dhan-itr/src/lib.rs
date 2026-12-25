@@ -16,6 +16,7 @@ macro_rules! shown_in_debug {
 
 pub mod al;
 pub mod cfl;
+pub mod comparison;
 pub mod deductions;
 pub mod error;
 pub mod estimate;
@@ -26,6 +27,7 @@ pub mod form_selector;
 pub mod identity;
 pub mod input;
 pub mod periods;
+pub mod prefill;
 pub mod rounding;
 pub mod s112a;
 pub mod salary;

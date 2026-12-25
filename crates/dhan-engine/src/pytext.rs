@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::pytext_tables::{NOT_PRINTABLE, UNASSIGNED};
+use crate::pytext_tables::{DIGIT, NOT_PRINTABLE, UNASSIGNED};
 
 fn in_table(table: &[(u32, u32)], c: char) -> bool {
     let cp = u32::from(c);
@@ -21,6 +21,12 @@ fn in_table(table: &[(u32, u32)], c: char) -> bool {
 /// where some of the rest are letters, digits or cased; Python treats them as none of these.
 pub fn py_knows(c: char) -> bool {
     !in_table(&UNASSIGNED, c)
+}
+
+/// Python's `str.isdigit()` for one character: decimal digits, and superscripts and the like
+/// that `int()` still refuses.
+pub fn is_digit(c: char) -> bool {
+    in_table(&DIGIT, c)
 }
 
 /// Python's `str.isprintable()` for one character: what `repr` leaves unescaped.
@@ -45,20 +51,18 @@ pub fn lower(s: &str) -> String {
     out
 }
 
-/// Python's `str.upper()`: Rust's, except that characters Python does not know stay as
-/// they are.
+/// Python's `str.upper()`: Rust's, except where Rust's newer Unicode maps a character, or
+/// to a character, that Python does not know; it then stays as it is.
 pub fn upper(s: &str) -> String {
-    if s.chars().all(py_knows) {
-        return s.to_uppercase();
-    }
     let mut out = String::with_capacity(s.len());
-    let mut start = 0;
-    for (at, c) in s.char_indices().filter(|(_, c)| !py_knows(*c)) {
-        out.push_str(&s[start..at].to_uppercase());
-        out.push(c);
-        start = at + c.len_utf8();
+    for c in s.chars() {
+        let up = c.to_uppercase();
+        if py_knows(c) && up.clone().all(py_knows) {
+            out.extend(up);
+        } else {
+            out.push(c);
+        }
     }
-    out.push_str(&s[start..].to_uppercase());
     out
 }
 
@@ -238,6 +242,12 @@ pub fn digit_class() -> String {
     }
     out.push(']');
     out
+}
+
+/// A regex from a Python pattern for a `str`: `\d` means the decimal digits of Unicode
+/// 15.1, as in Python 3.13, not Rust's newer list. Other classes are left as they are.
+pub fn py_regex(pattern: &str) -> Regex {
+    Regex::new(&pattern.replace(r"\d", &digit_class())).expect("fixed pattern")
 }
 
 /// The value of a decimal digit of any script, as Python's `unicodedata.decimal`.

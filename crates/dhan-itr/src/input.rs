@@ -80,6 +80,8 @@ shown_in_debug! {
     BankAccountIn { bank_name, account_type, is_refund_account }
     Form16SummaryIn { employer_name, employer_tan, gross_salary, source }
     PaymentIn { amount }
+    ChallanIn { date, amount }
+    FilingIn { kind, filed_on }
     HealthInsuranceIn { self_premium, self_checkup, parents_premium, parents_checkup, parents_senior }
     PropertyIn { description, city, state_code, amount }
     ForeignIncomeIn { country, dividends, tax_paid_abroad, relief_section }
@@ -342,7 +344,7 @@ pub struct TcsCreditIn {
 }
 
 /// Advance tax (paid within the year) or self-assessment tax (paid after it).
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ChallanIn {
     pub bsr_code: String,
@@ -391,7 +393,7 @@ pub struct SettledIn {
     pub reason: String,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct FilingIn {
     pub kind: FilingKind,
@@ -528,7 +530,7 @@ impl ReturnInput {
 
     /// The fourth character of a PAN is the holder type: H is a Hindu Undivided Family.
     pub fn is_huf(&self) -> bool {
-        pytext::strip(&self.pan).to_uppercase().chars().nth(3) == Some('H')
+        pytext::upper(pytext::strip(&self.pan)).chars().nth(3) == Some('H')
     }
 
     /// The first year of the financial year label (`2025` for `2025-26`), as Python's

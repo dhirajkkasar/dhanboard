@@ -151,7 +151,7 @@ fn day(text: &str) -> Option<Date> {
             0 | 1 => (number(&c[1]), number(&c[2]), number(&c[3])),
             2 => (number(&c[3]), number(&c[2]), number(&c[1])),
             _ => {
-                let name = c[2].to_lowercase();
+                let name = pytext::lower(&c[2]);
                 let month = MONTHS.iter().position(|full| {
                     if i == 3 {
                         full.starts_with(&name)

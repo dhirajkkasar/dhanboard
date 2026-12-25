@@ -47,5 +47,8 @@ out = [
     table("NOT_PRINTABLE", "Code points Python's `repr` escapes (`not str.isprintable()`).",
           ranges(lambda c: not chr(c).isprintable())),
     "",
+    table("DIGIT", "Code points of Python's `str.isdigit()`: decimal digits, superscripts and the like.",
+          ranges(lambda c: chr(c).isdigit())),
+    "",
 ]
 open(sys.argv[1], "w").write("\n".join(out))

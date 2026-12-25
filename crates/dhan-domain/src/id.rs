@@ -48,7 +48,21 @@ pub fn py_float_str(x: f64) -> String {
             "0.0".into()
         };
     }
-    let sci = format!("{:e}", x.abs()); // e.g. "1.5e-7", "1e16"
+    // Rust's shortest digits; where two are as short and as near, Python takes the even
+    // one, which exact rounding to the same number of digits gives.
+    let shortest = format!("{:e}", x.abs()); // e.g. "1.5e-7", "1e16"
+    let places = shortest.split_once('e').map_or(0, |(m, _)| {
+        m.chars()
+            .filter(char::is_ascii_digit)
+            .count()
+            .saturating_sub(1)
+    });
+    let even = format!("{:.*e}", places, x.abs());
+    let sci = if even.parse::<f64>().ok() == Some(x.abs()) {
+        even
+    } else {
+        shortest
+    };
     let (mantissa, exp) = sci.split_once('e').expect("{:e} always has an exponent");
     let exp: i32 = exp.parse().expect("{:e} exponent is an integer");
     let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
@@ -198,6 +212,7 @@ mod tests {
             (0x3f1a36371ea531a8, "9.999e-05"),
             (0x4321c37937e08000, "2500000000000000.0"),
             (0x3ff0000000000001, "1.0000000000000002"),
+            (0x430c6bf526340002, "1000000000000000.2"),
         ];
         for &(bits, python) in cases {
             assert_eq!(py_float_str(f64::from_bits(bits)), python);

@@ -386,6 +386,45 @@ rate of `inf` or `nan` refuses the holding's valuation, where Python fails later
 field holding a whole number beyond 2^64 reads as a float. Messages quote at most 32
 characters of what was typed.
 
+## B6, part 3: the pre-filled file and the comparison of figures (2026-12-25)
+
+**Built:** reading the department's pre-filled JSON file (identity, bank accounts, salary,
+tax deducted and paid, interest, dividends, losses brought forward, an earlier filing),
+filling a return's blanks from it, the losses still usable, the check for a file of another
+year, and the comparison of the return's figures with the department's, with the decision
+recorded on each difference. Python's `float` text now breaks ties as Python does
+(`1000000000000000.2`, not `.3`), and upper case follows Python's Unicode for the few
+letters Unicode 16 maps to new capitals.
+
+**Checked:** 8 tests ported from the Python tests of the pre-filled file (the parts that need
+the API come with phase F) and 2 new ones, and parity on 450 made-up files changed at
+random (odd types, missing parts, UTF-8 with and without a byte-order mark, UTF-16, UTF-32):
+each read, merged into a random return, compared and settled. All identical. The bug
+reviewer ran about 115,000 more cases.
+
+**Bug review:** a year label at the edge of `i128` panicked; a PIN with a separator Python's
+`int()` refuses was read; superscript digits in a year label gave the wrong message; eight
+letters were capitalised by Unicode 16; float text broke ties the other way. All fixed.
+
+**Security review:** a list or object nested deep where text belongs took 8 seconds and
+332 MB: now small ones are written as Python writes them and large ones make the file
+malformed. Files over 2 MB, and files with more than 1,000 rows of any kind, are refused. A
+typed amount beyond ±1e15 is refused. Debug output of challans and the filing leaves out
+the BSR code, serial and receipt number. For phase F: check that the file's PAN is the
+return's before merging (Python does this in the service); show the user when the file
+switches the return to a revision or sets a refund account; rebuild comparison rows on the
+server from the key, never take one from the client; run `problems()` before saving, since
+two employers' figures can add up beyond ±1e15; send figures in compare rows as numbers
+(Python writes an empty sum as the integer 0).
+
+**Deliberate differences from Python:** a figure kept from the file beyond ±1e15 or not
+finite, a large list or object where text belongs, a file over 2 MB or with more than 1,000
+rows, and a pre-filled file nested deeper than 127 levels are refused; JSON number literals
+beyond f64, `NaN`/`Infinity` literals and lone surrogates are not valid JSON here; integers
+beyond 64 bits and `-0` where text belongs read as floats; year labels beyond `i128` are not
+year labels; settling with no file, or a typed amount that is not a finite figure within
+±1e15, is refused where Python fails or keeps it.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

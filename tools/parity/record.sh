@@ -34,7 +34,7 @@ if ! (cd "$tmp/py/backend" && env -i PATH="$PATH" HOME="$tmp/home" LANG=C.UTF-8 
       HTTPS_PROXY="${HTTPS_PROXY:-}" HTTP_PROXY="${HTTP_PROXY:-}" NO_PROXY="${NO_PROXY:-}" \
       DATABASE_URL="sqlite:///$tmp/scratch.db" INBOX_SYNC_ENABLED=0 EPF_AUTOFILL_ON_STARTUP=0 \
       DHAN_RECORD_DIR="$tmp/raw" PYTHONPATH="$here/python" \
-      sh -c 'uv sync --frozen --all-extras --quiet && uv run --frozen pytest -q -p record_plugin -p no:cacheprovider --no-cov -m "not smoke" && uv run --frozen python -m record_rules "$DHAN_RECORD_DIR/rules.json" && uv run --frozen python -m record_tax_engine "$DHAN_RECORD_DIR/tax_engine.json" && uv run --frozen python -m record_itr_core "$DHAN_RECORD_DIR/itr_core.json" && uv run --frozen python -m record_itr_schedules "$DHAN_RECORD_DIR/itr_schedules.json"' \
+      sh -c 'uv sync --frozen --all-extras --quiet && uv run --frozen pytest -q -p record_plugin -p no:cacheprovider --no-cov -m "not smoke" && uv run --frozen python -m record_rules "$DHAN_RECORD_DIR/rules.json" && uv run --frozen python -m record_tax_engine "$DHAN_RECORD_DIR/tax_engine.json" && uv run --frozen python -m record_itr_core "$DHAN_RECORD_DIR/itr_core.json" && uv run --frozen python -m record_itr_schedules "$DHAN_RECORD_DIR/itr_schedules.json" && uv run --frozen python -m record_itr_prefill "$DHAN_RECORD_DIR/itr_prefill.json"' \
       >"$tmp/pytest.log" 2>&1); then
   echo "error: the Python test suite failed while recording; last lines:"
   tail -30 "$tmp/pytest.log"

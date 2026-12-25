@@ -12,7 +12,7 @@ use serde_json::{Map, Value, json};
 use crate::input::{AccountType, BankAccountIn, ResidentialStatus, ReturnInput, parse_day};
 
 fn pattern(p: &str) -> Regex {
-    Regex::new(p).expect("fixed pattern")
+    pytext::py_regex(p)
 }
 
 // `\d` is any Unicode decimal digit in both Rust and Python; Python's `\s` also covers the
@@ -49,7 +49,7 @@ pub fn missing_facts(inp: &ReturnInput) -> Vec<String> {
     };
     let huf = inp.is_huf();
     need(
-        PAN.is_match(&pytext::strip(&inp.pan).to_uppercase()),
+        PAN.is_match(&pytext::upper(pytext::strip(&inp.pan))),
         "a valid PAN",
     );
     need(
@@ -112,7 +112,7 @@ pub fn missing_facts(inp: &ReturnInput) -> Vec<String> {
             &format!("the bank name and account number of bank account {i}"),
         );
         need(
-            IFSC.is_match(&pytext::strip(&b.ifsc).to_uppercase()),
+            IFSC.is_match(&pytext::upper(pytext::strip(&b.ifsc))),
             &format!("a valid IFSC for bank account {i}"),
         );
     }
@@ -245,7 +245,7 @@ pub fn bank_rows(accounts: &[BankAccountIn]) -> Vec<Value> {
         .iter()
         .map(|b| {
             json!({
-                "IFSCCode": pytext::strip(&b.ifsc).to_uppercase(),
+                "IFSCCode": pytext::upper(pytext::strip(&b.ifsc)),
                 "BankName": pytext::strip(&b.bank_name),
                 "BankAccountNo": pytext::strip(&b.account_number),
                 "AccountType": account_code(b.account_type),

@@ -10,8 +10,7 @@ use serde_json::{Map, Value};
 
 use crate::input::{FilingKind, Regime, ReturnInput, parse_day};
 
-static RECEIPT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\A\d{15}\z").expect("fixed pattern"));
+static RECEIPT: LazyLock<Regex> = LazyLock::new(|| pytext::py_regex(r"\A\d{15}\z"));
 
 /// Section 139(1), 139(4) and 139(5) as the forms code them.
 fn section(kind: FilingKind) -> i64 {

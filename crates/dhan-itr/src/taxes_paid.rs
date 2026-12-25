@@ -35,7 +35,7 @@ const INTEREST: [&str; 2] = ["193", "194A"];
 const DIVIDEND: [&str; 2] = ["194", "194K"];
 
 fn pattern(p: &str) -> Regex {
-    Regex::new(p).expect("fixed pattern")
+    pytext::py_regex(p)
 }
 static TAN: LazyLock<Regex> = LazyLock::new(|| pattern(r"\A[A-Z]{4}\d{5}[A-Z]\z"));
 static BSR: LazyLock<Regex> = LazyLock::new(|| pattern(r"\A\d{3}[0-9A-Z]{4}\z"));
@@ -50,11 +50,11 @@ fn sections_entry(key: &str) -> Option<(&'static str, &'static str)> {
 
 /// A section as the tables compare it: stripped, upper case, without spaces.
 pub fn section_key(value: &str) -> String {
-    pytext::strip(value).to_uppercase().replace(' ', "")
+    pytext::upper(pytext::strip(value)).replace(' ', "")
 }
 
 fn upper(s: &str) -> String {
-    pytext::strip(s).to_uppercase()
+    pytext::upper(pytext::strip(s))
 }
 
 fn fy_start(inp: &ReturnInput) -> i32 {
