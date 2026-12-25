@@ -1,0 +1,10 @@
+{
+ "pages": [
+  {
+   "text": "FORM NO. 16\nCertificate under section 203 of the Income-tax Act, 1961 for tax deducted at source on salary\nPART A\nName and address of the Employer: Acme Technologies Private Limited, 5 Example Park, Pune 411001\nTAN of the Deductor: BLRA00000Z\nPAN of the Deductor: AAAAA0000A\nName and address of the Employee: Test Taxpayer, 1 Example Road, Pune 411002\nPAN of the Employee: ABCPE1234F\nPeriod with the Employer: From 2025-04-01 To 2026-03-31\nPART B\nDetails of salary paid and any other income and tax deducted\n1 Gross Salary 2000000.00\n2 Exemptions under section 10 50000.00\n3 Perquisites 0\n4 Standard deduction under section 16(ia) 75000.00\n5 Professional tax under section 16(iii) 0\n6 Total Taxable Income 1875000.00\nTotal amount of tax deducted 250000.00",
+   "tables": []
+  }
+ ],
+ "creation_date": "D:20260101000000Z",
+ "password": null
+}

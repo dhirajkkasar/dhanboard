@@ -1,0 +1,159 @@
+{
+ "args": [
+  {
+   "ay_label": "2026-27",
+   "blockers": [],
+   "bond_interest": 0.0,
+   "buckets": {
+    "dividends": 5000.0,
+    "other_interest": 10000.0,
+    "salary": 1000000.0
+   },
+   "carryforward": {},
+   "comparison": [],
+   "cyl": {},
+   "dividend_periods": {},
+   "foreign_assets": [],
+   "foreign_holdings": [],
+   "foreign_income": [],
+   "form": "ITR2",
+   "form_reasons": [],
+   "fy_label": "2025-26",
+   "gain_periods": {},
+   "gross": {},
+   "member_id": 1,
+   "needs_assets_liabilities": false,
+   "portfolio_assets": {},
+   "provident_fund_interest": 0.0,
+   "regime_comparison": {},
+   "salary_taxable": 0.0,
+   "schedule_112a": {},
+   "setoff": {},
+   "tax": {
+    "chapter_via_inr": 300000.0,
+    "regime": "old"
+   },
+   "warnings": []
+  },
+  {
+   "aadhaar": "",
+   "address": {
+    "building": "",
+    "city": "Pune",
+    "country_code": "91",
+    "email": "taxpayer@example.com",
+    "line1": "1 Example Road",
+    "line2": "Example Area",
+    "mobile": "9876543210",
+    "pin": null,
+    "road": "",
+    "state_code": "27"
+   },
+   "ais": null,
+   "assets_liabilities": null,
+   "ay_label": "2026-27",
+   "bank_accounts": [],
+   "challans": [],
+   "company_director": false,
+   "creation": {},
+   "deductions": {
+    "health": {
+     "parents_checkup": 0.0,
+     "parents_insurer": "",
+     "parents_policy": "",
+     "parents_premium": 0.0,
+     "parents_senior": false,
+     "self_checkup": 0.0,
+     "self_insurer": "",
+     "self_policy": "",
+     "self_premium": 0.0
+    },
+    "other": {},
+    "section_80c": []
+   },
+   "dob": "1990-01-01",
+   "employers": [],
+   "filing": {
+    "filed_on": "",
+    "kind": "original",
+    "receipt_no": ""
+   },
+   "first_name": "",
+   "foreign": {
+    "country": "UNITED STATES OF AMERICA",
+    "dividends": 0.0,
+    "fa_asset_overrides": [],
+    "relief_section": "90",
+    "tax_paid_abroad": 0.0,
+    "tin": ""
+   },
+   "fy_label": "2025-26",
+   "last_name": "",
+   "member_id": 1,
+   "middle_name": "",
+   "name": "Test Taxpayer",
+   "other_income": {
+    "dividend_quarters": {},
+    "dividends": 5000.0,
+    "interest_on_it_refund": 0.0,
+    "other_interest": 0.0,
+    "savings_interest": 10000.0,
+    "term_deposit_interest_override": null
+   },
+   "own_losses": [],
+   "pan": "ABCPE1234F",
+   "prefill": null,
+   "regime": "new",
+   "residence_condition": "",
+   "residential_status": "RES",
+   "salary": [
+    {
+     "basic_salary": null,
+     "chapter_via": {
+      "Section80C": 150000.0
+     },
+     "employee_name": "",
+     "employee_pan": "",
+     "employer_address": "",
+     "employer_city": "",
+     "employer_name": "",
+     "employer_pin": null,
+     "employer_state_code": "",
+     "employer_tan": "",
+     "exemptions_10": 0.0,
+     "exemptions_10_new_regime": null,
+     "gross_salary": 2000000.0,
+     "opted_out_115bac": false,
+     "period_from": null,
+     "period_to": null,
+     "perquisites": 0.0,
+     "professional_tax": 0.0,
+     "profits_in_lieu": 0.0,
+     "source": "",
+     "standard_deduction": 75000.0,
+     "tds": 0.0,
+     "total_taxable_income": 0.0,
+     "warnings": []
+    }
+   ],
+   "settled": {},
+   "tcs_credits": [],
+   "tds_credits": [],
+   "unlisted_shares": false,
+   "verification": {
+    "capacity": "S",
+    "father_name": "Test Father",
+    "name": "Test Taxpayer"
+   }
+  }
+ ],
+ "builder": [
+  "ITR-2",
+  "2026-27"
+ ],
+ "error": "ValueError: Chapter VI-A deductions of Rs 160,000 are allowable but the tax used Rs 300,000 — assemble again",
+ "kwargs": {
+  "generated_on": null
+ },
+ "test": "tests/unit/test_itr2_builder_ay2026.py::test_a_tax_figure_using_more_than_the_limits_allow_is_refused"
+}

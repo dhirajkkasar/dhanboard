@@ -1,0 +1,475 @@
+{
+ "args": [
+  {
+   "ay_label": "2026-27",
+   "blockers": [],
+   "bond_interest": 0.0,
+   "buckets": {
+    "dividends": 0.0,
+    "foreign_dividends": 0.0,
+    "ltcg_112a": 0.0,
+    "ltcg_other_12_5": 0.0,
+    "other_interest": 150000.0,
+    "salary": 0.0,
+    "stcg_111a": 0.0,
+    "stcg_slab": 0.0
+   },
+   "carryforward": {
+    "brought_forward": [],
+    "created_this_year": {
+     "ltcl": 0.0,
+     "stcl": 0.0
+    }
+   },
+   "comparison": [],
+   "cyl": {
+    "ltcg_112a": 0.0,
+    "ltcg_other_12_5": 0.0,
+    "stcg_111a": 0.0,
+    "stcg_slab": 0.0
+   },
+   "dividend_periods": {},
+   "foreign_assets": [],
+   "foreign_holdings": [],
+   "foreign_income": [],
+   "form": "ITR1",
+   "form_reasons": [],
+   "fy_label": "2025-26",
+   "gain_periods": {
+    "ltcg": {
+     "Up16Of12To15Of3": 0,
+     "Up16Of3To31Of3": 0,
+     "Up16Of9To15Of12": 0,
+     "Upto15Of6": 0,
+     "Upto15Of9": 0
+    },
+    "stcg_111a": {
+     "Up16Of12To15Of3": 0,
+     "Up16Of3To31Of3": 0,
+     "Up16Of9To15Of12": 0,
+     "Upto15Of6": 0,
+     "Upto15Of9": 0
+    },
+    "stcg_slab": {
+     "Up16Of12To15Of3": 0,
+     "Up16Of3To31Of3": 0,
+     "Up16Of9To15Of12": 0,
+     "Upto15Of6": 0,
+     "Upto15Of9": 0
+    }
+   },
+   "gross": {
+    "ltcg_112a": 0.0,
+    "ltcg_loss": 0.0,
+    "ltcg_other_12_5": 0.0,
+    "net": {
+     "ltcg_112a": 0.0,
+     "ltcg_other_12_5": 0.0,
+     "stcg_111a": 0.0,
+     "stcg_slab": 0.0
+    },
+    "sales": {
+     "ltcg_112a": {
+      "foreign": 0.0,
+      "sale": 0.0
+     },
+     "ltcg_other_12_5": {
+      "foreign": 0.0,
+      "sale": 0.0
+     },
+     "stcg_111a": {
+      "foreign": 0.0,
+      "sale": 0.0
+     },
+     "stcg_slab": {
+      "foreign": 0.0,
+      "sale": 0.0
+     }
+    },
+    "stcg_111a": 0.0,
+    "stcg_loss": 0.0,
+    "stcg_slab": 0.0
+   },
+   "member_id": 1,
+   "needs_assets_liabilities": false,
+   "portfolio_assets": {},
+   "provident_fund_interest": 0.0,
+   "regime_comparison": {
+    "better": "new",
+    "new": {
+     "cess_inr": 0.0,
+     "chapter_via_inr": 0.0,
+     "ftc_inr": 0.0,
+     "ltcg_112a_tax_inr": 0.0,
+     "ltcg_112a_taxable": 0.0,
+     "ltcg_other_tax_inr": 0.0,
+     "ltcg_other_taxable": 0.0,
+     "normal_income": 150000.0,
+     "normal_tax_inr": 0.0,
+     "rebate_87a_inr": 0.0,
+     "regime": "new",
+     "stcg_111a_tax_inr": 0.0,
+     "stcg_111a_taxable": 0.0,
+     "surcharge_before_relief_inr": 0.0,
+     "surcharge_inr": 0.0,
+     "total_income": 150000.0,
+     "total_tax_inr": 0.0
+    },
+    "old": {
+     "cess_inr": 0.0,
+     "chapter_via_inr": 0.0,
+     "ftc_inr": 0.0,
+     "ltcg_112a_tax_inr": 0.0,
+     "ltcg_112a_taxable": 0.0,
+     "ltcg_other_tax_inr": 0.0,
+     "ltcg_other_taxable": 0.0,
+     "normal_income": 150000.0,
+     "normal_tax_inr": 0.0,
+     "rebate_87a_inr": 0.0,
+     "regime": "old",
+     "stcg_111a_tax_inr": 0.0,
+     "stcg_111a_taxable": 0.0,
+     "surcharge_before_relief_inr": 0.0,
+     "surcharge_inr": 0.0,
+     "total_income": 150000.0,
+     "total_tax_inr": 0.0
+    },
+    "saving_inr": 0.0
+   },
+   "salary_taxable": 0.0,
+   "schedule_112a": {
+    "acquisition_cost": 0,
+    "balance": 0,
+    "cost_acq_without_indx": 0,
+    "deductions": 0,
+    "exp_transfer": 0,
+    "ltcg_before_lower": 0,
+    "rows": [],
+    "sale_value": 0,
+    "tot_fmv": 0,
+    "total_balance": 0
+   },
+   "setoff": {
+    "cf_ltcl_left": 0.0,
+    "cf_ltcl_used": 0.0,
+    "cf_stcl_left": 0.0,
+    "cf_stcl_used": 0.0,
+    "class_income": {
+     "ltcg": 0.0,
+     "stcg_111a": 0.0,
+     "stcg_slab": 0.0
+    },
+    "cross": {
+     "stcg_111a": {
+      "left": 0.0,
+      "loss": 0.0,
+      "ltcg": 0.0,
+      "stcg": 0.0
+     },
+     "stcg_slab": {
+      "left": 0.0,
+      "loss": 0.0,
+      "ltcg": 0.0,
+      "stcg": 0.0
+     }
+    },
+    "ltcl_on_ltcg": 0.0,
+    "stcl_on_ltcg": 0.0,
+    "stcl_on_stcg": 0.0
+   },
+   "tax": {
+    "cess_inr": 0.0,
+    "chapter_via_inr": 0.0,
+    "ftc_inr": 0.0,
+    "ltcg_112a_tax_inr": 0.0,
+    "ltcg_112a_taxable": 0.0,
+    "ltcg_other_tax_inr": 0.0,
+    "ltcg_other_taxable": 0.0,
+    "normal_income": 150000.0,
+    "normal_tax_inr": 0.0,
+    "rebate_87a_inr": 0.0,
+    "regime": "new",
+    "stcg_111a_tax_inr": 0.0,
+    "stcg_111a_taxable": 0.0,
+    "surcharge_before_relief_inr": 0.0,
+    "surcharge_inr": 0.0,
+    "total_income": 150000.0,
+    "total_tax_inr": 0.0
+   },
+   "warnings": [
+    "No Form 16 attached — salary is taken as zero"
+   ]
+  },
+  {
+   "aadhaar": "",
+   "address": {
+    "building": "",
+    "city": "",
+    "country_code": "91",
+    "email": null,
+    "line1": "",
+    "line2": "",
+    "mobile": null,
+    "pin": null,
+    "road": "",
+    "state_code": ""
+   },
+   "ais": null,
+   "assets_liabilities": null,
+   "ay_label": "2026-27",
+   "bank_accounts": [],
+   "challans": [],
+   "company_director": false,
+   "creation": {},
+   "deductions": {
+    "health": {
+     "parents_checkup": 0.0,
+     "parents_insurer": "",
+     "parents_policy": "",
+     "parents_premium": 0.0,
+     "parents_senior": false,
+     "self_checkup": 0.0,
+     "self_insurer": "",
+     "self_policy": "",
+     "self_premium": 0.0
+    },
+    "other": {},
+    "section_80c": []
+   },
+   "dob": null,
+   "employers": [],
+   "filing": {
+    "filed_on": "",
+    "kind": "original",
+    "receipt_no": ""
+   },
+   "first_name": "",
+   "foreign": {
+    "country": "UNITED STATES OF AMERICA",
+    "dividends": 0.0,
+    "fa_asset_overrides": [],
+    "relief_section": "90",
+    "tax_paid_abroad": 0.0,
+    "tin": ""
+   },
+   "fy_label": "2025-26",
+   "last_name": "",
+   "member_id": 1,
+   "middle_name": "",
+   "name": "Test",
+   "other_income": {
+    "dividend_quarters": {},
+    "dividends": 0.0,
+    "interest_on_it_refund": 0.0,
+    "other_interest": 0.0,
+    "savings_interest": 0.0,
+    "term_deposit_interest_override": null
+   },
+   "own_losses": [],
+   "pan": "ABCPE1234F",
+   "prefill": null,
+   "regime": "new",
+   "residence_condition": "",
+   "residential_status": "RES",
+   "salary": [],
+   "settled": {},
+   "tcs_credits": [],
+   "tds_credits": [
+    {
+     "deductor_name": "Test Bank",
+     "gross_amount": 150000.0,
+     "section": "194A",
+     "source": "",
+     "tan": "BLRA00000Z",
+     "tds": 15000.0
+    }
+   ],
+   "unlisted_shares": false,
+   "verification": {
+    "name": "K",
+    "pan": "ABCPE1234F"
+   }
+  }
+ ],
+ "builder": [
+  "ITR-1",
+  "2026-27"
+ ],
+ "document": {
+  "ITR": {
+   "ITR1": {
+    "CreationInfo": {
+     "Digest": "-",
+     "IntermediaryCity": "NA",
+     "JSONCreatedBy": "SW00000000",
+     "JSONCreationDate": "GENERATED-ON",
+     "SWCreatedBy": "SW00000000",
+     "SWVersionNo": "1.0"
+    },
+    "FilingStatus": {
+     "AsseseeRepFlg": "N",
+     "ItrFilingDueDate": "2026-07-31",
+     "OptOutNewTaxRegime": "N",
+     "ReturnFileSec": 11
+    },
+    "Form_ITR1": {
+     "AssessmentYear": "2026",
+     "Description": "ITR-1",
+     "FormName": "ITR-1",
+     "FormVer": "Ver1.0",
+     "SchemaVer": "Ver1.0"
+    },
+    "ITR1_IncomeDeductions": {
+     "DeductUndChapVIA": {
+      "AnyOthSec80CCH": 0,
+      "Section80C": 0,
+      "Section80CCC": 0,
+      "Section80CCD1B": 0,
+      "Section80CCDEmployeeOrSE": 0,
+      "Section80CCDEmployer": 0,
+      "Section80D": 0,
+      "Section80DD": 0,
+      "Section80DDB": 0,
+      "Section80E": 0,
+      "Section80EE": 0,
+      "Section80EEA": 0,
+      "Section80EEB": 0,
+      "Section80G": 0,
+      "Section80GG": 0,
+      "Section80GGA": 0,
+      "Section80GGC": 0,
+      "Section80TTA": 0,
+      "Section80TTB": 0,
+      "Section80U": 0,
+      "TotalChapVIADeductions": 0
+     },
+     "DeductionUs16": 0,
+     "DeductionUs16ia": 0,
+     "EntertainmentAlw16ii": 0,
+     "GrossSalary": 0,
+     "GrossTotIncome": 150000,
+     "GrossTotIncomeIncLTCG112A": 150000,
+     "IncomeFromSal": 0,
+     "IncomeOthSrc": 150000,
+     "NetSalary": 0,
+     "OthersInc": {
+      "OthersIncDtlsOthSrc": [
+       {
+        "OthSrcNatureDesc": "IFD",
+        "OthSrcOthAmount": 150000
+       }
+      ]
+     },
+     "ProfessionalTaxUs16iii": 0,
+     "Salary": 0,
+     "TotalIncome": 150000,
+     "UsrDeductUndChapVIA": {
+      "AnyOthSec80CCH": 0,
+      "Section80C": 0,
+      "Section80CCC": 0,
+      "Section80CCD1B": 0,
+      "Section80CCDEmployeeOrSE": 0,
+      "Section80CCDEmployer": 0,
+      "Section80D": 0,
+      "Section80DD": 0,
+      "Section80DDB": 0,
+      "Section80E": 0,
+      "Section80EE": 0,
+      "Section80G": 0,
+      "Section80GG": 0,
+      "Section80GGA": 0,
+      "Section80GGC": 0,
+      "Section80TTA": 0,
+      "Section80TTB": 0,
+      "Section80U": 0,
+      "TotalChapVIADeductions": 0
+     }
+    },
+    "ITR1_TaxComputation": {
+     "EducationCess": 0,
+     "GrossTaxLiability": 0,
+     "IntrstPay": {
+      "IntrstPayUs234A": 0,
+      "IntrstPayUs234B": 0,
+      "IntrstPayUs234C": 0,
+      "LateFilingFee234F": 0
+     },
+     "NetTaxLiability": 0,
+     "Rebate87A": 0,
+     "Section89": 0,
+     "TaxPayableOnRebate": 0,
+     "TotTaxPlusIntrstPay": 0,
+     "TotalIntrstPay": 0,
+     "TotalTaxPayable": 0
+    },
+    "PersonalInfo": {
+     "Address": {
+      "CityOrTownOrDistrict": "NA",
+      "CountryCode": "91",
+      "CountryCodeMobile": 91,
+      "EmailAddress": "a@b.co",
+      "LocalityOrArea": "NA",
+      "MobileNo": 9999999999,
+      "ResidenceNo": "NA",
+      "StateCode": "99"
+     },
+     "AlternateAddress": {
+      "CityOrTownOrDistrict": "NA",
+      "CountryCode": "91",
+      "LocalityOrArea": "NA",
+      "ResidenceNo": "NA",
+      "StateCode": "99"
+     },
+     "AssesseeName": {
+      "SurNameOrOrgName": "Test"
+     },
+     "DOB": "1990-01-01",
+     "EmployerCategory": "NA",
+     "PAN": "ABCPE1234F",
+     "SecondaryAdd": "Y"
+    },
+    "Refund": {
+     "BankAccountDtls": {},
+     "RefundDue": 15000
+    },
+    "TDSonOthThanSals": {
+     "TDSonOthThanSal": [
+      {
+       "AmtForTaxDeduct": 150000,
+       "ClaimOutOfTotTDSOnAmtPaid": 15000,
+       "DeductedYr": "2025",
+       "EmployerOrDeductorOrCollectDetl": {
+        "EmployerOrDeductorOrCollecterName": "Test Bank",
+        "TAN": "BLRA00000Z"
+       },
+       "TDSSection": "94A",
+       "TotTDSOnAmtPaid": 15000
+      }
+     ],
+     "TotalTDSonOthThanSals": 15000
+    },
+    "TaxPaid": {
+     "BalTaxPayable": 0,
+     "TaxesPaid": {
+      "AdvanceTax": 0,
+      "SelfAssessmentTax": 0,
+      "TCS": 0,
+      "TDS": 15000,
+      "TotalTaxesPaid": 15000
+     }
+    },
+    "Verification": {
+     "Capacity": "S",
+     "Declaration": {
+      "AssesseeVerName": "K",
+      "AssesseeVerPAN": "ABCPE1234F",
+      "FatherName": "NA"
+     },
+     "Place": "NA"
+    }
+   }
+  }
+ },
+ "kwargs": {},
+ "test": "tests/unit/test_itr_taxes_paid.py::test_validation_catches_taxes_paid_that_do_not_match_their_schedules"
+}

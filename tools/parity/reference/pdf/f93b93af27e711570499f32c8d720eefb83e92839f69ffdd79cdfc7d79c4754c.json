@@ -1,0 +1,117 @@
+{
+ "pages": [
+  {
+   "text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+   "tables": []
+  },
+  {
+   "text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nINE000A01011 ACME 10 100.5000 0.0000 100.5000 1005.00 10 101.0000 0.0000 101.0000 1010.00 0 5.00\nPAN of Trading Member ZZZZZ9999Z",
+   "tables": [
+    [
+     [
+      "Security Description",
+      "",
+      "Buy",
+      "",
+      "",
+      "",
+      "",
+      "Sell",
+      "",
+      "",
+      "",
+      "",
+      "Net Obligation for ISIN",
+      ""
+     ],
+     [
+      "ISIN",
+      "Security Name / Symbol",
+      "Quantity",
+      "WAP (Weighted Average\nPrice) (across exchanges)1",
+      "Brokerage per Share",
+      "WAP (across exchanges)\nafter brokerage",
+      "Total Buy Value after\nBrokerage",
+      "Quantity",
+      "WAP (Weighted Average\nPrice) (across exchanges)1",
+      "Brokerage per Share",
+      "WAP (across exchanges)\nafter brokerage",
+      "Total Sell Value after\nBrokerage",
+      "Net Quantity",
+      "Net Obligation for ISIN"
+     ],
+     [
+      "INE000A01011",
+      "ACME",
+      "10",
+      "100.5000",
+      "0.0000",
+      "100.5000",
+      "1005.00",
+      "10",
+      "101.0000",
+      "0.0000",
+      "101.0000",
+      "1010.00",
+      "0",
+      "5.00"
+     ]
+    ]
+   ]
+  },
+  {
+   "text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)\n1100000000000001 11:08:46 2001 11:53:32 ACME-EQ/INE000A01011 B NSE 10 0.0000 100.50 (1005.00)\n1100000000000001 11:08:46 9 11:53:32 ACME-EQ/INE000A01011 S NSE 10 0.0000 101.00 1010.00",
+   "tables": [
+    [
+     [
+      "Order No.",
+      "Order Time",
+      "Trade No.",
+      "Trade Time",
+      "Security / Contract\nDescription",
+      "Buy(B) / Sell(S)",
+      "Exchange",
+      "Quantity",
+      "Brokerage",
+      "Net Rate per Unit",
+      "Closing Rate per Unit (only\nfor Derivatives)",
+      "Net Total (Before Levies)",
+      "Remarks"
+     ],
+     [
+      "1100000000000001",
+      "11:08:46",
+      "2001",
+      "11:53:32",
+      "ACME-EQ/INE000A01011",
+      "B",
+      "NSE",
+      "10",
+      "0.0000",
+      "100.50",
+      "",
+      "(1005.00)",
+      ""
+     ],
+     [
+      "1100000000000001",
+      "11:08:46",
+      "9",
+      "11:53:32",
+      "ACME-EQ/INE000A01011",
+      "S",
+      "NSE",
+      "10",
+      "0.0000",
+      "101.00",
+      "",
+      "1010.00",
+      ""
+     ]
+    ]
+   ]
+  }
+ ],
+ "creation_date": "D:20260101000000Z",
+ "password": null
+}

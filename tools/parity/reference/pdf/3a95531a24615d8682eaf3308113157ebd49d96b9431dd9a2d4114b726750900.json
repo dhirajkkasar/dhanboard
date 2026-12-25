@@ -1,0 +1,121 @@
+{
+ "pages": [
+  {
+   "text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT\nParticulars References SBI PENSION FUND SCHEME C - TIER I POP\nLIMITED SCHEME E - TIER I POP\nScheme wise Value E=U*N 1.00 1.00\nTotal Units U 29.9000 6.9800\nNPS TRUST- A/C HDFC PENSION FUND\nSBI PENSION FUND SCHEME C - TIER I POP\nMANAGEMENT LIMITED SCHEME E - TIER I POP\nDate Particulars\nAmount (Rs) Amount (Rs)\nUnits Units\nNAV (Rs) NAV (Rs)\n01-Jun-26 Opening balance 0.0000 0.0000\n450.00 90.00\n08-Jun-26 By Arrear - Arrear Contribution 10.0000 2.0000\n45.0000 45.0000\n900.00 180.00\n08-Jun-26 By Contribution for May,2026 20.0000 4.0000\n45.0000 45.0000\n(4.50) (0.90)\n04-Jul-26 Billing for Q1, 2026-2027 (0.1000) (0.0200)\n45.0000 45.0000\n31-Jul-26 Closing Balance 29.9000 5.9800",
+   "tables": [
+    [
+     [
+      "Particulars",
+      "References",
+      "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT\nLIMITED SCHEME E - TIER I POP",
+      "SBI PENSION FUND SCHEME C - TIER I POP"
+     ],
+     [
+      "Scheme wise Value",
+      "E=U*N",
+      "1.00",
+      "1.00"
+     ],
+     [
+      "Total Units",
+      "U",
+      "29.9000",
+      "6.9800"
+     ]
+    ],
+    [
+     [
+      "Date",
+      "Particulars",
+      "NPS TRUST- A/C HDFC PENSION FUND\nMANAGEMENT LIMITED SCHEME E - TIER I POP",
+      null,
+      "SBI PENSION FUND SCHEME C - TIER I POP",
+      null
+     ],
+     [
+      null,
+      null,
+      "Amount (Rs)",
+      "Units",
+      "Amount (Rs)",
+      "Units"
+     ],
+     [
+      null,
+      null,
+      "NAV (Rs)",
+      null,
+      "NAV (Rs)",
+      null
+     ],
+     [
+      "01-Jun-26",
+      "Opening balance",
+      "",
+      "0.0000",
+      "",
+      "0.0000"
+     ],
+     [
+      "08-Jun-26",
+      "By Arrear - Arrear Contribution",
+      "450.00",
+      "10.0000",
+      "90.00",
+      "2.0000"
+     ],
+     [
+      null,
+      null,
+      "45.0000",
+      null,
+      "45.0000",
+      null
+     ],
+     [
+      "08-Jun-26",
+      "By Contribution for May,2026",
+      "900.00",
+      "20.0000",
+      "180.00",
+      "4.0000"
+     ],
+     [
+      null,
+      null,
+      "45.0000",
+      null,
+      "45.0000",
+      null
+     ],
+     [
+      "04-Jul-26",
+      "Billing for Q1, 2026-2027",
+      "(4.50)",
+      "(0.1000)",
+      "(0.90)",
+      "(0.0200)"
+     ],
+     [
+      null,
+      null,
+      "45.0000",
+      null,
+      "45.0000",
+      null
+     ],
+     [
+      "31-Jul-26",
+      "Closing Balance",
+      "",
+      "29.9000",
+      "",
+      "5.9800"
+     ]
+    ]
+   ]
+  }
+ ],
+ "creation_date": "D:20260101000000Z",
+ "password": null
+}

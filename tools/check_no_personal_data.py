@@ -15,6 +15,8 @@ scanned too.
 * Statement-like files (PDF, spreadsheets, CSV, JSON data, databases, archives,
   keys) may only be committed when listed as "<sha256>  <path>" in
   tools/allowed-fixtures.txt.
+* Obviously made-up phone numbers and email addresses used by tests are listed
+  in tools/allowed-values.txt.
 * A line holding a number that only looks like a phone or Aadhaar number can
   carry the marker "personal-data: allow".
 
@@ -34,15 +36,15 @@ ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True,
                            capture_output=True, text=True).stdout.strip())
 
 PAN = re.compile(rb"(?<![A-Za-z0-9])[A-Za-z]{3}[ABCFGHLJPTKabcfghljptk][A-Za-z][0-9]{4}[A-Za-z](?![A-Za-z0-9])")
-AADHAAR = re.compile(rb"(?<![0-9A-Za-z])[2-9][0-9]{3}[ -][0-9]{4}[ -][0-9]{4}(?![0-9A-Za-z])")
-MOBILE = re.compile(rb"(?<![0-9A-Za-z])(?:\+91[ -]?)?[6-9][0-9]{4}[ -]?[0-9]{5}(?![0-9A-Za-z])")
+AADHAAR = re.compile(rb"(?<![0-9A-Za-z.])[2-9][0-9]{3}([ -]?)[0-9]{4}\1[0-9]{4}(?![0-9A-Za-z])")
+MOBILE = re.compile(rb"(?<![0-9A-Za-z.])(?:\+91[ -]?)?[6-9][0-9]{4}[ -]?[0-9]{5}(?![0-9A-Za-z])(?!\.[0-9])")
 EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 EMAIL_OK = re.compile(r"@(example\.(com|org|net)|users\.noreply\.github\.com)$|^no-?reply@|^git@github\.com$",
                       re.IGNORECASE)
 SECRET = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|GOCSPX-[A-Za-z0-9_-]{10,}|ya29\.[A-Za-z0-9_-]{20,}"
                     rb"|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}")
 ALLOW_MARK = b"personal-data: allow"
-STATEMENT_FILE = re.compile(r"\.(pdf|xlsx?|csv|json|db|sqlite3?|zip|7z|tar|gz|tgz|eml|ofx|qif|p12|pfx|pem|key)$",
+STATEMENT_FILE = re.compile(r"\.(pdf|xlsx?|csv|tsv|jsonl|ndjson|json|db|sqlite3?|zip|7z|tar|gz|tgz|eml|ofx|qif|p12|pfx|pem|key)$",
                             re.IGNORECASE)
 NOT_STATEMENTS = re.compile(r"(^|/)(package(-lock)?\.json|tsconfig[^/]*\.json|components\.json|"
                             r"\.eslintrc\.json|manifest\.json)$")
@@ -77,6 +79,57 @@ def load_allowed_pans(report: Report) -> set[str]:
     return pans
 
 
+FAKE_PHONE = re.compile(r"^(\d)\1{9}$|^9876543210$|^0123456789$|^1234567890$|^99999999\d{4}$")
+FAKE_EMAIL = re.compile(r"@([a-z0-9-]+\.)*(example\.(com|org|net)|example|test|invalid|localhost)$"
+                        r"|^[a-z]@[a-z]\.[a-z]{2}$")
+
+
+def load_allowed_values(report: Report) -> set[str]:
+    """Made-up phone numbers (digits only) and email addresses used by tests.
+
+    Only obviously fake ones are accepted: one repeated digit, a plain digit run
+    or UIDAI's 99999999xxxx test Aadhaar numbers, and addresses at reserved
+    domains or of the a@b.co kind.
+    """
+    values = set()
+    path = ROOT / "tools/allowed-values.txt"
+    if not path.exists():
+        return values
+    for line in path.read_text().splitlines():
+        line = line.strip().lower()
+        if not line or line.startswith("#"):
+            continue
+        if not (FAKE_PHONE.match(line) or FAKE_EMAIL.search(line)):
+            report.fail(f"tools/allowed-values.txt: {line!r} does not look obviously made up")
+        values.add(line)
+    return values
+
+
+VERHOEFF_D = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 0, 6, 7, 8, 9, 5], [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+              [3, 4, 0, 1, 2, 8, 9, 5, 6, 7], [4, 0, 1, 2, 3, 9, 5, 6, 7, 8], [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+              [6, 5, 9, 8, 7, 1, 0, 4, 3, 2], [7, 6, 5, 9, 8, 2, 1, 0, 4, 3], [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+              [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]]
+VERHOEFF_P = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 5, 7, 6, 2, 8, 3, 0, 9, 4], [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+              [8, 9, 1, 6, 0, 4, 3, 5, 2, 7], [9, 4, 5, 3, 1, 2, 6, 8, 7, 0], [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+              [2, 7, 9, 3, 8, 0, 6, 4, 1, 5], [7, 0, 4, 6, 9, 1, 3, 2, 5, 8]]
+
+
+def looks_like_aadhaar(match: bytes) -> bool:
+    """Grouped 12-digit numbers always count; ungrouped ones only when the Verhoeff check digit fits."""
+    raw = match.decode()
+    number = re.sub(r"[^0-9]", "", raw)
+    if " " in raw or "-" in raw:
+        return True
+    c = 0
+    for i, ch in enumerate(reversed(number)):
+        c = VERHOEFF_D[c][VERHOEFF_P[i % 8][int(ch)]]
+    return c == 0
+
+
+def digits(match: bytes) -> str:
+    return re.sub(r"[^0-9]", "", match.decode())[-10:]
+
+
 def load_allowed_fixtures() -> set[tuple[str, str]]:
     allowed = set()
     for line in (ROOT / "tools/allowed-fixtures.txt").read_text().splitlines():
@@ -107,27 +160,27 @@ def check(where: str, path: str, content: bytes, ctx: dict) -> None:
                 report.fail(f"{where}: statement-like file not listed in tools/allowed-fixtures.txt "
                             f"(add '{digest}  {path}' only if it is made up)")
 
-    if path == "tools/allowed-pans.txt":
-        return
+    allowlist = path in ("tools/allowed-pans.txt", "tools/allowed-values.txt")
     numbers_exempt = bool(path) and bool(NUMBERS_EXEMPT.search(path))
     for n, line in enumerate(content.split(b"\n"), 1):
         at = f"{where}:{n}"
-        for m in PAN.finditer(line):
+        for m in [] if allowlist else PAN.finditer(line):
             if m.group().decode().upper() not in pans:
                 report.fail(f"{at}: possible PAN: {short(line)}")
         for m in SECRET.finditer(line):
             report.fail(f"{at}: possible secret: {m.group()[:24].decode('latin-1')}...")
-        if numbers_exempt:
+        if numbers_exempt or allowlist:
             continue
         for m in EMAIL.finditer(line):
             addr = m.group().decode("latin-1")
-            if not EMAIL_OK.search(addr):
+            if not EMAIL_OK.search(addr) and addr.lower() not in ctx["values"]:
                 report.fail(f"{at}: email address outside example domains: {addr}")
         if ALLOW_MARK in line:
             continue
-        if AADHAAR.search(line):
+        if any(looks_like_aadhaar(m.group()) and re.sub(r"[^0-9]", "", m.group().decode()) not in ctx["values"]
+               for m in AADHAAR.finditer(line)):
             report.fail(f"{at}: possible Aadhaar number: {short(line)}")
-        if MOBILE.search(line):
+        if any(digits(m.group()) not in ctx["values"] for m in MOBILE.finditer(line)):
             report.fail(f"{at}: possible mobile number: {short(line)}")
 
 
@@ -185,7 +238,8 @@ def scan_history(ctx: dict) -> None:
 def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else "tree"
     report = Report()
-    ctx = {"report": report, "pans": load_allowed_pans(report), "fixtures": load_allowed_fixtures()}
+    ctx = {"report": report, "pans": load_allowed_pans(report), "fixtures": load_allowed_fixtures(),
+           "values": load_allowed_values(report)}
     if mode == "tree":
         scan_tree(ctx)
     elif mode == "--staged":

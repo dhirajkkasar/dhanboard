@@ -1,0 +1,103 @@
+{
+ "pages": [
+  {
+   "text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 99.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 98.000 10.0 1,000.00 980.00 -1.00 -0.1\nGrand Total 1,000.00 980.00",
+   "tables": [
+    [
+     [
+      "ISIN : INF000A01011 UCC : X1",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      "Date",
+      "Transaction Description",
+      "Amount",
+      "NAV",
+      "Price",
+      "Units",
+      "Stamp Duty",
+      "Income",
+      "Capital"
+     ],
+     [
+      "",
+      "Opening Balance",
+      "",
+      "",
+      "",
+      "0",
+      "",
+      "",
+      ""
+     ],
+     [
+      "09-10-2026",
+      "Purchase",
+      "999.95",
+      "10.0",
+      "10.0",
+      "99.995",
+      ".5",
+      "0",
+      "0"
+     ],
+     [
+      "",
+      "Closing Balance",
+      "",
+      "",
+      "",
+      "99.995",
+      "",
+      "",
+      ""
+     ]
+    ],
+    [
+     [
+      "Scheme Name",
+      "ISIN",
+      "Folio No.",
+      "Closing",
+      "NAV",
+      "Invested",
+      "Valuation",
+      "Profit",
+      "%"
+     ],
+     [
+      "ABCDG - Alpha Growth Fund - Direct Plan",
+      "INF000A01011",
+      "1234567/0",
+      "98.000",
+      "10.0",
+      "1,000.00",
+      "980.00",
+      "-1.00",
+      "-0.1"
+     ],
+     [
+      "Grand Total",
+      "",
+      "",
+      "",
+      "",
+      "1,000.00",
+      "980.00",
+      "",
+      ""
+     ]
+    ]
+   ]
+  }
+ ],
+ "creation_date": "D:20260101000000Z",
+ "password": null
+}

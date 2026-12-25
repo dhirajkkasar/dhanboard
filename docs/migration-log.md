@@ -40,3 +40,40 @@ secrets and unlisted statement files, in all three modes. The legacy frontend bu
 
 **For the owner:** turn on GitHub Secret scanning and Push protection in the repository's
 Settings, Code security (free for public repositories).
+
+## A2: record the Python app's outputs (2026-12-25)
+
+**Built:** `tools/parity/record.sh` and a pytest plugin that runs the Python suite (1,985 tests at
+`3732ab2`, all passing) and records every PDF it opens with pdfplumber's text and tables (134),
+the password-protected PDFs with their passwords (9), every pyxirr call (129) and every ITR
+document a builder produced (129). See `tools/parity/README.md`.
+
+**Checked:** two runs give byte-identical recordings (after fixing three sources of change:
+fpdf creation dates, random encryption salts, PDFium file IDs); the recorder refuses a checkout
+holding PDFs of its own, so nothing recorded can be a real statement; the personal-data scan
+passes. Its made-up values (three PANs, two phone numbers, one email address used by the
+Python tests) were added to the allowlists.
+
+**Bug review (12 findings) and security review (8 findings), settled.** The security review
+found nothing real in the recordings (it read every recorded value and traced each to the
+Python test generators). Fixed: the recorded PDFs were git-ignored; ITR recordings lacked their
+inputs; locked PDFs were not linked to their text; the recorder ran in the caller's environment
+(a `.env` could have pointed it at a real database or mailbox), so it now clones a fresh copy
+into a scratch environment with a scratch database and scheduled jobs off; the "made by the
+test suite" check was empty and now checks the fixed creation date; an output-folder argument
+could delete any folder and is gone; failures are now shown; a file-ID edit could have broken a
+PDF without a classic trailer; ITR file names could collide; error messages held the temporary
+path. The scanner now treats `.jsonl`/`.tsv` as statement-like, checks ungrouped Aadhaar numbers
+with their check digit, ignores decimals that look like phone numbers, and only accepts
+obviously fake entries in `tools/allowed-values.txt`.
+
+**Changed from the plan:** API responses are compared live in phase F instead of being recorded
+here, because the Rust API has 55 routes in place of 93.
+
+## Python behaviour to confirm with the owner
+
+Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
+
+1. `app/importers/cas_importer.py:103`: the "CAS PDF is password-protected" message looks for
+   "encrypt" or "password" in the error text, but pdfplumber's error for a locked PDF has empty
+   text, so the message never shows and the raw error is raised instead. (Found in A2.)

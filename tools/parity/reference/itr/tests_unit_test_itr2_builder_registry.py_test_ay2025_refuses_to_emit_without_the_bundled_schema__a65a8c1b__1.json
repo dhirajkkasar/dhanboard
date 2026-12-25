@@ -1,0 +1,120 @@
+{
+ "args": [
+  {
+   "ay_label": "2025-26",
+   "blockers": [],
+   "bond_interest": 0.0,
+   "buckets": {
+    "dividends": 5000.0,
+    "other_interest": 10000.0
+   },
+   "carryforward": {},
+   "comparison": [],
+   "cyl": {},
+   "dividend_periods": {},
+   "foreign_assets": [],
+   "foreign_holdings": [],
+   "foreign_income": [],
+   "form": "ITR2",
+   "form_reasons": [],
+   "fy_label": "2024-25",
+   "gain_periods": {},
+   "gross": {},
+   "member_id": 1,
+   "needs_assets_liabilities": false,
+   "portfolio_assets": {},
+   "provident_fund_interest": 0.0,
+   "regime_comparison": {},
+   "salary_taxable": 0.0,
+   "schedule_112a": {},
+   "setoff": {},
+   "tax": {},
+   "warnings": []
+  },
+  {
+   "aadhaar": "",
+   "address": {
+    "building": "",
+    "city": "",
+    "country_code": "91",
+    "email": null,
+    "line1": "",
+    "line2": "",
+    "mobile": null,
+    "pin": null,
+    "road": "",
+    "state_code": ""
+   },
+   "ais": null,
+   "assets_liabilities": null,
+   "ay_label": "2025-26",
+   "bank_accounts": [],
+   "challans": [],
+   "company_director": false,
+   "creation": {},
+   "deductions": {
+    "health": {
+     "parents_checkup": 0.0,
+     "parents_insurer": "",
+     "parents_policy": "",
+     "parents_premium": 0.0,
+     "parents_senior": false,
+     "self_checkup": 0.0,
+     "self_insurer": "",
+     "self_policy": "",
+     "self_premium": 0.0
+    },
+    "other": {},
+    "section_80c": []
+   },
+   "dob": null,
+   "employers": [],
+   "filing": {
+    "filed_on": "",
+    "kind": "original",
+    "receipt_no": ""
+   },
+   "first_name": "",
+   "foreign": {
+    "country": "UNITED STATES OF AMERICA",
+    "dividends": 0.0,
+    "fa_asset_overrides": [],
+    "relief_section": "90",
+    "tax_paid_abroad": 0.0,
+    "tin": ""
+   },
+   "fy_label": "2024-25",
+   "last_name": "",
+   "member_id": 1,
+   "middle_name": "",
+   "name": "Test Taxpayer",
+   "other_income": {
+    "dividend_quarters": {},
+    "dividends": 0.0,
+    "interest_on_it_refund": 0.0,
+    "other_interest": 0.0,
+    "savings_interest": 0.0,
+    "term_deposit_interest_override": null
+   },
+   "own_losses": [],
+   "pan": "ABCPE1234F",
+   "prefill": null,
+   "regime": "new",
+   "residence_condition": "",
+   "residential_status": "RES",
+   "salary": [],
+   "settled": {},
+   "tcs_credits": [],
+   "tds_credits": [],
+   "unlisted_shares": false,
+   "verification": {}
+  }
+ ],
+ "builder": [
+  "ITR-2",
+  "2025-26"
+ ],
+ "error": "MissingItrSchemaError: No ITR schema directory for AY 2025-26: <financial-tracker>/backend/app/config/itr_schemas/AY2025-26",
+ "kwargs": {},
+ "test": "tests/unit/test_itr2_builder_registry.py::test_ay2025_refuses_to_emit_without_the_bundled_schema"
+}

@@ -1,0 +1,6 @@
+# Obviously made-up phone numbers (10 digits), Aadhaar test numbers (12 digits) and email
+# addresses used by tests. Never add a real one; changes need the owner's review.
+9876543210
+9999999999
+999999990019
+a@b.co

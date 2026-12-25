@@ -39,6 +39,8 @@
 **/*[Ff]orm16*.pdf
 **/*[Ff]orm16*.json
 !**/fixtures/**
+# Made-up recordings of the Python app (see tools/parity/README.md)
+!tools/parity/reference/**
 # Secrets and credentials
 .env
 .env.*
@@ -73,3 +75,7 @@ node_modules/
 .DS_Store
 .idea/
 .vscode/
+
+# Python
+__pycache__/
+*.pyc

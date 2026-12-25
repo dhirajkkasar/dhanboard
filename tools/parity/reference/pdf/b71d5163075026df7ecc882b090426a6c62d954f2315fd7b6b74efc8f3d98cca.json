@@ -1,0 +1,46 @@
+{
+ "pages": [
+  {
+   "text": "Half Yearly Consolidated Account Statement\nFinancial Transactions during the period 01-Apr-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nFolio No ISIN Scheme Name Unit Balance Latest NAV Value Cost XIRR%\nABCDG-Alpha\n1234567 INF000A01011 Growth 99.995 10.0000 999.95 1,000.00 0.00%\nFund - Direct Plan\nPortfolio Value 999.95",
+   "tables": [
+    [
+     [
+      "Folio No",
+      "ISIN",
+      "Scheme Name",
+      "Unit Balance",
+      "Latest NAV",
+      "Value",
+      "Cost",
+      "",
+      "XIRR%"
+     ],
+     [
+      "1234567",
+      "INF000A01011",
+      "ABCDG-Alpha\nGrowth\nFund - Direct Plan",
+      "99.995",
+      "10.0000",
+      "999.95",
+      "1,000.00",
+      "",
+      "0.00%"
+     ],
+     [
+      "Portfolio Value 999.95",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    ]
+   ]
+  }
+ ],
+ "creation_date": "D:20260101000000Z",
+ "password": null
+}

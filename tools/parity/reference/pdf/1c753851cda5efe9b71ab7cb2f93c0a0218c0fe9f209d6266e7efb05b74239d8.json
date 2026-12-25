@@ -1,0 +1,129 @@
+{
+ "pages": [
+  {
+   "text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP\nDate Description Amount NAV Units\n01-Jul-26 Opening Balance 0.0000\n01-Jul-26 By Contribution for June,2026 450.00 45.0000 10.0000\n31-Jul-26 Closing Balance 10.0000\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER II POP\nDate Description Amount NAV Units\n01-Jul-26 Opening Balance 0.0000\n01-Jul-26 By Contribution for June,2026 450.00 45.0000 10.0000\n11-Jul-26 Scheme change as per Regulatory Guidelines (Dormancy) (450.00) 45.0000 (10.0000)\n31-Jul-26 Closing Balance 0.0000\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER II DIRECT\nDate Description Amount NAV Units\n01-Jul-26 Opening Balance 0.0000\nCredit of units in Direct scheme Credit of units as per Regulatory Guidelines\n11-Jul-26 450.00 45.0450 9.9900\nDormancy\n31-Jul-26 Closing Balance 9.9900",
+   "tables": [
+    [
+     [
+      "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP",
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      "Date",
+      "Description",
+      "Amount",
+      "NAV",
+      "Units"
+     ],
+     [
+      "01-Jul-26",
+      "Opening Balance",
+      "",
+      "",
+      "0.0000"
+     ],
+     [
+      "01-Jul-26",
+      "By Contribution for June,2026",
+      "450.00",
+      "45.0000",
+      "10.0000"
+     ],
+     [
+      "31-Jul-26",
+      "Closing Balance",
+      "",
+      "",
+      "10.0000"
+     ]
+    ],
+    [
+     [
+      "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER II POP",
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      "Date",
+      "Description",
+      "Amount",
+      "NAV",
+      "Units"
+     ],
+     [
+      "01-Jul-26",
+      "Opening Balance",
+      "",
+      "",
+      "0.0000"
+     ],
+     [
+      "01-Jul-26",
+      "By Contribution for June,2026",
+      "450.00",
+      "45.0000",
+      "10.0000"
+     ],
+     [
+      "11-Jul-26",
+      "Scheme change as per Regulatory Guidelines (Dormancy)",
+      "(450.00)",
+      "45.0000",
+      "(10.0000)"
+     ],
+     [
+      "31-Jul-26",
+      "Closing Balance",
+      "",
+      "",
+      "0.0000"
+     ]
+    ],
+    [
+     [
+      "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER II DIRECT",
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      "Date",
+      "Description",
+      "Amount",
+      "NAV",
+      "Units"
+     ],
+     [
+      "01-Jul-26",
+      "Opening Balance",
+      "",
+      "",
+      "0.0000"
+     ],
+     [
+      "11-Jul-26",
+      "Credit of units in Direct scheme Credit of units as per Regulatory Guidelines\nDormancy",
+      "450.00",
+      "45.0450",
+      "9.9900"
+     ],
+     [
+      "31-Jul-26",
+      "Closing Balance",
+      "",
+      "",
+      "9.9900"
+     ]
+    ]
+   ]
+  }
+ ],
+ "creation_date": "D:20260101000000Z",
+ "password": null
+}

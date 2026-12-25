@@ -1,0 +1,93 @@
+{
+ "pages": [
+  {
+   "text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 02-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan\nPortfolio Value 999.95\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\nClosing Balance 99.995",
+   "tables": [
+    [
+     [
+      "Folio No",
+      "ISIN",
+      "Scheme Code\n-Scheme Name",
+      "Unit Balance",
+      "NAV",
+      "Cost Value",
+      "Gain",
+      "Market Value"
+     ],
+     [
+      "1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     [
+      "Portfolio Value 999.95",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    ],
+    [
+     [
+      "Holder",
+      "Name",
+      "PAN",
+      "KYC Status/KIN",
+      "Nominee"
+     ],
+     [
+      "Primary Holder",
+      "ASHA TESTER",
+      "ABCDE1234F",
+      "KYC OK",
+      "Registered"
+     ]
+    ],
+    [
+     [
+      "Date",
+      "Transaction",
+      "Amount (Rs)",
+      "NAV (Rs)",
+      "Price (Rs)",
+      "Units"
+     ],
+     [
+      "",
+      "Opening Balance",
+      "",
+      "",
+      "",
+      "0.000"
+     ],
+     [
+      "09-Oct-2026",
+      "Purchase",
+      "999.95",
+      "10.0000",
+      "10.0000",
+      "99.995"
+     ],
+     [
+      "",
+      "Closing Balance",
+      "",
+      "",
+      "",
+      "99.995"
+     ]
+    ]
+   ]
+  }
+ ],
+ "creation_date": "D:20260101000000Z",
+ "password": null
+}

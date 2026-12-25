@@ -1,0 +1,10 @@
+{
+ "pages": [
+  {
+   "text": "DEPOSITCONFIRMATION/RENEWALADVICE\nTypeofDeposit Resident\nDepositAccountNumber 50300000000002\nNameandHoldingpattern ASHARAVITESTER\nCurrency INDIANRUPEES\nCurrent*PrincipalAmount DepositStartDate PeriodofDeposit RateofInterest(%p.a.) DepositMaturityDate Current*MaturityAmount\n100000.00 09may2026 18months0days 6.45 09Nov2027 110102.00\nNomination :RAVITESTER",
+   "tables": []
+  }
+ ],
+ "creation_date": "D:20260101000000Z",
+ "password": null
+}
