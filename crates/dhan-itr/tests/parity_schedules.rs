@@ -4,7 +4,10 @@
 //! message word for word.
 #![allow(clippy::unwrap_used, clippy::float_cmp, clippy::too_many_lines)]
 
-use dhan_domain::Fy;
+mod common;
+
+use common::{check, day, f, finish, reference, rules, s};
+
 use dhan_domain::statements::{AnnualInformation, ChallanReceipt, Form26As, TaxCredit};
 use dhan_engine::{Bucket, PerBucket};
 use dhan_itr::cfl::{BroughtForwardLoss, build_schedule_bfla, build_schedule_cfl};
@@ -12,70 +15,8 @@ use dhan_itr::input::{Dict, ReturnInput};
 use dhan_itr::periods::{dividend_period, instalments_paid, split_dividends, split_gains};
 use dhan_itr::s112a::{Schedule112ALot, build_schedule_112a};
 use dhan_itr::taxes_paid as tp;
-use dhan_rules::{IncomeTax, TaxRules};
 use jiff::civil::Date;
 use serde_json::{Value, json};
-
-fn reference() -> Value {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../tools/parity/reference/itr_schedules.json"
-    );
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
-}
-
-fn rules() -> &'static IncomeTax {
-    TaxRules::bundled()
-        .year("2025-26".parse::<Fy>().unwrap())
-        .unwrap()
-        .income_tax()
-        .unwrap()
-}
-
-fn f(v: &Value) -> f64 {
-    v.as_f64().unwrap_or_else(|| panic!("not a number: {v}"))
-}
-
-fn s(v: &Value) -> String {
-    v.as_str().unwrap().to_owned()
-}
-
-fn day(v: &Value) -> Date {
-    v.as_str().unwrap().parse().unwrap()
-}
-
-/// The same JSON: numbers by value to the bit, integer and float alike when equal, objects
-/// with their keys in the same order.
-fn same(a: &Value, b: &Value) -> bool {
-    match (a, b) {
-        (Value::Number(_), Value::Number(_)) => f(a).to_bits() == f(b).to_bits(),
-        (Value::Array(x), Value::Array(y)) => {
-            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q))
-        }
-        (Value::Object(x), Value::Object(y)) => {
-            x.len() == y.len()
-                && x.iter()
-                    .zip(y)
-                    .all(|((k1, v1), (k2, v2))| k1 == k2 && same(v1, v2))
-        }
-        _ => a == b,
-    }
-}
-
-fn check(what: &str, i: usize, rust: &Value, python: &Value, bad: &mut Vec<String>) {
-    if !same(rust, python) {
-        bad.push(format!("{what} #{i}:\n  rust   {rust}\n  python {python}"));
-    }
-}
-
-fn finish(bad: &[String]) {
-    assert!(
-        bad.is_empty(),
-        "{} differences, first ones:\n{}",
-        bad.len(),
-        bad.iter().take(6).cloned().collect::<Vec<_>>().join("\n")
-    );
-}
 
 fn credit(v: &Value) -> TaxCredit {
     TaxCredit {

@@ -15,6 +15,8 @@ mod history;
 mod income_tax;
 mod lots;
 pub mod pytext;
+#[rustfmt::skip]
+mod pytext_tables;
 mod returns;
 
 pub use allocation::{

@@ -2,9 +2,65 @@
 //! `str.strip`, `\s`), as a word character (`\w`), and how `re.IGNORECASE` compares letters.
 //! Searches here are linear in the text, unlike a regex restarted after every near-match.
 
+use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use regex::Regex;
+
+use crate::pytext_tables::{NOT_PRINTABLE, UNASSIGNED};
+
+fn in_table(table: &[(u32, u32)], c: char) -> bool {
+    let cp = u32::from(c);
+    table
+        .partition_point(|r| r.0 <= cp)
+        .checked_sub(1)
+        .is_some_and(|i| cp <= table[i].1)
+}
+
+/// Whether Python 3.13 (Unicode 15.1) knows the character. Rust follows a newer Unicode,
+/// where some of the rest are letters, digits or cased; Python treats them as none of these.
+pub fn py_knows(c: char) -> bool {
+    !in_table(&UNASSIGNED, c)
+}
+
+/// Python's `str.isprintable()` for one character: what `repr` leaves unescaped.
+pub fn is_printable(c: char) -> bool {
+    !in_table(&NOT_PRINTABLE, c)
+}
+
+/// Python's `str.lower()`: Rust's, except that characters Python does not know stay as
+/// they are.
+pub fn lower(s: &str) -> String {
+    if s.chars().all(py_knows) {
+        return s.to_lowercase();
+    }
+    let mut out = String::with_capacity(s.len());
+    let mut start = 0;
+    for (at, c) in s.char_indices().filter(|(_, c)| !py_knows(*c)) {
+        out.push_str(&s[start..at].to_lowercase());
+        out.push(c);
+        start = at + c.len_utf8();
+    }
+    out.push_str(&s[start..].to_lowercase());
+    out
+}
+
+/// Python's `str.upper()`: Rust's, except that characters Python does not know stay as
+/// they are.
+pub fn upper(s: &str) -> String {
+    if s.chars().all(py_knows) {
+        return s.to_uppercase();
+    }
+    let mut out = String::with_capacity(s.len());
+    let mut start = 0;
+    for (at, c) in s.char_indices().filter(|(_, c)| !py_knows(*c)) {
+        out.push_str(&s[start..at].to_uppercase());
+        out.push(c);
+        start = at + c.len_utf8();
+    }
+    out.push_str(&s[start..].to_uppercase());
+    out
+}
 
 /// Python's `str.isspace()`: Unicode whitespace plus the four ASCII separators 0x1C to 0x1F.
 pub fn is_space(c: char) -> bool {
@@ -29,6 +85,9 @@ static WORD: LazyLock<Regex> =
 pub fn is_word(c: char) -> bool {
     if c.is_ascii() {
         return c.is_ascii_alphanumeric() || c == '_';
+    }
+    if !py_knows(c) {
+        return false;
     }
     let mut buf = [0; 4];
     WORD.is_match(c.encode_utf8(&mut buf))
@@ -58,6 +117,9 @@ const EQUIVALENT: &[&[char]] = &[
 /// One letter as `re.IGNORECASE` compares it: its simple lower case (one letter, so `İ` is
 /// `i`), then the first of its equivalents.
 pub fn fold(c: char) -> char {
+    if !py_knows(c) {
+        return c;
+    }
     let lower = if c == 'İ' {
         'i'
     } else {
@@ -167,6 +229,16 @@ const DIGIT_ZEROS: [u32; 68] = [
     0x16B50, 0x1D7CE, 0x1D7D8, 0x1D7E2, 0x1D7EC, 0x1D7F6, 0x1E140, 0x1E2F0, 0x1E4F0, 0x1E950,
     0x1FBF0,
 ];
+
+/// Python's `\d` in a `str` pattern, as a regex class: the decimal digits of Unicode 15.1.
+pub fn digit_class() -> String {
+    let mut out = String::from("[");
+    for z in DIGIT_ZEROS {
+        let _ = write!(out, "\\x{{{z:X}}}-\\x{{{:X}}}", z + 9);
+    }
+    out.push(']');
+    out
+}
 
 /// The value of a decimal digit of any script, as Python's `unicodedata.decimal`.
 pub fn decimal(c: char) -> Option<u32> {

@@ -344,6 +344,48 @@ ASCII (Python accepts other scripts, which the department refuses).
 number in CFL, a superscript digit as a challan serial), Rust answers: no blocks, not a
 number.
 
+## B6, part 2: foreign assets and income, Schedule AL, the Family page (2026-12-25)
+
+**Built:** Schedules FA, FSI and TR1 with the country codes read from the bundled schema;
+which foreign shares were held in the calendar year and their initial value; their peak,
+closing and dividend values in rupees from daily prices and SBI's TT buying rates, and the
+reading of SBI's rates file; Schedule AL (when it is required, its checks and notes, the
+schedule itself and the figures of a filed return); and the year-end figures from the
+Family page: amounts as people write them (`1.5 crore`, `₹25,00,000`), homes at the
+owner's share, loans worked back to 31 March, vehicles and life insurance premiums.
+`dhan_engine::pytext` gains tables generated from Python 3.13 by
+`tools/gen_pytext_tables.py`, because Rust follows Unicode 16 and Python 15.1.
+
+**Checked:** 11 tests ported from the Python tests of Schedules FA, FSI and TR1, foreign
+holdings and their values, and the Family page, 3 new ones for what the reviews found, and
+parity against the Python app on 400 sets of foreign rows, 400 returns through every
+Schedule AL function, 515 Family-page cases and 100 rates files. All identical. The bug
+reviewer compared about 230,000 more cases across every function; after the fixes, the
+only differences left are the deliberate ones below.
+
+**Bug review:** characters added in Unicode 16 counted as digits, letters or cased in Rust
+but not in Python (amounts, ZIP codes, owners, addresses, matching homes by name);
+Python's `repr` escapes private-use and some format characters; a rates file starting with a
+blank line was read; Family fields that are numbers beyond i64, lists or objects were read
+differently from Python's `str()`; years before 1000 were written with leading zeros. All
+fixed.
+
+**Security review:** the country-code cache was keyed by the label as typed and could grow
+without limit (1 GB from 20,000 labels): it is now keyed by the year, one entry per bundled
+schema, and shared instead of copied. Error messages repeat at most 32 characters of what
+was typed. Matching Family homes to tracked ones was quadratic (16 s for 20,000 of each):
+now linear. Rates files over 4 MB are refused. Debug output of foreign rows, homes and Family
+cards leaves out TINs, addresses, PINs and the cards' fields. For phase F: limit the length of
+entity names, addresses and ZIP codes, and check acquisition dates (the schema check in B7
+catches what slips through).
+
+**Deliberate differences from Python:** a Family-page amount beyond ±1e15 (a lakh crore)
+or one that is not finite is read as no amount, and a loan or premium total beyond it gets a
+note on the card instead of a figure; Python files the figure as typed or fails. A value or
+rate of `inf` or `nan` refuses the holding's valuation, where Python fails later on. A Family
+field holding a whole number beyond 2^64 reads as a float. Messages quote at most 32
+characters of what was typed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

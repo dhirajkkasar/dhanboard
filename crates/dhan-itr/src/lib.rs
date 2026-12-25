@@ -2,10 +2,26 @@
 //! Ported from `app/engine/itr` of the Python app, which stays the reference: every figure
 //! and message is the same.
 
+/// Debug output names these fields only, so a PAN, Aadhaar, account or policy number,
+/// address, phone or email never reaches a log or a panic message.
+macro_rules! shown_in_debug {
+    ($($name:ident { $($field:ident),* })*) => {$(
+        impl std::fmt::Debug for $name {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.debug_struct(stringify!($name))$(.field(stringify!($field), &self.$field))*.finish_non_exhaustive()
+            }
+        }
+    )*};
+}
+
+pub mod al;
 pub mod cfl;
 pub mod deductions;
+pub mod error;
 pub mod estimate;
+pub mod family;
 pub mod filing;
+pub mod foreign;
 pub mod form_selector;
 pub mod identity;
 pub mod input;

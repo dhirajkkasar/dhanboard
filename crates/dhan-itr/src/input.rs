@@ -75,18 +75,6 @@ literal! {
     FilingKind { #[default] Original = "original", Late = "late", Revised = "revised" }
 }
 
-/// Debug output names these fields only, so a PAN, Aadhaar, account or policy number,
-/// address, phone or email never reaches a log or a panic message.
-macro_rules! shown_in_debug {
-    ($($name:ident { $($field:ident),* })*) => {$(
-        impl std::fmt::Debug for $name {
-            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                f.debug_struct(stringify!($name))$(.field(stringify!($field), &self.$field))*.finish_non_exhaustive()
-            }
-        }
-    )*};
-}
-
 shown_in_debug! {
     AddressIn { city, state_code, country_code }
     BankAccountIn { bank_name, account_type, is_refund_account }

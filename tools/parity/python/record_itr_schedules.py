@@ -16,6 +16,11 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from app.engine.itr import schedule_taxes_paid as tp
+from app.engine.itr import assets_liabilities as al
+from app.engine.itr.family_assets import FamilyCard, amount, family_assets, owed_on
+from app.engine.itr.foreign_valuation import parse_sbi_rates
+from app.engine.itr.schedule_fa import ForeignAssetRow, build_schedule_fa, calendar_year_window
+from app.engine.itr.schedule_fsi import ForeignIncomeRow, build_schedule_fsi, build_schedule_tr1
 from app.engine.itr.portfolio_facts import dividend_period, instalments_paid, split_dividends, split_gains
 from app.engine.itr.schedule_112a import Schedule112ALot, build_schedule_112a
 from app.engine.itr.schedule_bfla import build_schedule_bfla
@@ -24,7 +29,7 @@ from app.engine.tax_statement_parser import AnnualInformation, ChallanReceipt, F
 from app.schemas.itr_models import ReturnInput
 
 rng = random.Random(20261227)
-out = {"taxes": [], "cfl": [], "bfla": [], "s112a": [], "periods": []}
+out = {"taxes": [], "cfl": [], "bfla": [], "s112a": [], "periods": [], "foreign": [], "al": [], "family": [], "sbi": []}
 
 
 def money(top=3e5):
@@ -177,5 +182,115 @@ for _ in range(500):
         "instalments": [[a.isoformat(), b.isoformat(), instalments_paid(a, b)] for a, b in
                         ((start + timedelta(days=rng.randrange(0, 900)), start + timedelta(days=rng.randrange(0, 900))) for _ in range(3))],
     })
+
+# ── part 2: foreign assets and income, Schedule AL, the Family page ───────────
+COUNTRIES = ["UNITED STATES OF AMERICA", "usa", " United  States ", "SINGAPORE", "UNITED KINGDOM", "Vietnam", "ATLANTIS", "",
+             "south korea", "CZECH REPUBLIC", "Canada", "it's", "IRELAND"]
+
+
+def attempt(make):
+    try:
+        return {"ok": make()}
+    except ValueError as exc:
+        return {"error": str(exc)}
+
+
+for _ in range(400):
+    fa_rows = [ForeignAssetRow(country=rng.choice(COUNTRIES), entity=rng.choice(["", "Acme Inc"]),
+                               address=rng.choice(["", "1 Example St"]), zip_code=rng.choice(["", "98109-5210", "981095210", " 19801 ", "SW1A 2AA", "٩٨١٠٩-٥٢١٠"]),
+                               nature=rng.choice(["", "LISTED FOREIGN COMPANY"]), acquire_date=rng.choice(["", "2023-05-10"]),
+                               initial=money(1e6), peak=money(1e6), closing=money(1e6), gross_paid=money(), gross_proceeds=money())
+               for _ in range(rng.randrange(0, 3))]
+    fsi_rows = [ForeignIncomeRow(country=rng.choice(COUNTRIES), tin=rng.choice(["", "000-00-0000"]), dividends=money(),
+                                 tax_paid_abroad=rng.choice([0.0, money(5e4), -5.0]), tax_payable_inr=rng.choice([0.0, money(5e4)]),
+                                 relief_section=rng.choice(["90", "90A", "91", "89", ""]),
+                                 relief_inr=rng.choice([None, None, money(5e4), -1.0]))
+                for _ in range(rng.randrange(0, 3))]
+    fy = rng.choice(["2025-26", "2024-25", "2025-2026", " 2025-26"])
+    out["foreign"].append({
+        "fa": [dataclasses.asdict(r) for r in fa_rows], "fsi": [dataclasses.asdict(r) for r in fsi_rows], "fy": fy,
+        "window": attempt(lambda: [d.isoformat() for d in calendar_year_window(fy)]),
+        "fa_out": attempt(lambda: build_schedule_fa(fa_rows, calendar_year=2025)),
+        "fsi_out": attempt(lambda: build_schedule_fsi(fsi_rows)), "tr1_out": attempt(lambda: build_schedule_tr1(fsi_rows)),
+    })
+
+
+def property_in():
+    return {"description": rng.choice(["", "Lake View", "Plot"]), "line1": rng.choice(["", "A-1"]), "area": rng.choice(["", "Baner"]),
+            "city": rng.choice(["", "Pune"]), "state_code": rng.choice(["", "27", "7", "-1"]), "pin": rng.choice([None, 0, 411045]),
+            "amount": rng.choice([0.0, money(1e7)])}
+
+
+for _ in range(400):
+    doc = {"member_id": 1, "fy_label": "2025-26", "ay_label": "2026-27",
+           "address": {"pin": rng.choice([None, 0, 411001, 560038]), "state_code": rng.choice(["27", "29", ""])}}
+    if rng.random() < 0.85:
+        doc["assets_liabilities"] = {
+            **{k: money(1e6) for k in ("deposits", "shares", "insurance", "loans_given", "cash", "jewellery", "art", "vehicles", "liabilities")},
+            "savings": rng.choice([None, money()]), "immovable": [property_in() for _ in range(rng.randrange(0, 3))],
+            "typed": rng.sample(["deposits", "shares", "immovable", "vehicles", "liabilities"], rng.randrange(0, 3)),
+            "confirmed_fy": rng.choice(["2025-26", "2025-26", "2024-25", ""])}
+    inp = ReturnInput(**doc)
+    found = {k: money(1e6) for k in rng.sample(["deposits", "shares", "insurance", "jewellery", "vehicles", "liabilities"], rng.randrange(0, 5))}
+    if rng.random() < 0.6:
+        found["immovable"] = [{"description": rng.choice(["Lake View", "Plot", "Farm"]), "amount": money(1e7),
+                               **({"pin": rng.choice([411045, 560001, 0])} if rng.random() < 0.7 else {})}
+                              for _ in range(rng.randrange(0, 3))]
+    lacking = rng.choice([[], ["Lake View is on your Family page without a cost"]])
+    filed = rng.choice([{}, {"MovableAsset": {"DepositsInBank": 5, "CashInHand": 7}, "LiabilityInRelatAssets": 9,
+                             "ImmovableDetails": [{"Description": "Home", "Amount": 100, "AddressAL": {"ResidenceNo": "A-1", "PinCode": 411045}}]},
+                        {"MovableAsset": None, "ImmovableDetails": None}])
+    out["al"].append({"in": doc, "found": found, "lacking": lacking, "filed": filed,
+                      "required": [[t, al.required("2025-26", t)] for t in (0.0, 5_000_000.0, 5_000_001.0)],
+                      "problems": al.problems(inp), "notes": al.notes(inp, found, lacking),
+                      "with_state": al.with_state(found, inp.address),
+                      "schedule": al.schedule(inp.assets_liabilities) if inp.assets_liabilities else None,
+                      "from_filed": al.from_filed(filed, "2025-26")})
+
+FIELD_VALUES = {
+    "Cost": ["1 cr", "₹25,00,000", "", "abc", "6 lakh", "0", "1.5 crore", 500000, "٢٥ lakh"],
+    "Share": ["40%", "", "150%", "33.333333%", "0.00001"],
+    "Owners": ["A / B", "A and B", "Anand", "", "A, B", "AND"],
+    "Date Acquired": ["09/11/2020", "01/04/2026", "2020-1-5", "5 Nov 2020", "5 november 2020", "31/02/2020", "bad", " 5/ 4/2026"],
+    "Address": ["A-1, Lake Road, Baner, Pune 411045", "A-1, Baner, Pune 411 045.", "Pune 411045", "A, B, C 1234567", "x, y, z 411045x", ""],
+    "Bought On": ["2026-05-01", "", "2020-01-01"],
+    "Status": ["Open", "Closed", "", "PAID"],
+    "Started On": ["04/11/2023", "2026-05-01", "", "1 Apr 2025"],
+    "Balance Owed": ["1,00,000", "", "5 lakh"],
+    "Balance As Of": ["30/04/2026", "31/03/2026", "15-01-2026", ""],
+    "Interest Rate": ["12%", "8.5", "", "12.345678%"],
+    "EMI": ["11,000", "", "0"],
+    "Amount": ["1,05,000", "", "₹25,00,000"],
+    "Type": ["Life Insurance", "Health Insurance", ""],
+    "Annual Premium": ["14,000", "", "1.5 lakh"],
+}
+for _ in range(500):
+    cards = []
+    for _ in range(rng.randrange(0, 5)):
+        category = rng.choice(["PROPERTY", "VEHICLE", "LOAN", "INSURANCE", "OTHER"])
+        label = rng.choice(["Lake View", "Car", "Top-up", "Term plan", "Health", "lake view flat", "Farm"])
+        fields = {(k.lower() if rng.random() < 0.2 else k): rng.choice(v) for k, v in rng.sample(list(FIELD_VALUES.items()), rng.randrange(0, 8))}
+        cards.append(FamilyCard(category, label, fields))
+    tracked = [{"description": rng.choice(["Lake View Flat 1", "Plot", "Farm House"]), "amount": money(1e7)} for _ in range(rng.randrange(0, 3))]
+    end = date(2026, 3, 31)
+    result = family_assets(cards, end, [dict(t) for t in tracked])
+    out["family"].append({"cards": [[c.category, c.label, c.fields] for c in cards], "tracked": tracked,
+                          "out": dataclasses.asdict(result)})
+for text in list(FIELD_VALUES["Cost"]) + ["Rs 7 lakh", "11L", "1,2,3.45 Crores", "x 12 lakhs y", "١٢ lac"]:
+    out["family"].append({"amount": [text, amount(text)]})
+out["family"].append({"owed_on": [[b, d.isoformat(), r, e, owed_on(b, d, r, e, date(2026, 3, 31))]
+                                   for b, d, r, e in ((100000.0, date(2026, 4, 30), 12.0, 11000.0), (109900.99, date(2026, 2, 28), 12.0, 11000.0),
+                                                      (5e5, date(2024, 1, 31), 9.5, 12000.0), (10000.0, date(2026, 1, 31), 12.0, 11000.0))]})
+
+for _ in range(100):
+    lines = ["DATE,TT BUY"] if rng.random() < 0.9 else ["\ufeffDATE,TT BUY"]
+    day, rate = date(2025, 1, 1), 83.0
+    for _ in range(rng.randrange(0, 40)):
+        day += timedelta(days=rng.randrange(1, 4))
+        rate += rng.uniform(-0.3, 0.3)
+        value = rng.choice([f"{rate:.2f}", f"{rate:.2f}", f"{rate * 10:.2f}", "", "x", "0", f" {rate:.2f} "])
+        lines.append(f"{rng.choice([day.isoformat(), day.isoformat() + ' 10:00:00', 'bad'])},{value}")
+    text = "\n".join(lines)
+    out["sbi"].append({"text": text, "out": attempt(lambda: [[d.isoformat(), v] for d, v in parse_sbi_rates(text).items()])})
 
 Path(sys.argv[1]).write_text(json.dumps(out, ensure_ascii=False))
