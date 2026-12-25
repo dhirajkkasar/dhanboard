@@ -52,10 +52,12 @@ fn every_recorded_xirr_matches_pyxirr() {
         checked += 1;
     }
     assert!(checked > 100, "{checked}");
-    // Same operations in the same order; the few last-bit differences come from the maths
-    // library pyxirr's wheel was built with (121 of 129 identical on Linux when recorded).
-    assert!(
-        exact * 10 >= checked * 8,
-        "only {exact} of {checked} identical to the bit"
-    );
+    // Same operations in the same order as pyxirr: the very same floats. (macOS's maths
+    // library may differ in the last bit; the rounded check above is what the app shows.)
+    if cfg!(target_os = "linux") {
+        assert_eq!(
+            exact, checked,
+            "only {exact} of {checked} identical to the bit"
+        );
+    }
 }

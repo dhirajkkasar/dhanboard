@@ -103,6 +103,17 @@ pub fn py_sum(values: impl IntoIterator<Item = f64>) -> f64 {
     total
 }
 
+/// Python's `min(a, b)` for floats: `a` unless `b` is smaller. Differs from `f64::min` when
+/// either is NaN.
+pub fn py_min(a: f64, b: f64) -> f64 {
+    if b < a { b } else { a }
+}
+
+/// Python's `max(a, b)` for floats: `a` unless `b` is larger.
+pub fn py_max(a: f64, b: f64) -> f64 {
+    if b > a { b } else { a }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -116,6 +127,16 @@ mod tests {
         assert!(py_sum([-0.0]).is_sign_positive());
         assert_eq!(py_sum([f64::INFINITY, 1.0]), f64::INFINITY);
         assert!(py_sum([f64::INFINITY, f64::NEG_INFINITY]).is_nan());
+    }
+
+    #[test]
+    fn py_min_max_keep_pythons_argument_order() {
+        assert_eq!(py_min(1.0, 2.0), 1.0);
+        assert!(py_min(f64::NAN, 1.0).is_nan()); // min(nan, 1.0) is nan
+        assert_eq!(py_min(1.0, f64::NAN), 1.0);
+        assert_eq!(py_max(0.0, -3.0), 0.0);
+        assert!(py_max(0.0, -0.0).is_sign_positive());
+        assert_eq!(py_max(0.0, f64::NAN), 0.0);
     }
 
     #[test]

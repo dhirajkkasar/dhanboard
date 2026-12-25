@@ -13,9 +13,12 @@ workspace = true
 
 [dependencies]
 dhan-domain.workspace = true
+dhan-rules.workspace = true
 jiff.workspace = true
+serde.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+dhan-rules.workspace = true
 proptest.workspace = true
 serde_json.workspace = true

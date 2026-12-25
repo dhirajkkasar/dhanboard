@@ -203,8 +203,10 @@ name = "dhan-engine"
 version = "0.1.0"
 dependencies = [
  "dhan-domain",
+ "dhan-rules",
  "jiff",
  "proptest",
+ "serde",
  "serde_json",
  "thiserror",
 ]

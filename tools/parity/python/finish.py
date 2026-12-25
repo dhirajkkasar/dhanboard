@@ -40,8 +40,9 @@ out.mkdir(parents=True)
 for kind in ("pdf", "locked", "itr"):
     if (raw / kind).is_dir():
         shutil.copytree(raw / kind, out / kind)
-if (raw / "rules.json").exists():
-    shutil.copy(raw / "rules.json", out / "rules.json")
+for name in ("rules.json", "tax_engine.json"):
+    if (raw / name).exists():
+        shutil.copy(raw / name, out / name)
 lines = []
 if (raw / "xirr.jsonl").exists():
     lines = sorted(set((raw / "xirr.jsonl").read_text().splitlines()))

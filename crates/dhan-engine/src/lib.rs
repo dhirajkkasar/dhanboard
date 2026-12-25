@@ -4,16 +4,30 @@
 //! rupees as `f64` where the Python engine computes in float rupees, so results match it to
 //! the last bit; callers turn them into [`dhan_domain::Paise`] where Python rounds.
 
+mod capital_gains;
 mod deposits;
 pub mod epf;
+mod harvest;
+mod income_tax;
 mod lots;
 mod returns;
 
+pub use capital_gains::{
+    Bucket, CrossSetOff, PerBucket, SetOff, SetOffApplied, apply_setoff, bucket_for, whole_rupees,
+};
 pub use deposits::{
     applicable_rate, calendar_months, deposit_maturity, fd_current_value, fd_maturity, is_pension,
     latest_by_date, rd_maturity, years_between,
 };
 pub use epf::{EpfYear, taxable_interest};
+pub use harvest::{
+    HarvestLot, LossSale, ProfitSale, Sale, loss_opportunities, losses_by_bucket,
+    profit_opportunities,
+};
+pub use income_tax::{
+    LTCG_EXEMPTION_LIMIT, TaxComputation, apply_ltcg_exemption, basic_exemption, capital_gains_tax,
+    classify_holding, income_tax, next_advance_tax_date, rebate_87a, slab_tax, surcharge,
+};
 pub use lots::{
     GRANDFATHERING_CUTOFF, GainsSummary, Lot, LotError, LotMatch, OpenLotGain, Sell, Unrealised,
     build_lots_sells, gains_summary, lot_unrealised, match_lots, match_lots_fifo, tax_cost_basis,

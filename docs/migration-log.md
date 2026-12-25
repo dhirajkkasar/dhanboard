@@ -147,7 +147,8 @@ rounding, CAGR and absolute return. `dhan-domain` gains `py_round` (Python's `ro
 **Checked:** 26 tests, ported from `test_lot_engine.py` and `test_returns.py`, a property test
 that the faster matching gives exactly what Python's loop gives, and all 129 XIRR calls the
 Python suite made: every one within 1e-9 and identical after the app's 6-decimal rounding (121
-identical to the bit; the bug reviewer's 9,036 random cases were all identical to the bit).
+identical to the bit at first: see B3 for why, now all 129; the bug reviewer's 9,036 random
+cases were all identical to the bit).
 Fixed inputs pin each solver path (Newton, Brent, the scan, no solution).
 `test_ppf_xirr.py` tests the PPF returns strategy, a service, so it moves to phase E.
 
@@ -191,6 +192,43 @@ that measure tenure themselves.
 range can no longer give negative interest. For phase F, the API must refuse what Python lets
 through: a negative or absurd rate (allow 0 to 50%), a maturity before the start, a principal
 of zero or less, and dates outside 1900 to 2999 (`check_date`), which also bounds the RD loop.
+
+## B3: tax maths (2026-12-25)
+
+**Built:** slab tax and marginal rate, basic exemption, Section 87A rebate, surcharge with
+the capital-gains cap, cess, the tax on capital gains, holding periods, the 112A exemption,
+advance-tax dates; gains by rate bucket, whole-rupee rounding and the ITR's order of loss
+set-off; tax-harvesting suggestions (gains the exemption covers, losses worth booking). The tax
+estimate moves to B5, because it is built on the ITR's tax computation.
+
+**Checked:** 15 unit tests (ported from `test_tax_engine.py` and new ones), and a parity test
+against `tools/parity/reference/tax_engine.json`, which `record.sh` now records from the Python
+engine on seeded inputs: 896 income-tax and capital-gains-tax cases over every year and both
+regimes, 418 values for whole-rupee rounding, 400 set-offs and 150 harvesting cases. All match
+to the last bit, sign of zero included. The bug reviewer also compared 400,000 rounding values,
+100,000 set-offs and 3,000 harvesting cases: all identical once the sort below was fixed.
+
+**Found on the way:** `serde_json` reads some decimal numbers one bit off unless its
+`float_roundtrip` feature is on. It is now on for the whole workspace, so amounts the API reads
+are exact; it was also why 8 of the 129 recorded XIRR cases differed in the last bit in B1.
+All 129 are now identical to the bit, and the test requires that on Linux.
+
+**Bug review:** loss suggestions sorted -0.0 below 0.0 where Python treats them as equal
+(a tax saving rounded from float noise is often -0.0): fixed. For the serialiser in phase F:
+the ITR draft nests the set-off as `class_income` and `cross`, in Python's key order, where
+the Rust types have flat fields.
+
+**Security review:** lots with no units or figures that are not numbers are left out of the
+suggestions (Python divides by zero on them); an exemption that is not a number gives no
+suggestion; the advance-tax date cannot panic in year 9999. For phase F: brought-forward
+losses must be refused when negative or not finite.
+
+**Deliberate differences from Python:** where Python divides by zero in the harvesting
+suggestions, the Rust gives the row the earlier lots make; whole-rupee rounding passes values
+of 1e28 and above, and infinities, through where Python raises. Figures that Python returns as
+integers from the rules files (a marginal rate of 30, an 87A rebate of 12500, a short-term
+loss of 0) come out of the Rust as floats; JSON shows `30.0` where Python shows `30`, the same
+number to any reader.
 
 ## Python behaviour to confirm with the owner
 
