@@ -425,6 +425,47 @@ beyond 64 bits and `-0` where text belongs read as floats; year labels beyond `i
 year labels; settling with no file, or a typed amount that is not a finite figure within
 ±1e15, is refused where Python fails or keeps it.
 
+## B7, part 1: the return draft (2026-12-25)
+
+B7 is done in two parts: this one, which puts a return together, and the ITR-1 and ITR-2
+files with the schema checks and filed returns.
+
+**Built:** `dhan_itr::draft::assemble_draft`, the port of Python's `itr_assembler.py`: salary,
+interest, dividends by period, gains and losses by rate bucket with their sale values,
+losses brought forward (the department's where its file states them), the comparison of
+figures, Schedule 112A tied to the gains, the set-off, the tax with the foreign tax credit,
+both regimes, Schedule FA rows from the typed details of foreign holdings, the assets for
+Schedule AL, the form, and every warning and blocker in Python's order. Its inputs are
+typed: `TaxSummary`, `ForeignHolding`, `PortfolioFacts`, and the exchange-rate table is
+passed in. Year labels moved to `dhan_itr::labels`.
+
+**Checked:** 4 tests ported from the Python tests of foreign holdings in a draft, and parity
+on 500 made-up returns with their summaries, holdings and portfolios (96 of them ITR-1). All
+identical. The bug reviewer compared 23,000 more cases with no difference left beyond those
+below.
+
+**Bug review:** a foreign holding's peak typed as `nan` cleared its blocker (Python's `> 0`
+keeps it); a sale dated after the year gave a draft where Python refuses it. Both fixed.
+
+**Security review:** typed Schedule FA figures written as text could be infinite or absurd
+and still clear the blocker: a figure that is not finite or beyond ±1e15, before or after
+conversion, is now refused. The warning about a missing address quotes at most 32
+characters of the company's name. Debug output of the draft, the summary's assets, the
+portfolio's facts and foreign holdings shows figures only. For phase E and F: check the
+tax summary, the portfolio's facts and the holdings as `problems()` checks a return
+(finite figures within ±1e15, no negative losses, capped lists); cap the length, keys and
+nesting of foreign-asset details; strip the currency text; cap the request body. Noted:
+one detail can clear several holdings' blockers when its asset, entity and name each match
+one, as in Python; only US shares, not RSUs, are warned about when they have no details, as
+in Python.
+
+**Deliberate differences from Python:** an `fx_rate` of 0, below 0 or above 10,000 is refused,
+as everywhere else in Dhanboard; a carried loss whose `amount_inr` is null counts its
+remaining amount, where Python shows null; `portfolio_assets` lists its figures, then the
+homes, then the sources, whatever order they came in (the tracker sends that order);
+integers beyond 64 bits in typed text read as floats, and year labels beyond `i128` are
+refused, as in part 3.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

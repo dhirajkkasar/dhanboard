@@ -27,7 +27,7 @@ pub struct Schedule112ALot {
 }
 
 /// One row of the schedule, the columns as the schema numbers them.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct Schedule112ARow {
     /// `BE` (on or before 31 January 2018) or `AE`.
     pub share_on_or_before: &'static str,
@@ -46,7 +46,7 @@ pub struct Schedule112ARow {
     pub balance: i64,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize)]
 pub struct Schedule112A {
     pub rows: Vec<Schedule112ARow>,
     pub sale_value: i64,

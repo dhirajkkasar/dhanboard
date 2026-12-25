@@ -392,15 +392,6 @@ fn read(doc: &Value, pan: String, warnings: &mut Vec<String>) -> Read<PrefillFil
     })
 }
 
-fn year_label(start: i128) -> String {
-    let next = (start + 1).to_string();
-    let tail: String = next
-        .chars()
-        .skip(next.chars().count().saturating_sub(2))
-        .collect();
-    format!("{start}-{tail}")
-}
-
 fn assessment_year(doc: &Value) -> Read<Option<String>> {
     for row in rows(doc, &["incDeductionsOthIncCPC"]) {
         let t = text(row.get("itrAy"))?;
@@ -412,13 +403,15 @@ fn assessment_year(doc: &Value) -> Read<Option<String>> {
                 Some(Value::String(s)) => pytext::py_int(s),
                 _ => None,
             };
-            return year.map(|y| Some(year_label(y))).ok_or(Malformed);
+            return year
+                .map(|y| Some(crate::labels::year_label(y)))
+                .ok_or(Malformed);
         }
     }
     let filed = day(get(doc, &["filingStatus", "origRetFiledDate"]))?;
     Ok(py_date_fromisoformat(&filed).map(|d| {
         let year = i128::from(d.year());
-        year_label(if d.month() >= 4 { year } else { year - 1 })
+        crate::labels::year_label(if d.month() >= 4 { year } else { year - 1 })
     }))
 }
 
@@ -992,55 +985,10 @@ pub fn wrong_year(file: &PrefillFile, ay_label: &str) -> Result<Option<String>, 
     match &file.ay_label {
         Some(theirs) if !theirs.is_empty() && theirs != ay_label => Ok(Some(format!(
             "This file is for FY {}, but this return is for FY {}",
-            ay_to_fy(theirs)?,
-            ay_to_fy(ay_label)?
+            crate::labels::ay_to_fy(theirs)?,
+            crate::labels::ay_to_fy(ay_label)?
         ))),
         _ => Ok(None),
-    }
-}
-
-/// Python's `ay_to_fy`: `2025-26` (or `2025-2026`) to `2024-25`. Years beyond `i128` are
-/// refused as not a year label.
-fn ay_to_fy(label: &str) -> Result<String, ItrError> {
-    let bad = |why: &str| {
-        ItrError::Refused(format!(
-            "Invalid year label {}. {why}",
-            crate::text::quoted(label)
-        ))
-    };
-    let parts: Vec<&str> = label.split('-').collect();
-    let [start, suffix] = parts[..] else {
-        return Err(bad("Expected format 'YYYY-YY'."));
-    };
-    if [start, suffix]
-        .iter()
-        .any(|p| p.is_empty() || !p.chars().all(pytext::is_digit))
-    {
-        return Err(bad("Expected format 'YYYY-YY'."));
-    }
-    // `str.isdigit()` takes superscripts, which `int()` then refuses.
-    let number = |s: &str| {
-        pytext::py_int(s).ok_or_else(|| {
-            ItrError::Refused(format!(
-                "invalid literal for int() with base 10: {}",
-                crate::text::quoted(s)
-            ))
-        })
-    };
-    let (start, suffix) = (number(start)?, number(suffix)?);
-    // The year before the end year, which cannot overflow where the end year itself would.
-    let before_end = if suffix < 100 {
-        start
-            .checked_div(100)
-            .and_then(|h| h.checked_mul(100))
-            .and_then(|h| h.checked_add(suffix - 1))
-    } else {
-        Some(suffix - 1)
-    };
-    match before_end {
-        Some(year) if year == start => Ok(year_label(start - 1)),
-        Some(_) => Err(bad("End year must be start year + 1.")),
-        None => Err(bad("Expected format 'YYYY-YY'.")),
     }
 }
 

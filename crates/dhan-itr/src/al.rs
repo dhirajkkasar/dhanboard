@@ -71,6 +71,51 @@ pub struct Found {
     pub figures: crate::input::Dict<f64>,
     /// `None` when nothing was looked up; Python's absent key.
     pub immovable: Option<Vec<PropertyFound>>,
+    /// Where each figure comes from, to show beside it; `None` when not given.
+    pub sources: Option<crate::input::Dict<Vec<String>>>,
+}
+
+/// As Python's dict: the figures, then `immovable` and `sources` where present.
+impl Serialize for Found {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeMap;
+        let mut map = s.serialize_map(None)?;
+        for (k, v) in &self.figures {
+            map.serialize_entry(k, v)?;
+        }
+        if let Some(homes) = &self.immovable {
+            map.serialize_entry("immovable", homes)?;
+        }
+        if let Some(sources) = &self.sources {
+            map.serialize_entry("sources", sources)?;
+        }
+        map.end()
+    }
+}
+
+impl<'de> Deserialize<'de> for Found {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Found, D::Error> {
+        use serde::de::Error;
+        let map = Map::<String, Value>::deserialize(d)?;
+        let mut out = Found::default();
+        for (k, v) in map {
+            match k.as_str() {
+                "immovable" => {
+                    out.immovable = Some(serde_json::from_value(v).map_err(D::Error::custom)?);
+                }
+                "sources" => {
+                    out.sources = Some(serde_json::from_value(v).map_err(D::Error::custom)?);
+                }
+                _ => {
+                    let x = v.as_f64().ok_or_else(|| {
+                        D::Error::custom(format!("{} is not a figure", dhan_domain::echo(&k)))
+                    })?;
+                    out.figures.insert(k, x);
+                }
+            }
+        }
+        Ok(out)
+    }
 }
 
 /// Whether the schedule is required: total income above the year's limit.
@@ -176,7 +221,7 @@ pub fn notes(inp: &ReturnInput, found: &Found, lacking: &[String]) -> Vec<String
 
 /// A home near the taxpayer's own (the same PIN region) is in the taxpayer's state.
 pub fn with_state(found: &Found, address: &AddressIn) -> Found {
-    if found.figures.is_empty() && found.immovable.is_none() {
+    if found.figures.is_empty() && found.immovable.is_none() && found.sources.is_none() {
         return Found::default();
     }
     let region = |pin: i64| pin.to_string().chars().take(3).collect::<String>();
@@ -193,6 +238,7 @@ pub fn with_state(found: &Found, address: &AddressIn) -> Found {
     Found {
         figures: found.figures.clone(),
         immovable: Some(homes.unwrap_or_default()),
+        sources: found.sources.clone(),
     }
 }
 

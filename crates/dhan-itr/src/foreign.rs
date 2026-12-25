@@ -129,7 +129,7 @@ pub fn country_code(name: &str, ay_label: &str) -> Result<String, ItrError> {
 }
 
 /// One foreign equity or debt holding, in rupees.
-#[derive(Clone, PartialEq, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Deserialize, serde::Serialize)]
 pub struct ForeignAssetRow {
     pub country: String,
     pub entity: String,
@@ -207,7 +207,7 @@ pub fn build_schedule_fa(
 const RELIEF_SECTIONS: [&str; 3] = ["90", "90A", "91"];
 
 /// One country's foreign income and the tax paid on it, in rupees.
-#[derive(Clone, PartialEq, serde::Deserialize)]
+#[derive(Clone, PartialEq, serde::Deserialize, serde::Serialize)]
 pub struct ForeignIncomeRow {
     pub country: String,
     /// The foreign tax identification number; `NA` when empty.
@@ -220,6 +220,7 @@ pub struct ForeignIncomeRow {
     pub relief_section: String,
     /// The credit actually allowed, when the cap on the whole liability bites; otherwise the
     /// lower of the two taxes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub relief_inr: Option<f64>,
 }
 
@@ -317,7 +318,7 @@ const EPS: f64 = 1e-6;
 
 /// What the portfolio knows of one holding held at any time in the window. Peak and closing
 /// values need market prices and exchange rates; see [`value_holding`].
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ForeignHolding {
     pub asset_id: i64,
     pub name: String,
@@ -599,6 +600,7 @@ fn median(mut values: Vec<f64>) -> f64 {
 }
 
 shown_in_debug! {
+    ForeignHolding { asset_id, units_opening, units_closing }
     ForeignAssetRow { country, entity, nature, initial, peak, closing }
 }
 

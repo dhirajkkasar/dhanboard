@@ -10,7 +10,7 @@ use dhan_rules::{IncomeTax, ItrRates, Regime, RegimeRules};
 use serde::Serialize;
 
 /// Taxable income grouped by how it is charged.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
 pub struct IncomeBuckets {
     /// Net of exemptions, the standard deduction and professional tax.
     pub salary: f64,
