@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+base64.workspace = true
 dhan-ports.workspace = true
 regex.workspace = true
 rustls.workspace = true
@@ -20,3 +21,6 @@ webpki-roots.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework.workspace = true
+
+[dev-dependencies]
+mail-parser.workspace = true

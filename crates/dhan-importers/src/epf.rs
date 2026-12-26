@@ -48,7 +48,7 @@ impl std::fmt::Debug for EpfPassbook {
 }
 
 /// `prefix_` and the SHA-256 of the parts joined by `|` (`_sha256_id`).
-fn id(parts: &[&str]) -> String {
+pub fn epf_txn_id(parts: &[&str]) -> String {
     format!("epf_{}", sha256_hex(&parts.join("|")))
 }
 
@@ -494,7 +494,7 @@ impl Rows<'_> {
                 (eps, "TRANSFER_IN_EPS", "Transfer In - Pension (EPS)"),
             ] {
                 if value > 0.0 {
-                    let txn_id = id(&[self.member_id, tag, &key, &paise(value)?]);
+                    let txn_id = epf_txn_id(&[self.member_id, tag, &key, &paise(value)?]);
                     self.push(TxnType::Contribution, day, -value, txn_id, notes);
                 }
             }
@@ -524,7 +524,7 @@ impl Rows<'_> {
             (eps, "CONTRIB_EPS", "Pension Contribution (EPS)"),
         ] {
             if value > 0.0 {
-                let txn_id = id(&[self.member_id, tag, due, &paise(value)?]);
+                let txn_id = epf_txn_id(&[self.member_id, tag, due, &paise(value)?]);
                 self.push(TxnType::Contribution, day, -value, txn_id, notes);
             }
         }
@@ -559,7 +559,7 @@ impl Rows<'_> {
             (er, "INTEREST_ER", "Employer Interest"),
             (eps, "INTEREST_EPS", "EPS Interest"),
         ] {
-            let txn_id = id(&[self.member_id, tag, &key, &paise(value)?]);
+            let txn_id = epf_txn_id(&[self.member_id, tag, &key, &paise(value)?]);
             self.push(TxnType::Interest, day, value, txn_id, notes);
         }
         Ok(())
@@ -577,7 +577,8 @@ impl Rows<'_> {
         let key = strftime_day(day);
         for (value, tag) in [(emp, "TDS_EMP"), (er, "TDS_ER")] {
             if value != 0.0 {
-                let txn_id = id(&[self.member_id, tag, &key, &paise(value.abs())?, &suffix]);
+                let txn_id =
+                    epf_txn_id(&[self.member_id, tag, &key, &paise(value.abs())?, &suffix]);
                 self.push(TxnType::Interest, day, value, txn_id, "TDS Deduction");
             }
         }
@@ -593,7 +594,7 @@ impl Rows<'_> {
         }
         let (emp, er) = (emp.unwrap_or(0.0), er.unwrap_or(0.0));
         let (day, suffix) = self.fallback(false);
-        let txn_id = id(&[
+        let txn_id = epf_txn_id(&[
             self.member_id,
             "TRANSFER",
             &day.to_string(),
@@ -696,7 +697,7 @@ fn check_against_totals(
             let mut tds = interest[0].clone();
             tds.amount_inr = -short[0];
             tds.notes = Some("TDS Deduction".into());
-            tds.txn_id = id(&[
+            tds.txn_id = epf_txn_id(&[
                 member_id,
                 "TDS_EMP",
                 &tds.date.to_string(),

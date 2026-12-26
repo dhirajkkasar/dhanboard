@@ -34,6 +34,7 @@ indexmap = { version = "2.12", features = ["serde"] }
 # chrono and chrono-tz are marked unmaintained (RUSTSEC-2026-0543, -0555); jiff replaces them.
 # Emails from the statements mailbox: headers, parts and attached files.
 mail-parser = { version = "1.1.2", default-features = false }
+base64 = "0.23"
 jiff = { version = "1.1.1", default-features = false, features = ["std", "serde", "tzdb-bundle-always"] }
 proptest = "1.12.0"
 regex = "1.13.2"

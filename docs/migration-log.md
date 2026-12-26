@@ -1098,6 +1098,33 @@ schedule, and no cap on what one IMAP answer may hold. All are fixed. Still to d
 server is wired (phase F): a lock file so that the CLI and the server never run a check at the
 same time.
 
+## E6, part 3: the monthly summary email and the EPF monthly fill (2026-12-26)
+
+Ported `app/services/inbox/summary.py`, `summary_view.py` and
+`app/services/epf_auto_contrib_service.py`.
+
+- `dhan_services::inbox::summary`: `compose` builds the subject, text and HTML from `Facts`
+  (read from the tracker by `SummaryService::facts`); `SummaryService::send` sends to the
+  default member's first address, and `report` tells the user when it cannot go, as
+  `check_and_report` does. Parity: 200 made-up months recorded from Python
+  (`tools/parity/python/record_summary.py`) match character for character, with amounts and
+  masking checked on their own.
+- `dhan_services::epf::EpfFillService` fills each open EPF holding up to last month and makes
+  estimates again after a passbook confirms other amounts, as Python's tests check.
+- `dhan_adapters::GmailSender` sends over SMTP with TLS (port 465), shared with IMAP in
+  `tls.rs`. It builds the email itself: both parts in base64 (Python sends 8bit and
+  quoted-printable; a reader sees the same), no `Date` or `Message-ID` (Gmail adds them).
+- Differences, on purpose: an address that is not plain ASCII, or holds characters an
+  unquoted address may not, is refused rather than sent; one SMTP conversation may take at
+  most 5 minutes. An amount that is not a number stops the email, as Python's `round` does.
+- Wiring (phase F): Python runs the EPF fill only when `EPF_AUTOFILL_ON_STARTUP=1`, at start,
+  in the daily prices job and after a check saves files.
+
+Reviews: the bug review found that on a day with two employee shares Rust took the first saved
+where Python, reading SQLite's index backwards, takes the last; fixed, with a test. It also
+found a NaN XIRR written `NaN%` where Python writes `nan%`; fixed. The security review found no
+injection or leak in the sender, and the gaps in masking listed below (items 18 and 19).
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -1184,3 +1211,13 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
 17. `app/services/inbox/message.py` (`distrust_reason`): an email from a member's own address is
     trusted when any subdomain of that address's domain signed it, where an exact match would
     be stricter. Rust keeps this until decided. (Found in E6's security review.)
+18. `app/services/inbox/summary.py` (`_safe`): the monthly email is meant never to show an
+    account or folio number, but the mask needs a digit followed by four more digits or Xs.
+    So `XXXXXX7777`, `****5678`, `1234 5678 9012`, `SB12345678`, `Folio 1234567/89` (shown as
+    `…/89`), a PAN inside a file name (`CAS_ABCDE1234F_2026.pdf`) or in lower case, and file
+    names themselves get through. The FD's bank, typed by hand, is not masked at all. Rust
+    matches Python until decided. (Found in E6's security review.)
+19. `app/services/epf_auto_contrib_service.py`: the count of months filled is rows over three,
+    so months without a pension share are undercounted (two months of two rows count as one).
+    Two EPF holdings with no identifier and the same amounts get the same row IDs, so only the
+    first is filled. Rust matches Python until decided. (Found in E6's bug review.)

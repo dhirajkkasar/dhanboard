@@ -388,7 +388,9 @@ dependencies = [
 name = "dhan-adapters"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "dhan-ports",
+ "mail-parser",
  "regex",
  "rustls",
  "security-framework",

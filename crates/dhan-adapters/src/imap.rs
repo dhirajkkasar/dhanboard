@@ -3,12 +3,13 @@
 //! refuses any change, even marking a message as read.
 
 use std::collections::{BTreeMap, HashSet};
-use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use dhan_ports::{ADDRESS, APP_PASSWORD, Mailbox, MailboxError, RawHeader, SecretStore};
+
+use crate::tls::{self, Tls};
 
 const HOST: &str = "imap.gmail.com";
 const PORT: u16 = 993;
@@ -30,27 +31,10 @@ fn error(text: &str) -> MailboxError {
 
 const NOT_SET_UP: &str = "The mailbox is not set up yet. Run: dhan inbox setup";
 const UNEXPECTED: &str = "Gmail sent an unexpected answer while reading the mailbox.";
-const DROPPED: &str = "Gmail dropped the connection. Try again in a minute.";
+use tls::DROPPED;
 
 fn io_problem(e: &std::io::Error) -> MailboxError {
-    match e.kind() {
-        ErrorKind::TimedOut | ErrorKind::WouldBlock => {
-            error("Gmail took too long to answer. Try again in a minute.")
-        }
-        ErrorKind::UnexpectedEof
-        | ErrorKind::ConnectionReset
-        | ErrorKind::ConnectionAborted
-        | ErrorKind::BrokenPipe => error(DROPPED),
-        _ if e
-            .get_ref()
-            .is_some_and(|inner| inner.downcast_ref::<rustls::Error>().is_some()) =>
-        {
-            error(
-                "Could not confirm Gmail's identity, so nothing was sent. A VPN, proxy or antivirus may be in the way.",
-            )
-        }
-        _ => error("Could not reach Gmail. Check the internet connection and try again."),
-    }
+    MailboxError(tls::io_problem(e).into())
 }
 
 /// One answer line of the server, with the literals it carried (`{n}` and n bytes).
@@ -106,9 +90,7 @@ impl<T: Read + Write> Session<T> {
 
     fn raw_line(&mut self) -> Result<Vec<u8>, MailboxError> {
         if self.started.elapsed() > DEADLINE {
-            return Err(error(
-                "Gmail took too long to answer. Try again in a minute.",
-            ));
+            return Err(error(tls::SLOW));
         }
         let mut buf = Vec::new();
         let read = (&mut self.io)
@@ -342,44 +324,6 @@ impl std::fmt::Debug for GmailMailbox {
     }
 }
 
-type Tls = rustls::StreamOwned<rustls::ClientConnection, TcpStream>;
-
-fn connect() -> Result<Tls, MailboxError> {
-    let reach = || error("Could not reach Gmail. Check the internet connection and try again.");
-    // Each address in turn, as Python's `create_connection` tries them.
-    let mut last = reach();
-    let mut tcp = None;
-    for addr in (HOST, PORT).to_socket_addrs().map_err(|_| reach())? {
-        match TcpStream::connect_timeout(&addr, TIMEOUT) {
-            Ok(t) => {
-                tcp = Some(t);
-                break;
-            }
-            Err(e) => last = io_problem(&e),
-        }
-    }
-    let tcp = tcp.ok_or(last)?;
-    tcp.set_read_timeout(Some(TIMEOUT))
-        .map_err(|e| io_problem(&e))?;
-    tcp.set_write_timeout(Some(TIMEOUT))
-        .map_err(|e| io_problem(&e))?;
-    // The certificate is checked against the bundled roots, so the password goes to Gmail
-    // and no one else.
-    let roots = rustls::RootCertStore {
-        roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
-    };
-    let config = rustls::ClientConfig::builder_with_provider(Arc::new(
-        rustls::crypto::aws_lc_rs::default_provider(),
-    ))
-    .with_safe_default_protocol_versions()
-    .map_err(|_| reach())?
-    .with_root_certificates(roots)
-    .with_no_client_auth();
-    let name = rustls::pki_types::ServerName::try_from(HOST).map_err(|_| reach())?;
-    let conn = rustls::ClientConnection::new(Arc::new(config), name).map_err(|_| reach())?;
-    Ok(rustls::StreamOwned::new(conn, tcp))
-}
-
 impl GmailMailbox {
     pub fn new(secrets: Arc<dyn SecretStore>) -> GmailMailbox {
         GmailMailbox { secrets }
@@ -396,7 +340,8 @@ impl GmailMailbox {
         if address.is_empty() || password.is_empty() {
             return Err(error(NOT_SET_UP));
         }
-        let mut s = Session::new(connect()?);
+        let mut s =
+            Session::new(tls::connect(HOST, PORT, TIMEOUT).map_err(|e| MailboxError(e.into()))?);
         s.greeting()?;
         let result = s.login(&address, &password).and_then(|()| {
             let validity = s.open()?;
@@ -422,37 +367,11 @@ impl Mailbox for GmailMailbox {
 
 #[cfg(test)]
 mod tests {
-    use std::io::Cursor;
-
     use super::*;
-
-    /// The server's side, written ahead; what the client sends is kept.
-    struct Script {
-        answers: Cursor<Vec<u8>>,
-        sent: Vec<u8>,
-    }
-
-    impl Read for Script {
-        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-            self.answers.read(buf)
-        }
-    }
-
-    impl Write for Script {
-        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-            self.sent.extend_from_slice(buf);
-            Ok(buf.len())
-        }
-        fn flush(&mut self) -> std::io::Result<()> {
-            Ok(())
-        }
-    }
+    use crate::script::Script;
 
     fn session(answers: &str) -> Session<Script> {
-        Session::new(Script {
-            answers: Cursor::new(answers.as_bytes().to_vec()),
-            sent: Vec::new(),
-        })
+        Session::new(Script::new(answers))
     }
 
     #[test]

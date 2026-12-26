@@ -510,24 +510,7 @@ impl<S: Store + TrialCopy> StatementCheckService<S> {
     /// # Errors
     /// When the store cannot be read.
     pub fn missing(&self, now: Timestamp) -> ServiceResult<Vec<Missing>> {
-        let today = now.to_zoned_datetime(jiff::tz::TimeZone::system()).date();
-        let (hidden, files) = self.store.read(|r| -> ServiceResult<_> {
-            Ok((r.reminders_hidden_on(today)?, r.inbox_files(None)?))
-        })?;
-        let late = missing_statements(
-            files
-                .into_iter()
-                .map(|f| (f.row.member_id, f.row.kind, f.row.received_at)),
-            now,
-        );
-        Ok(late
-            .into_iter()
-            .filter(|m| {
-                !hidden
-                    .iter()
-                    .any(|(id, k)| *id == m.member_id && *k == m.kind)
-            })
-            .collect())
+        late_statements(&*self.store, now)
     }
 
     /// Leaves a statement out of the missing ones for a month.
@@ -656,4 +639,30 @@ impl<S: Store + TrialCopy> StatementCheckService<S> {
         self.finish(&key)?;
         Ok(saved.into())
     }
+}
+
+/// Monthly statements that have not come for a member who gets them, less those the user
+/// asked to hear about later.
+///
+/// # Errors
+/// When the store cannot be read.
+pub fn late_statements<S: Store>(store: &S, now: Timestamp) -> ServiceResult<Vec<Missing>> {
+    let today = now.to_zoned_datetime(jiff::tz::TimeZone::system()).date();
+    let (hidden, files) = store.read(|r| -> ServiceResult<_> {
+        Ok((r.reminders_hidden_on(today)?, r.inbox_files(None)?))
+    })?;
+    let late = missing_statements(
+        files
+            .into_iter()
+            .map(|f| (f.row.member_id, f.row.kind, f.row.received_at)),
+        now,
+    );
+    Ok(late
+        .into_iter()
+        .filter(|m| {
+            !hidden
+                .iter()
+                .any(|(id, k)| *id == m.member_id && *k == m.kind)
+        })
+        .collect())
 }

@@ -3,8 +3,10 @@
 pub mod check;
 pub mod expected;
 pub mod service;
+pub mod summary;
+pub mod summary_view;
 
-pub use check::{CheckResponse, CheckedFile, Imports, StatementCheckService};
+pub use check::{CheckResponse, CheckedFile, Imports, StatementCheckService, late_statements};
 pub use expected::{MONTHLY, Missing, missing_statements, one_month_after};
 pub use service::{
     ConnectionTest, IdentifiedFile, IdentifiedMessage, InboxService, InboxSettings, OpenedFile,
