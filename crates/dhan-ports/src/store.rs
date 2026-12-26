@@ -39,4 +39,12 @@ pub trait TrialCopy: Store + Sized {
 /// The time now. Tests give a fixed one.
 pub trait Clock: Send + Sync {
     fn now(&self) -> Timestamp;
+
+    /// Today on this computer's calendar, as Python's `date.today()`: every date the app
+    /// stores is a local one.
+    fn today(&self) -> jiff::civil::Date {
+        self.now()
+            .to_zoned_datetime(jiff::tz::TimeZone::system())
+            .date()
+    }
 }

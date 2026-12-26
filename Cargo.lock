@@ -421,6 +421,19 @@ dependencies = [
 [[package]]
 name = "dhan-services"
 version = "0.1.0"
+dependencies = [
+ "dhan-domain",
+ "dhan-engine",
+ "dhan-ports",
+ "dhan-pytext",
+ "dhan-rules",
+ "dhan-store",
+ "indexmap",
+ "jiff",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
 
 [[package]]
 name = "dhan-store"

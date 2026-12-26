@@ -852,6 +852,38 @@ even partly, and clears it only once the changes are taken. The counter reads st
 as bytes, so text it cannot split no longer stops it, and it never keeps or logs the text. The
 copy keeps the database's protections and its schema is checked again after copying.
 
+## E1: returns of each holding and the portfolio pages (2026-12-26)
+
+**Built:** `dhan-services` now has a returns strategy for each of the 12 asset types (units at
+a price for shares, funds, NPS, gold, SGBs and RSUs, with each fund and gold lot's term from
+the year's tax rules; passbook or valuation for PPF and property; contributions plus interest
+for EPF, with the pension share apart; the deposit formulas for fixed and recurring deposits),
+the portfolio pages built from one list of holdings (Holdings with its groups and totals, the
+breakdown by type, the allocation against the targets, top gainers and losers, the overview,
+and the history of money put in), and `ReturnsService`, which reads the portfolio once per
+answer. `Clock::today` gives the computer's local date, as Python's `date.today()`.
+
+**Checked:** a new recorder runs the Python strategies and pages on 480 made-up holdings of
+every type (random purchases, sales, bonuses, lot IDs, splits, interest, valuations,
+deposits matured or not, prices missing, zero or stale, debt and overseas fund ISINs) and on
+the demo database, with today fixed; every figure, lot, matched sale, payment and page
+matches Python's exactly for five member filters (moving today by one day gives 2,356
+differences, so the check is live). The demo database is read through `dhan migrate` and the
+store, and the Holdings page takes at most seven queries.
+
+**Bug review:** 31 hand-made edge cases (sold more than bought, lots of zero units, deposits
+that mature before they start, an RD from 31 January, overflowing growth rates) give
+Python's figures. The NPS scheme letter is now read with Python's idea of spaces and word
+boundaries, not the regex crate's. Lots page 0 is empty, as Python's slice is. Known
+differences, on figures no real holding has: where a deposit or growth formula gives an
+infinite number Rust leaves the holding out, while Python keeps it with an infinite value.
+
+**Security review:** a recurring deposit with a mistyped date thousands of years away made
+every page add up hundreds of thousands of instalments (48 seconds for ten); one of over 100
+years is now left out as having no answer. Errors no longer quote stored lot IDs or row
+numbers. The recorder refuses any database but the made-up demo one, so a real database can
+never be written into the repository.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
