@@ -762,6 +762,39 @@ refuse them.
 pattern let it through as a trade kind that cannot be stored, booked with the sale's sign.
 A member ID or employer name past the clip has a different ID than in Python (none is real).
 
+## D1: the schema and `dhan migrate` (2026-12-26)
+
+**Built:** `dhan-store` with a 19-table schema where the Python app had 25 (STRICT tables,
+foreign keys that delete a holding's rows with it, JSON checked where it is stored), opened
+through `Database`, which applies migrations by `PRAGMA user_version` and refuses a Python,
+foreign or newer database. Folded together: members' email addresses into `members`, cached
+prices into `assets`, FD terms into `deposits` keyed by their holding, typed totals and income
+by kind into `tax_years`, and the allocation plan, job runs, put-off reminders and interest
+rates into `settings`. `dhan migrate <python-db> <new-db>` copies a Python database at its last
+migration (a7c1e5d3b9f2) into a new one in one transaction, checks counts, foreign keys and
+integrity, and only then names the file.
+
+**Checked:** the Python app's own migrations and demo seed, plus made-up rows in every table
+the seed leaves empty (`tools/parity/python/record_store.py`): every row of all 25 tables
+reads back as Python wrote it (`tests/migrate.rs`), including a write-ahead log the Python app
+had not checkpointed. The bug reviewer compared every column of every table.
+
+**Bug review:** a leftover `-wal` beside the target would have been read into the new file, so
+`dhan migrate` now refuses one. The error and README told the owner to start the Python app to
+update its database, which it does not do; they now give `uv run alembic upgrade head`.
+`Database::open` set another program's file to WAL before refusing it; it now changes nothing
+until the file is known. Flags in the copied undo log are now 0 or 1, as the columns hold them.
+Noted for D2: the job run times in `settings` are the computer's local clock, as the Python
+scheduler wrote them, and the undo entries of holdings copied from Python have no price
+columns, so the undo check must compare only the columns an entry has.
+
+**Security review:** the copy could delete a source file named like its scratch file, and two
+runs could remove each other's. The scratch file is now this run's own, made with
+`create_new`, and the result is linked into place so that nothing that appeared meanwhile is
+replaced. New databases are readable by their owner only (0600), and links at their path are
+not followed. Views in the source are refused and `trusted_schema` is off, so a crafted file
+cannot run its own queries; a migration name that is not one is not printed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

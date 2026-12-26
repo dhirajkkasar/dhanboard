@@ -56,6 +56,21 @@ cargo deny check                            # licences and known vulnerabilities
 (cd legacy-frontend && npm ci && npm run build)   # the old frontend still builds
 ```
 
+### Copy your Python app database (once)
+
+`dhan migrate` reads the Python app's SQLite file (it never changes its data) and writes a new
+Dhanboard database that only you can read. First bring the Python database to its last
+migration, which `dhan migrate` expects: in the Python app's `backend` folder, at its latest
+version, run `uv run alembic upgrade head`.
+
+```bash
+cargo run --release -p dhan -- migrate /path/to/portfolio.db ~/dhanboard.db
+```
+
+It prints each table with the rows read and where they went, and stops without writing anything
+if a row cannot be copied as it is. Try it first on the made-up demo database:
+`cargo run -p dhan -- migrate tools/parity/reference/store/demo.sqlite /tmp/demo-dhanboard.db`.
+
 ### Run the app
 
 Not yet. This section will give the commands to seed a demo database, start the server and open
@@ -72,8 +87,8 @@ crates/
   dhan-itr         pure ITR preparation: schedules, tax, ITR-1 and ITR-2 builders, Form 16
   dhan-ports       traits for everything outside the core
   dhan-pdf         PDF text and tables
-  dhan-importers   statement importers (CAS, CDSL, MF Central, NPS, PPF, FDs, Zerodha, Fidelity, IBKR so far), Form 26AS, AIS, challans
-  dhan-store       SQLite storage
+  dhan-importers   statement importers (all 17 of the Python app's), Form 26AS, AIS, challans
+  dhan-store       SQLite storage: the 19-table schema, and `dhan migrate` from the Python app
   dhan-services    use cases
   dhan-adapters    price feeds, mail, Keychain, Google Drive
   dhan-api         HTTP API

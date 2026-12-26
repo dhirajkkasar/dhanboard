@@ -23,7 +23,7 @@ allowed() {
     dhan-api)         echo "dhan-domain dhan-pytext dhan-ports dhan-services" ;;
     dhan-testkit|dhanboard-server)
       echo "dhan-domain dhan-pytext dhan-rules dhan-engine dhan-itr dhan-ports dhan-pdf dhan-importers dhan-store dhan-services dhan-adapters dhan-api" ;;
-    dhan)             echo "dhan-domain dhan-pytext dhan-api" ;;
+    dhan)             echo "dhan-domain dhan-pytext dhan-api dhan-store" ;;
     *) return 1 ;;
   esac
 }
