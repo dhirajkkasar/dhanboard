@@ -1,0 +1,23 @@
+name: Nightly macOS
+
+# The Rust checks on macOS, where Dhanboard runs, once a night (03:00 in India) and on demand.
+# Not on every push: GitHub's Mac runners are often all busy, and a job that never started
+# marked the push failed.
+on:
+  schedule:
+    - cron: "30 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-macos
+  cancel-in-progress: false
+
+jobs:
+  rust:
+    name: Rust (macos-latest)
+    uses: ./.github/workflows/rust.yml
+    with:
+      os: macos-latest
