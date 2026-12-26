@@ -48,3 +48,10 @@ pub trait Clock: Send + Sync {
             .date()
     }
 }
+
+/// A copy of the data kept before something is saved over it.
+pub trait Backup: Send + Sync {
+    /// # Errors
+    /// Why no copy was made.
+    fn take(&self) -> Result<(), String>;
+}

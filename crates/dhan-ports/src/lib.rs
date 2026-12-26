@@ -4,11 +4,13 @@
 //! tests may implement them however suits.
 
 mod error;
+mod market;
 mod records;
 mod repos;
 mod store;
 
 pub use error::{RepoError, RepoResult};
+pub use market::{CorpActionFeed, CorpNotice, NoCorpActions, UsdRates};
 pub use records::{
     AllocationPlan, AssetFilter, CasSnapshot, Deposit, FamilyCategory, FamilyInfo, Goal,
     GoalAllocation, ImportBatch, InboxFile, ItrReturn, JobRun, LossCarryforward, LossType,
@@ -20,4 +22,4 @@ pub use repos::{
     Members, PortfolioReads, Repos, Settings, Snapshots, TaxPayments, TaxYears, Transactions,
     Valuations,
 };
-pub use store::{Clock, Store, TrialCopy};
+pub use store::{Backup, Clock, Store, TrialCopy};

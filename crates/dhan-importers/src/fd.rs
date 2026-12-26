@@ -16,7 +16,7 @@ use crate::result::{Format, ImportResult, ParsedDeposit, ParsedTransaction, Sour
 use crate::zerodha::civil;
 
 /// Banks round and count days a little differently, so an exact match cannot be expected.
-const MATURITY_TOLERANCE: f64 = 0.001;
+pub const MATURITY_TOLERANCE: f64 = 0.001;
 
 /// Why a deposit could not be read.
 enum Unread {

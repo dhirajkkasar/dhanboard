@@ -38,7 +38,7 @@ pub use contract_note::{
 };
 pub use dedup::{Deduplicator, KnownIds, StoreDeduplicator, StoredTxn, StoredTxns};
 pub use epf::{EpfImporter, EpfPassbook, parse_epf_text};
-pub use fd::{Bank, FdAdviceImporter};
+pub use fd::{Bank, FdAdviceImporter, MATURITY_TOLERANCE};
 pub use fidelity::{
     CLOSED_TXN_PREFIX, FidelityClosedImporter, FidelityOpenImporter, OPEN_TXN_PREFIX,
     SOLD_TXN_PREFIX,

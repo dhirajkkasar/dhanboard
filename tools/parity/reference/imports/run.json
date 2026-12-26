@@ -1,0 +1,2199 @@
+{
+ "steps": [
+  {
+   "source": "zerodha",
+   "format": "csv",
+   "file": "csv/zerodha_tradebook.csv",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 5,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "zerodha_v2_10000001_20230110_BUY",
+     "zerodha_v2_10000002_20230110_BUY",
+     "zerodha_v2_10000003_20230110_BUY",
+     "zerodha_v2_10000004_20230112_SELL",
+     "zerodha_v2_10000005_20230206_BUY"
+    ],
+    "warnings": [],
+    "risks": [
+     "ADANIENT: 2 more units sold than bought, so an earlier purchase is missing. Import older files first."
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 5,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": [
+    [
+     "INFY",
+     "2023-02-06",
+     "2026-12-20"
+    ],
+    [
+     "MCDOWELL-N",
+     "2023-01-10",
+     "2026-12-20"
+    ],
+    [
+     "PIDILITIND",
+     "2023-01-10",
+     "2026-12-20"
+    ],
+    [
+     "TCS",
+     "2023-01-10",
+     "2026-12-20"
+    ]
+   ]
+  },
+  {
+   "source": "zerodha",
+   "format": "pdf",
+   "file": "c6/note0.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 3,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "zerodha_v2_2001_20261222_BUY",
+     "zerodha_v2_2002_20261222_SELL",
+     "zerodha_v2_2003_20261222_BUY"
+    ],
+    "warnings": [],
+    "risks": [
+     "BETA: 4 more units sold than bought, so an earlier purchase is missing. Import older files first."
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 3,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": [
+    [
+     "ACME",
+     "2026-12-22",
+     "2026-12-20"
+    ]
+   ]
+  },
+  {
+   "source": "cas",
+   "format": "pdf",
+   "file": "mf/cas0.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 2,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "cas_v2_6c7373601d585388fffcfd66f65790e2dbcceea2f45b742330057de740a03442",
+     "cas_v2_f9e38c401134a63c557d7ae65853c878084d1b4172a0b856b3727c58dbb7f3ca"
+    ],
+    "warnings": [],
+    "risks": [],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 2,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "cdsl",
+   "format": "pdf",
+   "file": "mf/cdsl0.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 2,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "cdsl_v1_ad64bdf4745c5461f8734c1d4ef3b0e3e896d50c0a85bacdb5b655497e0ec172",
+     "cdsl_v1_933a8f1031213641eef5e21b1abfcf6c7aef79d36ddec33138ddb6e2f9a17818"
+    ],
+    "warnings": [],
+    "risks": [
+     "Alpha Growth Fund - Direct Plan: on 31 Oct 2026 the tracker would have 599.9950 units, the statement 99.9950",
+     "If a month is missing, request a CAMS statement from your first investment to 31 Oct 2026."
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 2,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "mfcentral",
+   "format": "pdf",
+   "file": "mf/mfcentral0.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 0,
+    "duplicate_count": 2,
+    "txn_ids": [],
+    "warnings": [],
+    "risks": [
+     "Alpha Growth Fund - Direct Plan: on 31 Oct 2026 the tracker would have 599.9950 units, the statement 99.9950",
+     "If a month is missing, request a CAMS statement from your first investment to 31 Oct 2026."
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 0,
+    "skipped": 2,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "cas",
+   "format": "pdf",
+   "file": "mf/cas1.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 1,
+    "duplicate_count": 1,
+    "txn_ids": [
+     "cas_v2_72661c716af26e068ade1493545550c6f9d84fbc819a25a2a3c0446cd6f69a39"
+    ],
+    "warnings": [
+     "1 duplicate transaction(s) skipped"
+    ],
+    "risks": [
+     "Alpha Growth Fund - Direct Plan: on 18 Dec 2026 the tracker would have 99.9950 units, the statement 500.0000"
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 1,
+    "skipped": 1,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "nps",
+   "format": "csv",
+   "file": "csv/nps_tier1.csv",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 7,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "nps_83261ca599b8d5dba2dd435e38c70a6d3671a820d77ec67223ba1f7ccedbd32e",
+     "nps_eaf47064763e8776f49a8d9b2ac9ba9ff190d7ea2f33c846f25063b70ec5bf32",
+     "nps_13b7d65e4f9d39b4ba6eaa14b4be0261c8f84923801ab00c0b740366b05b607e",
+     "nps_a8e314d8c63b3c6c16ff7e62006e98029d7efbaeddcca129039fb1e7f05869d1",
+     "nps_e4478ccf05dc6dbc89bd75c344b3f1f6d70ec6428cf7b13e5d73ac84f67ee960",
+     "nps_16554598c92bb459d5978045ad0dca2f0261b57da7311d5abfd8701f070c5798",
+     "nps_25033bd1e4b9f242de487f8bea017f13d88682c4c746dfd2c7d1536b065611cc"
+    ],
+    "warnings": [
+     "SBI PENSION FUND SCHEME C - TIER I: the rows do not add up to the closing units, so some may be missing.",
+     "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I: the rows do not add up to the closing units, so some may be missing.",
+     "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I: the rows do not add up to the closing units, so some may be missing."
+    ],
+    "risks": [
+     "SBI PENSION FUND SCHEME C - TIER I: the rows do not add up to the closing units, so some may be missing.",
+     "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I: the rows do not add up to the closing units, so some may be missing.",
+     "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I: the rows do not add up to the closing units, so some may be missing.",
+     "SBI PENSION FUND SCHEME C - TIER I: on 19 Mar 2026 the tracker would have 149.8838 units, the statement 3300.0000",
+     "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I: on 19 Mar 2026 the tracker would have 650.5102 units, the statement 15000.0000",
+     "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I: on 19 Mar 2026 the tracker would have 153.5714 units, the statement 3500.0000"
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 7,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "nps",
+   "format": "pdf",
+   "file": "c6/nps0.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 6,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "nps_6dc9960ea6a56fe1cd4de5f8bb9a7d00893002864ad87e8cf2dea48d219133a1",
+     "nps_d1f61fd6d40fb4e302e7d19597ce9613491445c02b7947b0c2a55602bcc57f2c",
+     "nps_32623fcb732ade06b0756c0c409349b9ccf49634d01ac6db2ae7703108b9732b",
+     "nps_2b010806d586a1a534beb258254da94362f38f8759d983dd8804ed689d4968da",
+     "nps_7f062e9ea501a7dbb2ee0d7b6d4abc80f8c5b23cea4067ff236b20f44bfbdbd9",
+     "nps_2b0d1899837362762c1c7e4395030d09ec82c2e907ee4e52c93208561ad88281"
+    ],
+    "warnings": [],
+    "risks": [
+     "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP: on 31 Jul 2026 the tracker would have 680.4102 units, the statement 29.9000",
+     "SBI PENSION FUND SCHEME C - TIER I POP: on 31 Jul 2026 the tracker would have 155.8638 units, the statement 5.9800"
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 6,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "ppf",
+   "format": "csv",
+   "file": "csv/ppf_statement.csv",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 3,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "ppf_csv_c037c070c60382e2bb38447dd880b178f100004c3dab7e272289f393d053a7e6",
+     "ppf_csv_6b2a96e571591e5bcd4ce30115749d56498ac646825f508d018dcf75b0387542",
+     "ppf_csv_0dce344766a7c561c0f8c22785f8ef19fd6dad58d5c506ce086ffd25790d2d3b"
+    ],
+    "warnings": [],
+    "risks": [],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 3,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "epf",
+   "format": "pdf",
+   "file": "c6b/epf0.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 39,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "epf_e9e07d5484ef76976a16a512bfdc2fb2ff56602c1033756c87908add8e81b26e",
+     "epf_66d5bb65df847fb50352050606283884f96fec6a2f55c1a58c5d28df853abfda",
+     "epf_4076ab527e63dbb2af16e9503332f29ba5217dad5370bb5cd5eed972fe2a6e8d",
+     "epf_9c36c9618f05d62dd2c8279e8fb4c3d5dcc983684b51f063602180e2a817e953",
+     "epf_00ac0ea341567e3c214cca1a39eb5e1867ce320f505632c80436d07898e0f84f",
+     "epf_341d407bc8d4ce35164e213569853b77e9e4f5aee18fda32a4a17eeefd304755",
+     "epf_3557e0bca2805a126b12575a55d2d56ab0601de99fe33d131b810846ffcf757d",
+     "epf_5d50b72075181bf0536859e001f7fac3b6d38fd464b62744eb12f0560ce257e2",
+     "epf_0f60a0d8342d97cc715bc829cf208270bb0b98e1fb6f934a33b3942b923d71e1",
+     "epf_3f228c69c5349b1e89c654f62ef5e6ad8f850789bbfae1f8e5bb18527538c8b8",
+     "epf_2d2468cfb938737281d82cd3dbb8b500fc6acccb011dd8c073761146b596d08b",
+     "epf_3e83dc05b53bef1ca49dc02f8a7dbb75ae4b7b259d4571f965d18e7aa4eea5c5",
+     "epf_83e3795792fce63271143bf93d605631ba9a6ec3206c132a4ddf84c15201616d",
+     "epf_cdd8ab01dc71a7c50a13bb54104ac66b7bf5653740f7a1e537c71eabfb9319a8",
+     "epf_a7ef502b556192507bb2f133c180b742c5b1b5cc0d47dcf4f685e19958f19f1b",
+     "epf_9c75216aafd78cf4eb59afe171ee3a169c683a1263c314d57e0a89488c49c191",
+     "epf_59965304d13ca79e228e653c41f464a292d5da351e77338c6ca83fc99909596b",
+     "epf_05befb8b003cfd83c4ad50905e2c57926921915ea6a9f54180af53cf57844f81",
+     "epf_bf071a37726817d001598f8e578576cfa68dba996275c5aa6790e8a09f227e76",
+     "epf_fefa9771891fe6a25b73770d60369702963dc4dd0e86e880eff29a563f94b680",
+     "epf_d6912699ab28b915701d4f61dc5807214d0e69ceb340708840f0f2c32ed0c7a0",
+     "epf_aea9d6d2d4a79c56ef3ebd015a28538775bbdecd8141b0e6c7d1814f88f85e8f",
+     "epf_7628b4a4442500cc1909e197a2c5b7c8ec040e7561d910bced3f75754f362e92",
+     "epf_ca70518936f8043b17a92a84f78581f1126b1cbda0f657679cf2ab74ae657234",
+     "epf_a16fd5d071f3c674d84388624773a0c0691d12c817a3df545a7834d8d7fabf09",
+     "epf_beeb44d7c9eb0e83920464e726d9a12cb65511bf85a35a792e899245e95b0c75",
+     "epf_20b557fe23084f6cc0ac74559438e0e5f96f83adfda6267a25f2bfd51dbafe9a",
+     "epf_e4d0ac5fa85dabd195f52edc50dde171fd3288dcb524ecd5c87af4634ec9a65d",
+     "epf_b98e22506f83edec00e17b500f2bb84982d3a10604a4658c1a38185a55955d68",
+     "epf_3df791c9d2553f662bd0568dd476442be0bc3608fa7ccba3ea2ea72d1d584f74",
+     "epf_20f5489d8b44ffc2fc18ea3e7b64911d9d4dbf9f9adc2eca20902dc64670f9a5",
+     "epf_412371061f2dd8d8eb1aa8e0bc66aa74858a248193bd5bee0b50a0a3270e60e4",
+     "epf_536ee2e22c98da309d3b81fad7933bf1e32c77d172a12e53d2317240a8b82f9a",
+     "epf_da085c2d5d62292a7816626eb70b9df58854b53e21c835f30a1e39948d7fe621",
+     "epf_e81dfc4e9653d4efe894c904439339cba1777b1089025f68fc60ac14a4b71165",
+     "epf_eff034c3448fe316c8517b0008e07825f481c2c3316a2e8f31d164902b27f9d7",
+     "epf_2c8a256671eef016c05daf90cfb65e60fe8f91f19d4e245e9da1636d25828279",
+     "epf_b20e014e323ec0a90b899dd4d2c2abd85f484c1759b354e34181eaba63c26dcc",
+     "epf_bf129e3ad8deeb240e91e2342d3bffa26e09a60d1b0a214bffaee10f0c75eefa"
+    ],
+    "warnings": [],
+    "risks": [
+     "EPF: on 31 Mar 2026 the tracker would have Rs 578,000, the passbook Rs 768,000",
+     "EPF pension: on 31 Mar 2026 the tracker would have Rs 15,000, the passbook Rs 20,000",
+     "If an earlier year is missing, forward the passbooks of the earlier years too."
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 39,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "epf",
+   "format": "pdf",
+   "file": "c6b/epf1.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 0,
+    "duplicate_count": 3,
+    "txn_ids": [],
+    "warnings": [
+     "3 duplicate transaction(s) skipped"
+    ],
+    "risks": [],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 0,
+    "skipped": 3,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "sbi_fd",
+   "format": "pdf",
+   "file": "c6/sbi_fd0.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 1,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "fd_c36187ca755c298849b0409ae816d3c1409f561e66905223500aba6575ad9767"
+    ],
+    "warnings": [],
+    "risks": [],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 1,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "sbi_fd",
+   "format": "pdf",
+   "file": "c6/sbi_fd0.pdf",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 0,
+    "duplicate_count": 1,
+    "txn_ids": [],
+    "warnings": [
+     "1 duplicate transaction(s) skipped"
+    ],
+    "risks": [],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 0,
+    "skipped": 1,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "hdfc_fd",
+   "format": "pdf",
+   "file": "c6/hdfc_fd8.pdf",
+   "member_id": 2,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 1,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "fd_83baf1904ea18abfaf28c6f92def855e44d3c6cbe45add52e474cf65cc02bf8d"
+    ],
+    "warnings": [],
+    "risks": [],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 1,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "fidelity_open",
+   "format": "csv",
+   "file": "csv/fidelity_open.csv",
+   "member_id": 2,
+   "user_inputs": "{\"ticker\": \"AMZN\"}",
+   "subject": null,
+   "preview": {
+    "new_count": 2,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "fidelity_open_c95f34d020e11220",
+     "fidelity_open_aab4b4a5e8134f41"
+    ],
+    "warnings": [],
+    "risks": [],
+    "notes": [
+     "SBI rate for USD: 28 Feb 2025: 81.17, 31 May 2025: 81.42."
+    ]
+   },
+   "commit": {
+    "inserted": 2,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": [
+    [
+     "AMZN",
+     "2025-03-10",
+     "2026-12-20"
+    ]
+   ]
+  },
+  {
+   "source": "fidelity_closed",
+   "format": "csv",
+   "file": "csv/fidelity_closed.csv",
+   "member_id": 2,
+   "user_inputs": null,
+   "subject": "Fw: AMZN closed lots",
+   "preview": {
+    "new_count": 6,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "fidelity_closed_83a2e29e9a5a1d6c",
+     "fidelity_sold_30c0ae64fc300d29",
+     "fidelity_closed_1577965addd09543",
+     "fidelity_sold_90dd6ece00bac088",
+     "fidelity_closed_3a069fcf916c99b8",
+     "fidelity_sold_0676d565ffca3011"
+    ],
+    "warnings": [],
+    "risks": [],
+    "notes": [
+     "SBI rate for USD: 28 Feb 2025: 81.17, 31 May 2025: 81.42, 30 Sep 2025: 81.75."
+    ]
+   },
+   "commit": {
+    "inserted": 6,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": [
+    [
+     "AMZN",
+     "2025-03-10",
+     "2026-12-20"
+    ]
+   ]
+  },
+  {
+   "source": "fidelity_open",
+   "format": "csv",
+   "file": "csv/fidelity_open.csv",
+   "member_id": 2,
+   "user_inputs": "{\"ticker\": \"AMZN\"}",
+   "subject": null,
+   "preview": {
+    "new_count": 0,
+    "duplicate_count": 2,
+    "txn_ids": [],
+    "warnings": [
+     "2 duplicate transaction(s) skipped"
+    ],
+    "risks": [],
+    "notes": [
+     "SBI rate for USD: 28 Feb 2025: 81.17, 31 May 2025: 81.42."
+    ]
+   },
+   "commit": {
+    "inserted": 0,
+    "skipped": 2,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "ibkr",
+   "format": "csv",
+   "file": "csv/ibkr_trades.csv",
+   "member_id": 2,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 5,
+    "duplicate_count": 0,
+    "txn_ids": [
+     "ibkr_1000000002",
+     "ibkr_1000000001",
+     "ibkr_1000000003",
+     "ibkr_39f4800c4c09208e",
+     "ibkr_9999999999"
+    ],
+    "warnings": [
+     "Row 6: skipped non-trade ExchTrade"
+    ],
+    "risks": [
+     "Row 6: skipped non-trade ExchTrade",
+     "MSFT: 2 more units sold than bought, so an earlier purchase is missing. Import older files first."
+    ],
+    "notes": [
+     "SBI rate for USD: 31 Mar 2026: 82.25, 30 Apr 2026: 82.33, 30 May 2026: 82.42, 31 Jul 2026: 82.59."
+    ]
+   },
+   "commit": {
+    "inserted": 5,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": [
+    [
+     "AAPL",
+     "2026-05-15",
+     "2026-12-20"
+    ],
+    [
+     "NVDA",
+     "2026-04-10",
+     "2026-12-20"
+    ],
+    [
+     "VOO",
+     "2026-05-15",
+     "2026-12-20"
+    ]
+   ]
+  },
+  {
+   "source": "paasa",
+   "format": "pdf",
+   "file": "c6b/snapshot0.pdf",
+   "member_id": 2,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 0,
+    "duplicate_count": 0,
+    "txn_ids": [],
+    "warnings": [],
+    "risks": [
+     "VOO: 1.2 in the Paasa account, none from Paasa orders in the tracker, on 19 Dec 2026. Forward the missing order emails."
+    ],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 0,
+    "skipped": 0,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "zerodha",
+   "format": "csv",
+   "file": "csv/zerodha_tradebook.csv",
+   "member_id": 2,
+   "user_inputs": null,
+   "subject": null,
+   "preview": {
+    "new_count": 0,
+    "duplicate_count": 5,
+    "txn_ids": [],
+    "warnings": [
+     "5 duplicate transaction(s) skipped"
+    ],
+    "risks": [],
+    "notes": []
+   },
+   "commit": {
+    "inserted": 0,
+    "skipped": 5,
+    "errors": [],
+    "pruned": 0
+   },
+   "notices_asked": []
+  },
+  {
+   "source": "cas",
+   "format": "pdf",
+   "file": "mf/cas0.pdf",
+   "member_id": 2,
+   "user_inputs": null,
+   "subject": null,
+   "error": [
+    "ValidationError",
+    "This statement belongs to a different PAN than the selected member."
+   ]
+  },
+  {
+   "source": "nope",
+   "format": "csv",
+   "file": "csv/zerodha_tradebook.csv",
+   "member_id": 1,
+   "user_inputs": null,
+   "subject": null,
+   "error": [
+    "ValueError",
+    "No importer for source='nope' format='csv'. Registered: [('cas', 'pdf'), ('cdsl', 'pdf'), ('epf', 'pdf'), ('fidelity_closed', 'csv'), ('fidelity_open', 'csv'), ('hdfc_fd', 'pdf'), ('ibkr', 'csv'), ('icici_fd', 'pdf'), ('mfcentral', 'pdf'), ('nps', 'csv'), ('nps', 'pdf'), ('paasa', 'pdf'), ('paasa_order', 'txt'), ('ppf', 'csv'), ('sbi_fd', 'pdf'), ('zerodha', 'csv'), ('zerodha', 'pdf')]"
+   ]
+  }
+ ],
+ "undos": [
+  [
+   18,
+   "ok"
+  ],
+  [
+   18,
+   "ConflictError",
+   "Import #18 has already been undone."
+  ],
+  [
+   1,
+   "ok"
+  ],
+  [
+   3,
+   "ConflictError",
+   "Later imports changed the same holdings. Undo these first: #6, #4."
+  ]
+ ],
+ "tables": {
+  "assets": [
+   {
+    "id": 6,
+    "member_id": 1,
+    "name": "ACME",
+    "identifier": "INE000A01011",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "STOCK_IN",
+    "asset_class": "EQUITY",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 7,
+    "member_id": 1,
+    "name": "BETA",
+    "identifier": "INE000B01011",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "STOCK_IN",
+    "asset_class": "EQUITY",
+    "currency": "INR",
+    "is_active": 0
+   },
+   {
+    "id": 8,
+    "member_id": 1,
+    "name": "GOLDBEES",
+    "identifier": "INF000G01011",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "GOLD",
+    "asset_class": "GOLD",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 9,
+    "member_id": 1,
+    "name": "Alpha Growth Fund - Direct Plan",
+    "identifier": "INF000A01011",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "MF",
+    "asset_class": "EQUITY",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 10,
+    "member_id": 1,
+    "name": "Beta Index Fund - Direct Plan",
+    "identifier": "INF000B01019",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "MF",
+    "asset_class": "EQUITY",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 11,
+    "member_id": 1,
+    "name": "SBI PENSION FUND SCHEME C - TIER I",
+    "identifier": "SBI PENSION FUND SCHEME C - TIER I",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "NPS",
+    "asset_class": "DEBT",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 12,
+    "member_id": 1,
+    "name": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I",
+    "identifier": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "NPS",
+    "asset_class": "DEBT",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 13,
+    "member_id": 1,
+    "name": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I",
+    "identifier": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "NPS",
+    "asset_class": "DEBT",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 14,
+    "member_id": 1,
+    "name": "PPF - SBI",
+    "identifier": "10000000001",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "PPF",
+    "asset_class": "DEBT",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 15,
+    "member_id": 1,
+    "name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+    "identifier": "BGBNG00000000000000001",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "EPF",
+    "asset_class": "DEBT",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 16,
+    "member_id": 1,
+    "name": "SBI FD 8901 (10 Jan 2025)",
+    "identifier": "SBI:12345678901:2025-01-10",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "FD",
+    "asset_class": "DEBT",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 17,
+    "member_id": 2,
+    "name": "HDFC FD 0001 (09 Dec 2026)",
+    "identifier": "HDFC:50300000000001:2026-12-09",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "FD",
+    "asset_class": "DEBT",
+    "currency": "INR",
+    "is_active": 1
+   },
+   {
+    "id": 18,
+    "member_id": 2,
+    "name": "AMZN",
+    "identifier": "AMZN",
+    "mfapi_scheme_code": null,
+    "scheme_category": null,
+    "asset_type": "STOCK_US",
+    "asset_class": "EQUITY",
+    "currency": "USD",
+    "is_active": 1
+   }
+  ],
+  "transactions": [
+   {
+    "id": 11,
+    "txn_id": "zerodha_v2_2001_20261222_BUY",
+    "asset_id": 6,
+    "type": "BUY",
+    "date": "2026-12-22",
+    "units": 10.0,
+    "price_per_unit": 100.5,
+    "forex_rate": null,
+    "amount_inr": -100500,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": null
+   },
+   {
+    "id": 12,
+    "txn_id": "zerodha_v2_2002_20261222_SELL",
+    "asset_id": 7,
+    "type": "SELL",
+    "date": "2026-12-22",
+    "units": 4.0,
+    "price_per_unit": 250.0,
+    "forex_rate": null,
+    "amount_inr": 100000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": null
+   },
+   {
+    "id": 13,
+    "txn_id": "zerodha_v2_2003_20261222_BUY",
+    "asset_id": 8,
+    "type": "BUY",
+    "date": "2026-12-22",
+    "units": 5.0,
+    "price_per_unit": 101.2,
+    "forex_rate": null,
+    "amount_inr": -50600,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": null
+   },
+   {
+    "id": 14,
+    "txn_id": "cas_v2_6c7373601d585388fffcfd66f65790e2dbcceea2f45b742330057de740a03442",
+    "asset_id": 9,
+    "type": "BUY",
+    "date": "2018-06-12",
+    "units": 1000.0,
+    "price_per_unit": 25.0,
+    "forex_rate": null,
+    "amount_inr": -2500000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Purchase"
+   },
+   {
+    "id": 15,
+    "txn_id": "cas_v2_f9e38c401134a63c557d7ae65853c878084d1b4172a0b856b3727c58dbb7f3ca",
+    "asset_id": 9,
+    "type": "REDEMPTION",
+    "date": "2021-02-12",
+    "units": 500.0,
+    "price_per_unit": 30.0,
+    "forex_rate": null,
+    "amount_inr": 1500000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Payment - Units Extinguished"
+   },
+   {
+    "id": 16,
+    "txn_id": "cdsl_v1_ad64bdf4745c5461f8734c1d4ef3b0e3e896d50c0a85bacdb5b655497e0ec172",
+    "asset_id": 9,
+    "type": "BUY",
+    "date": "2026-10-09",
+    "units": 99.995,
+    "price_per_unit": 10.0,
+    "forex_rate": null,
+    "amount_inr": -99995,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Purchase - via MFUTILITY 1765"
+   },
+   {
+    "id": 17,
+    "txn_id": "cdsl_v1_933a8f1031213641eef5e21b1abfcf6c7aef79d36ddec33138ddb6e2f9a17818",
+    "asset_id": 10,
+    "type": "SIP",
+    "date": "2026-10-14",
+    "units": 50.0,
+    "price_per_unit": 10.0,
+    "forex_rate": null,
+    "amount_inr": -50000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Purchase Systematic Instalment No - 7/70"
+   },
+   {
+    "id": 18,
+    "txn_id": "cas_v2_72661c716af26e068ade1493545550c6f9d84fbc819a25a2a3c0446cd6f69a39",
+    "asset_id": 9,
+    "type": "SWITCH_OUT",
+    "date": "2021-04-15",
+    "units": 500.0,
+    "price_per_unit": 30.0,
+    "forex_rate": null,
+    "amount_inr": 1500000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Lateral Shift Out (To LF F.No:49)(To BETA"
+   },
+   {
+    "id": 19,
+    "txn_id": "nps_83261ca599b8d5dba2dd435e38c70a6d3671a820d77ec67223ba1f7ccedbd32e",
+    "asset_id": 11,
+    "type": "BILLING",
+    "date": "2025-04-05",
+    "units": 0.1162,
+    "price_per_unit": 43.0,
+    "forex_rate": null,
+    "amount_inr": -500,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Q4 2024-2025"
+   },
+   {
+    "id": 20,
+    "txn_id": "nps_eaf47064763e8776f49a8d9b2ac9ba9ff190d7ea2f33c846f25063b70ec5bf32",
+    "asset_id": 11,
+    "type": "CONTRIBUTION",
+    "date": "2025-04-11",
+    "units": 62.7907,
+    "price_per_unit": 43.0,
+    "forex_rate": null,
+    "amount_inr": -270000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Mar 2025"
+   },
+   {
+    "id": 21,
+    "txn_id": "nps_13b7d65e4f9d39b4ba6eaa14b4be0261c8f84923801ab00c0b740366b05b607e",
+    "asset_id": 11,
+    "type": "CONTRIBUTION",
+    "date": "2025-05-07",
+    "units": 87.2093,
+    "price_per_unit": 43.0,
+    "forex_rate": null,
+    "amount_inr": -375000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Apr 2025"
+   },
+   {
+    "id": 22,
+    "txn_id": "nps_a8e314d8c63b3c6c16ff7e62006e98029d7efbaeddcca129039fb1e7f05869d1",
+    "asset_id": 12,
+    "type": "CONTRIBUTION",
+    "date": "2025-04-11",
+    "units": 275.5102,
+    "price_per_unit": 49.0,
+    "forex_rate": null,
+    "amount_inr": -1350000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Mar 2025"
+   },
+   {
+    "id": 23,
+    "txn_id": "nps_e4478ccf05dc6dbc89bd75c344b3f1f6d70ec6428cf7b13e5d73ac84f67ee960",
+    "asset_id": 12,
+    "type": "CONTRIBUTION",
+    "date": "2025-05-07",
+    "units": 375.0,
+    "price_per_unit": 50.0,
+    "forex_rate": null,
+    "amount_inr": -1875000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Apr 2025"
+   },
+   {
+    "id": 24,
+    "txn_id": "nps_16554598c92bb459d5978045ad0dca2f0261b57da7311d5abfd8701f070c5798",
+    "asset_id": 13,
+    "type": "CONTRIBUTION",
+    "date": "2025-04-11",
+    "units": 64.2857,
+    "price_per_unit": 28.0,
+    "forex_rate": null,
+    "amount_inr": -180000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Mar 2025"
+   },
+   {
+    "id": 25,
+    "txn_id": "nps_25033bd1e4b9f242de487f8bea017f13d88682c4c746dfd2c7d1536b065611cc",
+    "asset_id": 13,
+    "type": "CONTRIBUTION",
+    "date": "2025-05-07",
+    "units": 89.2857,
+    "price_per_unit": 28.0,
+    "forex_rate": null,
+    "amount_inr": -250000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Apr 2025"
+   },
+   {
+    "id": 26,
+    "txn_id": "nps_6dc9960ea6a56fe1cd4de5f8bb9a7d00893002864ad87e8cf2dea48d219133a1",
+    "asset_id": 12,
+    "type": "CONTRIBUTION",
+    "date": "2026-06-08",
+    "units": 10.0,
+    "price_per_unit": 45.0,
+    "forex_rate": null,
+    "amount_inr": -45000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Jun 2026 | Arrear"
+   },
+   {
+    "id": 27,
+    "txn_id": "nps_d1f61fd6d40fb4e302e7d19597ce9613491445c02b7947b0c2a55602bcc57f2c",
+    "asset_id": 12,
+    "type": "CONTRIBUTION",
+    "date": "2026-06-08",
+    "units": 20.0,
+    "price_per_unit": 45.0,
+    "forex_rate": null,
+    "amount_inr": -90000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | May 2026"
+   },
+   {
+    "id": 28,
+    "txn_id": "nps_32623fcb732ade06b0756c0c409349b9ccf49634d01ac6db2ae7703108b9732b",
+    "asset_id": 12,
+    "type": "BILLING",
+    "date": "2026-07-04",
+    "units": 0.1,
+    "price_per_unit": 45.0,
+    "forex_rate": null,
+    "amount_inr": -450,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Q1 2026-2027"
+   },
+   {
+    "id": 29,
+    "txn_id": "nps_2b010806d586a1a534beb258254da94362f38f8759d983dd8804ed689d4968da",
+    "asset_id": 11,
+    "type": "CONTRIBUTION",
+    "date": "2026-06-08",
+    "units": 2.0,
+    "price_per_unit": 45.0,
+    "forex_rate": null,
+    "amount_inr": -9000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Jun 2026 | Arrear"
+   },
+   {
+    "id": 30,
+    "txn_id": "nps_7f062e9ea501a7dbb2ee0d7b6d4abc80f8c5b23cea4067ff236b20f44bfbdbd9",
+    "asset_id": 11,
+    "type": "CONTRIBUTION",
+    "date": "2026-06-08",
+    "units": 4.0,
+    "price_per_unit": 45.0,
+    "forex_rate": null,
+    "amount_inr": -18000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | May 2026"
+   },
+   {
+    "id": 31,
+    "txn_id": "nps_2b0d1899837362762c1c7e4395030d09ec82c2e907ee4e52c93208561ad88281",
+    "asset_id": 11,
+    "type": "BILLING",
+    "date": "2026-07-04",
+    "units": 0.02,
+    "price_per_unit": 45.0,
+    "forex_rate": null,
+    "amount_inr": -90,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Tier I | Q1 2026-2027"
+   },
+   {
+    "id": 32,
+    "txn_id": "ppf_csv_c037c070c60382e2bb38447dd880b178f100004c3dab7e272289f393d053a7e6",
+    "asset_id": 14,
+    "type": "INTEREST",
+    "date": "2013-03-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": 54300,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": null
+   },
+   {
+    "id": 33,
+    "txn_id": "ppf_csv_6b2a96e571591e5bcd4ce30115749d56498ac646825f508d018dcf75b0387542",
+    "asset_id": 14,
+    "type": "CONTRIBUTION",
+    "date": "2012-10-09",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -1000000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": null
+   },
+   {
+    "id": 34,
+    "txn_id": "ppf_csv_0dce344766a7c561c0f8c22785f8ef19fd6dad58d5c506ce086ffd25790d2d3b",
+    "asset_id": 14,
+    "type": "CONTRIBUTION",
+    "date": "2012-03-29",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -200000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": null
+   },
+   {
+    "id": 35,
+    "txn_id": "epf_e9e07d5484ef76976a16a512bfdc2fb2ff56602c1033756c87908add8e81b26e",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-04-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 36,
+    "txn_id": "epf_66d5bb65df847fb50352050606283884f96fec6a2f55c1a58c5d28df853abfda",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-04-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 37,
+    "txn_id": "epf_4076ab527e63dbb2af16e9503332f29ba5217dad5370bb5cd5eed972fe2a6e8d",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-04-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 38,
+    "txn_id": "epf_9c36c9618f05d62dd2c8279e8fb4c3d5dcc983684b51f063602180e2a817e953",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-05-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 39,
+    "txn_id": "epf_00ac0ea341567e3c214cca1a39eb5e1867ce320f505632c80436d07898e0f84f",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-05-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 40,
+    "txn_id": "epf_341d407bc8d4ce35164e213569853b77e9e4f5aee18fda32a4a17eeefd304755",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-05-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 41,
+    "txn_id": "epf_3557e0bca2805a126b12575a55d2d56ab0601de99fe33d131b810846ffcf757d",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-06-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 42,
+    "txn_id": "epf_5d50b72075181bf0536859e001f7fac3b6d38fd464b62744eb12f0560ce257e2",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-06-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 43,
+    "txn_id": "epf_0f60a0d8342d97cc715bc829cf208270bb0b98e1fb6f934a33b3942b923d71e1",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-06-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 44,
+    "txn_id": "epf_3f228c69c5349b1e89c654f62ef5e6ad8f850789bbfae1f8e5bb18527538c8b8",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-07-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 45,
+    "txn_id": "epf_2d2468cfb938737281d82cd3dbb8b500fc6acccb011dd8c073761146b596d08b",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-07-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 46,
+    "txn_id": "epf_3e83dc05b53bef1ca49dc02f8a7dbb75ae4b7b259d4571f965d18e7aa4eea5c5",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-07-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 47,
+    "txn_id": "epf_83e3795792fce63271143bf93d605631ba9a6ec3206c132a4ddf84c15201616d",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-08-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 48,
+    "txn_id": "epf_cdd8ab01dc71a7c50a13bb54104ac66b7bf5653740f7a1e537c71eabfb9319a8",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-08-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 49,
+    "txn_id": "epf_a7ef502b556192507bb2f133c180b742c5b1b5cc0d47dcf4f685e19958f19f1b",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-08-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 50,
+    "txn_id": "epf_9c75216aafd78cf4eb59afe171ee3a169c683a1263c314d57e0a89488c49c191",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-09-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 51,
+    "txn_id": "epf_59965304d13ca79e228e653c41f464a292d5da351e77338c6ca83fc99909596b",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-09-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 52,
+    "txn_id": "epf_05befb8b003cfd83c4ad50905e2c57926921915ea6a9f54180af53cf57844f81",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-09-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 53,
+    "txn_id": "epf_bf071a37726817d001598f8e578576cfa68dba996275c5aa6790e8a09f227e76",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-10-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 54,
+    "txn_id": "epf_fefa9771891fe6a25b73770d60369702963dc4dd0e86e880eff29a563f94b680",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-10-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 55,
+    "txn_id": "epf_d6912699ab28b915701d4f61dc5807214d0e69ceb340708840f0f2c32ed0c7a0",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-10-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 56,
+    "txn_id": "epf_aea9d6d2d4a79c56ef3ebd015a28538775bbdecd8141b0e6c7d1814f88f85e8f",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-11-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 57,
+    "txn_id": "epf_7628b4a4442500cc1909e197a2c5b7c8ec040e7561d910bced3f75754f362e92",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-11-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 58,
+    "txn_id": "epf_ca70518936f8043b17a92a84f78581f1126b1cbda0f657679cf2ab74ae657234",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-11-30",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 59,
+    "txn_id": "epf_a16fd5d071f3c674d84388624773a0c0691d12c817a3df545a7834d8d7fabf09",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-12-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 60,
+    "txn_id": "epf_beeb44d7c9eb0e83920464e726d9a12cb65511bf85a35a792e899245e95b0c75",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-12-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 61,
+    "txn_id": "epf_20b557fe23084f6cc0ac74559438e0e5f96f83adfda6267a25f2bfd51dbafe9a",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2025-12-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 62,
+    "txn_id": "epf_e4d0ac5fa85dabd195f52edc50dde171fd3288dcb524ecd5c87af4634ec9a65d",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-01-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 63,
+    "txn_id": "epf_b98e22506f83edec00e17b500f2bb84982d3a10604a4658c1a38185a55955d68",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-01-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 64,
+    "txn_id": "epf_3df791c9d2553f662bd0568dd476442be0bc3608fa7ccba3ea2ea72d1d584f74",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-01-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 65,
+    "txn_id": "epf_20f5489d8b44ffc2fc18ea3e7b64911d9d4dbf9f9adc2eca20902dc64670f9a5",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-02-28",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 66,
+    "txn_id": "epf_412371061f2dd8d8eb1aa8e0bc66aa74858a248193bd5bee0b50a0a3270e60e4",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-02-28",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 67,
+    "txn_id": "epf_536ee2e22c98da309d3b81fad7933bf1e32c77d172a12e53d2317240a8b82f9a",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-02-28",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 68,
+    "txn_id": "epf_da085c2d5d62292a7816626eb70b9df58854b53e21c835f30a1e39948d7fe621",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-03-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2400000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Share"
+   },
+   {
+    "id": 69,
+    "txn_id": "epf_e81dfc4e9653d4efe894c904439339cba1777b1089025f68fc60ac14a4b71165",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-03-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -2275000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Share"
+   },
+   {
+    "id": 70,
+    "txn_id": "epf_eff034c3448fe316c8517b0008e07825f481c2c3316a2e8f31d164902b27f9d7",
+    "asset_id": 15,
+    "type": "CONTRIBUTION",
+    "date": "2026-03-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -125000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Pension Contribution (EPS)"
+   },
+   {
+    "id": 71,
+    "txn_id": "epf_2c8a256671eef016c05daf90cfb65e60fe8f91f19d4e245e9da1636d25828279",
+    "asset_id": 15,
+    "type": "INTEREST",
+    "date": "2026-03-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": 900000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employee Interest"
+   },
+   {
+    "id": 72,
+    "txn_id": "epf_b20e014e323ec0a90b899dd4d2c2abd85f484c1759b354e34181eaba63c26dcc",
+    "asset_id": 15,
+    "type": "INTEREST",
+    "date": "2026-03-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": 800000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "Employer Interest"
+   },
+   {
+    "id": 73,
+    "txn_id": "epf_bf129e3ad8deeb240e91e2342d3bffa26e09a60d1b0a214bffaee10f0c75eefa",
+    "asset_id": 15,
+    "type": "INTEREST",
+    "date": "2026-03-31",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": 0,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": "EPS Interest"
+   },
+   {
+    "id": 74,
+    "txn_id": "fd_c36187ca755c298849b0409ae816d3c1409f561e66905223500aba6575ad9767",
+    "asset_id": 16,
+    "type": "CONTRIBUTION",
+    "date": "2025-01-10",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -10000000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": null
+   },
+   {
+    "id": 75,
+    "txn_id": "fd_83baf1904ea18abfaf28c6f92def855e44d3c6cbe45add52e474cf65cc02bf8d",
+    "asset_id": 17,
+    "type": "CONTRIBUTION",
+    "date": "2026-12-09",
+    "units": null,
+    "price_per_unit": null,
+    "forex_rate": null,
+    "amount_inr": -25000000,
+    "charges_inr": 0,
+    "lot_id": null,
+    "notes": null
+   },
+   {
+    "id": 76,
+    "txn_id": "fidelity_open_c95f34d020e11220",
+    "asset_id": 18,
+    "type": "VEST",
+    "date": "2025-03-10",
+    "units": 40.0,
+    "price_per_unit": 127.0,
+    "forex_rate": 81.17,
+    "amount_inr": -41234360,
+    "charges_inr": 0,
+    "lot_id": "lot0",
+    "notes": "Fidelity open lot \u2014 RS vested 2025-03-10"
+   },
+   {
+    "id": 77,
+    "txn_id": "fidelity_open_aab4b4a5e8134f41",
+    "asset_id": 18,
+    "type": "BUY",
+    "date": "2025-06-20",
+    "units": 25.0,
+    "price_per_unit": 125.0,
+    "forex_rate": 81.42,
+    "amount_inr": -25443750,
+    "charges_inr": 0,
+    "lot_id": "lot1",
+    "notes": "Fidelity open lot \u2014 SP vested 2025-06-20"
+   },
+   {
+    "id": 78,
+    "txn_id": "fidelity_closed_83a2e29e9a5a1d6c",
+    "asset_id": 18,
+    "type": "VEST",
+    "date": "2025-03-10",
+    "units": 10.0,
+    "price_per_unit": 127.0,
+    "forex_rate": 81.17,
+    "amount_inr": -10308590,
+    "charges_inr": 0,
+    "lot_id": "lot2",
+    "notes": "Fidelity closed lot \u2014 RS vested 2025-03-10, sold 2025-03-10"
+   },
+   {
+    "id": 79,
+    "txn_id": "fidelity_sold_30c0ae64fc300d29",
+    "asset_id": 18,
+    "type": "SELL",
+    "date": "2025-03-10",
+    "units": 10.0,
+    "price_per_unit": 127.0,
+    "forex_rate": 81.17,
+    "amount_inr": 10308590,
+    "charges_inr": 0,
+    "lot_id": "lot2",
+    "notes": "Fidelity closed lot \u2014 sold 2025-03-10, acquired 2025-03-10"
+   },
+   {
+    "id": 80,
+    "txn_id": "fidelity_closed_1577965addd09543",
+    "asset_id": 18,
+    "type": "VEST",
+    "date": "2025-03-10",
+    "units": 5.0,
+    "price_per_unit": 127.0,
+    "forex_rate": 81.17,
+    "amount_inr": -5154295,
+    "charges_inr": 0,
+    "lot_id": "lot3",
+    "notes": "Fidelity closed lot \u2014 RS vested 2025-03-10, sold 2025-10-02"
+   },
+   {
+    "id": 81,
+    "txn_id": "fidelity_sold_90dd6ece00bac088",
+    "asset_id": 18,
+    "type": "SELL",
+    "date": "2025-10-02",
+    "units": 5.0,
+    "price_per_unit": 155.0,
+    "forex_rate": 81.75,
+    "amount_inr": 6335625,
+    "charges_inr": 0,
+    "lot_id": "lot3",
+    "notes": "Fidelity closed lot \u2014 sold 2025-10-02, acquired 2025-03-10"
+   },
+   {
+    "id": 82,
+    "txn_id": "fidelity_closed_3a069fcf916c99b8",
+    "asset_id": 18,
+    "type": "BUY",
+    "date": "2025-06-20",
+    "units": 25.0,
+    "price_per_unit": 125.0,
+    "forex_rate": 81.42,
+    "amount_inr": -25443750,
+    "charges_inr": 0,
+    "lot_id": "lot4",
+    "notes": "Fidelity closed lot \u2014 SP vested 2025-06-20, sold 2025-06-20"
+   },
+   {
+    "id": 83,
+    "txn_id": "fidelity_sold_0676d565ffca3011",
+    "asset_id": 18,
+    "type": "SELL",
+    "date": "2025-06-20",
+    "units": 25.0,
+    "price_per_unit": 125.0,
+    "forex_rate": 81.42,
+    "amount_inr": 25443750,
+    "charges_inr": 0,
+    "lot_id": "lot4",
+    "notes": "Fidelity closed lot \u2014 sold 2025-06-20, acquired 2025-06-20"
+   }
+  ],
+  "valuations": [
+   {
+    "id": 1,
+    "asset_id": 14,
+    "date": "2026-03-25",
+    "value_inr": 1254300,
+    "source": "ppf_csv",
+    "notes": "Closing balance from CSV import (account 10000000001)"
+   }
+  ],
+  "deposits": [
+   {
+    "asset_id": 16,
+    "bank": "SBI",
+    "fd_type": "FD",
+    "principal_amount": 10000000,
+    "interest_rate_pct": 6.8,
+    "compounding": "QUARTERLY",
+    "start_date": "2025-01-10",
+    "maturity_date": "2027-01-08",
+    "maturity_amount": 11439400,
+    "is_matured": 0,
+    "tds_applicable": 1
+   },
+   {
+    "asset_id": 17,
+    "bank": "HDFC",
+    "fd_type": "FD",
+    "principal_amount": 25000000,
+    "interest_rate_pct": 6.55,
+    "compounding": "QUARTERLY",
+    "start_date": "2026-12-09",
+    "maturity_date": "2028-12-10",
+    "maturity_amount": 28474600,
+    "is_matured": 0,
+    "tds_applicable": 1
+   }
+  ],
+  "cas_snapshots": [
+   {
+    "id": 1,
+    "asset_id": 9,
+    "date": "2026-12-18",
+    "closing_units": 500.0,
+    "nav_price_inr": 1000,
+    "market_value_inr": 0,
+    "total_cost_inr": 0
+   },
+   {
+    "id": 2,
+    "asset_id": 10,
+    "date": "2026-10-31",
+    "closing_units": 50.0,
+    "nav_price_inr": 1000,
+    "market_value_inr": 50000,
+    "total_cost_inr": 100000
+   }
+  ],
+  "batches": [
+   {
+    "id": 1,
+    "source": "zerodha",
+    "filename": "zerodha_tradebook.csv",
+    "member_id": 1,
+    "period_start": "2023-01-10",
+    "period_end": "2023-02-06",
+    "inserted": 5,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 1
+   },
+   {
+    "id": 2,
+    "source": "zerodha",
+    "filename": "note0.pdf",
+    "member_id": 1,
+    "period_start": "2026-12-22",
+    "period_end": "2026-12-22",
+    "inserted": 3,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 3,
+    "source": "cas",
+    "filename": "cas0.pdf",
+    "member_id": 1,
+    "period_start": "2018-06-12",
+    "period_end": "2021-02-12",
+    "inserted": 2,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 4,
+    "source": "cdsl",
+    "filename": "cdsl0.pdf",
+    "member_id": 1,
+    "period_start": "2026-10-09",
+    "period_end": "2026-10-14",
+    "inserted": 2,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 5,
+    "source": "mfcentral",
+    "filename": "mfcentral0.pdf",
+    "member_id": 1,
+    "period_start": "2026-10-09",
+    "period_end": "2026-10-14",
+    "inserted": 0,
+    "skipped": 2,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 6,
+    "source": "cas",
+    "filename": "cas1.pdf",
+    "member_id": 1,
+    "period_start": "2018-06-12",
+    "period_end": "2021-04-15",
+    "inserted": 1,
+    "skipped": 1,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 7,
+    "source": "nps",
+    "filename": "nps_tier1.csv",
+    "member_id": 1,
+    "period_start": "2025-04-05",
+    "period_end": "2025-05-07",
+    "inserted": 7,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 8,
+    "source": "nps",
+    "filename": "nps0.pdf",
+    "member_id": 1,
+    "period_start": "2026-06-08",
+    "period_end": "2026-07-04",
+    "inserted": 6,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 9,
+    "source": "ppf_csv",
+    "filename": "ppf_statement.csv",
+    "member_id": 1,
+    "period_start": "2012-03-29",
+    "period_end": "2013-03-31",
+    "inserted": 3,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 10,
+    "source": "epf_pdf",
+    "filename": "epf0.pdf",
+    "member_id": 1,
+    "period_start": "2025-04-30",
+    "period_end": "2026-03-31",
+    "inserted": 39,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 11,
+    "source": "epf_pdf",
+    "filename": "epf1.pdf",
+    "member_id": 1,
+    "period_start": "2025-04-30",
+    "period_end": "2025-04-30",
+    "inserted": 0,
+    "skipped": 3,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 12,
+    "source": "sbi_fd",
+    "filename": "sbi_fd0.pdf",
+    "member_id": 1,
+    "period_start": "2025-01-10",
+    "period_end": "2025-01-10",
+    "inserted": 1,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 13,
+    "source": "sbi_fd",
+    "filename": "sbi_fd0.pdf",
+    "member_id": 1,
+    "period_start": "2025-01-10",
+    "period_end": "2025-01-10",
+    "inserted": 0,
+    "skipped": 1,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 14,
+    "source": "hdfc_fd",
+    "filename": "hdfc_fd8.pdf",
+    "member_id": 2,
+    "period_start": "2026-12-09",
+    "period_end": "2026-12-09",
+    "inserted": 1,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 15,
+    "source": "fidelity_open",
+    "filename": "fidelity_open.csv",
+    "member_id": 2,
+    "period_start": "2025-03-10",
+    "period_end": "2025-06-20",
+    "inserted": 2,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 16,
+    "source": "fidelity_closed",
+    "filename": "fidelity_closed.csv",
+    "member_id": 2,
+    "period_start": "2025-03-10",
+    "period_end": "2025-10-02",
+    "inserted": 6,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 17,
+    "source": "fidelity_open",
+    "filename": "fidelity_open.csv",
+    "member_id": 2,
+    "period_start": "2025-03-10",
+    "period_end": "2025-06-20",
+    "inserted": 0,
+    "skipped": 2,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 18,
+    "source": "ibkr",
+    "filename": "ibkr_trades.csv",
+    "member_id": 2,
+    "period_start": "2026-04-10",
+    "period_end": "2026-08-20",
+    "inserted": 5,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 1
+   },
+   {
+    "id": 19,
+    "source": "paasa",
+    "filename": "snapshot0.pdf",
+    "member_id": 2,
+    "period_start": null,
+    "period_end": null,
+    "inserted": 0,
+    "skipped": 0,
+    "pruned": 0,
+    "undone": 0
+   },
+   {
+    "id": 20,
+    "source": "zerodha",
+    "filename": "zerodha_tradebook.csv",
+    "member_id": 2,
+    "period_start": "2023-01-10",
+    "period_end": "2023-02-06",
+    "inserted": 0,
+    "skipped": 5,
+    "pruned": 0,
+    "undone": 0
+   }
+  ]
+ }
+}

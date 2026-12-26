@@ -424,6 +424,7 @@ version = "0.1.0"
 dependencies = [
  "dhan-domain",
  "dhan-engine",
+ "dhan-importers",
  "dhan-itr",
  "dhan-ports",
  "dhan-pytext",
@@ -432,6 +433,7 @@ dependencies = [
  "indexmap",
  "jiff",
  "regex",
+ "rusqlite",
  "serde",
  "serde_json",
  "thiserror",

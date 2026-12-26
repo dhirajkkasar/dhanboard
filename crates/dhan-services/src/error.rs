@@ -22,6 +22,12 @@ pub enum ServiceError {
     /// The figures cannot be worked out from what is stored.
     #[error("{0}")]
     Unworkable(String),
+    /// No importer reads this source and format.
+    #[error("{0}")]
+    UnknownImporter(String),
+    /// Something the app needed did not work, so nothing was done; the message is safe to show.
+    #[error("{0}")]
+    Failed(String),
     #[error(transparent)]
     Store(#[from] RepoError),
 }

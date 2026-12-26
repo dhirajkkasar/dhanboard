@@ -955,6 +955,44 @@ way in (a year of -9999 sorted wrongly as text), a holding's member must exist, 
 contents stay out of Debug output, so out of any log line. Three findings match Python and
 wait for the owner (items 8 to 10 below).
 
+## E4: imports (2026-12-26)
+
+**Built:** the import of a read file: matched against what is stored (mutual fund statements
+from CAMS, CDSL and MF Central, rows stored before today's IDs, face-value changes; EPF months
+filled in ahead; FD advices about a deposit already there; NPS rows under an earlier scheme
+name; trades stored under another number; the month-end USD rate, ticker and share source a
+Fidelity or IBKR file leaves out; whether a Fidelity open lots file fits the sales on record),
+the preview, the trial on a copy and what it doubts (balances against the statement, the demat
+account, Paasa's holdings, sales without purchases), the commit as one import batch with what
+each kind of holding needs afterwards (closing a sold share, a fund's closing balance, the PPF
+balance, deposit terms), the undo, and corporate actions (bonuses, splits, dividends) from
+NSE notices.
+
+**Changed on purpose:** the notices of the shares a file touches are read before the write,
+so no network call holds up other writes; only names that can be NSE symbols are asked about,
+at most 200 a file. A notice with a figure that cannot be used (a zero, a ratio past 1000 or
+below 1/1000, a dividend past ₹10 lakh a share) is refused before anything is written; Python
+failed part way, or wrote it. A preview is taken out when it is committed, so two requests
+cannot save it twice, and put back when the risks are not accepted or the backup fails. At most
+32 previews are kept. An unknown member is "not found" before the file is read. Files and typed
+text past the size limits are refused before anything reads them. The event bus, which nothing
+listened to, is gone; the unused `import_service.py` and `ppf_epf_import_service.py` are not
+ported. Debug output of previews and reads gives counts only.
+
+**Checked:** a new recorder imports 21 made-up statements in Python one after another
+(tradebooks, contract notes, CAS, CDSL, MF Central, NPS, PPF, EPF, three banks' FD advices,
+Fidelity, IBKR, Paasa; a second member; a statement of another PAN; an unknown importer),
+each through the preview with its trial and a commit, with made-up NSE notices and USD rates,
+then four undos. Rust gives the same preview, warnings, risks, notes and commit of every step,
+the same undo answers, and the same holdings, transactions, valuations, deposits, fund balances
+and batches at the end. Six more tests cover the guards.
+
+**Bug review:** notices were read from the wrong first day when two shares share a name or
+one ISIN comes under two names, so a commit would have asked NSE while holding the store; the
+daily job now fails on a notice Python fails on, as there. **Security review:** see the
+changes above; matching in CDSL and MF Central statements and trade checks no longer grow with
+the square of a hostile file.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -1014,3 +1052,10 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
     rule for a deposit only looks at the bank sent with the change, so changing an HDFC, ICICI
     or SBI deposit without sending its bank needs only a confirmation, though its advice is
     imported. Rust keeps this until decided. (Found in E3.)
+11. `app/services/imports/post_processors/stock.py`: NSE's notices are applied to US shares and
+    RSUs too, by their ticker. A US ticker that is also an NSE symbol (an ADR such as INFY) would
+    get the Indian company's bonuses, splits and dividends. Rust keeps this until decided. (Found
+    in E4.)
+12. `app/services/imports/orchestrator.py` (`_find_or_create_asset`): a file imported with no
+    member is matched against every member's holdings, so its rows can land in another member's
+    holding. Rust keeps this until decided. (Found in E4.)
