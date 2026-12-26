@@ -5,11 +5,15 @@
 //! in the [`Registry`], runs its check and leaves out what is already stored. Nothing here
 //! touches storage: the services pass in what the deduplicator needs to know.
 
+mod cas;
+mod cdsl;
 mod dedup;
 mod fidelity;
 mod fx;
 mod ibkr;
 mod importer;
+mod mf;
+mod mfcentral;
 mod nps;
 mod pipeline;
 mod ppf;
@@ -21,6 +25,8 @@ mod text;
 mod trades;
 mod zerodha;
 
+pub use cas::{CAS_LOCKED, CasImporter, parse_cas_text};
+pub use cdsl::{CDSL_ID_PREFIX, CdslImporter, LOCKED_STATEMENT, parse_cdsl_pages};
 pub use dedup::{Deduplicator, KnownIds, StoreDeduplicator, StoredTxn, StoredTxns};
 pub use fidelity::{
     CLOSED_TXN_PREFIX, FidelityClosedImporter, FidelityOpenImporter, OPEN_TXN_PREFIX,
@@ -29,6 +35,8 @@ pub use fidelity::{
 pub use fx::{parse_exchange_rates_json, required_months, validate_exchange_rates};
 pub use ibkr::IbkrImporter;
 pub use importer::{ImportOptions, Importer};
+pub use mf::{CAS_ID_PREFIX, face_value_ratio};
+pub use mfcentral::{MFC_ID_PREFIX, MfCentralImporter, parse_mfcentral_pages};
 pub use nps::NpsImporter;
 pub use pipeline::{ImportError, MAX_FILE_BYTES, MAX_USER_INPUTS, Pipeline};
 pub use ppf::PpfImporter;

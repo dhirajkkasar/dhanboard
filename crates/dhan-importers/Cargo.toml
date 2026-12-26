@@ -15,6 +15,7 @@ workspace = true
 dhan-domain.workspace = true
 dhan-pdf.workspace = true
 dhan-pytext.workspace = true
+dhan-rules.workspace = true
 indexmap.workspace = true
 jiff.workspace = true
 regex.workspace = true

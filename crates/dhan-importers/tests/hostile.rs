@@ -199,3 +199,54 @@ fn files_past_the_limit_are_refused_unread() {
     let err = run("zerodha", &file, None).expect_err("too large");
     assert_eq!(err.to_string(), "The file is too large: at most 32 MB");
 }
+
+#[test]
+fn a_long_cas_scheme_name_over_many_rows_stays_quick_and_small() {
+    let mut text = format!(
+        "Folio No: 1 PAN: ABCDE1234F\nX\n{} - ISIN: INF000A01011\nOpening Unit Balance: 0.000\n",
+        "N".repeat(100_000)
+    );
+    let mut balance = 0;
+    while text.len() < SIZE {
+        balance += 1;
+        let _ = writeln!(text, "01-Jan-2020 x 1.00 1.000 1.00 {balance}.000");
+    }
+    let read = quick("long cas name", || dhan_importers::parse_cas_text(&text)).expect("readable");
+    assert!(
+        read.transactions
+            .iter()
+            .all(|t| t.asset_name.chars().count() <= 300)
+    );
+}
+
+#[test]
+fn many_cdsl_holdings_and_sections_match_in_linear_time() {
+    use dhan_pdf::Page;
+    let cell = |s: &str| Some(s.to_owned());
+    let mut rows = Vec::new();
+    for i in 0..40_000 {
+        let isin = format!("INF{i:09}");
+        rows.push(vec![
+            cell("Fund"),
+            cell(&isin),
+            cell("1"),
+            cell("1.000"),
+            cell("1"),
+            cell("1"),
+            cell("1"),
+            cell("1"),
+            cell("1"),
+        ]);
+    }
+    for _ in 0..40_000 {
+        rows.push(vec![cell("ISIN : INE999999999 UCC")]);
+    }
+    let page = Page {
+        text: "PERIOD FROM 01-10-2026 TO 31-10-2026".to_owned(),
+        tables: vec![rows],
+    };
+    let read = quick("cdsl matching", || {
+        dhan_importers::parse_cdsl_pages(&[page])
+    });
+    assert_eq!(read.snapshots.len(), 80_000);
+}

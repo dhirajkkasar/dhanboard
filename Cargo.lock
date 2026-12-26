@@ -332,6 +332,7 @@ dependencies = [
  "dhan-itr",
  "dhan-pdf",
  "dhan-pytext",
+ "dhan-rules",
  "hex",
  "indexmap",
  "jiff",

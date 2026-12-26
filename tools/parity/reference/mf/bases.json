@@ -1,0 +1,2858 @@
+{
+"cas0": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n12-Jun-2018 Purchase 25,000.00 1,000.000 25.0000 1,000.000\n12-Feb-2021 Payment - Units Extinguished (15,000.00) (500.000) 30.0000 500.000\nClosing Unit Balance: 500.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas1": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n12-Jun-2018 Purchase 25,000.00 1,000.000 25.0000 1,000.000\n15-Apr-2021 Lateral Shift Out (To LF F.No:49)(To BETA (15,000.00) (500.000) 30.0000 500.000\nClosing Unit Balance: 500.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas2": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n12-Jun-2018 Purchase 25,000.00 1,000.000 25.0000 1,000.000\n31-Dec-2018 Purchase-Reversed 0/ (12,500.00) (500.000) 25.0000 500.000\nClosing Unit Balance: 500.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas3": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n12-Jun-2018 Purchase 25,000.00 1,000.000 25.0000 1,000.000\n15-Apr-2021 Lateral Shift In (From ST F.No:49) 15,000.00 500.000 30.0000 1,500.000\nClosing Unit Balance: 1,500.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas4": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n12-Jun-2018 Purchase 25,000.00 1,000.000 25.0000 1,000.000\n16-Apr-2021 Redemption - Rejection Reversal 15,000.00 500.000 30.0000 1,500.000\nClosing Unit Balance: 1,500.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas5": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nXY911-Alpha Ultra Short Fund-Segregated Portfolio1 (8.25% Bond) (Demat) - ISIN: Registrar : CAMS\nINF000A01VK0(Advisor: INZ000031633)\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n11-Jun-2018 Purchase 50,000.00 20.000 2,500.0000 20.000\nClosing Unit Balance: 20.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas6": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nRMF01AGG-GAMMA FUND - SEGREGATED PORTFOLIO 1 - DIRECT (Non Demat) - ISIN: INF204KB10H Registrar :\n2 KFINTECH\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n11-Jun-2018 Purchase 50,000.00 20.000 2,500.0000 20.000\nClosing Unit Balance: 20.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas7": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nB151GZ-Delta Money Market Fund - Growth-Direct Plan (Non Registrar : CAMS\n-Demat) - ISIN: INF209K01UU3(Advisor: DIRECT)\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n11-Jun-2018 Purchase 50,000.00 20.000 2,500.0000 20.000\nClosing Unit Balance: 20.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas8": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nB92-Delta Large Cap Fund -Growth-Regular Plan (Non-Demat) - Registrar : CAMS\nISIN: INF209K01BR9(Advisor: ARN-0155)\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n11-Jun-2018 Purchase 50,000.00 20.000 2,500.0000 20.000\nClosing Unit Balance: 20.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n",
+"cas9": "Consolidated Account Statement\n01-Jan-2015 To 21-Dec-2026\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n12-Jun-2018 Purchase 25,000.00 1,000.000 25.0000 1,000.000\n30-Dec-2019 Redemption Directly credited to your Bank account (DCB) (210.40) 1,000.000\nClosing Unit Balance: 1,000.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nXY911-Alpha Ultra Short Fund-Segregated Portfolio1 (8.25% Bond) (Demat) - ISIN: Registrar : CAMS\nINF000A01VK0(Advisor: INZ000031633)\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n24-Jan-2020 Creation of units - Segregated Portfolio 1,200.000 1,200.000\n17-Jul-2020 Payment - Units Extinguished (1,800.00) (1,200.000) 1.5000 0.000\nClosing Unit Balance: 0.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n\nFolio No: 7654321 / 1 PAN: BBBPT5678K KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n12-Jun-2018 Purchase 25,000.00 1,000.000 25.0000 1,000.000\n25-Jul-2026 IDCW Reinvestment @ Rs.2.08 per unit 2,080.00 80.000 26.0000 1,080.000\nClosing Unit Balance: 1,080.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n08-Jun-2026 Purchase 40,000.00 100.000 400.0000 100.000\n19-Jun-2026 Switch Out Face value changed from Rs.1000.00 to Rs.100.00(To A (5,000.00) (100.000) 50.0000 0.000\n20-Jun-2026 Switch In Face value changed from Rs.1000.00 to Rs.100.00(From A 5,000.00 1,000.000 5.0000 1,000.000\nClosing Unit Balance: 1,000.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 0.000\n12-Jun-2018 Purchase 25,000.00 1,000.000 25.0000 1,000.000\n13-Jun-2018 Mystery event 77.000 1,077.000 9.99\nClosing Unit Balance: 1,077.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 0.00 Market Value on 18-Dec-2026: INR 0.00\n\nFolio No: 1234567 / 0 PAN: ABCDE1234F KYC: OK PAN: OK\nASHA TESTER\nABCDG-Alpha Growth Fund - Direct Plan (Non-Demat) - ISIN: INF000A01011(Advisor: DIRECT) Registrar : CAMS\nNominee 1: Nominee 2: Nominee 3:\nOpening Unit Balance: 100.000\n10-Jun-2024 Purchase - via MFUTILITY 1,000.00 100.000 10.0000 100.000\n05-JAN-2024 SIP Purchase Systematic 500.00 50.000 10.0000 150.000\n05-January-2024 Dividend Payout 75.25 150.000\n06-Jan-2024 *** Stamp Duty *** 0.05\n07-Jan-2024 Sub-division of units 0.00 10.000 1.0000 160.000\n10-Jun-2024 Purchase 1,000.00 100.000 10.0000 200.000\nClosing Unit Balance: 200.000 NAV on 18-Dec-2026: INR 10.0000 Total Cost Value: 1,500.00 Market Value on 18-Dec-2026: INR 2,000.00\n",
+"cdsl0": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase - via MFUTILITY 1765 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 99.995\nZZ1 - Beta Index Fund - Direct Plan\nISIN : INF000B01019 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n14-10-2026 Purchase Systematic Instalment No - 7/70 500 10.0 10.0 50.000 .5 0 0\nClosing Balance 50.000\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 99.995 10.0 1,000.00 999.95 -1.00 -0.1\nZZ1 - Beta Index Fund - Direct Plan INF000B01019 77/0 50.000 10.0 1,000.00 500.00 -1.00 -0.1\nGrand Total 1,000.00 1,499.95",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase - via MFUTILITY 1765",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+]
+],
+[
+[
+"ISIN : INF000B01019 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"14-10-2026",
+"Purchase Systematic Instalment No - 7/70",
+"500",
+"10.0",
+"10.0",
+"50.000",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"50.000",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"99.995",
+"10.0",
+"1,000.00",
+"999.95",
+"-1.00",
+"-0.1"
+],
+[
+"ZZ1 - Beta Index Fund - Direct Plan",
+"INF000B01019",
+"77/0",
+"50.000",
+"10.0",
+"1,000.00",
+"500.00",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"1,499.95",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl1": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+]
+]
+]
+},
+{
+"text": "09-10-2026 Purchase - via MFUTILITY 1765 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 99.995\nZZ1 - Beta Index Fund - Direct Plan\nISIN : INF000B01019 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0",
+"tables": [
+[
+[
+"09-10-2026",
+"Purchase - via MFUTILITY 1765",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+]
+],
+[
+[
+"ISIN : INF000B01019 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+]
+]
+]
+},
+{
+"text": "14-10-2026 Purchase Systematic Instalment No - 7/70 500 10.0 10.0 50.000 .5 0 0\nClosing Balance 50.000\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 99.995 10.0 1,000.00 999.95 -1.00 -0.1\nZZ1 - Beta Index Fund - Direct Plan INF000B01019 77/0 50.000 10.0 1,000.00 500.00 -1.00 -0.1\nGrand Total 1,000.00 1,499.95",
+"tables": [
+[
+[
+"14-10-2026",
+"Purchase Systematic Instalment No - 7/70",
+"500",
+"10.0",
+"10.0",
+"50.000",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"50.000",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"99.995",
+"10.0",
+"1,000.00",
+"999.95",
+"-1.00",
+"-0.1"
+],
+[
+"ZZ1 - Beta Index Fund - Direct Plan",
+"INF000B01019",
+"77/0",
+"50.000",
+"10.0",
+"1,000.00",
+"500.00",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"1,499.95",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl2": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 0 0\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 199.990\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 199.990 10.0 1,000.00 1,999.90 -1.00 -0.1\nGrand Total 1,000.00 1,999.90",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"09-10-2026",
+"Purchase",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"199.990",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"199.990",
+"10.0",
+"1,000.00",
+"1,999.90",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"1,999.90",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl3": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 99.995\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 199.990\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 199.990 10.0 1,000.00 1,999.90 -1.00 -0.1\nGrand Total 1,000.00 1,999.90",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"199.990",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"199.990",
+"10.0",
+"1,000.00",
+"1,999.90",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"1,999.90",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl4": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nZZ1 - Beta Index Fund - Direct Plan\nISIN : INF000B01019 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase 10 10.0 10.0 1.000 .5 0 0\nClosing Balance 1.000\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\nClosing Balance 0\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nZZ1 - Beta Index Fund - Direct Plan INF000B01019 1234567/0 1.000 10.0 1,000.00 10.00 -1.00 -0.1\nGrand Total 1,000.00 10.00",
+"tables": [
+[
+[
+"ISIN : INF000B01019 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase",
+"10",
+"10.0",
+"10.0",
+"1.000",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"1.000",
+"",
+"",
+""
+]
+],
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ZZ1 - Beta Index Fund - Direct Plan",
+"INF000B01019",
+"1234567/0",
+"1.000",
+"10.0",
+"1,000.00",
+"10.00",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"10.00",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl5": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-12-2026\n(second language)\nTO 31-12-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 150.000\n09-12-2026 Purchase 100 10.0 10.0 10.000 .5 0 0\nClosing Balance 160.000\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 160.000 10.0 1,000.00 1,600.00 -1.00 -0.1\nGrand Total 1,000.00 1,600.00",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"150.000",
+"",
+"",
+""
+],
+[
+"09-12-2026",
+"Purchase",
+"100",
+"10.0",
+"10.0",
+"10.000",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"160.000",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"160.000",
+"10.0",
+"1,000.00",
+"1,600.00",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"1,600.00",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl6": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 120.000\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 120.000 10.0 1,000.00 1,200.00 -1.00 -0.1\nGrand Total 1,000.00 1,200.00",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"120.000",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"120.000",
+"10.0",
+"1,000.00",
+"1,200.00",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"1,200.00",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl7": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 99.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 98.000 10.0 1,000.00 980.00 -1.00 -0.1\nGrand Total 1,000.00 980.00",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"98.000",
+"10.0",
+"1,000.00",
+"980.00",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"980.00",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl8": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase - via MFUTILITY 1765 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 99.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 99.995 10.0 1,000.00 999.95 -1.00 -0.1\nGrand Total 1,000.00 1,998.95",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase - via MFUTILITY 1765",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"99.995",
+"10.0",
+"1,000.00",
+"999.95",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"1,998.95",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl9": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 0 0\n12-10-2026 Redemption -100 10.0 10.0 -10.000 .5 0 0\nClosing Balance 89.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 89.995 10.0 1,000.00 899.95 -1.00 -0.1\nGrand Total 1,000.00 899.95",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"12-10-2026",
+"Redemption",
+"-100",
+"10.0",
+"10.0",
+"-10.000",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"89.995",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"89.995",
+"10.0",
+"1,000.00",
+"899.95",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"899.95",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl10": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Switch In - From Beta 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 99.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 99.995 10.0 1,000.00 999.95 -1.00 -0.1\nGrand Total 1,000.00 999.95",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Switch In - From Beta",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"99.995",
+"10.0",
+"1,000.00",
+"999.95",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"999.95",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl11": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 12.5 0\nClosing Balance 99.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 99.995 10.0 1,000.00 999.95 -1.00 -0.1\nGrand Total 1,000.00 999.95",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"12.5",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"99.995",
+"10.0",
+"1,000.00",
+"999.95",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"999.95",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl12": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI",
+"tables": []
+}
+],
+"cdsl13": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase 999.95 10.0 10.0 99.995 .5 0 0\n12-10-2026 Redemption 100 10.0 10.0 10.000 .5 0 0\nClosing Balance 89.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 89.995 10.0 1,000.00 899.95 -1.00 -0.1\nGrand Total 1,000.00 899.95",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"12-10-2026",
+"Redemption",
+"100",
+"10.0",
+"10.0",
+"10.000",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"89.995",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"89.995",
+"10.0",
+"1,000.00",
+"899.95",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"899.95",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl14": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ABCDE1234F )\nCDSL Demat Accounts\nNominee : RAVI\nISIN Security Current Bal Frozen Pledge Pledge Setup Free Bal Price Value\nINE000A01010 SAME LTD 10.000 -- -- -- 10.000 10.0000 100.00\nINE000B01026 SPLITCO LTD NEW 5.000 -- -- -- 5.000 10.0000 50.00\nINF000G01015 GOLD ETF 710.000 -- -- -- 710.000 10.0000 7,100.00\nINE000E01012 NEWCO LTD 4.000 -- -- -- 4.000 10.0000 40.00\nPortfolio Value ` 7,290.00 as on 31-10-2026\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase - via MFUTILITY 1765 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 99.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 99.995 10.0 1,000.00 999.95 -1.00 -0.1\nGrand Total 1,000.00 999.95",
+"tables": [
+[
+[
+"ISIN",
+"Security",
+"Current Bal",
+"Frozen",
+"Pledge",
+"Pledge Setup",
+"Free Bal",
+"Price",
+"Value"
+],
+[
+"INE000A01010",
+"SAME LTD",
+"10.000",
+"--",
+"--",
+"--",
+"10.000",
+"10.0000",
+"100.00"
+],
+[
+"INE000B01026",
+"SPLITCO LTD NEW",
+"5.000",
+"--",
+"--",
+"--",
+"5.000",
+"10.0000",
+"50.00"
+],
+[
+"INF000G01015",
+"GOLD ETF",
+"710.000",
+"--",
+"--",
+"--",
+"710.000",
+"10.0000",
+"7,100.00"
+],
+[
+"INE000E01012",
+"NEWCO LTD",
+"4.000",
+"--",
+"--",
+"--",
+"4.000",
+"10.0000",
+"40.00"
+],
+[
+"Portfolio Value ` 7,290.00 as on 31-10-2026",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase - via MFUTILITY 1765",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"99.995",
+"10.0",
+"1,000.00",
+"999.95",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"999.95",
+"",
+""
+]
+]
+]
+}
+],
+"cdsl15": [
+{
+"text": "CONSOLIDATED ACCOUNT STATEMENT (CAS) FOR SECURITIES HELD IN DEMAT\nFORM AND INVESTMENTS IN MUTUAL FUNDS FOR THE PERIOD FROM 01-10-2026\n(second language)\nTO 31-10-2026\nASHA TESTER ( PAN :ZZZPT1234Q )\nCDSL Demat Accounts\nNominee : RAVI\nABCDG - Alpha Growth Fund - Direct Plan\nISIN : INF000A01011 UCC : X1\nDate Transaction Description Amount NAV Price Units Stamp Duty Income Capital\nOpening Balance 0\n09-10-2026 Purchase - via MFUTILITY 1765 999.95 10.0 10.0 99.995 .5 0 0\nClosing Balance 99.995\nScheme Name ISIN Folio No. Closing NAV Invested Valuation Profit %\nABCDG - Alpha Growth Fund - Direct Plan INF000A01011 1234567/0 99.995 10.0 1,000.00 999.95 -1.00 -0.1\nZZ1 - Beta Index Fund - Direct Plan INF000B01019 1234567/0 12.000 10.0 1,000.00 120.00 -1.00 -0.1\nGrand Total 1,000.00 1,119.95",
+"tables": [
+[
+[
+"ISIN : INF000A01011 UCC : X1",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Transaction Description",
+"Amount",
+"NAV",
+"Price",
+"Units",
+"Stamp Duty",
+"Income",
+"Capital"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0",
+"",
+"",
+""
+],
+[
+"09-10-2026",
+"Purchase - via MFUTILITY 1765",
+"999.95",
+"10.0",
+"10.0",
+"99.995",
+".5",
+"0",
+"0"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995",
+"",
+"",
+""
+]
+],
+[
+[
+"Scheme Name",
+"ISIN",
+"Folio No.",
+"Closing",
+"NAV",
+"Invested",
+"Valuation",
+"Profit",
+"%"
+],
+[
+"ABCDG - Alpha Growth Fund - Direct Plan",
+"INF000A01011",
+"1234567/0",
+"99.995",
+"10.0",
+"1,000.00",
+"999.95",
+"-1.00",
+"-0.1"
+],
+[
+"ZZ1 - Beta Index Fund - Direct Plan",
+"INF000B01019",
+"1234567/0",
+"12.000",
+"10.0",
+"1,000.00",
+"120.00",
+"-1.00",
+"-0.1"
+],
+[
+"Grand Total",
+"",
+"",
+"",
+"",
+"1,000.00",
+"1,119.95",
+"",
+""
+]
+]
+]
+}
+],
+"mfcentral0": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 01-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan\n1234567 INF000B01019 ZZ1-Beta Liquid 50.000 10.0000 1,000.00 0.55% 500.00\nFund - Direct Plan - IDCW\nPortfolio Value 1,499.95\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\nClosing Balance 99.995\nBeta Liquid Fund - Direct Plan - IDCW ISIN :INF000B01019\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n14-Oct-2026 Systematic Investment 500.00 10.0000 10.0000 50.000\nClosing Balance 50.000",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"1234567 INF000B01019 ZZ1-Beta Liquid 50.000 10.0000 1,000.00 0.55% 500.00\nFund - Direct Plan - IDCW",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 1,499.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"09-Oct-2026",
+"Purchase",
+"999.95",
+"10.0000",
+"10.0000",
+"99.995"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995"
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"14-Oct-2026",
+"Systematic Investment",
+"500.00",
+"10.0000",
+"10.0000",
+"50.000"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"50.000"
+]
+]
+]
+}
+],
+"mfcentral1": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 01-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan\nPortfolio Value 999.95\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\nClosing Balance 99.995",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 999.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"09-Oct-2026",
+"Purchase",
+"999.95",
+"10.0000",
+"10.0000",
+"99.995"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995"
+]
+]
+]
+}
+],
+"mfcentral2": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 02-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan\nPortfolio Value 999.95\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\nClosing Balance 99.995",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 999.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"09-Oct-2026",
+"Purchase",
+"999.95",
+"10.0000",
+"10.0000",
+"99.995"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995"
+]
+]
+]
+}
+],
+"mfcentral3": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 01-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 0.595 10.0000 1,000.00 0.55% 5.95\nFund - Direct Plan\nPortfolio Value 5.95\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\nGross IDCW Reinvestment @\nRs.150 per unit (Income\n25-Oct-2026 2,078.55 10.0000 10.0000 0.595\nDistribution: Rs. 0.00; Capital\nWithdrawal: Rs. 2078.55)\nClosing Balance 0.595",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 0.595 10.0000 1,000.00 0.55% 5.95\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 5.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"25-Oct-2026",
+"Gross IDCW Reinvestment @\nRs.150 per unit (Income\nDistribution: Rs. 0.00; Capital\nWithdrawal: Rs. 2078.55)",
+"2,078.55",
+"10.0000",
+"10.0000",
+"0.595"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"0.595"
+]
+]
+]
+}
+],
+"mfcentral4": [
+{
+"text": "Half Yearly Consolidated Account Statement\nFinancial Transactions during the period 01-Apr-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN ARN Code Unit Balance NAV Cost Value Market Value TER\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth ARN-DIRECT 99.995 10.0000 1,000.00 999.95 0.11\nFund - Direct Plan\nPortfolio Value 999.95",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"ARN Code",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Market Value",
+"TER"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth ARN-DIRECT 99.995 10.0000 1,000.00 999.95 0.11\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 999.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+]
+]
+}
+],
+"mfcentral5": [
+{
+"text": "Half Yearly Consolidated Account Statement\nFinancial Transactions during the period 01-Apr-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nFolio No ISIN Scheme Name Unit Balance Latest NAV Value Cost XIRR%\nABCDG-Alpha\n1234567 INF000A01011 Growth 99.995 10.0000 999.95 1,000.00 0.00%\nFund - Direct Plan\nPortfolio Value 999.95",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Name",
+"Unit Balance",
+"Latest NAV",
+"Value",
+"Cost",
+"",
+"XIRR%"
+],
+[
+"1234567",
+"INF000A01011",
+"ABCDG-Alpha\nGrowth\nFund - Direct Plan",
+"99.995",
+"10.0000",
+"999.95",
+"1,000.00",
+"",
+"0.00%"
+],
+[
+"Portfolio Value 999.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+]
+]
+}
+],
+"mfcentral6": [
+{
+"text": "Half Yearly Consolidated Account Statement\nFinancial Transactions during the period 01-Apr-2026 to 30-Nov-2026\nAsha Tester\nSummary of Holdings as on 30-Nov-2026\nScheme Code\nFolio No ISIN ARN Code Unit Balance NAV Cost Value Market Value TER\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth ARN-DIRECT 120.000 10.0000 1,000.00 1,200.00 0.11\nFund - Direct Plan\nPortfolio Value 1,200.00",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"ARN Code",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Market Value",
+"TER"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth ARN-DIRECT 120.000 10.0000 1,000.00 1,200.00 0.11\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 1,200.00",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+]
+]
+}
+],
+"mfcentral7": [
+{
+"text": "Half Yearly Consolidated Account Statement\nFinancial Transactions during the period 01-Apr-2026 to 30-Nov-2026\nAsha Tester\nSummary of Holdings as on 30-Nov-2026\nFolio No ISIN Scheme Name Unit Balance Latest NAV Value Cost XIRR%\nABCDG-Alpha\n1234567 INF000A01011 Growth 120.000 10.0000 1,200.00 1,000.00 0.00%\nFund - Direct Plan\nPortfolio Value 1,200.00",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Name",
+"Unit Balance",
+"Latest NAV",
+"Value",
+"Cost",
+"",
+"XIRR%"
+],
+[
+"1234567",
+"INF000A01011",
+"ABCDG-Alpha\nGrowth\nFund - Direct Plan",
+"120.000",
+"10.0000",
+"1,200.00",
+"1,000.00",
+"",
+"0.00%"
+],
+[
+"Portfolio Value 1,200.00",
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+]
+]
+}
+],
+"mfcentral8": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 01-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 120.000 10.0000 1,000.00 0.55% 1,200.00\nFund - Direct Plan\nPortfolio Value 1,200.00\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\nClosing Balance 120.000",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 120.000 10.0000 1,000.00 0.55% 1,200.00\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 1,200.00",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"09-Oct-2026",
+"Purchase",
+"999.95",
+"10.0000",
+"10.0000",
+"99.995"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"120.000"
+]
+]
+]
+}
+],
+"mfcentral9": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 01-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 98.000 10.0000 1,000.00 0.55% 980.00\nFund - Direct Plan\nPortfolio Value 980.00\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\nClosing Balance 99.995",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 98.000 10.0000 1,000.00 0.55% 980.00\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 980.00",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"09-Oct-2026",
+"Purchase",
+"999.95",
+"10.0000",
+"10.0000",
+"99.995"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995"
+]
+]
+]
+}
+],
+"mfcentral10": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 01-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan\nPortfolio Value 1,998.95\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\nClosing Balance 99.995",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 1,998.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"09-Oct-2026",
+"Purchase",
+"999.95",
+"10.0000",
+"10.0000",
+"99.995"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995"
+]
+]
+]
+}
+],
+"mfcentral11": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 01-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 89.995 10.0000 1,000.00 0.55% 899.95\nFund - Direct Plan\nPortfolio Value 899.95\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ABCDE1234F KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\n12-Oct-2026 Redemption (100.00) 10.0000 10.0000 (10.000)\nClosing Balance 89.995",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 89.995 10.0000 1,000.00 0.55% 899.95\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 899.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ABCDE1234F",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"09-Oct-2026",
+"Purchase",
+"999.95",
+"10.0000",
+"10.0000",
+"99.995"
+],
+[
+"12-Oct-2026",
+"Redemption",
+"(100.00)",
+"10.0000",
+"10.0000",
+"(10.000)"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"89.995"
+]
+]
+]
+}
+],
+"mfcentral12": [
+{
+"text": "Mutual Fund Consolidated Account Statement\nFinancial Transactions during the period 01-Oct-2026 to 31-Oct-2026\nAsha Tester\nSummary of Holdings as on 31-Oct-2026\nScheme Code\nFolio No ISIN Unit Balance NAV Cost Value Gain Market Value\n-Scheme Name\n1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan\n1234567 INF000B01019 ZZ1-Beta Liquid 7.500 10.0000 1,000.00 0.55% 75.00\nFund - Direct Plan - IDCW\nPortfolio Value 1,074.95\nTransaction Details\nAlpha Growth Fund - Direct Plan ISIN :INF000A01011\nFolio No. : 1234567\nHolder Name PAN KYC Status/KIN Nominee\nPrimary Holder ASHA TESTER ZZZPT1234Q KYC OK Registered\nDate Transaction Amount (Rs) NAV (Rs) Price (Rs) Units\nOpening Balance 0.000\n09-Oct-2026 Purchase 999.95 10.0000 10.0000 99.995\nClosing Balance 99.995",
+"tables": [
+[
+[
+"Folio No",
+"ISIN",
+"Scheme Code\n-Scheme Name",
+"Unit Balance",
+"NAV",
+"Cost Value",
+"Gain",
+"Market Value"
+],
+[
+"1234567 INF000A01011 ABCDG-Alpha Growth 99.995 10.0000 1,000.00 0.55% 999.95\nFund - Direct Plan",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"1234567 INF000B01019 ZZ1-Beta Liquid 7.500 10.0000 1,000.00 0.55% 75.00\nFund - Direct Plan - IDCW",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+[
+"Portfolio Value 1,074.95",
+null,
+null,
+null,
+null,
+null,
+null,
+null
+]
+],
+[
+[
+"Holder",
+"Name",
+"PAN",
+"KYC Status/KIN",
+"Nominee"
+],
+[
+"Primary Holder",
+"ASHA TESTER",
+"ZZZPT1234Q",
+"KYC OK",
+"Registered"
+]
+],
+[
+[
+"Date",
+"Transaction",
+"Amount (Rs)",
+"NAV (Rs)",
+"Price (Rs)",
+"Units"
+],
+[
+"",
+"Opening Balance",
+"",
+"",
+"",
+"0.000"
+],
+[
+"09-Oct-2026",
+"Purchase",
+"999.95",
+"10.0000",
+"10.0000",
+"99.995"
+],
+[
+"",
+"Closing Balance",
+"",
+"",
+"",
+"99.995"
+]
+]
+]
+}
+]
+}

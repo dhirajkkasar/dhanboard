@@ -1,5 +1,6 @@
 //! Python `str` patterns in Rust's regex dialect.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::sync::{LazyLock, Mutex, PoisonError};
@@ -137,6 +138,66 @@ fn takes_i(class: &str) -> bool {
     false
 }
 
+/// Rust's `\w`, the word characters its `\b` goes by.
+static RUST_WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\w$").expect("fixed pattern"));
+
+/// The text for a translated pattern with `\b` to run on: each character that Python's
+/// regex and Rust's disagree about as a word character (a superscript digit is one to
+/// Python; a vowel sign, as in Hindi text, is one to Rust) is swapped for one of the same
+/// UTF-8 length that both read as Python does, and that is no digit or space. Offsets are
+/// unchanged, so a match's positions slice the original text; captures of digits, ASCII
+/// letters and anything else both agree on read the same in either.
+pub fn py_word_view(text: &str) -> Cow<'_, str> {
+    if text.is_ascii() {
+        return Cow::Borrowed(text);
+    }
+    let mut out: Option<String> = None;
+    for (at, c) in text.char_indices() {
+        let swap = if c.is_ascii() {
+            None
+        } else {
+            let mut buf = [0; 4];
+            let python = crate::is_word(c);
+            (python != RUST_WORD.is_match(c.encode_utf8(&mut buf))).then(|| {
+                match (python, c.len_utf8()) {
+                    (true, 2) => '\u{b5}',
+                    (true, 3) => '\u{a7b5}',
+                    (true, _) => '\u{1d400}',
+                    (false, 2) => '\u{a1}',
+                    (false, 3) => '\u{2010}',
+                    (false, _) => '\u{1f000}',
+                }
+            })
+        };
+        match (&mut out, swap) {
+            (Some(o), swap) => o.push(swap.unwrap_or(c)),
+            (None, Some(swap)) => {
+                let mut o = String::with_capacity(text.len());
+                o.push_str(&text[..at]);
+                o.push(swap);
+                out = Some(o);
+            }
+            (None, None) => {}
+        }
+    }
+    out.map_or(Cow::Borrowed(text), Cow::Owned)
+}
+
+/// `re.sub(pattern, replacement, text)` for a pattern with `\b` and a plain replacement:
+/// matched on [`py_word_view`], spliced into the original text.
+pub fn py_sub_words(re: &Regex, text: &str, replacement: &str) -> String {
+    let view = py_word_view(text);
+    let mut out = String::with_capacity(text.len());
+    let mut last = 0;
+    for m in re.find_iter(&view) {
+        out.push_str(&text[last..m.start()]);
+        out.push_str(replacement);
+        last = m.end();
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
 /// A regex from a fixed Python pattern for a `str`, read as [`translate`] says.
 ///
 /// # Panics
@@ -173,6 +234,26 @@ mod tests {
         assert!(py_regex(r"\A[\d,]+\z").is_match("1,٢"));
         assert!(py_regex(r"\A\D\S\W\z").is_match("a!-"));
         assert!(py_regex(r"\A[a--b]+\z").is_match("a--b"));
+    }
+
+    #[test]
+    fn word_boundaries_fall_where_python_puts_them() {
+        // `re.search(pattern, text)` in Python 3.13.
+        let found = |pattern: &str, text: &str| py_regex(pattern).is_match(&py_word_view(text));
+        assert!(found(r"\bTO \d", "\u{938}\u{947}TO 3"));
+        assert!(!found(r"\bTO \d", "\u{938}TO 3"));
+        assert!(found(r"IN\b", "SWITCH-IN\u{902}"));
+        assert!(!found(r"IN\b", "SWITCH-IN\u{b2}"));
+        assert!(found(r"\bPAN\b", "\u{203f}PAN"));
+        assert_eq!(
+            py_word_view("a\u{b2}\u{902}\u{1f600}b").len(),
+            "a\u{b2}\u{902}\u{1f600}b".len()
+        );
+        let re = py_regex(r"\bKFINTECH\b");
+        assert_eq!(
+            py_sub_words(&re, "\u{b2}KFINTECH x KFINTECH\u{902}", " "),
+            "\u{b2}KFINTECH x  \u{902}"
+        );
     }
 
     #[test]

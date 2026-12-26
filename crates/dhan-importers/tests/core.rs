@@ -101,9 +101,12 @@ fn registry_finds_by_source_and_format_and_names_what_it_has() {
     assert_eq!(
         Registry::standard().list_registered(),
         [
+            ("cas", "pdf"),
+            ("cdsl", "pdf"),
             ("fidelity_closed", "csv"),
             ("fidelity_open", "csv"),
             ("ibkr", "csv"),
+            ("mfcentral", "pdf"),
             ("nps", "csv"),
             ("ppf", "csv"),
             ("zerodha", "csv")

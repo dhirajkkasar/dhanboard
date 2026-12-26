@@ -72,7 +72,7 @@ crates/
   dhan-itr         pure ITR preparation: schedules, tax, ITR-1 and ITR-2 builders, Form 16
   dhan-ports       traits for everything outside the core
   dhan-pdf         PDF text and tables
-  dhan-importers   statement importers (Zerodha, PPF, NPS, Fidelity, IBKR so far), Form 26AS, AIS, challans
+  dhan-importers   statement importers (CAS, CDSL, MF Central, Zerodha, PPF, NPS, Fidelity, IBKR so far), Form 26AS, AIS, challans
   dhan-store       SQLite storage
   dhan-services    use cases
   dhan-adapters    price feeds, mail, Keychain, Google Drive

@@ -670,12 +670,48 @@ rest. No real statement comes near them. Left as Python has it: an IBKR row with
 gets an ID from a hash of its fields, which a crafted TradeID in the same file could match,
 dropping one row as a repeat; changing it would break matching with trades imported earlier.
 
+## C5: the mutual fund statements (2026-12-26)
+
+**Built:** CAMS and KFintech CAS PDFs (`cas.rs`, with `parse_cas_text` for statement text),
+CDSL consolidated statements (`cdsl.rs`) and MF Central statements (`mfcentral.rs`), sharing
+the CAS rules in `mf.rs`: a row's kind from its printed signs, reinvested dividends,
+segregated units, face-value changes and row IDs. Python's patterns with lookaround (the
+figure pattern, the scheme-code prefix, the distributor code, the accepted-row patterns) are
+done by hand. `dhan-pytext` gains `py_word_view`, which lets a translated pattern's `\b` fall
+where Python's does: Rust counts a Hindi vowel sign as part of a word and Python does not,
+and CDSL statements mix Hindi and English letter by letter.
+
+**Owner's fix:** a locked CAS PDF now gives "CAS PDF is password-protected – remove password
+(PAN+DOB) before import" (item 1 below). A file that is not a PDF gives Python's "Failed to
+parse CAS PDF: No /Root object! - Is this really a PDF?"; for other damaged files pdfminer's
+wording varied, and Rust reads more of them anyway (item 6).
+
+**Checked:** 2,871 recorded cases: CAS texts and the pages (text and tables) of CDSL and MF
+Central statements, built from the Python suite's made-up statements and varied (rows dropped,
+doubled, joined and edited, cells and figures changed, Hindi letters and superscripts put
+in), plus the made-up PDFs read whole. The Python suite's tests of these importers are ported
+to `tests/mf_importers.rs`. The bug reviewer compared about 47,000 more.
+
+**Bug review:** superscript digits counted as digits in figures and distributor codes (now
+decimal digits only, as Python's `\d`); `\b` followed Rust's idea of a word (fixed as
+above); an unreadable bracketed figure gave -0.0 where Python gives 0.0; a NaN unit count
+wrote `NaN` into the row ID where Python writes `nan`.
+
+**Security review:** a long scheme name was upper-cased for every row (22 s for 280 KB of
+text); it is now checked once. Names, folios and row descriptions are kept to 300 characters
+(each row copies them, and a crafted statement used 1 GB), and after 1,000 rows of an unusual
+kind the rest are counted in one line; Python kept all of it. Matching holdings to sections
+was quadratic; it now looks only at holdings of the same ISIN. Left as Python has it: a row's
+ID leaves out its direction and scheme, so a purchase and its reversal of the same amount on
+one day, or two schemes in one folio, are told apart only by their order; changing it would
+break matching with rows imported earlier.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
 
 **Decided 2026-12-26: the owner asked to fix all five.** Where each fix stands:
-- Item 1 (locked CAS PDF message): fixed when the CAS importer is ported, in phase C.
+- Item 1 (locked CAS PDF message): fixed in C5 (`CAS_LOCKED`).
 - Item 2 (year labels): already stored in the normal form since A3.
 - Item 3 (grandfathering): the rule is s.55(2)(ac), checked on incometaxindia.gov.in (Finance
   Act 2018): cost is the higher of the actual cost and the lower of the fair market value on
