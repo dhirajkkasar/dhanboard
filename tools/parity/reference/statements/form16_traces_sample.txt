@@ -1,0 +1,86 @@
+FORM NO. 16
+PART A
+Name and address of the Employer/Specified Bank Name and address of the Employee/Specified senior citizen
+ACME TECHNOLOGIES PRIVATE LIMITED
+5 EXAMPLE PARK TEST TAXPAYER
+PAN of the Deductor TAN of the Deductor Employee/Specified senior Employer/Pension Payment order no. provided
+AAAAA0000A BLRA00000Z ABCPE1234F
+From To
+2026-27 01-Apr-2025 31-Mar-2026
+Q1 QAAAAAAA 600000.00 100000.00 100000.00
+Q4 QBBBBBBB 1900000.00 300000.00 300000.00
+Total (Rs.) 2500000.00 400000.00 400000.00
+1 100000.00 0000001 07-05-2025 00221 F
+Total (Rs.) 400000.00
+Certificate Number:AAAAAAA TAN of Employer:BLRA00000Z PAN of Employee:ABCPE1234F Assessment Year:2026-27
+PART B
+A Whether opting out of taxation u/s 115BAC(1A)? No
+1. Gross Salary Rs. Rs.
+(a) Salary as per provisions contained in section 17(1) 2000000.00
+Value of perquisites under section 17(2) (as per Form No. 12BA,
+(b) 480000.00
+wherever applicable)
+Profits in lieu of salary under section 17(3) (as per Form No.
+(c) 20000.00
+12BA, wherever applicable)
+(d) Total 2500000.00
+(e) Reported total amount of salary received from other employer(s) 0.00
+2. Less: Allowances to the extent exempt under section 10
+(a) Travel concession or assistance under section 10(5) 0.00
+Cash equivalent of leave salary encashment under section 10
+(d) 0.00
+(10AA)
+(h) Total amount of any other exemption under section 10 0.00
+Total amount of exemption claimed under section 10
+(i) 25000.00
+[2(a)+2(b)+2(c)+2(d)+2(e)+2(f)+2(h)]
+Total amount of salary received from current employer
+3. 2475000.00
+[1(d)-2(i)]
+4. Less: Deductions under section 16
+(a) Standard deduction under section 16(ia) 75000.00
+(b) Entertainment allowance under section 16(ii) 0.00
+(c) Tax on employment under section 16(iii) 2500.00
+5. Total amount of deductions under section 16 [4(a)+4(b)+4(c)] 77500.00
+6. Income chargeable under the head "Salaries" [(3+1(e)-5] 2397500.00
+7. Add: Any other income reported by the employee under as per section 192 (2B)
+Income (or admissible loss) from house property reported by
+(a) 0.00
+employee offered for TDS
+(b) Income under the head Other Sources offered for TDS 0.00
+9. Gross total income (6+8) 2397500.00
+10. Deductions under Chapter VI-A Gross Amount Deductible Amount
+Deduction in respect of life insurance premia, contributions to
+(a) 180000.00 150000.00
+provident fund etc. under section 80C
+Deduction in respect of contribution to certain pension funds
+(b) 0.00 0.00
+under section 80CCC
+(d) Total deduction under section 80C, 80CCC and 80CCD(1) 180000.00 150000.00
+Deductions in respect of amount paid/deposited to notified
+(e) 0.00 0.00
+pension scheme under section 80CCD (1B)
+Deduction in respect of contribution by Employer to pension
+(f) 100000.00 100000.00
+scheme under section 80CCD (2)
+Deduction in respect of health insurance premia under section
+(g) 25000.00 25000.00
+80D
+Page 2 of 4
+Certificate Number:AAAAAAA TAN of Employer:BLRA00000Z PAN of Employee:ABCPE1234F Assessment Year:2026-27
+Deduction in respect of interest on loan taken for higher
+(h) 0.00 0.00
+education under section 80E
+Gross Qualifying Deductible
+Amount Amount Amount
+Total Deduction in respect of donations to certain funds,
+(k) 0.00 0.00 0.00
+charitable institutions, etc. under section 80G
+Aggregate of deductible amount under Chapter VI-A
+11. 275000.00
+[10(d)+10(e)+10(f)+10(g)+10(h)+10(i)+10(j)+10(k)+10(l)+10(n)]
+12. Total taxable income (9-11) 2122500.00
+13. Tax on total income 100.00
+FORM No.12BA
+8) Valuation of Perquisites
+21 Total Value of Perquisites 4,80,000.00 0.00 4,80,000.00

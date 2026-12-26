@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use dhan_domain::AssetType;
 
-use crate::pytext;
+use dhan_pytext as pytext;
 
 /// A holding, as far as the cards are concerned.
 #[derive(Clone, Debug, PartialEq)]

@@ -3,7 +3,7 @@
 
 use std::sync::LazyLock;
 
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 use jiff::civil::Date;
 use regex::Regex;
 use serde_json::{Map, Value};

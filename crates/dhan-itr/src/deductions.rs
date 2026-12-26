@@ -3,7 +3,7 @@
 //! from `itr/deductions.py`.
 
 use dhan_domain::{py_max, py_sum};
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 use dhan_rules::IncomeTax;
 use serde_json::{Map, Value, json};
 

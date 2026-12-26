@@ -2,7 +2,7 @@
 //! difference.
 
 use dhan_domain::py_sum;
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 use serde::Serialize;
 
 use crate::error::ItrError;

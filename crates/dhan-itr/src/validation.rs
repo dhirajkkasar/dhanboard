@@ -21,7 +21,7 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use dhan_domain::{Ay, py_float_str, py_max, py_sum};
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 use dhan_rules::itr_schema;
 use regex::Regex;
 use serde_json::{Map, Number, Value};
@@ -592,68 +592,12 @@ fn matches(pattern: &str, text: &str) -> bool {
     // Cloned out, so other checks need not wait while this one matches.
     let regex = cache
         .entry(pattern.to_owned())
-        .or_insert_with(|| Regex::new(&rust_pattern(pattern)).ok())
+        .or_insert_with(|| Regex::new(&pytext::translate(pattern)).ok())
         .clone();
     drop(cache);
     // A pattern Rust cannot read fails the check, as a sample of `X` would: nothing passes
     // unchecked.
     regex.is_some_and(|r| r.is_match(text))
-}
-
-/// A Python `str` pattern in Rust's dialect: `\d`, `\s` and `\w` as Python 3.13 reads them
-/// (Unicode 15.1, and `\s` takes 0x1C to 0x1F), and `$` also before a final newline.
-fn rust_pattern(pattern: &str) -> String {
-    static WORD: LazyLock<String> = LazyLock::new(|| {
-        let mut out = String::from(r"[[\p{L}\p{N}_]--[");
-        for (start, end) in pytext::unassigned_ranges() {
-            let _ = write!(out, r"\x{{{start:X}}}-\x{{{end:X}}}");
-        }
-        out.push_str("]]");
-        out
-    });
-    let mut out = String::with_capacity(pattern.len());
-    let mut in_class = false;
-    let mut chars = pattern.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            '\\' => match chars.next() {
-                Some('d') => out.push_str(&pytext::digit_class()),
-                Some('s') => out.push_str(r"[\s\x1C-\x1F]"),
-                Some('w') => out.push_str(&WORD),
-                Some(other) => {
-                    out.push('\\');
-                    out.push(other);
-                }
-                None => out.push('\\'),
-            },
-            '[' if !in_class => {
-                in_class = true;
-                out.push('[');
-                // A `]` right after `[` or `[^` is a literal one.
-                if chars.peek() == Some(&'^') {
-                    out.push('^');
-                    chars.next();
-                }
-                if chars.peek() == Some(&']') {
-                    out.push_str(r"\]");
-                    chars.next();
-                }
-            }
-            '[' => out.push_str(r"\["),
-            ']' if in_class => {
-                in_class = false;
-                out.push(']');
-            }
-            '$' if !in_class => out.push_str(r"(?:\n?\z)"),
-            '&' | '~' | '-' if in_class && chars.peek() == Some(&c) => {
-                // Rust reads `&&`, `~~` and `--` in a class as set operations.
-                out.push('\\');
-                out.push(c);
-            }
-            c => out.push(c),
-        }
-    }
-    out
 }
 
 // ── the tie-outs ────────────────────────────────────────────────────────────

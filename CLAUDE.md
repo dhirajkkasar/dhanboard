@@ -16,20 +16,21 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
 | Crate | May use |
 | --- | --- |
 | dhan-domain | nothing |
+| dhan-pytext | nothing |
 | dhan-rules | domain |
-| dhan-engine | domain, rules |
-| dhan-itr | domain, rules, engine |
+| dhan-engine | domain, pytext, rules |
+| dhan-itr | domain, pytext, rules, engine |
 | dhan-ports | domain |
 | dhan-pdf | nothing |
-| dhan-importers | domain, rules, pdf |
+| dhan-importers | domain, pytext, rules, pdf |
 | dhan-store | domain, ports |
-| dhan-services | domain, rules, engine, itr, ports, importers |
+| dhan-services | domain, pytext, rules, engine, itr, ports, importers |
 | dhan-adapters | domain, ports |
 | dhan-api | domain, ports, services |
 | dhanboard-server | everything (it is the composition root) |
 | dhan (CLI) | domain, api |
 
-- domain, rules, engine and itr are pure: no database, network, clock or file access.
+- domain, pytext, rules, engine and itr are pure: no database, network, clock or file access.
 - Services see only traits from dhan-ports. Only `apps/dhanboard-server` names concrete types.
 - The API layer has no business logic and no SQL.
 - dhan-testkit is a dev-dependency only, and only of integration tests in `tests/`. A crate's own

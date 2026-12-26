@@ -1,0 +1,16 @@
+INCOME TAX DEPARTMENT
+Challan Receipt
+ITNS No. : 280
+PAN : ABCPE1234F
+Name : TEST TAXPAYER
+Assessment Year : 2026-27
+Financial Year : 2025-26
+Major Head : Income Tax (Other than Companies) (0021)
+Minor Head : Self-Assessment Tax (300)
+Amount (in Rs.) : ₹ 12,340
+Amount (in words) : Rupees Twelve Thousand Three Hundred And Forty Only
+CIN : 26071500000001TEST
+Date of Deposit : 15-Jul-2026
+BSR code : 0000001
+Challan No : 00042
+Tender Date : 15/07/2026

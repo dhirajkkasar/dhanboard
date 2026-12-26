@@ -6,7 +6,7 @@
 //! can then only change what the skeleton holds, and a newly required field shows up as a
 //! zero to fill in, not as a failed check.
 
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 use serde_json::{Map, Value};
 
 use crate::error::ItrError;

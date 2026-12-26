@@ -8,7 +8,8 @@
 use std::collections::{HashMap, HashSet};
 
 use dhan_domain::{py_max, py_min, py_round, py_sum};
-use dhan_engine::{Bucket, PerBucket, SetOff, apply_setoff, pytext, whole_rupees};
+use dhan_engine::{Bucket, PerBucket, SetOff, apply_setoff, whole_rupees};
+use dhan_pytext as pytext;
 use dhan_rules::{FxRates, IncomeTax, Regime, TaxRules};
 use indexmap::IndexMap;
 use jiff::civil::Date;

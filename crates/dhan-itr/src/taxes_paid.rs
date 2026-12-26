@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 
 use dhan_domain::statements::{AnnualInformation, ChallanReceipt, Form26As, TaxCredit};
 use dhan_domain::{py_max, py_sum};
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 use dhan_rules::IncomeTax;
 use indexmap::IndexMap;
 use jiff::civil::Date;

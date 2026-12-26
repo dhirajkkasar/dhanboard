@@ -1,4 +1,4 @@
-"""Writes crates/dhan-engine/src/pytext_tables.rs from the Python that the app ran on.
+"""Writes crates/dhan-pytext/src/tables.rs from the Python that the app ran on.
 
 Rust's standard library and the regex crate follow a newer Unicode than Python 3.13
 (15.1), so text rules that depend on the Unicode version come from these tables.

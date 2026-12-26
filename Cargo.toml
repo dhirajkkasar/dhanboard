@@ -18,6 +18,7 @@ dhan-engine = { path = "crates/dhan-engine" }
 dhan-itr = { path = "crates/dhan-itr" }
 dhan-ports = { path = "crates/dhan-ports" }
 dhan-pdf = { path = "crates/dhan-pdf" }
+dhan-pytext = { path = "crates/dhan-pytext" }
 dhan-importers = { path = "crates/dhan-importers" }
 dhan-store = { path = "crates/dhan-store" }
 dhan-services = { path = "crates/dhan-services" }

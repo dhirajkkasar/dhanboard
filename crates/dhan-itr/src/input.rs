@@ -13,7 +13,7 @@ use crate::rounding::AMOUNT_LIMIT;
 /// The most rows a list in the return may hold. With figures within ±1e15 each, no total
 /// of a list can overflow.
 pub const MAX_ROWS: usize = 1_000;
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 pub use dhan_rules::Regime;
 use indexmap::IndexMap;
 use jiff::civil::Date;

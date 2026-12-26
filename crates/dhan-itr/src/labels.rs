@@ -1,6 +1,6 @@
 //! Year labels as Python's `app/engine/itr/ay.py` reads and writes them.
 
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 
 use crate::error::ItrError;
 

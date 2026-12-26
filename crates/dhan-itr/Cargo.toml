@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+dhan-pytext.workspace = true
 dhan-domain.workspace = true
 dhan-engine.workspace = true
 dhan-rules.workspace = true

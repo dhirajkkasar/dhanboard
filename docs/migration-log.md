@@ -592,6 +592,47 @@ scan of the page. Past the budget, the tables found so far are kept. A page with
 5,000 crossings (or 20 million pairs of edges to test) is not searched for tables; real
 statements have a few hundred.
 
+## C3: importer core, Form 16 and the tax statements (2026-12-26)
+
+**Built:** `dhan-importers` gets the importer trait, the registry (an explicit list of
+entries in place of Python's decorator), the pipeline (parse, check, deduplicate, with
+Python's error joining and month hints), the deduplicators (a known set of IDs, and one that
+asks the store, former IDs included), the exchange-rate check, the Indian trade helpers,
+`pdf_text`, and `statements.rs`, which reads Form 26AS, the AIS and challan receipts. Form 16
+is read in `dhan-itr::form16`, since it makes the ITR's own `Form16SummaryIn`; the services
+pass it the PDF's text. Python's text rules moved out of `dhan-engine` into a small crate of
+their own, `dhan-pytext`, now used by the engine, the ITR and the importers: whitespace,
+`splitlines`, case, `int()`, `float()` with Python's error message, `repr`, number formats,
+`strptime("%d-%b-%Y")` with Python's messages, and the translation of Python regexes
+(`\d`, `\s`, `\w` and their opposites, `$`).
+
+**Checked:** 1,206 recorded texts (the Python suite's made-up samples and variations of them:
+lines dropped, doubled, swapped, joined and split, figures, words and line breaks changed):
+Form 16, the statement parser and `basic_pay` give the same results and the same `ValueError`
+messages. The bug reviewer compared about 170,000 more (mutations, grammar-built 26AS and AIS
+texts, Form 16 layouts and annexures, and the text helpers on their own): no difference
+beyond the accepted ones below.
+
+**Accepted differences:** Rust's regex has no lookaround, so Python's two lookaround patterns
+in the Form 16 reader are done by hand. Python's `\b` and `IGNORECASE` differ from Rust's
+for a few non-ASCII characters (a combining mark after `80D`, a dotted capital I in a PAN);
+real statements do not have them. Where Python crashed (an AIS entry line with too few
+figures), Rust reports "Could not read this AIS". JSON that Python reads and serde does not
+(`NaN`, numbers past a float's range, lone surrogates) is "not valid JSON" in the rate check.
+
+**Bug review:** a rate list of `null` now gives Python's "must be valid JSON". Years before
+1000 print unpadded in month keys and trade IDs, as Python's `strftime` does on Linux. An
+empty former ID is not looked up, as in Python.
+
+**Security review:** a Form 16 label repeated with no figures made the plain-layout reader
+quadratic (12.8 s for 400 KB); a line break and a figure-free stretch are now found once.
+A long deductor name copied into many rows, and AIS warnings repeating a long payer, could
+use gigabytes: names stop at 1,000 characters, a Form 26AS with more than 10,000 rows of
+deductor and section is refused, and a statement keeps at most 1 MiB of warnings. Python had
+no such limits; no real statement comes near them. `splitlines` is lazy and `float()` no
+longer copies its text into a list of characters. Debug output of results, errors and
+import options leaves out PANs, account numbers, file names and messages quoting the file.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

@@ -13,7 +13,7 @@ use crate::error::ItrError;
 use crate::input::LossType;
 use crate::labels::{ay_to_fy, year_label};
 use crate::text::py_str;
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 
 /// The largest file read: a filed return is well under a megabyte.
 pub const MAX_FILED_BYTES: usize = 2 * 1024 * 1024;

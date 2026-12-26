@@ -312,6 +312,7 @@ name = "dhan-engine"
 version = "0.1.0"
 dependencies = [
  "dhan-domain",
+ "dhan-pytext",
  "dhan-rules",
  "jiff",
  "proptest",
@@ -325,6 +326,18 @@ dependencies = [
 [[package]]
 name = "dhan-importers"
 version = "0.1.0"
+dependencies = [
+ "dhan-domain",
+ "dhan-itr",
+ "dhan-pdf",
+ "dhan-pytext",
+ "indexmap",
+ "jiff",
+ "regex",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
 
 [[package]]
 name = "dhan-itr"
@@ -333,6 +346,7 @@ dependencies = [
  "csv",
  "dhan-domain",
  "dhan-engine",
+ "dhan-pytext",
  "dhan-rules",
  "indexmap",
  "jiff",
@@ -354,6 +368,13 @@ dependencies = [
 [[package]]
 name = "dhan-ports"
 version = "0.1.0"
+
+[[package]]
+name = "dhan-pytext"
+version = "0.1.0"
+dependencies = [
+ "regex",
+]
 
 [[package]]
 name = "dhan-rules"

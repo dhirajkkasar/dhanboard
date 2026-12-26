@@ -9,7 +9,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex};
 
 use dhan_domain::{Ay, Txn, py_max, py_min, py_sum};
-use dhan_engine::{LotError, build_lots_sells, match_lots, pytext};
+use dhan_engine::{LotError, build_lots_sells, match_lots};
+use dhan_pytext as pytext;
 use dhan_rules::itr_schema;
 use indexmap::IndexMap;
 use jiff::ToSpan;

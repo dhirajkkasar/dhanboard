@@ -7,7 +7,8 @@
 //! `itr/schedule_bfla.py`.
 
 use dhan_domain::py_max;
-use dhan_engine::{Bucket, PerBucket, pytext};
+use dhan_engine::{Bucket, PerBucket};
+use dhan_pytext as pytext;
 use serde_json::{Map, Value, json};
 
 use crate::input::LossType;

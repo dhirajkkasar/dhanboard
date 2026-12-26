@@ -5,7 +5,7 @@
 
 use std::sync::LazyLock;
 
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 

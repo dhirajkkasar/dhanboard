@@ -1,0 +1,59 @@
+Data updated till 27-Jul-2026
+Annual Tax Statement
+Permanent Account Number (PAN) ABCPE1234F Current Status of PAN Active and Operative Financial Year 2025-26 Assessment Year 2026-27
+PART-I - Details of Tax Deducted at Source
+Sr. No. Name of Deductor TAN of Deductor Total Amount Paid/ Total Tax Deducted# Total TDS
+Credited Deposited
+1 ACME TECHNOLOGIES PRIVATE LIMITED BLRA00000Z 2500000.00 400000.00 400000.00
+Sr. No. Section1 Transaction Date Status of Booking* Date of Booking Remarks** Amount Paid / Tax Deducted## TDS Deposited
+Credited
+1 192 31-Mar-2026 F 03-Jun-2026 - 1900000.00 300000.00 300000.00
+2 192 30-Jun-2025 F 09-Aug-2025 - 600000.00 100000.00 100000.00
+Sr. No. Name of Deductor TAN of Deductor Total Amount Paid/ Total Tax Deducted# Total TDS
+Credited Deposited
+2 TEST BANK LIMITED MUMT11111B 165000.00 16500.00 15500.00
+NORTHERN REGION 2
+Sr. No. Section1 Transaction Date Status of Booking* Date of Booking Remarks** Amount Paid / Tax Deducted## TDS Deposited
+Credited
+1 194A 31-Mar-2026 F 03-Jun-2026 - 100000.00 10000.00 10000.00
+2 194A 31-Dec-2025 F 03-Feb-2026 - 50000.00 5000.00 5000.00
+=== page break ===
+Assessee PAN: ABCPE1234F Assessee Name: TEST TAXPAYER Assessment Year: 2026-27
+3 194A 30-Sep-2025 U - - 10000.00 1000.00 0.00
+4 193 30-Sep-2025 F 03-Feb-2026 - 5000.00 500.00 500.00
+Sr. No. Name of Deductor TAN of Deductor Total Amount Paid/ Total Tax Deducted# Total TDS
+Credited Deposited
+3 TEST SHARES LIMITED MUMT24444F 340.00 0.00 0.00
+Sr. No. Section1 Transaction Date Status of Booking* Date of Booking Remarks** Amount Paid / Tax Deducted## TDS Deposited
+Credited
+1 194 17-Jan-2026 O 12-Apr-2026 - 285.00 0.00 0.00
+2 194 17-Jan-2026 F 12-Apr-2026 - 285.00 0.00 0.00
+3 194 17-Jan-2026 O 12-Apr-2026 B (285.00) 0.00 0.00
+4 194 04-Nov-2025 F 14-Jan-2026 - 55.00 0.00 0.00
+PART-II-Details of Tax Deducted at Source for 15G / 15H
+Sr. No. Name of Deductor TAN of Deductor Total Amount Paid / Total Tax Deducted# Total TDS
+Credited Deposited
+1 SECOND TEST BANK DELS11111C 40000.00 0.00 0.00
+Sr. No. Section1 Transaction Date Date of Booking Remarks** Amount Paid/Credited Tax Deducted## TDS Deposited
+1 194A 31-Mar-2026 03-Jun-2026 - 40000.00 0.00 0.00
+PART-III - Details of Transactions under Proviso to section 194B
+No Transactions Present
+PART-IV -Details of Tax Deducted at Source u/s 194IA/ 194IB / 194M/ 194S
+Sr. No. Acknowledgement Name of Deductor PAN of Transaction Date Total Transaction Total TDS
+Gross Total Across Deductor(s)
+No Transactions Present
+PART-V - Details of Transactions under Proviso to sub-section (1) of section 194S
+No Transactions Present
+PART-VI-Details of Tax Collected at Source
+Sr. No. Name of Collector TAN of Collector Total Amount Paid/ Total Tax Collected+ Total TCS
+Debited Deposited
+1 TEST TRAVELS LIMITED MUMT22222D 100000.00 5000.00 5000.00
+Sr. No. Section1 Transaction Date Status of Booking* Date of Booking Remarks** Amount Paid/ Tax Collected++ TCS Deposited
+Debited
+1 206CO 10-May-2025 F 14-Aug-2025 - 100000.00 5000.00 5000.00
+PART-VII- Details of Paid Refund
+No Transactions Present
+PART-VIII-Details of Tax Deducted at Source u/s 194IA
+No Transactions Present
+Notes
+194 Dividends

@@ -66,12 +66,13 @@ the app in the browser once step F1 lands.
 ```text
 crates/
   dhan-domain      core types: assets, transactions, money in paise, PAN, financial years
+  dhan-pytext      Python's text rules (whitespace, case, int/float, regex classes) for parity
   dhan-rules       bundled tax rates, ITR schemas, SBI TT rates, mutual fund scheme list
   dhan-engine      pure maths: lots, XIRR, capital gains, slab tax, deposits, goals
-  dhan-itr         pure ITR preparation: schedules, tax, ITR-1 and ITR-2 builders
+  dhan-itr         pure ITR preparation: schedules, tax, ITR-1 and ITR-2 builders, Form 16
   dhan-ports       traits for everything outside the core
   dhan-pdf         PDF text and tables
-  dhan-importers   statement importers
+  dhan-importers   statement importers, Form 26AS, AIS and challan receipts
   dhan-store       SQLite storage
   dhan-services    use cases
   dhan-adapters    price feeds, mail, Keychain, Google Drive

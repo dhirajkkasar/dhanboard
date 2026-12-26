@@ -1,6 +1,6 @@
 [package]
 name = "dhan-importers"
-description = "Statement importers: CAS, CDSL, MF Central, NPS, EPF, PPF, FD advices, Zerodha, Fidelity, IBKR, Paasa."
+description = "Statement importers: CAS, CDSL, MF Central, NPS, EPF, PPF, FD advices, Zerodha, Fidelity, IBKR, Paasa; and the tax department's statements."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,16 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+dhan-domain.workspace = true
+dhan-pdf.workspace = true
+dhan-pytext.workspace = true
+indexmap.workspace = true
+jiff.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# Form 16 is read by the ITR crate; its parity cases share the statements' recording.
+dhan-itr.workspace = true

@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use dhan_domain::{py_max, py_min};
-use dhan_engine::pytext;
+use dhan_pytext as pytext;
 use indexmap::IndexMap;
 use jiff::civil::Date;
 use regex::Regex;

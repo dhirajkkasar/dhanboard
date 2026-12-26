@@ -1,13 +1,27 @@
 //! Python's text rules where results depend on them: what counts as whitespace (`str.split`,
-//! `str.strip`, `\s`), as a word character (`\w`), and how `re.IGNORECASE` compares letters.
+//! `str.strip`, `\s`), as a word character (`\w`), how `re.IGNORECASE` compares letters,
+//! what `int()` and `float()` accept, and how `repr` and number formats print.
 //! Searches here are linear in the text, unlike a regex restarted after every near-match.
+//!
+//! The importers read statements and the ITR reads its inputs by these rules, so both give
+//! the same answers as the Python app did.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::pytext_tables::{DIGIT, NOT_PRINTABLE, UNASSIGNED};
+mod format;
+mod pattern;
+mod time;
+#[rustfmt::skip]
+mod tables;
+
+pub use format::{float_or_error, py_float, py_g, py_repr, py_zfill, thousands};
+pub use pattern::{py_regex, py_regex_cached, translate};
+pub use time::strptime_d_b_y;
+
+use crate::tables::{DIGIT, NOT_PRINTABLE, UNASSIGNED};
 
 fn in_table(table: &[(u32, u32)], c: char) -> bool {
     let cp = u32::from(c);
@@ -79,6 +93,40 @@ pub fn is_space(c: char) -> bool {
 /// Python's `str.strip()`.
 pub fn strip(s: &str) -> &str {
     s.trim_matches(is_space)
+}
+
+/// Python's `str.splitlines()`: lines end at `\n`, `\r`, `\r\n`, `\v`, `\f`, 0x1C to
+/// 0x1E, 0x85 and the line and paragraph separators; a final line break ends no extra line.
+pub fn splitlines(s: &str) -> impl Iterator<Item = &str> {
+    let mut rest = s;
+    std::iter::from_fn(move || {
+        if rest.is_empty() {
+            return None;
+        }
+        let Some((at, c)) = rest.char_indices().find(|(_, c)| {
+            matches!(
+                c,
+                '\n' | '\r'
+                    | '\x0b'
+                    | '\x0c'
+                    | '\x1c'
+                    | '\x1d'
+                    | '\x1e'
+                    | '\u{85}'
+                    | '\u{2028}'
+                    | '\u{2029}'
+            )
+        }) else {
+            return Some(std::mem::take(&mut rest));
+        };
+        let line = &rest[..at];
+        let mut end = at + c.len_utf8();
+        if c == '\r' && rest[end..].starts_with('\n') {
+            end += 1;
+        }
+        rest = &rest[end..];
+        Some(line)
+    })
 }
 
 /// Python's `str.split()` with no argument.
@@ -249,12 +297,6 @@ pub fn digit_class() -> String {
     out
 }
 
-/// A regex from a Python pattern for a `str`: `\d` means the decimal digits of Unicode
-/// 15.1, as in Python 3.13, not Rust's newer list. Other classes are left as they are.
-pub fn py_regex(pattern: &str) -> Regex {
-    Regex::new(&pattern.replace(r"\d", &digit_class())).expect("fixed pattern")
-}
-
 /// The value of a decimal digit of any script, as Python's `unicodedata.decimal`.
 pub fn decimal(c: char) -> Option<u32> {
     let cp = u32::from(c);
@@ -304,6 +346,16 @@ mod tests {
         assert!(
             is_word('_') && is_word('क') && is_word('٣') && !is_word('\u{93f}') && !is_word('Ⓐ')
         );
+    }
+
+    #[test]
+    fn lines_as_python() {
+        let lines = |s| splitlines(s).collect::<Vec<_>>();
+        assert_eq!(lines("a\r\nb\x0cc\x1fd\u{2028}"), ["a", "b", "c\x1fd"]);
+        assert_eq!(lines("a\n\nb\n"), ["a", "", "b"]);
+        assert_eq!(lines(""), Vec::<&str>::new());
+        assert_eq!(lines("\r\r\n"), ["", ""]);
+        assert_eq!(lines("é\u{2029}x"), ["é", "x"]);
     }
 
     #[test]
