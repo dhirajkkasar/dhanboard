@@ -66,8 +66,10 @@ def stepper(s):
     return step
 
 
-def cmp(py, at="", ignore=(), extra=False):
-    return {"py": py, "at": at, "ignore": list(ignore), "extra": extra}
+def cmp(py, at="", ignore=(), extra=False, absent=False):
+    """`extra`: the Rust answer may have keys Python's has not, at any depth. `absent`: where
+    Python answered 404, the Rust answer has null at `at`."""
+    return {"py": py, "at": at, "ignore": list(ignore), "extra": extra, "absent": absent}
 
 
 ASSET = dict(extra=True)            # a holding: the Rust answer adds its deposit and valuations

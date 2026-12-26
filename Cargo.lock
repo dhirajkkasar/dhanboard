@@ -497,6 +497,7 @@ dependencies = [
  "dhan-services",
  "dhan-store",
  "dhan-testkit",
+ "futures-util",
  "http-body-util",
  "jiff",
  "rust-embed",

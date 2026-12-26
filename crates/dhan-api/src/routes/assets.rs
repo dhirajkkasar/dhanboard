@@ -16,8 +16,11 @@ use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
 use super::{Answer, Done, Made, Shared, made, run};
+use crate::App;
 use crate::extract::{Body, Confirm, Ids, Params};
-use crate::views::{AssetDetail, AssetView, DepositView, TxnPage, TxnView, ValuationView};
+use crate::views::{
+    AssetDetail, AssetView, DepositView, TxnPage, TxnView, ValuationView, price_json, returns_json,
+};
 
 fn inr() -> String {
     "INR".to_owned()
@@ -190,7 +193,36 @@ fn detail(r: &mut dyn Repos, id: i64) -> ServiceResult<AssetDetail> {
         asset: AssetView::new(&asset, &goals),
         deposit: deposit.as_ref().map(DepositView::from),
         valuations: valuations.iter().map(ValuationView::from).collect(),
+        returns: None,
+        returns_message: None,
+        price: None,
     })
+}
+
+/// The holding with its returns and price. Neither stops the answer: the holding is saved
+/// (or found) whatever they give.
+fn complete<S: Store + TrialCopy + 'static>(app: &App<S>, mut d: AssetDetail) -> AssetDetail {
+    let id = d.asset.id;
+    let returns = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        app.returns().asset_returns(id)
+    }));
+    match returns {
+        Ok(Ok(r)) => d.returns = Some(returns_json(&r)),
+        Ok(Err(ServiceError::Unworkable(why))) => d.returns_message = Some(why),
+        Ok(Err(e)) => {
+            tracing::warn!(error = %e, "a holding's returns could not be read");
+            d.returns_message = Some("The returns could not be worked out just now.".into());
+        }
+        Err(_) => {
+            tracing::error!("a holding's returns stopped unexpectedly");
+            d.returns_message = Some("The returns could not be worked out just now.".into());
+        }
+    }
+    match app.prices().price(id) {
+        Ok(p) => d.price = p.map(|p| price_json(id, &p)),
+        Err(e) => tracing::warn!(error = %e, "a holding's price could not be read"),
+    }
+    d
 }
 
 #[utoipa::path(post, path = "/api/assets", tag = "records", request_body = AssetBody,
@@ -222,13 +254,14 @@ pub(crate) async fn create<S: Store + TrialCopy + 'static>(
         };
         let deposit = b.deposit.map(NewDeposit::from);
         // The holding and its terms are saved together, or neither is.
-        app.store.write(|r| {
+        let made = app.store.write(|r| {
             let asset = records::create_asset(r, &new)?;
             if let Some(d) = &deposit {
                 records::create_deposit(r, asset.id, d)?;
             }
             detail(r, asset.id)
-        })
+        })?;
+        Ok(complete(app, made))
     })
     .await?;
     Ok(made(done))
@@ -240,7 +273,11 @@ pub(crate) async fn get<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Ids(id): Ids<i64>,
 ) -> Answer<AssetDetail> {
-    let found = run(app.0, move |app| app.store.read(|r| detail(r, id))).await?;
+    let found = run(app.0, move |app| {
+        let d = app.store.read(|r| detail(r, id))?;
+        Ok(complete(app, d))
+    })
+    .await?;
     Ok(axum::Json(found))
 }
 
@@ -276,7 +313,7 @@ pub(crate) async fn update<S: Store + TrialCopy + 'static>(
             is_active,
             notes,
         };
-        app.store.write(|r| {
+        let done = app.store.write(|r| {
             // Python's order: the holding's change is checked against it as stored, a new
             // type against that type; new terms are checked once the change is made, so
             // their bank meets the holding's new type.
@@ -296,7 +333,8 @@ pub(crate) async fn update<S: Store + TrialCopy + 'static>(
                 None => {}
             }
             detail(r, id)
-        })
+        })?;
+        Ok(complete(app, done))
     })
     .await?;
     Ok(axum::Json(done))

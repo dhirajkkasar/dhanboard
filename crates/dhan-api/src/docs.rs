@@ -5,7 +5,7 @@ use utoipa::OpenApi;
 use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme};
 use utoipa_swagger_ui::SwaggerUi;
 
-use crate::routes::{assets, family, goals, members, meta, snapshots};
+use crate::routes::{assets, events, family, goals, market, members, meta, portfolio, snapshots};
 
 #[derive(OpenApi)]
 #[openapi(
@@ -19,6 +19,8 @@ use crate::routes::{assets, family, goals, members, meta, snapshots};
         goals::list, goals::get, goals::create, goals::update, goals::delete, goals::share_out,
         family::list, family::create, family::update, family::delete,
         snapshots::list, snapshots::take,
+        portfolio::page, portfolio::holdings, portfolio::lots, portfolio::targets,
+        market::refresh, market::corp_actions, events::events,
     ),
     modifiers(&Token),
     security(("bearer" = []), ("header" = []))

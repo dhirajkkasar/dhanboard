@@ -18,6 +18,9 @@ use settings::Settings;
 /// sleeping computer only delays the jobs.
 const TICK: Duration = Duration::from_secs(3600);
 
+/// How long a stop waits for the requests under way.
+const STOP_WAIT: Duration = Duration::from_secs(10);
+
 fn main() -> ExitCode {
     // A missing .env is fine; the environment is used as it is.
     let env_file = dotenvy::dotenv();
@@ -99,10 +102,30 @@ async fn serve(settings: Settings) -> Result<(), String> {
         tokio::spawn(hourly(Arc::clone(&app)));
     }
     tracing::info!("Dhanboard is at http://{}", settings.listen);
-    axum::serve(listener, dhan_api::router(app, &settings.http))
-        .with_graceful_shutdown(stopped())
-        .await
-        .map_err(|e| e.to_string())
+    let (stopped_tx, mut stopped_rx) = tokio::sync::watch::channel(false);
+    let graceful = {
+        let app = Arc::clone(&app);
+        async move {
+            stopped().await;
+            // Open event streams end, so the requests under way can finish.
+            app.stop();
+            let _ = stopped_tx.send(true);
+        }
+    };
+    let serving = axum::serve(listener, dhan_api::router(app, &settings.http))
+        .with_graceful_shutdown(graceful);
+    tokio::select! {
+        done = serving => done.map_err(|e| e.to_string()),
+        // Requests still running after this long are left; whatever they write is one
+        // transaction, saved whole or not at all.
+        () = async {
+            let _ = stopped_rx.wait_for(|stopped| *stopped).await;
+            tokio::time::sleep(STOP_WAIT).await;
+        } => {
+            tracing::warn!("stopped with requests still running");
+            Ok(())
+        }
+    }
 }
 
 /// Ctrl-C, or the TERM signal launchd and Docker send: requests under way finish first.

@@ -29,6 +29,16 @@ fn unworkable(e: &ReturnsError) -> ServiceError {
     )
 }
 
+/// Everything the overview screen shows, worked out from one read of the store.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PortfolioPage {
+    pub overview: Overview,
+    pub breakdown: Vec<BreakdownRow>,
+    pub allocation: Allocation,
+    pub gainers: Vec<Mover>,
+    pub losers: Vec<Mover>,
+}
+
 /// A page of a holding's open lots.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct LotsPage {
@@ -246,5 +256,31 @@ impl<S: Store> ReturnsService<S> {
             member_ids,
             asset_types,
         ))
+    }
+
+    /// The overview, breakdown, allocation and the `n` best and worst holdings, of the members
+    /// given; `asset_types` narrows the overview alone, as Python's pages did.
+    ///
+    /// # Errors
+    /// When the store cannot be read.
+    pub fn page(
+        &self,
+        member_ids: Option<&[i64]>,
+        asset_types: Option<&[AssetType]>,
+        n: usize,
+    ) -> ServiceResult<PortfolioPage> {
+        let (p, plan, members) = self.store.read(|r| {
+            let members: Vec<i64> = r.members()?.iter().map(|m| m.id).collect();
+            Ok::<_, ServiceError>((r.portfolio()?, r.allocation_plan()?, members))
+        })?;
+        let cx = self.context();
+        let (gainers, losers) = portfolio::movers(&p, &cx, n, member_ids);
+        Ok(PortfolioPage {
+            overview: portfolio::overview(&p, &cx, member_ids, asset_types),
+            breakdown: portfolio::breakdown(&p, &cx, member_ids),
+            allocation: portfolio::allocation_of(&p, &cx, member_ids, &plan, &members),
+            gainers,
+            losers,
+        })
     }
 }

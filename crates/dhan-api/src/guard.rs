@@ -79,9 +79,15 @@ pub(crate) async fn known_origin(
                     .is_some_and(|rest| rest.eq_ignore_ascii_case(h))
             })
         };
-        if let Some(o) = origin
-            && !own(o)
-            && !origins.iter().any(|allowed| allowed == o)
+        // A page elsewhere can load a URL with no Origin (an image, a script), but the
+        // browser still says the request crosses sites.
+        let cross_site = origin.is_none()
+            && headers
+                .get("sec-fetch-site")
+                .and_then(|v| v.to_str().ok())
+                .is_some_and(|v| v.eq_ignore_ascii_case("cross-site"));
+        if cross_site
+            || origin.is_some_and(|o| !own(o) && !origins.iter().any(|allowed| allowed == o))
         {
             return ApiError::new(
                 StatusCode::FORBIDDEN,

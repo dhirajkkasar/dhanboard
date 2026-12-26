@@ -16,8 +16,9 @@ use dhan_services::imports::us::MonthlyRates;
 use dhan_services::inbox::summary::SummaryService;
 use dhan_services::inbox::{CheckResponse, Imports, InboxService, StatementCheckService};
 use dhan_services::itr::{ItrArchive, ItrService};
-use dhan_services::market::{Feeds, NseNotices, PriceService, SbiRates};
+use dhan_services::market::{Feeds, NseNotices, PriceService, Refreshed, SbiRates};
 use dhan_services::records::{EntryRules, RecordsService};
+use dhan_services::returns::ReturnsService;
 use dhan_services::scheduler::{Job, Scheduler};
 use dhan_services::{ServiceError, ServiceResult};
 
@@ -50,11 +51,42 @@ pub struct Options {
     pub allow_manual_entry: bool,
 }
 
+/// What changed, for screens to load again: `assets`, `prices`, `inbox` and so on.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Event {
+    pub area: String,
+}
+
 /// The parts of the app the routes use.
 pub struct App<S> {
     pub store: Arc<S>,
     pub ports: Ports,
     pub options: Options,
+    events: tokio::sync::broadcast::Sender<Event>,
+    /// Set when the server stops, so the open event streams end and it can.
+    stopping: tokio::sync::watch::Sender<bool>,
+    /// A price refresh or a corporate actions fetch under way: a second one waits its turn.
+    refreshing: std::sync::Mutex<()>,
+    fetching: std::sync::Mutex<()>,
+    /// Event streams open now.
+    pub(crate) streams: Arc<tokio::sync::Semaphore>,
+}
+
+/// The most event streams open at once.
+pub const MAX_STREAMS: usize = 16;
+
+/// Holds a job's lock, or says it is running.
+fn alone<'a>(
+    lock: &'a std::sync::Mutex<()>,
+    what: &str,
+) -> ServiceResult<std::sync::MutexGuard<'a, ()>> {
+    match lock.try_lock() {
+        Ok(guard) => Ok(guard),
+        Err(std::sync::TryLockError::Poisoned(p)) => Ok(p.into_inner()),
+        Err(std::sync::TryLockError::WouldBlock) => Err(ServiceError::Conflict(format!(
+            "{what} is already running."
+        ))),
+    }
 }
 
 impl<S> std::fmt::Debug for App<S> {
@@ -71,7 +103,38 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             store,
             ports,
             options,
+            events: tokio::sync::broadcast::channel(64).0,
+            stopping: tokio::sync::watch::channel(false).0,
+            refreshing: std::sync::Mutex::new(()),
+            fetching: std::sync::Mutex::new(()),
+            streams: Arc::new(tokio::sync::Semaphore::new(MAX_STREAMS)),
         }
+    }
+
+    /// The server is stopping: the event streams end.
+    pub fn stop(&self) {
+        let _ = self.stopping.send(true);
+    }
+
+    /// Becomes true when the server stops.
+    pub fn stopping(&self) -> tokio::sync::watch::Receiver<bool> {
+        self.stopping.subscribe()
+    }
+
+    /// Tells the screens listening that `area` changed. Nobody listening is fine.
+    pub fn changed(&self, area: &str) {
+        let _ = self.events.send(Event {
+            area: area.to_owned(),
+        });
+    }
+
+    /// The changes from now on.
+    pub fn subscribe(&self) -> tokio::sync::broadcast::Receiver<Event> {
+        self.events.subscribe()
+    }
+
+    pub fn returns(&self) -> ReturnsService<S> {
+        ReturnsService::new(Arc::clone(&self.store), self.clock())
     }
 
     pub fn clock(&self) -> Arc<dyn Clock> {
@@ -211,15 +274,41 @@ impl<S: Store + TrialCopy + 'static> App<S> {
         Ok(result)
     }
 
-    /// Prices and today's snapshot, the EPF months first.
+    /// Every price looked up, then today's snapshot, as Python's refresh-all route; one
+    /// refresh at a time.
     ///
     /// # Errors
-    /// What the price refresh or the snapshot answers.
-    pub fn refresh_prices(&self) -> ServiceResult<()> {
-        self.fill_epf_months();
-        self.prices().refresh_all()?;
+    /// `Conflict` while another refresh runs; what the refresh or the snapshot answers.
+    pub fn refresh_prices(&self) -> ServiceResult<Refreshed> {
+        let _alone = alone(&self.refreshing, "A price refresh")?;
+        let refreshed = self.prices().refresh_all()?;
         self.records().take_snapshot()?;
-        Ok(())
+        Ok(refreshed)
+    }
+
+    /// One holding's price, looked up now.
+    ///
+    /// # Errors
+    /// `Conflict` while a refresh runs; `NotFound` for an unknown holding.
+    pub fn refresh_price(&self, asset_id: i64) -> ServiceResult<Option<dhan_ports::Price>> {
+        let _alone = alone(&self.refreshing, "A price refresh")?;
+        self.prices().refresh(asset_id)
+    }
+
+    /// Corporate actions of one Indian share, or of all of them; one fetch at a time.
+    ///
+    /// # Errors
+    /// `Conflict` while another fetch runs; what the fetch answers.
+    pub fn fetch_corp_actions(
+        &self,
+        asset_id: Option<i64>,
+    ) -> ServiceResult<dhan_services::corp_actions::CorpResult> {
+        let _alone = alone(&self.fetching, "A corporate actions fetch")?;
+        let imports = self.imports();
+        match asset_id {
+            Some(id) => imports.corp_actions_one(id),
+            None => imports.corp_actions_all(),
+        }
     }
 
     /// The hourly schedule's jobs, as Python's `_scheduler`.
@@ -229,12 +318,22 @@ impl<S: Store + TrialCopy + 'static> App<S> {
         let app = Arc::clone(self);
         jobs.insert(
             "prices",
-            Arc::new(move || app.refresh_prices().map_err(shown)),
+            // As Python's job: the EPF months first, then prices and the snapshot.
+            Arc::new(move || {
+                app.fill_epf_months();
+                let done = app.refresh_prices().map(|_| ()).map_err(shown);
+                app.changed("prices");
+                done
+            }),
         );
         let app = Arc::clone(self);
         jobs.insert(
             "statements",
-            Arc::new(move || app.check_and_report().map(|_| ()).map_err(shown)),
+            Arc::new(move || {
+                let done = app.check_and_report().map(|_| ()).map_err(shown);
+                app.changed("inbox");
+                done
+            }),
         );
         Scheduler::new(
             Arc::clone(&self.store),

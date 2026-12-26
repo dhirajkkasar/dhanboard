@@ -18,7 +18,7 @@ use jiff::civil::Date;
 use serde::Serialize;
 
 pub use market::Market;
-pub use service::{LotsPage, ReturnsService};
+pub use service::{LotsPage, PortfolioPage, ReturnsService};
 pub use valuation::{Epf, FixedDeposit, Ppf, RealEstate, RecurringDeposit};
 
 /// What a holding has returned, as each strategy reports it. Money in rupees, as in Python.

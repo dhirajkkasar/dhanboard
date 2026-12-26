@@ -1,10 +1,13 @@
 //! The routes under `/api`, by area. Each runs its work off the async threads.
 
 pub(crate) mod assets;
+pub(crate) mod events;
 pub(crate) mod family;
 pub(crate) mod goals;
+pub(crate) mod market;
 pub(crate) mod members;
 pub(crate) mod meta;
+pub(crate) mod portfolio;
 pub(crate) mod snapshots;
 
 use std::sync::Arc;
@@ -50,6 +53,37 @@ pub(crate) fn made<T>(value: T) -> (StatusCode, Json<T>) {
 #[utoipa::path(get, path = "/health", responses((status = 200, description = "The server answers")))]
 pub(crate) async fn health() -> Json<Value> {
     Json(json!({"status": "ok"}))
+}
+
+/// After a change that worked, tells the screens listening which area changed: the first
+/// part of the route (`assets`, `goals`, `family-info` and so on).
+async fn changed<S: Store + TrialCopy + 'static>(
+    axum::extract::State(app): axum::extract::State<Arc<App<S>>>,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    let writes =
+        request.method() != axum::http::Method::GET && request.method() != axum::http::Method::HEAD;
+    let area = request
+        .uri()
+        .path()
+        .trim_start_matches('/')
+        .trim_start_matches("api/")
+        .split('/')
+        .next()
+        .unwrap_or_default();
+    // Fetched corporate actions change the holdings.
+    let area = if area == "corp-actions" {
+        "assets"
+    } else {
+        area
+    }
+    .to_owned();
+    let response = next.run(request).await;
+    if writes && response.status().is_success() && !area.is_empty() {
+        app.changed(&area);
+    }
+    response
 }
 
 pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
@@ -102,5 +136,19 @@ pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
             "/snapshots",
             get(snapshots::list::<S>).post(snapshots::take::<S>),
         )
+        .route("/portfolio", get(portfolio::page::<S>))
+        .route("/portfolio/targets", put(portfolio::targets::<S>))
+        .route("/holdings", get(portfolio::holdings::<S>))
+        .route("/assets/{asset_id}/lots", get(portfolio::lots::<S>))
+        .route("/prices/refresh", axum::routing::post(market::refresh::<S>))
+        .route(
+            "/corp-actions/fetch",
+            axum::routing::post(market::corp_actions::<S>),
+        )
+        .route("/events", get(events::events::<S>))
+        .layer(axum::middleware::from_fn_with_state(
+            Arc::clone(&app),
+            changed::<S>,
+        ))
         .with_state(app)
 }

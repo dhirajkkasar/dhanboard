@@ -78,9 +78,12 @@ pub fn top_movers<T>(
 pub fn check_targets(targets: &[(String, i64)], band: i64) -> Option<String> {
     let allowed = TARGET_CLASSES.map(AssetClass::as_str);
     if let Some((unknown, _)) = targets.iter().find(|(c, _)| !allowed.contains(&c.as_str())) {
+        // A class of the app is named; anything else sent is not repeated back.
+        let named = unknown
+            .parse::<AssetClass>()
+            .map_or("That class", AssetClass::as_str);
         return Some(format!(
-            "{} cannot have a target; only {} can.",
-            dhan_domain::echo(unknown),
+            "{named} cannot have a target; only {} can.",
             allowed.join(", ")
         ));
     }
@@ -240,7 +243,11 @@ mod tests {
     fn target_checks_word_for_word() {
         assert_eq!(
             check_targets(&[t("EQUITY", 60), t("CASH", 10)], 5).unwrap(),
-            "CASH cannot have a target; only EQUITY, DEBT, GOLD can."
+            "That class cannot have a target; only EQUITY, DEBT, GOLD can."
+        );
+        assert_eq!(
+            check_targets(&[t("REAL_ESTATE", 10)], 5).unwrap(),
+            "REAL_ESTATE cannot have a target; only EQUITY, DEBT, GOLD can."
         );
         assert_eq!(
             check_targets(&[t("EQUITY", 160)], 5).unwrap(),

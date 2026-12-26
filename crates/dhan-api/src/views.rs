@@ -226,6 +226,14 @@ pub(crate) struct AssetDetail {
     pub asset: AssetView,
     pub deposit: Option<DepositView>,
     pub valuations: Vec<ValuationView>,
+    /// Its returns, as `GET /assets/{id}/returns` gave them in Python; null when they cannot
+    /// be worked out, with the reason in `returns_message`.
+    #[schema(value_type = Option<Object>)]
+    pub returns: Option<serde_json::Value>,
+    pub returns_message: Option<String>,
+    /// The last price looked up, if any.
+    #[schema(value_type = Option<Object>)]
+    pub price: Option<serde_json::Value>,
 }
 
 /// A service's view as JSON, its `created_at` shown as the other records show it.
@@ -240,6 +248,43 @@ pub(crate) fn shown<T: Serialize>(view: &T, created_at: Timestamp) -> serde_json
         );
     }
     v
+}
+
+/// A service's answer as JSON; it cannot fail for the app's own types, and is an internal
+/// error if it ever does.
+pub(crate) fn shown_as_json<T: Serialize>(
+    value: &T,
+) -> dhan_services::ServiceResult<serde_json::Value> {
+    serde_json::to_value(value)
+        .map_err(|_| dhan_services::ServiceError::Failed("The answer could not be written.".into()))
+}
+
+/// A holding's last price, as Python's price route answered it.
+pub(crate) fn price_json(asset_id: i64, p: &dhan_ports::Price) -> serde_json::Value {
+    serde_json::json!({
+        "asset_id": asset_id,
+        "price_inr": rupees(p.price),
+        "fetched_at": when(p.fetched_at),
+        "source": p.source,
+        "is_stale": p.is_stale,
+    })
+}
+
+/// A holding's returns as Python's returns route answered them.
+pub(crate) fn returns_json(r: &dhan_services::returns::AssetReturns) -> serde_json::Value {
+    serde_json::json!({
+        "asset_id": r.asset_id, "asset_type": r.asset_type, "total_invested": r.invested,
+        "current_value": r.current_value, "xirr": r.xirr, "cagr": r.cagr,
+        "absolute_return": r.current_pnl, "alltime_pnl": r.alltime_pnl, "message": r.message,
+        "maturity_amount": r.maturity_amount, "accrued_value_today": r.accrued_value_today,
+        "days_to_maturity": r.days_to_maturity, "total_units": r.total_units,
+        "avg_price": r.avg_price, "current_price": r.current_price,
+        "st_unrealised_gain": r.st_unrealised_gain, "lt_unrealised_gain": r.lt_unrealised_gain,
+        "st_realised_gain": r.st_realised_gain, "lt_realised_gain": r.lt_realised_gain,
+        "taxable_interest": r.taxable_interest, "potential_tax_30pct": r.potential_tax_30pct,
+        "pension_contributed": r.pension_contributed, "price_is_stale": r.price_is_stale,
+        "price_fetched_at": r.price_fetched_at,
+    })
 }
 
 #[cfg(test)]

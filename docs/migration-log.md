@@ -1255,6 +1255,55 @@ no-member snapshot answer and the content type; the security review found client
 values in error messages, gaps of every member under a member filter, an unbounded member
 filter and a PAN in a body's Debug. All fixed, except as listed below (item 22).
 
+## F3: the portfolio routes (2026-12-26)
+
+Ported `app/api/returns.py`, `prices.py` and `corp_actions.py` as `GET /api/portfolio`,
+`GET /api/holdings`, `GET /api/assets/{id}/lots`, `PUT /api/portfolio/targets`,
+`POST /api/prices/refresh`, `POST /api/corp-actions/fetch`, and the live updates of
+`GET /api/events`. Parity: `tools/parity/python/record_portfolio_api.py` calls Python's API
+on the made-up demo database (197 calls: the overview, breakdown, allocation and gainers for
+three member filters and two type filters, the holdings, each of the 56 holdings' returns,
+price and lots, and the targets); the Rust API, on the same database copied with
+`dhan migrate`, gives the same statuses, error codes and JSON.
+
+The routes, merged as the plan's list of 55 has them:
+- `GET /portfolio?member_ids=&types=&n=` answers the overview, breakdown, allocation and
+  gainers together, from one read of the store (Python: four routes, each reading it all).
+- `GET /assets/{id}` answers the holding's `returns` and `price` too (Python:
+  `/assets/{id}/returns` and `/assets/{id}/price`); returns that cannot be worked out are
+  null with `returns_message`, a holding with no price has `price` null. `/returns/bulk` is
+  not kept: `/holdings` has every holding's figures.
+- `/returns/holdings` is `/holdings`, `/assets/{id}/returns/lots` is `/assets/{id}/lots`,
+  `/overview/allocation/targets` is `/portfolio/targets`.
+- `POST /prices/refresh` refreshes one holding with `?asset_id=`, or all of them and takes
+  today's snapshot (Python: `/assets/{id}/price/refresh` and `/prices/refresh-all`);
+  `POST /corp-actions/fetch` likewise (Python: `/fetch-asset/{id}` and `/fetch-all`).
+- A holding's row in `/holdings` leaves out the figures it has none of, where Python wrote
+  null.
+- New: `GET /events` sends `{"area": ...}` each time a change is saved (the first part of
+  its route, `assets` after corporate actions, `prices` after the schedule's refresh,
+  `inbox` after its check), so screens load again without asking every few seconds. At most
+  16 streams are open at once (503 after that); they end when the server stops, and the
+  server waits at most 10 seconds for requests under way. A browser's `EventSource` cannot
+  send the token, so the web app reads the stream with `fetch`.
+- One price refresh and one corporate actions fetch run at a time; a second answers 409
+  `CONFLICT` (Python ran them side by side).
+- `?types=` with a type the app does not know answers 422 (Python matched nothing); targets
+  take whole numbers, `60` or `60.0`, but not text.
+- A holding's answer after it is saved, or looked up, never fails because its returns or
+  price cannot be read: they are null, with `returns_message`.
+- A class that cannot have a target is named only if it is one of the app's classes.
+- A request a page on another site sends with no Origin (an image or script loading the
+  URL), which the browser marks `Sec-Fetch-Site: cross-site`, is refused when no token is
+  set.
+
+Reviews: the bug review found the server unable to stop while a screen listened, a saved
+holding answered as an error when its returns failed, the EPF months added by the refresh
+route (only the schedule adds them, as in Python), events sent twice or under the wrong
+name, and floats refused as targets; the security review found unlimited event streams,
+cross-site loads without an Origin, overlapping refreshes and the class name echoed back.
+All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

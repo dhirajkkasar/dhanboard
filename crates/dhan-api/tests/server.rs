@@ -567,3 +567,186 @@ async fn a_body_without_a_type_is_read_as_json() {
         .unwrap();
     assert_eq!(call(&r, request).await.0, StatusCode::UNPROCESSABLE_ENTITY);
 }
+
+#[tokio::test]
+async fn screens_hear_what_changed() {
+    let r = router(None, &[]);
+    let response = r.clone().oneshot(get("/api/events")).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(
+        response.headers()[header::CONTENT_TYPE]
+            .to_str()
+            .unwrap()
+            .starts_with("text/event-stream")
+    );
+    let mut body = response.into_body();
+    let (status, _, _) = call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let frame = tokio::time::timeout(std::time::Duration::from_secs(5), body.frame())
+        .await
+        .expect("an event in time")
+        .unwrap()
+        .unwrap();
+    let text = String::from_utf8(frame.into_data().unwrap().to_vec()).unwrap();
+    assert!(text.contains("event: change"), "{text}");
+    assert!(text.contains(r#"{"area":"members"}"#), "{text}");
+    // A refused change is not news.
+    let (status, _, _) = call(
+        &r,
+        post_json("/api/members", r#"{"pan": "bad", "name": "A"}"#),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let quiet = tokio::time::timeout(std::time::Duration::from_millis(300), body.frame()).await;
+    assert!(quiet.is_err(), "no event for a refused change");
+}
+
+#[tokio::test]
+async fn prices_and_corporate_actions_offline() {
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    let gold = r#"{"name": "Gold", "member_id": 1, "asset_type": "GOLD", "asset_class": "GOLD"}"#;
+    call(&r, post_json("/api/assets?confirm=true", gold)).await;
+    // No site answers: no price for the one holding, and none for all of them.
+    let one = Request::post("/api/prices/refresh?asset_id=1")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(call(&r, one).await.0, StatusCode::NOT_FOUND);
+    let all = Request::post("/api/prices/refresh")
+        .body(Body::empty())
+        .unwrap();
+    let (status, _, body) = call(&r, all).await;
+    assert_eq!(status, StatusCode::OK, "{}", String::from_utf8_lossy(&body));
+    // Corporate actions apply to Indian shares only.
+    let one = Request::post("/api/corp-actions/fetch?asset_id=1")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(call(&r, one).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let all = Request::post("/api/corp-actions/fetch")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(call(&r, all).await.0, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn portfolio_queries_are_checked() {
+    let r = router(None, &[]);
+    for path in [
+        "/api/portfolio?n=0",
+        "/api/portfolio?n=21",
+        "/api/portfolio?types=COINS",
+        "/api/holdings?types=MF,COINS",
+    ] {
+        assert_eq!(
+            call(&r, get(path)).await.0,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "{path}"
+        );
+    }
+    let (status, _, body) = call(&r, get("/api/portfolio")).await;
+    assert_eq!(status, StatusCode::OK);
+    let page = json_of(&body);
+    for part in ["overview", "breakdown", "allocation", "gainers"] {
+        assert!(page[part].is_object(), "{part}");
+    }
+}
+
+#[tokio::test]
+async fn the_event_stream_is_guarded_like_every_route() {
+    let r = guarded(Some("s3cret-but-long-enough-for-a-test"));
+    let plain = Request::get("/api/events")
+        .header(header::HOST, "localhost:8000")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(call(&r, plain).await.0, StatusCode::UNAUTHORIZED);
+    let open = guarded(None);
+    let foreign = Request::get("/api/events")
+        .header(header::HOST, "localhost:8000")
+        .header(header::ORIGIN, "http://evil.test")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(call(&open, foreign).await.0, StatusCode::FORBIDDEN);
+    // An image or script on another site sends no Origin, but the browser says it crosses
+    // sites.
+    let embedded = Request::get("/api/events")
+        .header(header::HOST, "localhost:8000")
+        .header("sec-fetch-site", "cross-site")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(call(&open, embedded).await.0, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn only_a_few_event_streams_at_once() {
+    let r = router(None, &[]);
+    let mut open = Vec::new();
+    for _ in 0..dhan_api::MAX_STREAMS {
+        let response = r.clone().oneshot(get("/api/events")).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        open.push(response);
+    }
+    let (status, _, body) = call(&r, get("/api/events")).await;
+    assert_eq!(
+        status,
+        StatusCode::SERVICE_UNAVAILABLE,
+        "{}",
+        String::from_utf8_lossy(&body)
+    );
+    // A stream closed frees its place.
+    drop(open.pop());
+    assert_eq!(
+        r.clone()
+            .oneshot(get("/api/events"))
+            .await
+            .unwrap()
+            .status(),
+        StatusCode::OK
+    );
+}
+
+#[tokio::test]
+async fn a_holding_whose_returns_cannot_be_worked_out_is_still_shown() {
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    let gold = r#"{"name": "Gold", "member_id": 1, "asset_type": "GOLD", "asset_class": "GOLD"}"#;
+    assert_eq!(
+        call(&r, post_json("/api/assets?confirm=true", gold))
+            .await
+            .0,
+        StatusCode::CREATED
+    );
+    // Two rows of one lot whose units add up to none: the lot has no price per unit.
+    for (units, date) in [(5, "2025-01-02"), (-5, "2025-01-03")] {
+        let buy = format!(
+            r#"{{"type": "BUY", "date": "{date}", "units": {units}, "amount_inr": 100, "lot_id": "L1"}}"#
+        );
+        let (status, _, body) = call(
+            &r,
+            post_json("/api/assets/1/transactions?confirm=true", &buy),
+        )
+        .await;
+        assert_eq!(
+            status,
+            StatusCode::CREATED,
+            "{}",
+            String::from_utf8_lossy(&body)
+        );
+    }
+    let (status, _, body) = call(&r, get("/api/assets/1")).await;
+    assert_eq!(status, StatusCode::OK);
+    let asset = json_of(&body);
+    assert!(asset["returns"].is_null(), "{asset}");
+    assert!(asset["returns_message"].is_string(), "{asset}");
+}

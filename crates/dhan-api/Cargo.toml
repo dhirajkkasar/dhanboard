@@ -22,6 +22,7 @@ serde_json.workspace = true
 sha2.workspace = true
 serde_path_to_error.workspace = true
 jiff.workspace = true
+futures-util.workspace = true
 dhan-pytext.workspace = true
 tokio.workspace = true
 tower-http.workspace = true

@@ -22,7 +22,7 @@ use tower_http::cors::{AllowHeaders, AllowMethods, AllowOrigin, CorsLayer};
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::trace::TraceLayer;
 
-pub use app::{App, Options, Ports};
+pub use app::{App, Event, MAX_STREAMS, Options, Ports};
 pub use error::ApiError;
 
 /// The largest request taken: a statement or a return file.
