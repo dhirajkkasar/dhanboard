@@ -2,5 +2,6 @@
 
 mod error;
 pub mod returns;
+pub mod tax;
 
 pub use error::{ServiceError, ServiceResult};

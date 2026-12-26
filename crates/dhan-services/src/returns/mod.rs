@@ -149,7 +149,7 @@ impl Context<'_> {
 
 /// Rupees from stored paise, as Python's `amount_inr / 100`.
 #[allow(clippy::cast_precision_loss)] // paise far below 2^53
-pub(crate) fn rupees(paise: dhan_domain::Paise) -> f64 {
+pub fn rupees(paise: dhan_domain::Paise) -> f64 {
     paise.0 as f64 / 100.0
 }
 

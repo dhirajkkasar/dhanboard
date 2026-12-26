@@ -14,6 +14,8 @@ workspace = true
 [dependencies]
 dhan-domain.workspace = true
 dhan-engine.workspace = true
+dhan-itr.workspace = true
+indexmap.workspace = true
 dhan-ports.workspace = true
 dhan-pytext.workspace = true
 dhan-rules.workspace = true
@@ -22,7 +24,6 @@ serde.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-dhan-engine.workspace = true
-indexmap.workspace = true
 dhan-store.workspace = true
 serde_json.workspace = true
+indexmap.workspace = true

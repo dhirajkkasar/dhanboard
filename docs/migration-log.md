@@ -884,6 +884,36 @@ years is now left out as having no answer. Errors no longer quote stored lot IDs
 numbers. The recorder refuses any database but the made-up demo one, so a real database can
 never be written into the repository.
 
+## E2: tax (2026-12-26)
+
+**Built:** each kind of holding's gains for a year (shares, funds and gold matched first in
+first out with each lot's term and rate from the year's rules; SGB sales, the RBI redemption
+exemption and the coupon; RSU perquisite and gains; NPS Tier I and Tier II withdrawals; EPF
+interest above the Rule 9D limit; property sold pro rata; interest accrued on deposits), other
+income from Form 16s and typed figures, the tax page (gains by rate, this year's losses and
+those carried forward set off, the estimate, payments, advance tax), the unrealised gains of
+open lots and the harvesting suggestions. The PPF and EPF rates the Python app seeds on every
+start are built in (`dhan-rules`), and a database's own rates stand beside them.
+
+**Checked:** a new recorder builds a made-up household in a Python database at its last
+migration (three members, one an HUF; typed income and totals over several years; payments;
+losses carried from earlier years; Form 16s on a draft and a filed return, and one return that
+cannot be read) and asks for every tax page for five years and four member filters, then the
+unrealised and harvesting pages, in that order. Rust, on a copy through `dhan migrate` and the
+store, gives every figure exactly, and the losses the pages record leave the same table.
+Moving today by a day gives 900 differences.
+
+**Bug review:** a database with even one rate of its own lost the seeded rates, so EPF found
+no rate; the rates are now merged as Python's seeding leaves them. Typed income and payments
+are checked as Python's request schemas check them (one way of giving income, known kinds,
+amounts of 0 or more, payments of one of four kinds and at least a paisa, text lengths). The
+page takes a year as its rules file names it; "2025-2026" finds no rules, as in Python.
+
+**Security review:** a stored return over 2 MiB is not read on every page. The page records
+losses only for a member who exists. The recorders point the app at an empty in-memory
+database before importing it, and the binary fixture is rebuilt from the next seed until its
+bytes pass the personal-data check.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -925,4 +955,8 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
    files (a wrong stream `/Length`, a few malformed font or content details) where Rust,
    through lopdf, reads the text. Rust keeps the more forgiving reading unless the owner
    would rather match Python's failures.
-
+7. `app/services/tax_service.py` (`_record_carryforward`): opening the tax page writes the
+   year's unused loss over any loss row of that year and kind, unless an imported filed return
+   covers the year. A loss typed from a filed return (with its filing date), or one whose
+   remainder was adjusted, is replaced on each visit. Rust keeps this until decided. (Found in
+   E2.)

@@ -7,6 +7,7 @@
 mod error;
 mod fx;
 mod itr_schema;
+mod rates;
 mod schemes;
 mod serde_util;
 mod tax;
@@ -14,6 +15,7 @@ mod tax;
 pub use error::RulesError;
 pub use fx::{FxRates, Month};
 pub use itr_schema::{ItrSchema, itr_schema};
+pub use rates::bundled_rates;
 pub use schemes::{Scheme, SchemeList, classify_mf, fund_tax_class};
 pub use tax::{
     CapitalGainsRule, ChapterViaLimits, Holding, IncomeTax, ItrRates, NpsPctOfPay, Rebate87a,

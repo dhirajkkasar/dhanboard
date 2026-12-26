@@ -10,6 +10,7 @@ Run from the backend directory of the Python app:
   PYTHONPATH=/path/to/tools/parity/python:. uv run --frozen python -m record_returns DIR DEMO
 """
 import json
+import os
 import random
 import sys
 from datetime import date, datetime, timedelta
@@ -268,6 +269,7 @@ def demo_is_the_made_up_one(demo: Path) -> None:
 
 
 def main(out_dir: Path, demo: Path) -> None:
+    os.environ["DATABASE_URL"] = "sqlite://"     # the app, once imported, never opens a real database
     demo_is_the_made_up_one(demo)
     import logging
     logging.disable(logging.WARNING)
