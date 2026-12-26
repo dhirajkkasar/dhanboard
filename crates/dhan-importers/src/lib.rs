@@ -15,6 +15,7 @@ mod fidelity;
 mod fx;
 mod ibkr;
 mod importer;
+pub mod inbox;
 mod mf;
 mod mfcentral;
 mod nps;

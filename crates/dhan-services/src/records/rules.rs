@@ -24,23 +24,7 @@ use crate::tax::gains::{rate_on, rates_of};
 // ── Entry rules ──────────────────────────────────────────────────────────────
 
 /// Sources an importer reads today: a file of these kinds is imported, not typed.
-pub const IMPORTABLE: [&str; 15] = [
-    "paasa",
-    "paasa_order",
-    "cas",
-    "cdsl",
-    "mfcentral",
-    "epf",
-    "ppf",
-    "nps",
-    "zerodha",
-    "ibkr",
-    "fidelity_open",
-    "fidelity_closed",
-    "sbi_fd",
-    "icici_fd",
-    "hdfc_fd",
-];
+pub use dhan_importers::inbox::IMPORTABLE;
 
 /// Whether a kind of entry is open, open once the risk is seen, or closed.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]

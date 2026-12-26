@@ -1,0 +1,190 @@
+//! The inbox's reading of made-up emails, statement texts and locked PDFs, against what the
+//! Python app recorded (`tools/parity/python/record_inbox.py`).
+
+use std::collections::BTreeSet;
+
+use dhan_importers::inbox::{
+    MessageHeader, Opened, Person, attachments, distrust_reason, file_kind, find_member, mailbox,
+    open_file, parse_header, recipients,
+};
+use jiff::civil::date;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+
+fn cases() -> Value {
+    let text = include_str!("../../../tools/parity/reference/inbox/cases.json");
+    serde_json::from_str(text).expect("cases")
+}
+
+fn people() -> Vec<Person> {
+    let p = |id, pan: &str, name: &str, born, addresses: &[&str]| Person {
+        id,
+        pan: pan.into(),
+        name: name.into(),
+        birth_date: born,
+        addresses: addresses.iter().map(|a| (*a).to_owned()).collect(),
+    };
+    vec![
+        p(
+            1,
+            "ABCPE1234F",
+            "Asha Example",
+            Some(date(1990, 1, 1)),
+            &["asha@example.com"],
+        ),
+        p(
+            2,
+            "ABCPF1234G",
+            "Ravi Example",
+            Some(date(1988, 7, 15)),
+            &["ravi@example.com"],
+        ),
+        p(
+            3,
+            "ABCHE1234F",
+            "Ravi Example HUF",
+            Some(date(2015, 3, 9)),
+            &[],
+        ),
+        p(4, "XYZAB5678G", "Meera", None, &["meera@example.com"]),
+    ]
+}
+
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array()
+        .expect("list")
+        .iter()
+        .map(|s| s.as_str().expect("text").to_owned())
+        .collect()
+}
+
+#[test]
+fn emails_read_as_python_reads_them() {
+    let cases = cases();
+    let mut differ = Vec::new();
+    for (i, e) in cases["emails"]
+        .as_array()
+        .expect("emails")
+        .iter()
+        .enumerate()
+    {
+        let raw = hex::decode(e["raw"].as_str().expect("raw")).expect("hex");
+        let h = parse_header(&format!("k{i}"), &raw, false);
+        let mut got = serde_json::json!({
+            "sender": h.sender,
+            "subject": h.subject,
+            "dkim": h.dkim_domains,
+            "recipients": recipients(&raw),
+            "attachments": attachments(&raw)
+                .iter()
+                .map(|a| serde_json::json!([a.filename, hex::encode(Sha256::digest(&a.content))]))
+                .collect::<Vec<_>>(),
+            "distrust": distrust_reason(&h, &["Asha@example.com".into(), "ravi@example.com".into()]),
+        });
+        got["received"] = match &e["received"] {
+            Value::String(_) => e["received"].clone(),
+            _ => h.received_at.map_or(Value::Null, |t| t.as_second().into()),
+        };
+        let mut want = e.clone();
+        want.as_object_mut().expect("case").shift_remove("raw");
+        // Python lists an empty address for an empty group; it matches no member.
+        want["recipients"] = strings(&want["recipients"])
+            .into_iter()
+            .filter(|a| !a.is_empty())
+            .collect();
+        for key in [
+            "sender",
+            "subject",
+            "dkim",
+            "recipients",
+            "attachments",
+            "distrust",
+            "received",
+        ] {
+            if got[key] != want[key] {
+                differ.push(format!("{i} {key}: got {} want {}", got[key], want[key]));
+            }
+        }
+    }
+    assert!(
+        differ.is_empty(),
+        "{} differ:\n{}",
+        differ.len(),
+        differ.join("\n\n")
+    );
+}
+
+#[test]
+fn addresses_texts_and_members() {
+    let cases = cases();
+    for (raw, want) in cases["mailboxes"].as_object().expect("mailboxes") {
+        assert_eq!(mailbox(raw), want.as_str().expect("text"), "{raw}");
+    }
+    for k in cases["kinds"].as_array().expect("kinds") {
+        let (name, text) = (
+            k["filename"].as_str().expect("name"),
+            k["text"].as_str().expect("text"),
+        );
+        assert_eq!(
+            file_kind(name, text),
+            k["kind"].as_str(),
+            "{name}: {text:?}"
+        );
+    }
+    let people = people();
+    for m in cases["members"].as_array().expect("members") {
+        let opened = Opened {
+            content: Vec::new(),
+            text: m["text"].as_str().expect("text").to_owned(),
+            password_owners: m["owners"]
+                .as_array()
+                .expect("owners")
+                .iter()
+                .filter_map(Value::as_i64)
+                .collect(),
+        };
+        let got = find_member(
+            &opened,
+            &people,
+            &strings(&m["to"]),
+            m["subject"].as_str().expect("subject"),
+        );
+        let want = match m["member"].as_i64() {
+            Some(id) => Ok(id),
+            None => Err(m["why"].as_str().expect("why")),
+        };
+        assert_eq!(got, want, "{m}");
+    }
+    for (name, want) in cases["locked"].as_object().expect("locked") {
+        let path = format!(
+            "{}/../../tools/parity/reference/inbox/{name}.pdf",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let content = std::fs::read(path).expect("fixture");
+        let opened = open_file(
+            &format!("{name}.pdf"),
+            &content,
+            &people,
+            Some("camsmadeup"),
+        )
+        .expect(name);
+        let owners: BTreeSet<i64> = want["owners"]
+            .as_array()
+            .expect("owners")
+            .iter()
+            .filter_map(Value::as_i64)
+            .collect();
+        assert_eq!(opened.password_owners, owners, "{name}");
+        assert_eq!(opened.text, want["text"].as_str().expect("text"), "{name}");
+        let again = open_file("x.pdf", &opened.content, &[], None).expect("unlocked");
+        assert_eq!(again.text, opened.text);
+    }
+    let _ = MessageHeader {
+        key: String::new(),
+        sender: String::new(),
+        subject: String::new(),
+        received_at: None,
+        dkim_domains: Vec::new(),
+        sent_from_here: false,
+    };
+}

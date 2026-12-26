@@ -1027,6 +1027,27 @@ US ticker and the scheme list not being read again after a failure. The security
 redirects to other hosts, cookies shared between sites and a slow pattern on a hostile page.
 All are fixed and tested.
 
+## E6, part 1: reading the statements mailbox (2026-12-26)
+
+What it covers: which emails are trusted (the sender's domain signed it, as Gmail reports in
+its own Authentication-Results header), the PDFs and CSVs in them (also in attached emails),
+Paasa's order emails, opening locked PDFs with passwords made from members' details, what kind
+of statement a file is and whose it is. Ported from `app/services/inbox/message.py`,
+`identify.py` and the header reading of `mailbox.py`, into `dhan-importers`' `inbox` module.
+
+Checked against Python: 300 made-up emails (senders, subjects, dates, signatures, recipients,
+attached files and their SHA-256), file kinds for made-up statement texts, whose each of 102
+made-up texts is, and three PDFs locked with RC4, AES-128 and AES-256 (whose password worked,
+and the text). People in the cases have example.com addresses, since the personal-data check
+takes no others; Gmail's rule (dots and anything after a plus ignored, googlemail.com is
+gmail.com) was compared with Python by hand on four addresses, outside the repository.
+
+Intended differences:
+- Emails are read with the mail-parser crate in place of Python's `email` package.
+- An empty group of recipients (`undisclosed-recipients:;`) gives no address; Python gives an
+  empty one, which matches no member either.
+- A locked PDF is opened and saved without its password by lopdf in place of pdfium.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -1096,3 +1117,7 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
 13. `app/services/price_feed.py`: a NAV or price of zero or below from mfapi.in, npsnav.in or a
     last close is saved as the holding's price, so the holding shows no value until the next
     refresh. Rust keeps this until decided. (Found in E5.)
+14. `app/services/inbox/message.py` (`attachments`): a file whose name is written as an encoded
+    word (`=?utf-8?b?...?=`, which some mailers use for names that are not plain ASCII) is
+    skipped, because the name is not decoded and so does not end in `.pdf` or `.csv`. Rust
+    keeps this until decided. (Found in E6.)

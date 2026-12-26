@@ -124,6 +124,22 @@ impl Pdf {
         Ok(Pdf { doc, pages })
     }
 
+    /// The file without its password, as pdfium saves it with `FPDF_REMOVE_SECURITY`: the
+    /// objects as they were read, written out with no encryption.
+    ///
+    /// # Errors
+    /// When the document cannot be written out again.
+    pub fn unlocked(&self) -> Result<Vec<u8>, PdfError> {
+        let mut doc = self.doc.clone();
+        doc.trailer.remove(b"Encrypt");
+        doc.encryption_state = None;
+        let mut out = Vec::new();
+        catch_unwind(AssertUnwindSafe(|| doc.save_to(&mut out)))
+            .map_err(|_| PdfError::NotPdf)?
+            .map_err(|_| PdfError::NotPdf)?;
+        Ok(out)
+    }
+
     pub fn page_count(&self) -> usize {
         self.pages.len()
     }
@@ -433,5 +449,42 @@ fn reference(o: &Object) -> Option<ObjectId> {
     match o {
         Object::Reference(id) => Some(*id),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod locked {
+    use super::{Pdf, PdfError};
+
+    #[test]
+    fn a_locked_file_opens_with_its_password_and_saves_without_it() {
+        for (name, password) in [
+            ("rc4", "asha0101"),
+            ("aes128", "ravi0903"),
+            ("aes256", "ABCPF1234G"),
+        ] {
+            let path = format!(
+                "{}/../../tools/parity/reference/inbox/{name}.pdf",
+                env!("CARGO_MANIFEST_DIR")
+            );
+            let bytes = std::fs::read(path).expect("fixture");
+            assert!(
+                matches!(Pdf::open(&bytes, None), Err(PdfError::WrongPassword)),
+                "{name}"
+            );
+            assert!(
+                matches!(
+                    Pdf::open(&bytes, Some("wrong")),
+                    Err(PdfError::WrongPassword)
+                ),
+                "{name}"
+            );
+            let pdf = Pdf::open(&bytes, Some(password)).expect(name);
+            let text = pdf.texts().join("\n");
+            assert!(text.contains("NPS Transaction Statement"), "{name}: {text}");
+            let unlocked = pdf.unlocked().expect("saved");
+            let again = Pdf::open(&unlocked, None).expect("opens with no password");
+            assert_eq!(again.texts().join("\n"), text, "{name}");
+        }
     }
 }
