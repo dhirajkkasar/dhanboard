@@ -4,7 +4,10 @@
 use std::fmt::Write as _;
 use std::time::{Duration, Instant};
 
-use dhan_importers::{TaxStatement, parse_tax_statement_text};
+use dhan_importers::{
+    ImportError, ImportOptions, KnownIds, MAX_FILE_BYTES, Pipeline, Registry, TaxStatement,
+    parse_tax_statement_text,
+};
 use dhan_itr::form16::parse_form16_text;
 
 const SIZE: usize = 4 << 20;
@@ -78,4 +81,121 @@ fn a_text_of_line_breaks_is_read_line_by_line() {
     text.push_str(&"\n".repeat(SIZE));
     let read = quick("line breaks", || parse_tax_statement_text(&text));
     assert!(matches!(read, Ok(TaxStatement::Ais(_))));
+}
+
+fn run(source: &str, file: &[u8], user_inputs: Option<&str>) -> Result<usize, ImportError> {
+    let registry = Registry::standard();
+    let options = ImportOptions {
+        filename: String::new(),
+        user_inputs: user_inputs.map(str::to_owned),
+    };
+    Pipeline::new(&registry, &KnownIds::default())
+        .run(source, "csv", file, &options)
+        .map(|r| r.transactions.len())
+}
+
+/// A header many columns wide, then many one-cell lines: every line is short of the header.
+fn wide(first: &str) -> String {
+    let mut text = String::from(first);
+    let mut i = 0;
+    while text.len() < SIZE / 2 {
+        let _ = write!(text, ",c{i}");
+        i += 1;
+    }
+    text.push('\n');
+    while text.len() < SIZE {
+        text.push_str("2024-01-05\n");
+    }
+    text
+}
+
+#[test]
+fn a_wide_header_over_many_short_lines_costs_the_lines_not_their_product() {
+    for (source, first) in [
+        ("zerodha", "trade_date"),
+        ("ibkr", "DateTime"),
+        ("fidelity_open", "Date acquired"),
+        ("fidelity_closed", "Date acquired"),
+    ] {
+        let file = wide(first);
+        let _ = quick(source, || {
+            run(source, file.as_bytes(), Some(r#"{"ticker": "AMZN"}"#))
+        });
+    }
+}
+
+#[test]
+fn many_bad_rows_give_a_bounded_message_quickly() {
+    let mut file = String::from("symbol,isin\n");
+    while file.len() < SIZE {
+        file.push_str("x\n");
+    }
+    let err = quick("bad rows", || run("zerodha", file.as_bytes(), None)).expect_err("bad rows");
+    let ImportError::Invalid {
+        errors, message, ..
+    } = err
+    else {
+        panic!("invalid")
+    };
+    assert!(message.len() <= 2 << 20, "{} bytes", message.len());
+    assert!(errors.last().is_some_and(|e| e.ends_with("more not shown")));
+}
+
+#[test]
+fn a_long_cell_quoted_in_messages_is_cut() {
+    let cell = "9".repeat(131_000);
+    let mut file = String::from("symbol,trade_date,quantity,price,trade_type\n");
+    for _ in 0..40 {
+        let _ = writeln!(file, "ABC,2024-01-05,{cell}x,1,buy");
+    }
+    let Err(ImportError::Invalid { errors, .. }) = run("zerodha", file.as_bytes(), None) else {
+        panic!("invalid")
+    };
+    assert!(
+        errors.iter().all(|e| e.chars().count() <= 2001),
+        "a message was not cut"
+    );
+}
+
+#[test]
+fn a_long_ticker_is_refused_before_it_is_copied_into_every_lot() {
+    let mut file = String::from("Date acquired,Quantity,Cost basis,Cost basis/share\n");
+    for _ in 0..2000 {
+        file.push_str("Jan-05-2024,1,10,10\n");
+    }
+    let inputs = format!(
+        r#"{{"ticker": "{}", "exchange_rates": {{"2024-01": 83}}}}"#,
+        "A".repeat(60_000)
+    );
+    let err = quick("long ticker", || {
+        run("fidelity_open", file.as_bytes(), Some(&inputs))
+    })
+    .expect_err("refused");
+    assert_eq!(
+        err.to_string(),
+        r#"user_inputs "ticker" is too long: at most 32 characters"#
+    );
+}
+
+#[test]
+fn many_nps_scheme_blocks_add_up_in_one_pass() {
+    let mut file = String::from("Transaction Details\n");
+    let mut i = 0;
+    while file.len() < SIZE {
+        let _ = write!(
+            file,
+            "S{i} SCHEME TIER I\nDate,Description,Amount,NAV,Units\n\
+             01-Jan-2020,contribution,1,1,1\n01-Jan-2020,opening balance,,,1\n\
+             02-Jan-2020,closing balance,,,2\n"
+        );
+        i += 1;
+    }
+    let _ = quick("nps blocks", || run("nps", file.as_bytes(), None));
+}
+
+#[test]
+fn files_past_the_limit_are_refused_unread() {
+    let file = vec![b'x'; MAX_FILE_BYTES + 1];
+    let err = run("zerodha", &file, None).expect_err("too large");
+    assert_eq!(err.to_string(), "The file is too large: at most 32 MB");
 }

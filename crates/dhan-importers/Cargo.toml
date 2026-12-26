@@ -21,7 +21,9 @@ regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+uuid.workspace = true
 
 [dev-dependencies]
 # Form 16 is read by the ITR crate; its parity cases share the statements' recording.
 dhan-itr.workspace = true
+hex.workspace = true

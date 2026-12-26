@@ -1,11 +1,12 @@
 //! Parse, validate, deduplicate (`ImportPipeline`).
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 
 use crate::dedup::Deduplicator;
 use crate::importer::ImportOptions;
 use crate::registry::{NoImporter, Registry};
-use crate::result::{ImportResult, MonthHints};
+use crate::result::{ImportResult, MonthHints, cap_messages};
 
 /// The file could not be imported. Its Display is the message for the user; Debug output
 /// leaves the messages out, as they can quote the file.
@@ -20,7 +21,18 @@ pub enum ImportError {
         errors: Vec<String>,
         required_inputs: Option<MonthHints>,
     },
+    /// The file, or what the user typed with it, is past what is read. Python read any size.
+    #[error("The {what} is too large: at most {limit}")]
+    TooLarge {
+        what: &'static str,
+        limit: &'static str,
+    },
 }
+
+/// The largest file read: real statements are a few megabytes.
+pub const MAX_FILE_BYTES: usize = 32 << 20;
+/// The most a user types with a file (a ticker, a rate a month).
+pub const MAX_USER_INPUTS: usize = 64 << 10;
 
 /// Runs one file through its importer and the deduplicator.
 #[derive(Clone, Copy, Debug)]
@@ -51,14 +63,39 @@ impl<'a, D: Deduplicator> Pipeline<'a, D> {
         options: &ImportOptions,
     ) -> Result<ImportResult, ImportError> {
         let importer = self.registry.get(source, format, options)?;
-        let result = importer.parse(file);
+        if file.len() > MAX_FILE_BYTES {
+            return Err(ImportError::TooLarge {
+                what: "file",
+                limit: "32 MB",
+            });
+        }
+        if options
+            .user_inputs
+            .as_ref()
+            .is_some_and(|u| u.len() > MAX_USER_INPUTS)
+        {
+            return Err(ImportError::TooLarge {
+                what: "text typed with the file",
+                limit: "64 KB",
+            });
+        }
+        let mut result = importer.parse(file);
+        for list in [
+            &mut result.errors,
+            &mut result.warnings,
+            &mut result.notices,
+        ] {
+            cap_messages(list);
+        }
         let validation = importer.validate(&result);
         let mut errors = validation.errors;
+        let mut seen: HashSet<String> = errors.iter().cloned().collect();
         for e in &result.errors {
-            if !errors.contains(e) {
+            if seen.insert(e.clone()) {
                 errors.push(e.clone());
             }
         }
+        cap_messages(&mut errors);
         if !validation.is_valid || !errors.is_empty() {
             let mut message = if errors.is_empty() {
                 "Validation failed".to_owned()
@@ -95,6 +132,10 @@ impl std::fmt::Debug for ImportError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ImportError::NoImporter(e) => f.debug_tuple("NoImporter").field(e).finish(),
+            ImportError::TooLarge { what, .. } => f
+                .debug_struct("TooLarge")
+                .field("what", what)
+                .finish_non_exhaustive(),
             ImportError::Invalid { errors, .. } => f
                 .debug_struct("Invalid")
                 .field("errors", &errors.len())

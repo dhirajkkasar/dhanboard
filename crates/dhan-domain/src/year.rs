@@ -397,6 +397,205 @@ pub fn py_date_fromisoformat(text: &str) -> Option<Date> {
     (1..=9999).contains(&found.year()).then_some(found)
 }
 
+/// Python's `datetime.fromisoformat(text).date()` (the C version in Python 3.13), `None`
+/// where it raises. The separator between date and time is any one character; the time is
+/// `HH[:MM[:SS[.ffffff]]]` or the same without colons, a fraction after minutes or seconds,
+/// and an optional `Z` or `±HH[:MM[:SS[.ffffff]]]` offset under a day.
+pub fn py_datetime_fromisoformat(text: &str) -> Option<Date> {
+    let chars: Vec<char> = text.chars().collect();
+    let len = chars.len();
+    if len < 7 {
+        return None;
+    }
+    let digit_at = |i: usize| chars.get(i).is_some_and(char::is_ascii_digit);
+    // `_find_isoformat_datetime_separator`.
+    let sep = if len == 7 {
+        7
+    } else if chars[4] == '-' {
+        if chars[5] == 'W' {
+            if len > 8 && chars[8] == '-' {
+                if len == 9 {
+                    return None;
+                }
+                if len > 10 && digit_at(10) { 8 } else { 10 }
+            } else {
+                8
+            }
+        } else {
+            10
+        }
+    } else if chars[4] == 'W' {
+        let mut idx = 7;
+        while idx < len && digit_at(idx) {
+            idx += 1;
+        }
+        if idx < 9 {
+            idx
+        } else if idx % 2 == 0 {
+            7
+        } else {
+            8
+        }
+    } else {
+        8
+    };
+    let date_part: String = chars.get(..sep)?.iter().collect();
+    let day = iso_date_part(date_part.as_bytes())?;
+    if len > sep {
+        let time: String = chars[sep + 1..].iter().collect();
+        if !iso_time_ok(time.as_bytes()) {
+            return None;
+        }
+    }
+    Some(day)
+}
+
+/// `parse_isoformat_date`: digits read in order; reading past the end fails.
+fn iso_date_part(b: &[u8]) -> Option<Date> {
+    let mut at = 0;
+    let digits = |n: usize, at: &mut usize| -> Option<i32> {
+        let part = b.get(*at..*at + n)?;
+        if !part.iter().all(u8::is_ascii_digit) {
+            return None;
+        }
+        *at += n;
+        Some(part.iter().fold(0, |v, d| v * 10 + i32::from(d - b'0')))
+    };
+    let year = digits(4, &mut at)?;
+    let dash = b.get(at) == Some(&b'-');
+    at += usize::from(dash);
+    let found = if b.get(at) == Some(&b'W') {
+        at += 1;
+        let week = digits(2, &mut at)?;
+        let day = if at < b.len() {
+            if dash {
+                if b.get(at) != Some(&b'-') {
+                    return None;
+                }
+                at += 1;
+            }
+            digits(1, &mut at)?
+        } else {
+            1
+        };
+        if !(1..=9999).contains(&year) {
+            return None;
+        }
+        let weekday = jiff::civil::Weekday::from_monday_one_offset(i8::try_from(day).ok()?).ok()?;
+        jiff::civil::ISOWeekDate::new(i16::try_from(year).ok()?, i8::try_from(week).ok()?, weekday)
+            .ok()?
+            .date()
+    } else {
+        let month = digits(2, &mut at)?;
+        if dash {
+            if b.get(at) != Some(&b'-') {
+                return None;
+            }
+            at += 1;
+        }
+        let day = digits(2, &mut at)?;
+        Date::new(
+            i16::try_from(year).ok()?,
+            i8::try_from(month).ok()?,
+            i8::try_from(day).ok()?,
+        )
+        .ok()?
+    };
+    (1..=9999).contains(&found.year()).then_some(found)
+}
+
+/// `parse_hh_mm_ss_ff` from `start` up to `end`: the values, and whether anything is left.
+fn iso_clock(b: &[u8], start: usize, end: usize) -> Option<([u32; 4], bool)> {
+    // The C code reads a NUL past the end of the text.
+    let at = |i: usize| b.get(i).copied().unwrap_or(0);
+    let two = |i: usize| -> Option<u32> {
+        let (x, y) = (at(i), at(i + 1));
+        (x.is_ascii_digit() && y.is_ascii_digit())
+            .then(|| u32::from(x - b'0') * 10 + u32::from(y - b'0'))
+    };
+    let mut vals = [0u32; 4];
+    let mut p = start;
+    let mut has_sep = true;
+    for i in 0..3 {
+        vals[i] = two(p)?;
+        p += 2;
+        let c = at(p);
+        p += 1;
+        if i == 0 {
+            has_sep = c == b':';
+        }
+        if c == b'.' || c == b',' {
+            // A fraction needs a digit after its mark.
+            if p >= end {
+                return None;
+            }
+            break;
+        } else if p >= end {
+            return Some((vals, c != 0));
+        } else if !has_sep {
+            p -= 1;
+        } else if c != b':' {
+            return None;
+        }
+    }
+    let to_parse = (end - p).min(6);
+    let mut micro = 0u32;
+    for k in 0..to_parse {
+        let d = at(p + k);
+        if !d.is_ascii_digit() {
+            return None;
+        }
+        micro = micro * 10 + u32::from(d - b'0');
+    }
+    if to_parse == 0 {
+        return None;
+    }
+    micro *= 10u32.pow(u32::try_from(6 - to_parse).unwrap_or(0));
+    vals[3] = micro;
+    p += to_parse;
+    while at(p).is_ascii_digit() {
+        p += 1;
+    }
+    Some((vals, at(p) != 0))
+}
+
+/// `parse_isoformat_time`, then the range checks `datetime()` and `timezone()` make.
+fn iso_time_ok(b: &[u8]) -> bool {
+    let end = b.len();
+    let tz = b
+        .iter()
+        .position(|c| matches!(c, b'Z' | b'+' | b'-'))
+        .unwrap_or(end);
+    let Some((clock, rest)) = iso_clock(b, 0, tz) else {
+        return false;
+    };
+    if tz == end {
+        if rest {
+            return false;
+        }
+    } else if b[tz] == b'Z' {
+        // The C code only looks at the byte after `Z`: the end, or a NUL in the text.
+        if !matches!(b.get(tz + 1), None | Some(0)) {
+            return false;
+        }
+    } else {
+        let Some((offset, rest)) = iso_clock(b, tz + 1, end) else {
+            return false;
+        };
+        if rest {
+            return false;
+        }
+        let micros =
+            (i64::from(offset[0]) * 3600 + i64::from(offset[1]) * 60 + i64::from(offset[2]))
+                * 1_000_000
+                + i64::from(offset[3]);
+        if micros >= 86_400_000_000 {
+            return false;
+        }
+    }
+    clock[0] < 24 && clock[1] < 60 && clock[2] < 60
+}
+
 #[cfg(test)]
 mod fromisoformat_tests {
     use super::*;
@@ -445,6 +644,52 @@ mod fromisoformat_tests {
             "",
         ] {
             assert_eq!(py_date_fromisoformat(text), None, "{text}");
+        }
+    }
+
+    #[test]
+    fn datetime_fromisoformat_as_python() {
+        let ok = [
+            ("2024-01-05X10", "2024-01-05"),
+            ("2024-01-05é10:00", "2024-01-05"),
+            ("2024-01-05T10:00.5", "2024-01-05"),
+            ("2024-01-05T10:00:00:00", "2024-01-05"),
+            ("20240105T100000", "2024-01-05"),
+            ("2024W011T10", "2024-01-01"),
+            ("2024-W01-1-10", "2024-01-01"),
+            ("2024-01-05T10:00+0099", "2024-01-05"),
+            ("2024-01-05T10:00:-00", "2024-01-05"),
+            ("20240105T10000Z", "2024-01-05"),
+            ("2024-01-05T10:00:00Z\0", "2024-01-05"),
+            ("2024-01-05T10:00:00Z\0x", "2024-01-05"),
+            ("2024-01-05T23:59:59,999999é-23:59", "2024-01-05"),
+        ];
+        for (text, want) in ok {
+            assert_eq!(
+                py_datetime_fromisoformat(text)
+                    .map(|d| d.to_string())
+                    .as_deref(),
+                Some(want),
+                "{text}"
+            );
+        }
+        for text in [
+            "2024-01-05T24:00",
+            "2024-01-05T10:00+24:00",
+            "2024-01-05T1",
+            "2024-01-05T",
+            "2024-01-05 ",
+            "2024-01-05T10:00.Z",
+            "2024-01-05T10:00:00Z\u{1}",
+            "2024-01-05T10Zx",
+            "2024W0110",
+            "2024-W53",
+            "2024-02-30",
+            "0000-01-01",
+            "2024-01-05T10:61",
+            "202",
+        ] {
+            assert_eq!(py_datetime_fromisoformat(text), None, "{text}");
         }
     }
 }

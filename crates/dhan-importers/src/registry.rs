@@ -41,7 +41,31 @@ pub struct Registry {
 impl Registry {
     /// Every importer of the app.
     pub fn standard() -> Registry {
-        Registry::with(Vec::new())
+        use crate::{
+            FidelityClosedImporter, FidelityOpenImporter, IbkrImporter, NpsImporter, PpfImporter,
+            ZerodhaImporter,
+        };
+        let entry = |source, format, make| Entry {
+            source,
+            format,
+            make,
+        };
+        Registry::with(vec![
+            entry(Source::Zerodha, Format::Csv, ZerodhaImporter::make),
+            entry(Source::Ppf, Format::Csv, PpfImporter::make),
+            entry(Source::Nps, Format::Csv, NpsImporter::make),
+            entry(
+                Source::FidelityOpen,
+                Format::Csv,
+                FidelityOpenImporter::make,
+            ),
+            entry(
+                Source::FidelityClosed,
+                Format::Csv,
+                FidelityClosedImporter::make,
+            ),
+            entry(Source::Ibkr, Format::Csv, IbkrImporter::make),
+        ])
     }
 
     /// The given importers only; a later entry for the same key replaces an earlier one.
@@ -75,8 +99,8 @@ impl Registry {
             .find(|e| e.source.as_str() == source && e.format.as_str() == format)
             .map(|e| (e.make)(options))
             .ok_or_else(|| NoImporter {
-                wanted: dhan_pytext::py_repr(source),
-                format: dhan_pytext::py_repr(format),
+                wanted: dhan_pytext::py_repr(&clip(source)),
+                format: dhan_pytext::py_repr(&clip(format)),
                 registered: python_list(&self.list_registered()),
             })
     }
@@ -100,4 +124,9 @@ fn python_list(keys: &[(&str, &str)]) -> String {
         .map(|(s, f)| format!("('{s}', '{f}')"))
         .collect();
     format!("[{}]", items.join(", "))
+}
+
+/// The first 100 characters of a name asked for, for the message. Python showed it whole.
+fn clip(name: &str) -> String {
+    name.chars().take(100).collect()
 }

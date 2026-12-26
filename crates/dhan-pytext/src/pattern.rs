@@ -26,14 +26,26 @@ const SPACE: &str = r"\s\x1C-\x1F";
 /// and `--` in a class as plain characters. Lookaround and backreferences, which Rust lacks,
 /// are not translated: a pattern with them fails to compile.
 pub fn translate(pattern: &str) -> String {
-    let multiline = pattern
+    let flags = pattern
         .strip_prefix("(?")
         .and_then(|rest| rest.split_once(')'))
-        .is_some_and(|(flags, _)| flags.chars().all(char::is_alphabetic) && flags.contains('m'));
+        .map(|(flags, _)| flags)
+        .filter(|flags| flags.chars().all(char::is_alphabetic))
+        .unwrap_or("");
+    let multiline = flags.contains('m');
+    let ignore_case = flags.contains('i');
     let mut out = String::with_capacity(pattern.len() * 2);
     let mut in_class = false;
-    let mut chars = pattern.chars().peekable();
+    // The class's own text, to see whether it takes an `i` (see `DOTLESS`).
+    let mut class = String::new();
+    // The flag group is copied as it stands, so that its `i` is not read as a letter.
+    let start = if flags.is_empty() { 0 } else { flags.len() + 3 };
+    out.push_str(&pattern[..start]);
+    let mut chars = pattern[start..].chars().peekable();
     while let Some(c) = chars.next() {
+        if in_class {
+            class.push(c);
+        }
         match c {
             '\\' => match chars.next() {
                 Some('d') => out.push_str(&digit_class()),
@@ -60,6 +72,7 @@ pub fn translate(pattern: &str) -> String {
             },
             '[' if !in_class => {
                 in_class = true;
+                class.clear();
                 out.push('[');
                 // A `]` right after `[` or `[^` is a literal one.
                 if chars.peek() == Some(&'^') {
@@ -74,7 +87,13 @@ pub fn translate(pattern: &str) -> String {
             '[' => out.push_str(r"\["),
             ']' if in_class => {
                 in_class = false;
+                if ignore_case && takes_i(&class) {
+                    out.push_str(DOTLESS);
+                }
                 out.push(']');
+            }
+            'i' | 'I' | '\u{131}' | '\u{130}' if ignore_case && !in_class => {
+                let _ = write!(out, "[{DOTLESS}]");
             }
             '$' if !in_class && !multiline => out.push_str(r"(?:\n?\z)"),
             '&' | '~' | '-' if in_class && chars.peek() == Some(&c) => {
@@ -86,6 +105,36 @@ pub fn translate(pattern: &str) -> String {
         }
     }
     out
+}
+
+/// What Python's `IGNORECASE` lets an `i` stand for, beyond Rust's own case folding: the
+/// dotless `ı` and the dotted `İ` (and the other way round).
+const DOTLESS: &str = "iI\u{131}\u{130}";
+
+/// Whether a class's text (without its closing `]`) holds an `i`, an `I`, `ı` or `İ`, or a
+/// range that covers `i` or `I`. Escapes count as no letter.
+fn takes_i(class: &str) -> bool {
+    let body: Vec<char> = class.strip_suffix(']').unwrap_or(class).chars().collect();
+    let mut at = 0;
+    while at < body.len() {
+        if body[at] == '\\' {
+            at += 2;
+            continue;
+        }
+        if at + 2 < body.len() && body[at + 1] == '-' && body[at + 2] != '\\' {
+            let (from, to) = (body[at], body[at + 2]);
+            if (from..=to).contains(&'i') || (from..=to).contains(&'I') {
+                return true;
+            }
+            at += 3;
+            continue;
+        }
+        if matches!(body[at], 'i' | 'I' | '\u{131}' | '\u{130}') {
+            return true;
+        }
+        at += 1;
+    }
+    false
 }
 
 /// A regex from a fixed Python pattern for a `str`, read as [`translate`] says.
@@ -124,5 +173,35 @@ mod tests {
         assert!(py_regex(r"\A[\d,]+\z").is_match("1,٢"));
         assert!(py_regex(r"\A\D\S\W\z").is_match("a!-"));
         assert!(py_regex(r"\A[a--b]+\z").is_match("a--b"));
+    }
+
+    #[test]
+    fn ignore_case_takes_dotless_i_as_python() {
+        // `re.fullmatch` with these patterns, from Python 3.13.
+        for (pattern, text, matched) in [
+            ("(?i)i", "\u{131}", true),
+            ("(?i)i", "\u{130}", true),
+            ("(?i)I", "\u{131}", true),
+            ("(?i)\u{131}", "i", true),
+            ("(?i)\u{130}", "i", true),
+            ("(?i)\u{131}", "\u{130}", true),
+            ("(?i)[a-z]", "\u{131}", true),
+            ("(?i)[a-z]", "\u{130}", true),
+            ("(?i)[^a-z]", "\u{131}", false),
+            ("(?i)[h-j]", "\u{131}", true),
+            ("(?i)[A-Z]", "\u{131}", true),
+            ("(?i)[\u{130}]", "I", true),
+            ("(?i)s", "\u{17f}", true),
+            ("(?i)k", "\u{212a}", true),
+            ("i", "\u{131}", false),
+            ("(?i)[a-h]", "\u{131}", false),
+        ] {
+            let (flag, rest) = pattern
+                .strip_prefix("(?i)")
+                .map_or(("", pattern), |rest| ("(?i)", rest));
+            let re = py_regex(&format!(r"{flag}\A(?:{rest})\z"));
+            assert_eq!(re.is_match(text), matched, "{pattern} {text}");
+        }
+        assert!(py_regex(r"(?i)^(opening|closing) balance").is_match("Clos\u{131}ng Balance"));
     }
 }

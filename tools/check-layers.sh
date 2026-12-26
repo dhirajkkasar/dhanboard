@@ -9,21 +9,21 @@ command -v jq >/dev/null || { echo "error: jq is required (brew install jq)"; ex
 
 allowed() {
   case "$1" in
-    dhan-domain)      echo "" ;;
+    dhan-domain)      echo "dhan-pytext" ;;
     dhan-pytext)      echo "" ;;
-    dhan-rules)       echo "dhan-domain" ;;
+    dhan-rules)       echo "dhan-domain dhan-pytext" ;;
     dhan-engine)      echo "dhan-domain dhan-pytext dhan-rules" ;;
     dhan-itr)         echo "dhan-domain dhan-pytext dhan-rules dhan-engine" ;;
-    dhan-ports)       echo "dhan-domain" ;;
+    dhan-ports)       echo "dhan-domain dhan-pytext" ;;
     dhan-pdf)         echo "" ;;
     dhan-importers)   echo "dhan-domain dhan-pytext dhan-rules dhan-pdf" ;;
-    dhan-store)       echo "dhan-domain dhan-ports" ;;
+    dhan-store)       echo "dhan-domain dhan-pytext dhan-ports" ;;
     dhan-services)    echo "dhan-domain dhan-pytext dhan-rules dhan-engine dhan-itr dhan-ports dhan-importers" ;;
-    dhan-adapters)    echo "dhan-domain dhan-ports" ;;
-    dhan-api)         echo "dhan-domain dhan-ports dhan-services" ;;
+    dhan-adapters)    echo "dhan-domain dhan-pytext dhan-ports" ;;
+    dhan-api)         echo "dhan-domain dhan-pytext dhan-ports dhan-services" ;;
     dhan-testkit|dhanboard-server)
       echo "dhan-domain dhan-pytext dhan-rules dhan-engine dhan-itr dhan-ports dhan-pdf dhan-importers dhan-store dhan-services dhan-adapters dhan-api" ;;
-    dhan)             echo "dhan-domain dhan-api" ;;
+    dhan)             echo "dhan-domain dhan-pytext dhan-api" ;;
     *) return 1 ;;
   esac
 }

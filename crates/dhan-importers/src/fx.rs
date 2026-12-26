@@ -65,7 +65,77 @@ pub fn required_months(result: &ImportResult) -> Vec<String> {
     let months: BTreeSet<String> = result
         .transactions
         .iter()
-        .map(|t| format!("{}-{:02}", t.date.year(), t.date.month()))
+        .map(|t| month_of(t.date))
         .collect();
     months.into_iter().collect()
+}
+
+/// Python's truth value of a JSON value: `null`, `false`, zero, `""`, `[]` and `{}` are false.
+pub(crate) fn truthy(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => n.as_f64().is_some_and(|x| x != 0.0),
+        Value::String(s) => !s.is_empty(),
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(o) => !o.is_empty(),
+    }
+}
+
+/// Python's type name of a JSON value, as `json.loads` makes it.
+fn type_name(v: &Value) -> &'static str {
+    match v {
+        Value::Null => "NoneType",
+        Value::Bool(_) => "bool",
+        Value::Number(n) if n.is_f64() => "float",
+        Value::Number(_) => "int",
+        Value::String(_) => "str",
+        Value::Array(_) => "list",
+        Value::Object(_) => "dict",
+    }
+}
+
+/// A rate as a number, where it is one (a bool counts as 0 or 1, as in Python).
+pub(crate) fn rate_number(v: &Value) -> Option<f64> {
+    match v {
+        Value::Bool(b) => Some(f64::from(u8::from(*b))),
+        Value::Number(n) => n.as_f64(),
+        _ => None,
+    }
+}
+
+/// Python's `x * rate` for a float `x`, with the `TypeError` Python gives for a rate that
+/// is not a number.
+pub(crate) fn times(x: f64, rate: &Value) -> Result<f64, String> {
+    match (rate_number(rate), rate) {
+        (Some(r), _) => Ok(x * r),
+        (None, Value::String(_) | Value::Array(_)) => {
+            Err("can't multiply sequence by non-int of type 'float'".into())
+        }
+        (None, other) => Err(format!(
+            "unsupported operand type(s) for *: 'float' and '{}'",
+            type_name(other)
+        )),
+    }
+}
+
+/// Python's `rates.get(month) if rates else None` for rates read from JSON: `None` where
+/// the rates are empty or the month is not there; the `AttributeError` where the rates are
+/// not an object.
+pub(crate) fn rate_for<'a>(
+    rates: Option<&'a Value>,
+    month: &str,
+) -> Result<Option<&'a Value>, String> {
+    match rates {
+        Some(r) if truthy(r) => match r.as_object() {
+            Some(map) => Ok(map.get(month).filter(|v| !v.is_null())),
+            None => Err(format!("'{}' object has no attribute 'get'", type_name(r))),
+        },
+        _ => Ok(None),
+    }
+}
+
+/// The `YYYY-MM` of a date, as Python's `strftime("%Y-%m")` writes it on Linux.
+pub(crate) fn month_of(day: jiff::civil::Date) -> String {
+    format!("{}-{:02}", day.year(), day.month())
 }

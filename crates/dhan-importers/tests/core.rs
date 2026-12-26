@@ -98,7 +98,17 @@ fn registry_finds_by_source_and_format_and_names_what_it_has() {
         err.to_string(),
         "No importer for source='groww' format='csv'. Registered: [('zerodha', 'csv')]"
     );
-    assert_eq!(Registry::standard().list_registered(), []);
+    assert_eq!(
+        Registry::standard().list_registered(),
+        [
+            ("fidelity_closed", "csv"),
+            ("fidelity_open", "csv"),
+            ("ibkr", "csv"),
+            ("nps", "csv"),
+            ("ppf", "csv"),
+            ("zerodha", "csv")
+        ]
+    );
 }
 
 #[test]

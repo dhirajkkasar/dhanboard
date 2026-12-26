@@ -2,6 +2,117 @@
 
 use std::fmt::Write as _;
 
+/// A float as Python's `str()`/`repr()` writes it, for IDs and messages that must match the
+/// Python app character for character: `10.0`, `1e+16`, `1e-05`, `0.30000000000000004`,
+/// `nan`, `inf`.
+///
+/// Python prints the shortest digits that read back to the same float, in fixed notation
+/// when the decimal exponent is from -4 to 15, and in scientific notation otherwise, with at
+/// least two exponent digits. Rust's `{:e}` gives the same shortest digits.
+pub fn py_float_str(x: f64) -> String {
+    if x.is_nan() {
+        return "nan".into();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "inf".into() } else { "-inf".into() };
+    }
+    if x == 0.0 {
+        return if x.is_sign_negative() {
+            "-0.0".into()
+        } else {
+            "0.0".into()
+        };
+    }
+    // Rust's shortest digits; where two are as short and as near, Python takes the even
+    // one, which exact rounding to the same number of digits gives.
+    let shortest = format!("{:e}", x.abs()); // e.g. "1.5e-7", "1e16"
+    let places = shortest.split_once('e').map_or(0, |(m, _)| {
+        m.chars()
+            .filter(char::is_ascii_digit)
+            .count()
+            .saturating_sub(1)
+    });
+    let even = format!("{:.*e}", places, x.abs());
+    let sci = if even.parse::<f64>().ok() == Some(x.abs()) {
+        even
+    } else {
+        shortest
+    };
+    let (mantissa, exp) = sci.split_once('e').expect("{:e} always has an exponent");
+    let exp: i32 = exp.parse().expect("{:e} exponent is an integer");
+    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
+    let sign = if x < 0.0 { "-" } else { "" };
+    if (-4..16).contains(&exp) {
+        let point = exp + 1; // digits before the decimal point
+        let body = if point <= 0 {
+            format!("0.{}{digits}", "0".repeat(point.unsigned_abs() as usize))
+        } else {
+            let point = point.unsigned_abs() as usize;
+            if digits.len() > point {
+                format!("{}.{}", &digits[..point], &digits[point..])
+            } else {
+                format!("{digits}{}.0", "0".repeat(point - digits.len()))
+            }
+        };
+        format!("{sign}{body}")
+    } else {
+        let exp_sign = if exp < 0 { '-' } else { '+' };
+        format!("{sign}{mantissa}e{exp_sign}{:02}", exp.unsigned_abs())
+    }
+}
+
+/// Python's `str(round(x))`: the nearest whole number, ties to even, written out in full.
+///
+/// # Errors
+/// Python's message for an infinity or a NaN.
+pub fn round_to_int(x: f64) -> Result<String, String> {
+    if x.is_nan() {
+        return Err("cannot convert float NaN to integer".into());
+    }
+    if x.is_infinite() {
+        return Err("cannot convert float infinity to integer".into());
+    }
+    let r = x.round_ties_even();
+    if r.abs() < 1e38 {
+        #[allow(clippy::cast_possible_truncation)] // below 2^127 and whole
+        let n = r as i128;
+        return Ok(n.to_string());
+    }
+    // A float this large is a whole number: its 53-bit mantissa times a power of two.
+    let bits = r.abs().to_bits();
+    let exponent = i32::try_from((bits >> 52) & 0x7ff).unwrap_or(0) - 1075;
+    let mantissa = (bits & ((1 << 52) - 1)) | (1 << 52);
+    // Base 1e9 digits, least significant first.
+    let mut limbs: Vec<u64> = vec![
+        mantissa % 1_000_000_000,
+        mantissa / 1_000_000_000 % 1_000_000_000,
+        mantissa / 1_000_000_000_000_000_000,
+    ];
+    for _ in 0..exponent {
+        let mut carry = 0;
+        for limb in &mut limbs {
+            let v = *limb * 2 + carry;
+            *limb = v % 1_000_000_000;
+            carry = v / 1_000_000_000;
+        }
+        if carry > 0 {
+            limbs.push(carry);
+        }
+    }
+    while limbs.len() > 1 && limbs.last() == Some(&0) {
+        limbs.pop();
+    }
+    let mut out = String::from(if r < 0.0 { "-" } else { "" });
+    let mut iter = limbs.iter().rev();
+    if let Some(top) = iter.next() {
+        let _ = write!(out, "{top}");
+    }
+    for limb in iter {
+        let _ = write!(out, "{limb:09}");
+    }
+    Ok(out)
+}
+
 /// Python's `f"{v:,.0f}"`: whole number, ties to even, commas between thousands.
 pub fn thousands(v: f64) -> String {
     if v.is_nan() {
@@ -198,5 +309,24 @@ mod py_tests {
         assert_eq!(py_zfill("5", 2), "05");
         assert_eq!(py_zfill("-1", 3), "-01");
         assert_eq!(py_zfill("29", 2), "29");
+    }
+
+    #[test]
+    fn round_to_int_as_python() {
+        assert_eq!(round_to_int(2.5).as_deref(), Ok("2"));
+        assert_eq!(round_to_int(-3.5).as_deref(), Ok("-4"));
+        assert_eq!(round_to_int(1e22).as_deref(), Ok("10000000000000000000000"));
+        assert_eq!(
+            round_to_int(1e300).expect("finite"),
+            "1000000000000000052504760255204420248704468581108159154915854115511802457988908195786371375080447864043704443832883878176942523235360430575644792184786706982848387200926575803737830233794788090059368953234970799945081119038967640880074652742780142494579258788820056842838115669472196386865459400540160"
+        );
+        assert_eq!(
+            round_to_int(f64::INFINITY).unwrap_err(),
+            "cannot convert float infinity to integer"
+        );
+        assert_eq!(
+            round_to_int(f64::NAN).unwrap_err(),
+            "cannot convert float NaN to integer"
+        );
     }
 }

@@ -1,0 +1,13 @@
+,,,,,,,
+Mr. Test User,State Bank of India,,,,,,
+test@example.com,Branch Details,,,,,,
+Date of Statement               :       25-03-2026,Branch Code                  :         00001,,,,,,
+"Clear Balance                     :       12,543.00CR",Branch Email                  :         branch@example.com,,,,,,
+Uncleared Amount              :       0.00,Branch Phone                 :        0000000000,,,,,,
+Lien                                     :       0.00,Account No                     :        10000000001,,,,,,
+Interest Rate                       :       7.10 % p.a.,Product                           :        PPF Account,,,,,,
+Account Open Date            :       29/03/2012,IFSC Code                      :       SBIN0000001,,,,,,
+Date,Details,,,Ref No./Cheque No,Debit,Credit,Balance
+31/03/2013,INTEREST CREDIT - WITHIN SBI ,,,,-,543.00,"12,543.00"
+09/10/2012,CASH DEPOSIT SELF AT 00001 TEST ROAD - CASH ,,,,-,"10,000.00","12,000.00"
+29/03/2012,CASH DEPOSIT SELF AT 00001 TEST ROAD - CASH ,,,,-,"2,000.00","2,000.00"

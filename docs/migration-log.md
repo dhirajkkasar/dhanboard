@@ -633,6 +633,43 @@ no such limits; no real statement comes near them. `splitlines` is lazy and `flo
 longer copies its text into a list of characters. Debug output of results, errors and
 import options leaves out PANs, account numbers, file names and messages quoting the file.
 
+## C4: the CSV importers (2026-12-26)
+
+**Built:** Zerodha tradebooks, SBI PPF statements, NPS statements (Tier I and II), Fidelity
+open and closed lots, and IBKR Flex trades, all registered as `csv`. Python's `csv` module
+(reader and `DictReader`, field limit and error messages), UTF-8 with a byte order mark and
+Python's decode messages, a general `strptime`, `datetime.fromisoformat` (3.13's C rules),
+`round()` to a whole number, and `sum()` as a running total moved into `dhan-pytext` and
+`dhan-domain`. `py_float_str` now lives in `dhan-pytext`; the domain re-exports it.
+
+**Checked:** 1,820 recorded files (the Python suite's made-up samples, lines and cells
+changed, quotes, line breaks, bad bytes, and many kinds of user_inputs) give the same
+transactions, errors, warnings, notices, closing figures and check result as Python. The
+Python suite's tests of these importers are ported to `tests/csv_importers.rs`. The bug
+reviewer compared about 340,000 more cases (the CSV reader, dates, numbers, rounding, decoding
+and whole files).
+
+**Accepted differences:** where Python crashed (a file that is not UTF-8 or not CSV in the
+Fidelity and IBKR readers, an infinite amount in a PPF row), Rust reports an error. JSON that
+serde reads differently from Python in user_inputs: integers past 64 bits are read as floats
+(a ticker typed as a 23-digit number), and `-0` is read as `-0.0`; nobody types these.
+
+**Bug review:** Python's case-insensitive patterns let `i` and `I` match the dotless `ı` and
+the dotted `İ`, and Rust's did not; the pattern translator now adds them (an NPS row reading
+"Closıng Balance"). `strptime` applies `%I` and `%H` in the order the format gives them. A NUL
+after the `Z` of an ISO date is accepted, as Python's C code does.
+
+**Security review:** a wide header over many short lines took time and memory in proportion
+to both (a 61 KB Fidelity file used all memory); a short line now costs only its own length.
+Errors were de-duplicated by a quadratic search (hours for a 10 MB file of bad rows); now by
+a set. NPS added up every scheme again for each block; now one running total a scheme. New
+limits Python did not have: a file of at most 32 MB and typed inputs of at most 64 KB, a
+ticker or share source of at most 32 characters (each lot copies them), messages cut at 2,000
+characters, and at most 1 MiB of errors, warnings or notices, with a last line counting the
+rest. No real statement comes near them. Left as Python has it: an IBKR row with no TradeID
+gets an ID from a hash of its fields, which a crafted TradeID in the same file could match,
+dropping one row as a repeat; changing it would break matching with trades imported earlier.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

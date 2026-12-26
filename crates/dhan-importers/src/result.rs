@@ -15,6 +15,8 @@ dhan_domain::string_enum! {
         Nps = "nps",
         Epf = "epf",
         Ppf = "ppf",
+        /// What the PPF statement importer (registered as `ppf`) calls its results.
+        PpfCsv = "ppf_csv",
         SbiFd = "sbi_fd",
         IciciFd = "icici_fd",
         HdfcFd = "hdfc_fd",
@@ -333,5 +335,34 @@ impl std::fmt::Debug for ImportResult {
             .field("warnings", &self.warnings.len())
             .field("duplicate_count", &self.duplicate_count)
             .finish_non_exhaustive()
+    }
+}
+
+/// The most bytes of messages of one kind kept for a file.
+const MAX_MESSAGES: usize = 1 << 20;
+/// The most characters of one message: a message can quote a cell, and a cell can be long.
+const MAX_MESSAGE: usize = 2000;
+
+/// Keeps a file's messages to a size the screen can show: each cut to [`MAX_MESSAGE`]
+/// characters, and the list to [`MAX_MESSAGES`] bytes, with a last line counting the rest.
+/// Python kept every message whole.
+pub(crate) fn cap_messages(list: &mut Vec<String>) {
+    let mut bytes = 0;
+    let mut kept = 0;
+    for message in list.iter_mut() {
+        if let Some((cut, _)) = message.char_indices().nth(MAX_MESSAGE) {
+            message.truncate(cut);
+            message.push('\u{2026}');
+        }
+        if bytes + message.len() > MAX_MESSAGES {
+            break;
+        }
+        bytes += message.len();
+        kept += 1;
+    }
+    let dropped = list.len() - kept;
+    if dropped > 0 {
+        list.truncate(kept);
+        list.push(format!("\u{2026} and {dropped} more not shown"));
     }
 }

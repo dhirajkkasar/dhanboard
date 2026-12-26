@@ -27,65 +27,6 @@ pub fn stable_hash(prefix: &str, parts: &[&str], sep: &str, len: Option<usize>) 
     }
 }
 
-/// A float as Python's `str()`/`repr()` writes it, for IDs and messages that must match the
-/// Python app character for character: `10.0`, `1e+16`, `1e-05`, `0.30000000000000004`,
-/// `nan`, `inf`.
-///
-/// Python prints the shortest digits that read back to the same float, in fixed notation
-/// when the decimal exponent is from -4 to 15, and in scientific notation otherwise, with at
-/// least two exponent digits. Rust's `{:e}` gives the same shortest digits.
-pub fn py_float_str(x: f64) -> String {
-    if x.is_nan() {
-        return "nan".into();
-    }
-    if x.is_infinite() {
-        return if x > 0.0 { "inf".into() } else { "-inf".into() };
-    }
-    if x == 0.0 {
-        return if x.is_sign_negative() {
-            "-0.0".into()
-        } else {
-            "0.0".into()
-        };
-    }
-    // Rust's shortest digits; where two are as short and as near, Python takes the even
-    // one, which exact rounding to the same number of digits gives.
-    let shortest = format!("{:e}", x.abs()); // e.g. "1.5e-7", "1e16"
-    let places = shortest.split_once('e').map_or(0, |(m, _)| {
-        m.chars()
-            .filter(char::is_ascii_digit)
-            .count()
-            .saturating_sub(1)
-    });
-    let even = format!("{:.*e}", places, x.abs());
-    let sci = if even.parse::<f64>().ok() == Some(x.abs()) {
-        even
-    } else {
-        shortest
-    };
-    let (mantissa, exp) = sci.split_once('e').expect("{:e} always has an exponent");
-    let exp: i32 = exp.parse().expect("{:e} exponent is an integer");
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    let sign = if x < 0.0 { "-" } else { "" };
-    if (-4..16).contains(&exp) {
-        let point = exp + 1; // digits before the decimal point
-        let body = if point <= 0 {
-            format!("0.{}{digits}", "0".repeat(point.unsigned_abs() as usize))
-        } else {
-            let point = point.unsigned_abs() as usize;
-            if digits.len() > point {
-                format!("{}.{}", &digits[..point], &digits[point..])
-            } else {
-                format!("{digits}{}.0", "0".repeat(point - digits.len()))
-            }
-        };
-        format!("{sign}{body}")
-    } else {
-        let exp_sign = if exp < 0 { '-' } else { '+' };
-        format!("{sign}{mantissa}e{exp_sign}{:02}", exp.unsigned_abs())
-    }
-}
-
 /// Python's `round(x, ndigits)` for a float: the nearest value with `ndigits` decimals,
 /// rounding the exact binary value, ties to even (`round(0.0078125, 6) == 0.007812`).
 pub fn py_round(x: f64, ndigits: usize) -> f64 {
@@ -97,24 +38,49 @@ pub fn py_round(x: f64, ndigits: usize) -> f64 {
 /// `+=` gives a different last bit, e.g. 0.1 + 0.2 + 0.3 = 0.6000000000000001 where `sum()`
 /// gives 0.6. An empty sum is 0.
 pub fn py_sum(values: impl IntoIterator<Item = f64>) -> f64 {
-    let mut it = values.into_iter();
-    let Some(first) = it.next() else { return 0.0 };
-    // `sum` starts from the int 0; the first float turns it into 0 + x.
-    let mut total = 0.0 + first;
-    let mut c = 0.0_f64;
-    for x in it {
+    let mut sum = PySum::default();
+    for x in values {
+        sum.add(x);
+    }
+    sum.value()
+}
+
+/// [`py_sum`] a value at a time: [`PySum::value`] after each [`PySum::add`] is `sum()` of
+/// the values so far, so a running total costs no more than one pass.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PySum {
+    /// `None` until the first value: `sum` starts from the int 0.
+    total: Option<f64>,
+    c: f64,
+}
+
+impl PySum {
+    /// Adds the next value.
+    pub fn add(&mut self, x: f64) {
+        let Some(total) = self.total else {
+            // The first float turns the int 0 into 0 + x.
+            self.total = Some(0.0 + x);
+            return;
+        };
         let t = total + x;
         if total.abs() >= x.abs() {
-            c += (total - t) + x;
+            self.c += (total - t) + x;
         } else {
-            c += (x - t) + total;
+            self.c += (x - t) + total;
         }
-        total = t;
+        self.total = Some(t);
     }
-    if c != 0.0 && c.is_finite() {
-        total += c;
+
+    /// `sum()` of the values added so far.
+    pub fn value(&self) -> f64 {
+        let Some(mut total) = self.total else {
+            return 0.0;
+        };
+        if self.c != 0.0 && self.c.is_finite() {
+            total += self.c;
+        }
+        total
     }
-    total
 }
 
 /// Python's `min(a, b)` for floats: `a` unless `b` is smaller. Differs from `f64::min` when
@@ -182,6 +148,7 @@ mod tests {
 
     #[test]
     fn floats_print_like_python() {
+        use crate::py_float_str;
         // (f64 bits, Python repr()), generated with CPython 3.13.
         #[allow(clippy::unreadable_literal)]
         let cases: &[(u64, &str)] = &[

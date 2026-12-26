@@ -15,8 +15,8 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
 
 | Crate | May use |
 | --- | --- |
-| dhan-domain | nothing |
 | dhan-pytext | nothing |
+| dhan-domain | pytext |
 | dhan-rules | domain |
 | dhan-engine | domain, pytext, rules |
 | dhan-itr | domain, pytext, rules, engine |

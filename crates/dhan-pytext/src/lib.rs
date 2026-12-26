@@ -12,14 +12,20 @@ use std::sync::LazyLock;
 use regex::Regex;
 
 mod format;
+mod json;
 mod pattern;
+mod text;
 mod time;
 #[rustfmt::skip]
 mod tables;
 
-pub use format::{float_or_error, py_float, py_g, py_repr, py_zfill, thousands};
+pub use format::{
+    float_or_error, py_float, py_float_str, py_g, py_repr, py_zfill, round_to_int, thousands,
+};
+pub use json::{py_str, py_value_repr};
 pub use pattern::{py_regex, py_regex_cached, translate};
-pub use time::strptime_d_b_y;
+pub use text::{decode_utf8_sig, decode_utf8_sig_lossy, title};
+pub use time::{PyDateTime, strptime, strptime_d_b_y};
 
 use crate::tables::{DIGIT, NOT_PRINTABLE, UNASSIGNED};
 

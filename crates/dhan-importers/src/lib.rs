@@ -6,19 +6,32 @@
 //! touches storage: the services pass in what the deduplicator needs to know.
 
 mod dedup;
+mod fidelity;
 mod fx;
+mod ibkr;
 mod importer;
+mod nps;
 mod pipeline;
+mod ppf;
+mod pycsv;
 mod registry;
 mod result;
 mod statements;
 mod text;
 mod trades;
+mod zerodha;
 
 pub use dedup::{Deduplicator, KnownIds, StoreDeduplicator, StoredTxn, StoredTxns};
+pub use fidelity::{
+    CLOSED_TXN_PREFIX, FidelityClosedImporter, FidelityOpenImporter, OPEN_TXN_PREFIX,
+    SOLD_TXN_PREFIX,
+};
 pub use fx::{parse_exchange_rates_json, required_months, validate_exchange_rates};
+pub use ibkr::IbkrImporter;
 pub use importer::{ImportOptions, Importer};
-pub use pipeline::{ImportError, Pipeline};
+pub use nps::NpsImporter;
+pub use pipeline::{ImportError, MAX_FILE_BYTES, MAX_USER_INPUTS, Pipeline};
+pub use ppf::PpfImporter;
 pub use registry::{Entry, Make, NoImporter, Registry};
 pub use result::{
     ClosingUnits, DematHolding, EpfClosing, Format, ImportResult, MonthHints, ParsedDeposit,
@@ -29,3 +42,4 @@ pub use statements::{
 };
 pub use text::{UNOPENABLE, pdf_text};
 pub use trades::{GOLD_ETF_SYMBOLS, asset_type_of, trade_ids};
+pub use zerodha::ZerodhaImporter;
