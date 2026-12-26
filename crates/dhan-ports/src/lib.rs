@@ -4,12 +4,17 @@
 //! tests may implement them however suits.
 
 mod error;
+mod inbox;
 mod market;
 mod records;
 mod repos;
 mod store;
 
 pub use error::{RepoError, RepoResult};
+pub use inbox::{
+    ADDRESS, APP_PASSWORD, CAMS_PASSWORD, MailSender, Mailbox, MailboxError, Notifier,
+    NullNotifier, RawHeader, SecretError, SecretStore, birth_date_key,
+};
 pub use market::{
     CorpActionFeed, CorpNotice, NoCorpActions, UsdRates, Web, WebRequest, WebResponse,
 };

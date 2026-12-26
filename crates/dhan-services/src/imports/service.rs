@@ -274,6 +274,40 @@ impl<S: Store + TrialCopy> ImportService<S> {
             .write(|r| commit(r, staged, self.schemes, &self.corp(&staged.notices)))
     }
 
+    /// Saves a read without a backup, or nothing at all when the import reports errors:
+    /// `Ok(Err(errors))` then, with nothing written.
+    ///
+    /// # Errors
+    /// When the store refuses it.
+    pub(crate) fn commit_or_nothing(
+        &self,
+        staged: &Staged,
+    ) -> ServiceResult<Result<Committed, Vec<String>>> {
+        enum Stop {
+            Errors(Vec<String>),
+            Service(ServiceError),
+        }
+        impl From<dhan_ports::RepoError> for Stop {
+            fn from(e: dhan_ports::RepoError) -> Stop {
+                Stop::Service(e.into())
+            }
+        }
+        let corp = self.corp(&staged.notices);
+        let done = self.store.write(|r| {
+            let done = commit(r, staged, self.schemes, &corp).map_err(Stop::Service)?;
+            if done.errors.is_empty() {
+                Ok(done)
+            } else {
+                Err(Stop::Errors(done.errors))
+            }
+        });
+        match done {
+            Ok(done) => Ok(Ok(done)),
+            Err(Stop::Errors(errors)) => Ok(Err(errors)),
+            Err(Stop::Service(e)) => Err(e),
+        }
+    }
+
     /// Past imports, newest first.
     ///
     /// # Errors

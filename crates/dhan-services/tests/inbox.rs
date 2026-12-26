@@ -1,0 +1,409 @@
+//! The statement check end to end, on made-up emails: what is trusted, tried, saved,
+//! held back, approved and dismissed; and the inbox settings.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+
+use dhan_domain::{Member, Pan};
+use dhan_ports::{
+    APP_PASSWORD, Backup, Clock, Mailbox, MailboxError, NoCorpActions, Notifier, RawHeader,
+    SecretError, SecretStore, Store,
+};
+use dhan_services::ServiceError;
+use dhan_services::imports::ImportService;
+use dhan_services::inbox::{InboxService, SettingsUpdate, StatementCheckService};
+use dhan_store::{Database, SqliteStore};
+use jiff::Timestamp;
+use jiff::civil::{Date, date};
+
+struct Fixed;
+
+impl Clock for Fixed {
+    fn now(&self) -> Timestamp {
+        "2026-12-20T06:00:00Z".parse().expect("time")
+    }
+    fn today(&self) -> Date {
+        date(2026, 12, 20)
+    }
+}
+
+#[derive(Default)]
+struct Secrets(Mutex<HashMap<String, String>>);
+
+impl SecretStore for Secrets {
+    fn get(&self, name: &str) -> Result<Option<String>, SecretError> {
+        Ok(self.0.lock().expect("lock").get(name).cloned())
+    }
+    fn set(&self, name: &str, value: &str) -> Result<(), SecretError> {
+        self.0
+            .lock()
+            .expect("lock")
+            .insert(name.into(), value.into());
+        Ok(())
+    }
+}
+
+/// Emails by key: (whole message, sent from this account).
+#[derive(Default)]
+struct Box_(Mutex<BTreeMap<String, (Vec<u8>, bool)>>);
+
+impl Mailbox for Box_ {
+    fn headers(&self, skip: &HashSet<String>) -> Result<Vec<RawHeader>, MailboxError> {
+        Ok(self
+            .0
+            .lock()
+            .expect("lock")
+            .iter()
+            .filter(|(k, _)| !skip.contains(*k))
+            .map(|(k, (raw, sent))| {
+                let end = raw
+                    .windows(4)
+                    .position(|w| w == b"\r\n\r\n")
+                    .map_or(raw.len(), |i| i + 4);
+                RawHeader {
+                    key: k.clone(),
+                    raw: raw[..end].to_vec(),
+                    sent_from_here: *sent,
+                }
+            })
+            .collect())
+    }
+    fn fetch(&self, keys: &[String]) -> Result<BTreeMap<String, Vec<u8>>, MailboxError> {
+        let all = self.0.lock().expect("lock");
+        Ok(keys
+            .iter()
+            .filter_map(|k| all.get(k).map(|(raw, _)| (k.clone(), raw.clone())))
+            .collect())
+    }
+}
+
+#[derive(Default)]
+struct Told(Mutex<Vec<String>>);
+
+impl Notifier for Told {
+    fn notify(&self, _title: &str, message: &str) {
+        self.0.lock().expect("lock").push(message.into());
+    }
+}
+
+#[derive(Default)]
+struct Backups(AtomicUsize);
+
+impl Backup for Backups {
+    fn take(&self) -> Result<(), String> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+}
+
+const FULL_TRADEBOOK: &str =
+    include_str!("../../../tools/parity/reference/csv/zerodha_tradebook.csv");
+
+/// The tradebook's header and first three trades, all purchases.
+fn buys() -> Vec<u8> {
+    let mut out = FULL_TRADEBOOK
+        .lines()
+        .take(4)
+        .collect::<Vec<_>>()
+        .join("\n");
+    out.push('\n');
+    out.into_bytes()
+}
+
+fn email(from: &str, subject: &str, files: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut raw = format!(
+        "From: {from}\r\nTo: asha@example.com\r\nSubject: {subject}\r\nDate: Sat, 19 Dec 2026 10:00:00 +0530\r\n\
+         MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=B\r\n\r\n--B\r\nContent-Type: text/plain\r\n\r\nHello\r\n"
+    );
+    for (name, content) in files {
+        raw.push_str(
+            "--B\r\nContent-Type: text/csv\r\nContent-Disposition: attachment; filename=\"",
+        );
+        raw.push_str(name);
+        raw.push_str("\"\r\n\r\n");
+        raw.push_str(&String::from_utf8_lossy(content));
+        raw.push_str("\r\n");
+    }
+    raw.push_str("--B--\r\n");
+    raw.into_bytes()
+}
+
+struct World {
+    store: Arc<SqliteStore>,
+    mail: Arc<Box_>,
+    told: Arc<Told>,
+    backups: Arc<Backups>,
+    check: StatementCheckService<SqliteStore>,
+}
+
+fn world() -> World {
+    let store = Arc::new(SqliteStore::new(
+        Database::open_in_memory().expect("db"),
+        Arc::new(Fixed),
+    ));
+    store
+        .write(|r| {
+            let m = r.create_member(&Member {
+                id: 0,
+                pan: "ABCPE1234F".parse::<Pan>().expect("pan"),
+                name: "Asha".into(),
+                is_default: true,
+            })?;
+            r.replace_addresses(&BTreeMap::from([(
+                m.id,
+                vec!["asha@example.com".to_owned()],
+            )]))
+        })
+        .expect("member");
+    let (mail, told, backups) = (
+        Arc::new(Box_::default()),
+        Arc::new(Told::default()),
+        Arc::new(Backups::default()),
+    );
+    let secrets: Arc<dyn SecretStore> = Arc::new(Secrets::default());
+    let inbox = InboxService::new(Arc::clone(&store), secrets, mail.clone());
+    let backup: Arc<dyn Backup> = backups.clone();
+    let for_imports = Arc::clone(&backup);
+    let check = StatementCheckService::new(
+        Arc::clone(&store),
+        inbox,
+        Arc::new(move |s| {
+            ImportService::new(
+                s,
+                Arc::new(Fixed),
+                None,
+                Arc::new(NoCorpActions),
+                Arc::clone(&for_imports),
+            )
+        }),
+        backup,
+        Arc::new(Fixed),
+        told.clone(),
+    );
+    World {
+        store,
+        mail,
+        told,
+        backups,
+        check,
+    }
+}
+
+#[test]
+fn a_check_saves_what_raises_no_doubt() {
+    let w = world();
+    {
+        let mut m = w.mail.0.lock().expect("lock");
+        let book = buys();
+        m.insert(
+            "7:1".into(),
+            (
+                email(
+                    "asha@example.com",
+                    "Asha tradebook",
+                    &[("tradebook.csv", &book)],
+                ),
+                true,
+            ),
+        );
+        m.insert(
+            "7:2".into(),
+            (
+                email("someone@example.com", "hello", &[("tradebook.csv", &book)]),
+                false,
+            ),
+        );
+        m.insert(
+            "7:3".into(),
+            (
+                email("asha@example.com", "again", &[("copy.csv", &book)]),
+                true,
+            ),
+        );
+        m.insert(
+            "7:4".into(),
+            (
+                email(
+                    "asha@example.com",
+                    "odd",
+                    &[("odd.csv", b"nothing,here\n1,2\n")],
+                ),
+                true,
+            ),
+        );
+    }
+
+    // A dry run changes nothing.
+    let dry = w.check.check(true).expect("dry run");
+    assert!(dry.dry_run);
+    assert_eq!(dry.ignored, 1);
+    let statuses: Vec<&str> = dry.files.iter().map(|f| f.status.as_str()).collect();
+    assert_eq!(statuses, ["saved", "duplicate", "waiting"]);
+    assert!(
+        dry.files
+            .iter()
+            .all(|f| f.id.is_none() && f.batch_id.is_none())
+    );
+    assert_eq!(
+        w.store.read(|r| r.inbox_files(None)).expect("read").len(),
+        0
+    );
+    assert_eq!(
+        w.backups.0.load(Ordering::SeqCst),
+        0,
+        "a dry run takes no backup"
+    );
+
+    let done = w.check.check(false).expect("check");
+    let saved = &done.files[0];
+    assert_eq!((saved.status.as_str(), saved.member_id), ("saved", Some(1)));
+    assert!(saved.added > 0 && saved.batch_id.is_some() && !saved.new.is_empty());
+    assert_eq!(done.files[2].reasons, ["did not recognise this statement"]);
+    assert_eq!(
+        w.backups.0.load(Ordering::SeqCst),
+        1,
+        "one backup before the first save"
+    );
+    assert_eq!(
+        w.told.0.lock().expect("lock").as_slice(),
+        ["1 file is waiting for you. See the Imports page."]
+    );
+
+    // Read emails are not read again; the waiting one is.
+    let again = w.check.check(false).expect("again");
+    assert_eq!(
+        again
+            .files
+            .iter()
+            .map(|f| f.status.as_str())
+            .collect::<Vec<_>>(),
+        ["waiting"]
+    );
+    let waiting = w.check.files(Some("waiting")).expect("files");
+    assert_eq!(waiting.len(), 1);
+    let id = waiting[0].id.expect("id");
+    assert!(
+        matches!(w.check.approve(id, None), Err(ServiceError::Conflict(_))),
+        "cannot be read yet"
+    );
+    let dismissed = w.check.dismiss(id).expect("dismiss");
+    assert_eq!(dismissed.status, "dismissed");
+    assert!(matches!(
+        w.check.dismiss(id),
+        Err(ServiceError::Conflict(_))
+    ));
+    let last = w.check.check(false).expect("last");
+    assert!(last.files.is_empty(), "every email is read now");
+}
+
+#[test]
+fn settings_and_reminders() {
+    let w = world();
+    let inbox = w.check.inbox();
+    let bad = SettingsUpdate {
+        app_password: Some("hunter2".into()),
+        ..SettingsUpdate::default()
+    };
+    assert!(matches!(
+        inbox.save_settings(bad, date(2026, 12, 20)),
+        Err(ServiceError::Invalid(_))
+    ));
+    let bad = SettingsUpdate {
+        birth_dates: [(1, date(2030, 1, 1))].into(),
+        ..SettingsUpdate::default()
+    };
+    assert!(matches!(
+        inbox.save_settings(bad, date(2026, 12, 20)),
+        Err(ServiceError::Invalid(_))
+    ));
+    let bad = SettingsUpdate {
+        member_addresses: [(9, vec!["x@example.com".into()])].into(),
+        ..SettingsUpdate::default()
+    };
+    assert_eq!(
+        inbox
+            .save_settings(bad, date(2026, 12, 20))
+            .expect_err("unknown"),
+        ServiceError::Invalid("There is no member with ID 9.".into())
+    );
+    let good = SettingsUpdate {
+        address: Some(" Stmts@Example.com ".into()),
+        app_password: Some("abcd efgh ijkl mnop".into()),
+        birth_dates: [(1, date(1990, 1, 1))].into(),
+        member_addresses: [(
+            1,
+            vec!["asha@example.com".into(), "ASHA@example.com".into()],
+        )]
+        .into(),
+        ..SettingsUpdate::default()
+    };
+    let s = inbox
+        .save_settings(good, date(2026, 12, 20))
+        .expect("saved");
+    assert_eq!(s.address.as_deref(), Some("stmts@example.com"));
+    assert!(s.app_password_set && !s.cams_password_set);
+    assert_eq!(s.members_with_birth_date, [1]);
+    assert_eq!(s.member_addresses[&1], ["asha@example.com"]);
+    let shown = format!("{s:?}");
+    assert!(!shown.contains("abcdefgh"), "no secret in what is shown");
+    let _ = APP_PASSWORD;
+
+    assert!(matches!(
+        w.check.remind_later(1, "cas", date(2026, 12, 20)),
+        Err(ServiceError::Invalid(_))
+    ));
+    assert!(matches!(
+        w.check.remind_later(9, "nps", date(2026, 12, 20)),
+        Err(ServiceError::NotFound(_))
+    ));
+    assert_eq!(
+        w.check
+            .remind_later(1, "nps", date(2026, 1, 31))
+            .expect("hidden"),
+        date(2026, 2, 28)
+    );
+    assert!(inbox.test_connection().expect("test").ok);
+}
+
+#[test]
+fn the_schedule_runs_what_is_due_and_records_it() {
+    use dhan_services::scheduler::{Job, Scheduler};
+    let w = world();
+    let ran = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&ran);
+    let prices: Job = Arc::new(move || {
+        counted.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    });
+    let statements: Job = Arc::new(|| Err("the mailbox is not set up yet".into()));
+    let s = Scheduler::new(
+        Arc::clone(&w.store),
+        BTreeMap::from([("prices", prices), ("statements", statements)]),
+        Arc::new(Fixed),
+        w.told.clone(),
+    );
+    assert_eq!(s.tick().expect("tick"), ["prices", "statements"]);
+    assert_eq!(
+        s.tick().expect("tick"),
+        ["statements"],
+        "prices ran today; a failed check is tried again"
+    );
+    assert_eq!(ran.load(Ordering::SeqCst), 1);
+    let status = s.status().expect("status");
+    assert!(status["prices"].last_ok.is_some());
+    assert_eq!(
+        status["statements"].last_error.as_deref(),
+        Some("the mailbox is not set up yet")
+    );
+    assert!(status["statements"].next.is_some());
+    assert!(
+        w.told
+            .0
+            .lock()
+            .expect("lock")
+            .iter()
+            .all(|m| m == "The statement check failed: the mailbox is not set up yet")
+    );
+    assert!(matches!(s.run("backup"), Err(ServiceError::NotFound(_))));
+}

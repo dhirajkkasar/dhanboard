@@ -15,6 +15,8 @@ mod sql;
 mod store;
 mod time;
 
+mod backup;
+pub use backup::LocalBackup;
 pub use db::{Database, SCHEMA_VERSION, TABLES};
 pub use error::StoreError;
 pub use python::{MigrateReport, PYTHON_HEAD, migrate_from_python};

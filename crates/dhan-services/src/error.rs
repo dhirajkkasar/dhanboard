@@ -28,8 +28,26 @@ pub enum ServiceError {
     /// Something the app needed did not work, so nothing was done; the message is safe to show.
     #[error("{0}")]
     Failed(String),
+    /// The mailbox could not be read; the message is safe to show.
+    #[error("{0}")]
+    MailboxUnavailable(String),
+    /// The Keychain could not be used; the message is safe to show.
+    #[error("{0}")]
+    SecretStoreUnavailable(String),
     #[error(transparent)]
     Store(#[from] RepoError),
 }
 
 pub type ServiceResult<T> = Result<T, ServiceError>;
+
+impl From<dhan_ports::MailboxError> for ServiceError {
+    fn from(e: dhan_ports::MailboxError) -> ServiceError {
+        ServiceError::MailboxUnavailable(e.0)
+    }
+}
+
+impl From<dhan_ports::SecretError> for ServiceError {
+    fn from(e: dhan_ports::SecretError) -> ServiceError {
+        ServiceError::SecretStoreUnavailable(e.0)
+    }
+}

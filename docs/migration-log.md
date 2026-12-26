@@ -1062,6 +1062,30 @@ patterns built per line (minutes on a crafted file), nested comments stripped in
 time, and every password reading the whole PDF again. All are fixed, with the cases added to
 the recording.
 
+## E6, part 2: the statement check, the schedule and their adapters (2026-12-26)
+
+What it covers: the inbox settings (address, app password, CAMS password, birth dates and
+members' addresses, the secrets kept in the macOS Keychain under the Python app's service
+name `fintrack-inbox`, so they carry over), the statement check (each file tried on a copy,
+saved only without doubts, after one backup; dry runs on a copy; approve, dismiss, remind
+later, missing monthly statements), the schedule (prices, statements, backup, from stored
+runs), Gmail over IMAP, macOS notifications, and the local copy before the inbox writes. Ported
+from `inbox_service.py`, `check_service.py`, `expected.py`, `scheduler.py`, `mailbox.py`,
+`secret_store.py`, `notifier.py` and `local_backup.py`.
+
+Checked: made-up emails through a fake mailbox (trusted, ignored, duplicate, unrecognised,
+saved, dismissed, dry run), settings checks, reminders, the schedule's rules and a scripted
+IMAP conversation.
+
+Intended differences:
+- Gmail is read with a small IMAP client over rustls; the inbox is opened with EXAMINE (read
+  only), as Python's `select(readonly=True)` does. Messages over 64 MB are refused.
+- A file whose import reports errors is saved not at all, in one transaction, where Python
+  saved it and then undid it (leaving an undone batch in the history).
+- At most 50 files are read from one email.
+- The command named in "not set up" messages is `dhan inbox setup`.
+- The Google Drive backup job is not ported yet; the schedule runs it when one is given.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
