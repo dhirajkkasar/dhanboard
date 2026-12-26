@@ -47,6 +47,8 @@ fn people() -> Vec<Person> {
             &[],
         ),
         p(4, "XYZAB5678G", "Meera", None, &["meera@example.com"]),
+        p(5, "AAAPA0000A", "Ana Mari\u{301}a", None, &[]),
+        p(6, "BBBPB1111B", "दीपक", None, &[]),
     ]
 }
 
@@ -81,9 +83,10 @@ fn emails_read_as_python_reads_them() {
                 .collect::<Vec<_>>(),
             "distrust": distrust_reason(&h, &["Asha@example.com".into(), "ravi@example.com".into()]),
         });
-        got["received"] = match &e["received"] {
-            Value::String(_) => e["received"].clone(),
-            _ => h.received_at.map_or(Value::Null, |t| t.as_second().into()),
+        // A date with no zone is local time to both; Python recorded it as "naive".
+        got["received"] = match (&e["received"], h.received_at) {
+            (Value::String(_), Some(_)) => e["received"].clone(),
+            (_, at) => at.map_or(Value::Null, |t| t.as_second().into()),
         };
         let mut want = e.clone();
         want.as_object_mut().expect("case").shift_remove("raw");
@@ -187,4 +190,36 @@ fn addresses_texts_and_members() {
         dkim_domains: Vec::new(),
         sent_from_here: false,
     };
+}
+
+#[test]
+fn hostile_inputs_stay_fast() {
+    let start = std::time::Instant::now();
+    let nested = format!(
+        "mx.google.com; {}dkim=pass header.d=x.example{}",
+        "(".repeat(100_000),
+        ")".repeat(100_000)
+    );
+    assert_eq!(
+        dhan_importers::inbox::dkim_domains(&[nested]),
+        Vec::<String>::new()
+    );
+    let deep = format!(
+        "mx.google.com; {}dkim=pass header.d=x.example{}",
+        "(".repeat(1000),
+        ")".repeat(1000)
+    );
+    assert_eq!(
+        dhan_importers::inbox::dkim_domains(&[deep]),
+        Vec::<String>::new(),
+        "a comment hides the result"
+    );
+    let lines = "Holder name: x\n".repeat(200_000);
+    let opened = Opened {
+        content: Vec::new(),
+        text: lines,
+        password_owners: BTreeSet::new(),
+    };
+    assert!(find_member(&opened, &people(), &[], "").is_err());
+    assert!(start.elapsed().as_secs() < 10, "{:?}", start.elapsed());
 }

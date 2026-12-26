@@ -82,40 +82,46 @@ impl fmt::Debug for Pdf {
     }
 }
 
+/// Reads a file into a document, decrypting it with the password given. Without one, a
+/// locked file is read as it is, still locked.
+fn load(bytes: &[u8], password: Option<String>) -> Result<Document, PdfError> {
+    if bytes.len() > MAX_PDF_BYTES {
+        return Err(PdfError::NotPdf);
+    }
+    let options = LoadOptions {
+        password,
+        // Object and cross-reference streams are decoded while loading; real ones are small.
+        max_decompressed_size: Some(LOAD_STREAM),
+        ..LoadOptions::default()
+    };
+    // pdfminer needs no `%PDF-` header and lopdf does: a file without one is read with
+    // one added, lopdf then rebuilding the cross-reference table from the objects.
+    let headed;
+    let bytes = if bytes.windows(5).any(|w| w == b"%PDF-") {
+        bytes
+    } else {
+        headed = [b"%PDF-1.7\n".as_slice(), bytes].concat();
+        &headed
+    };
+    // A parser panic on a broken file is a broken file, not a crash.
+    let loaded = catch_unwind(|| Document::load_mem_with_options(bytes, options))
+        .map_err(|_| PdfError::NotPdf)?;
+    loaded.map_err(|e| match e {
+        lopdf::Error::InvalidPassword
+        | lopdf::Error::Decryption(lopdf::encryption::DecryptionError::IncorrectPassword) => {
+            PdfError::WrongPassword
+        }
+        lopdf::Error::Decryption(_) | lopdf::Error::UnsupportedSecurityHandler(_) => {
+            PdfError::UnsupportedEncryption
+        }
+        _ => PdfError::NotPdf,
+    })
+}
+
 impl Pdf {
     /// Opens a file, with its password when it is locked (pdfplumber passes `""` when none).
     pub fn open(bytes: &[u8], password: Option<&str>) -> Result<Pdf, PdfError> {
-        if bytes.len() > MAX_PDF_BYTES {
-            return Err(PdfError::NotPdf);
-        }
-        let options = LoadOptions {
-            password: Some(password.unwrap_or("").to_owned()),
-            // Object and cross-reference streams are decoded while loading; real ones are small.
-            max_decompressed_size: Some(LOAD_STREAM),
-            ..LoadOptions::default()
-        };
-        // pdfminer needs no `%PDF-` header and lopdf does: a file without one is read with
-        // one added, lopdf then rebuilding the cross-reference table from the objects.
-        let headed;
-        let bytes = if bytes.windows(5).any(|w| w == b"%PDF-") {
-            bytes
-        } else {
-            headed = [b"%PDF-1.7\n".as_slice(), bytes].concat();
-            &headed
-        };
-        // A parser panic on a broken file is a broken file, not a crash.
-        let loaded = catch_unwind(|| Document::load_mem_with_options(bytes, options))
-            .map_err(|_| PdfError::NotPdf)?;
-        let doc = loaded.map_err(|e| match e {
-            lopdf::Error::InvalidPassword
-            | lopdf::Error::Decryption(lopdf::encryption::DecryptionError::IncorrectPassword) => {
-                PdfError::WrongPassword
-            }
-            lopdf::Error::Decryption(_) | lopdf::Error::UnsupportedSecurityHandler(_) => {
-                PdfError::UnsupportedEncryption
-            }
-            _ => PdfError::NotPdf,
-        })?;
+        let doc = load(bytes, Some(password.unwrap_or("").to_owned()))?;
         if doc.is_encrypted() {
             return Err(PdfError::WrongPassword);
         }
@@ -124,13 +130,41 @@ impl Pdf {
         Ok(Pdf { doc, pages })
     }
 
+    /// Opens a file with no password, or else with the first of `passwords` that opens it,
+    /// whose position is given. The file is read once to find the password, then once more
+    /// with it, however many there are to try.
+    ///
+    /// # Errors
+    /// [`PdfError::WrongPassword`] when none opens it, and why else it could not be read.
+    pub fn open_with_any(
+        bytes: &[u8],
+        passwords: &[&str],
+    ) -> Result<(Pdf, Option<usize>), PdfError> {
+        match Pdf::open(bytes, None) {
+            Err(PdfError::WrongPassword) => {}
+            other => return other.map(|pdf| (pdf, None)),
+        }
+        let locked = load(bytes, None)?;
+        let found = passwords
+            .iter()
+            .position(|pw| {
+                catch_unwind(AssertUnwindSafe(|| {
+                    locked.authenticate_password(pw).is_ok()
+                }))
+                .unwrap_or(false)
+            })
+            .ok_or(PdfError::WrongPassword)?;
+        drop(locked);
+        Ok((Pdf::open(bytes, Some(passwords[found]))?, Some(found)))
+    }
+
     /// The file without its password, as pdfium saves it with `FPDF_REMOVE_SECURITY`: the
     /// objects as they were read, written out with no encryption.
     ///
     /// # Errors
     /// When the document cannot be written out again.
-    pub fn unlocked(&self) -> Result<Vec<u8>, PdfError> {
-        let mut doc = self.doc.clone();
+    pub fn unlocked(self) -> Result<Vec<u8>, PdfError> {
+        let mut doc = self.doc;
         doc.trailer.remove(b"Encrypt");
         doc.encryption_state = None;
         let mut out = Vec::new();
@@ -479,7 +513,8 @@ mod locked {
                 ),
                 "{name}"
             );
-            let pdf = Pdf::open(&bytes, Some(password)).expect(name);
+            let (pdf, which) = Pdf::open_with_any(&bytes, &["x", password]).expect(name);
+            assert_eq!(which, Some(1));
             let text = pdf.texts().join("\n");
             assert!(text.contains("NPS Transaction Statement"), "{name}: {text}");
             let unlocked = pdf.unlocked().expect("saved");

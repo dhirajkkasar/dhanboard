@@ -74,6 +74,37 @@ def build(rng, i):
     return root.as_bytes()
 
 
+GOOD = b"Authentication-Results: mx.google.com; dkim=pass header.d=cdslstatement.com\r\n"
+PAASA = b"BUY TSLA  \r\nHello, here is a summary of your recent buy order for TSLA\r\n"
+HANDMADE = [
+    GOOD + b"From: evil@example.com\r\nFrom: noreply@cdslstatement.com\r\nSubject: a\r\nSubject: b\r\n\r\nhi\r\n",
+    GOOD + b"From: noreply@cdslstatement.com, evil@example.com\r\n\r\nhi\r\n",
+    GOOD + b"From: Name x@y <noreply@cdslstatement.com>\r\n\r\nhi\r\n",
+    GOOD + b"From: A <evil@example.com> <noreply@cdslstatement.com>\r\n\r\nhi\r\n",
+    GOOD + b"From: \"Desk, CDSL\" <noreply@cdslstatement.com>\r\n\r\nhi\r\n",
+    GOOD + b"From: noreply@cdslstatement.com (CDSL)\r\n\r\nhi\r\n",
+    b"From: noreply@cdslstatement.com\r\nDate: Tue, 05 May 2026 10:11:12\r\n\r\nhi\r\n",
+    b"From: noreply@cdslstatement.com\r\nDate: Tue, 05 May 2026 10:11:12 -0000\r\n\r\nhi\r\n",
+    b"From: noreply@cdslstatement.com\r\nDate: Tue, 05 May 2026 10:11:12 IST\r\n\r\nhi\r\n",
+    b"From: noreply@cdslstatement.com\r\nDate: Tue, 05 May 2026 10:11:12 EST\r\n\r\nhi\r\n",
+    b"From: noreply@cdslstatement.com\r\nDate: Tue, 31 Feb 2026 10:11:12 +0530\r\n\r\nhi\r\n",
+    b"From: noreply@cdslstatement.com\r\nDate: Tue, 05 May 2026 10:11:12 +5030\r\n\r\nhi\r\n",
+    b"From: noreply@cdslstatement.com\r\nDate: Tue, 05 May 2026 10:11:12 +0530\r\nDate: Wed, 06 May 2026 10:11:12 +0530\r\n\r\nhi\r\n",
+    b"From: noreply@mailer.paasa.co\r\n\r\n" + PAASA,
+    b"From: noreply@mailer.paasa.co\r\nContent-Type: text\r\n\r\n" + PAASA,
+    b"From: noreply@mailer.paasa.co\r\nContent-Type: text/plain; charset=us-ascii\r\n\r\nBUY TSLA \xc3\xa9\r\nsummary of your recent buy order for TSLA\r\n",
+    b"From: noreply@mailer.paasa.co\r\nContent-Type: text/plain; charset=iso-8859-1\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nBUY TSLA  =E9 \r\nsummary of your recent buy order for TSLA=\r\n done\r\n",
+    (b"From: noreply@cdslstatement.com\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=XX\r\n\r\n--XX\r\n"
+     b"Content-Type: application/pdf; name=\"=?UTF-8?B?c3TDpHRlbWVudC5wZGY=?=\"\r\n"
+     b"Content-Disposition: attachment; filename*=UTF-8''st%C3%A4tement.pdf\r\nContent-Transfer-Encoding: base64\r\n\r\nJVBERi0x\r\n"
+     b"--XX\r\nContent-Type: application/pdf\r\nX-Note: username= =?utf-8?q?x?=\r\nContent-Disposition: attachment; filename=\"plain.pdf\"\r\n\r\n%PDF-raw\r\n"
+     b"--XX\r\nContent-Type: application/pdf; name=\"=?utf-8?b?bmFtZS5wZGY=?=\"\r\n\r\n%PDF-n\r\n"
+     b"--XX\r\nContent-Type: text/csv; charset=utf-8\r\nContent-Disposition: attachment; filename=qp.csv\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
+     b"Symbol,Trade_Type   \r\nTCS,b=\r\nuy,=3D1  \r\n=\r\n--XX\r\n"
+     b"Content-Type: text/csv\r\nContent-Disposition: attachment; filename=end.csv\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\na,b =\r\n--XX--\r\n"),
+]
+
+
 def received(raw):
     from email import message_from_bytes, policy
     msg = message_from_bytes(raw, policy=policy.compat32)
@@ -89,6 +120,8 @@ PEOPLE = [
     identify.Person(2, "ABCPF1234G", "Ravi Example", date(1988, 7, 15), ("ravi@example.com",)),
     identify.Person(3, "ABCHE1234F", "Ravi Example HUF", date(2015, 3, 9), ()),
     identify.Person(4, "XYZAB5678G", "Meera", None, ("meera@example.com",)),
+    identify.Person(5, "AAAPA0000A", "Ana Mari\u0301a", None, ()),
+    identify.Person(6, "BBBPB1111B", "दीपक", None, ()),
 ]
 
 TEXTS = [
@@ -109,6 +142,10 @@ TEXTS = [
     "Depositor's name: Dr. Ravi\nterm deposit icici bank",
     "plain text naming nobody",
     "Subscriber name: Asha Example and Ravi Example",
+    "Subscriber Name : Ana Mari\u0301a",
+    "Holder name: दीपक",
+    "statement for दीपक and दीपकजी",
+    "Holder name: x\nHolder name: x\nHolder name: Meera",
 ]
 CSVS = [
     "Date Acquired,Date Sold or Transferred,Qty\n1,2,3", '"Date acquired","Cost Basis","Share Source"\n',
@@ -126,6 +163,14 @@ def main(out_dir):
         emails.append({
             "raw": raw.hex(),
             "sender": h.sender, "subject": h.subject, "received": received(raw), "dkim": list(h.dkim_domains),
+            "recipients": message.recipients(raw),
+            "attachments": [[a.filename, hashlib.sha256(a.content).hexdigest()] for a in message.attachments(raw)],
+            "distrust": message.distrust_reason(h, ["Asha@example.com", "ravi@example.com"]),
+        })
+    for i, raw in enumerate(HANDMADE):
+        h = mb.parse_header(f"h{i}", raw)
+        emails.append({
+            "raw": raw.hex(), "sender": h.sender, "subject": h.subject, "received": received(raw), "dkim": list(h.dkim_domains),
             "recipients": message.recipients(raw),
             "attachments": [[a.filename, hashlib.sha256(a.content).hexdigest()] for a in message.attachments(raw)],
             "distrust": message.distrust_reason(h, ["Asha@example.com", "ravi@example.com"]),

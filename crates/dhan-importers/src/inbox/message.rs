@@ -26,6 +26,9 @@ pub const PROVIDER_DOMAINS: [&str; 7] = [
 /// Gmail writes its own Authentication-Results header first.
 const RESULTS_FROM: &str = "mx.google.com";
 
+/// The longest Authentication-Results header read: Gmail's are under 2 KB.
+const MAX_RESULTS_LEN: usize = 8 << 10;
+
 /// An email inside an email inside an email.
 const MAX_DEPTH: u32 = 3;
 
@@ -135,22 +138,30 @@ pub fn distrust_reason(
 /// own words.
 pub fn dkim_domains(results: &[String]) -> Vec<String> {
     static QUOTED: LazyLock<Regex> = LazyLock::new(|| py_regex(r#""(?:\\.|[^"\\])*""#));
-    static COMMENT: LazyLock<Regex> = LazyLock::new(|| py_regex(r"\([^()]*\)"));
     static PASS: LazyLock<Regex> = LazyLock::new(|| {
         py_regex(r"(?s)\A\s*dkim=pass\s(?:.*\s)?header\.[id]=(?:[^\s@]*@)?([\w.-]+)(?:\s|$)")
     });
     let Some(first) = results.first() else {
         return Vec::new();
     };
-    let mut text = QUOTED.replace_all(first, "").into_owned();
-    loop {
-        let stripped = COMMENT.replace_all(&text, "").into_owned();
-        if stripped == text {
-            break;
-        }
-        text = stripped;
+    // Gmail's own header is short; a long one is not Gmail's.
+    if first.len() > MAX_RESULTS_LEN {
+        return Vec::new();
     }
-    if text.contains(['"', '(', ')']) {
+    let unquoted = QUOTED.replace_all(first, "");
+    // Comments, nested or not, left out in one pass.
+    let mut text = String::with_capacity(unquoted.len());
+    let mut depth = 0usize;
+    for c in unquoted.chars() {
+        match c {
+            '(' => depth += 1,
+            ')' if depth == 0 => return Vec::new(),
+            ')' => depth -= 1,
+            _ if depth == 0 => text.push(c),
+            _ => {}
+        }
+    }
+    if depth > 0 || text.contains('"') {
         // Unbalanced: cannot tell what is a result and what is not.
         return Vec::new();
     }
@@ -179,29 +190,26 @@ fn header_text(value: &[u8]) -> String {
     String::from_utf8_lossy(value).into_owned()
 }
 
-/// An email's sender, subject, date and signatures, from its header block.
+/// An email's sender, subject, date and signatures, from its header block. As Python's
+/// `email` package does, the first From, Subject and Date are read, and a From that is not
+/// one plain address gives no sender.
 pub fn parse_header(key: &str, raw: &[u8], sent_from_here: bool) -> MessageHeader {
     let parsed = MessageParser::new().parse_headers(raw);
     let (sender, subject, received_at, results) = parsed.as_ref().map_or_else(
         || (String::new(), String::new(), None, Vec::new()),
         |m| {
-            let sender = m
-                .from()
-                .and_then(|f| f.first())
-                .and_then(|b| b.address())
-                .unwrap_or("")
-                .to_owned();
-            let subject = m
-                .subject()
-                .unwrap_or("")
+            let headers = m.headers();
+            let first = |name: &str| headers.all(name).next();
+            let sender =
+                first("From").map_or_else(String::new, |h| sender_of(&header_text(h.raw_value())));
+            let subject = first("Subject")
+                .and_then(|h| h.value().as_text().map(str::to_owned))
+                .unwrap_or_default()
                 .split_whitespace()
                 .collect::<Vec<_>>()
                 .join(" ");
-            let received = m
-                .date()
-                .and_then(|d| Timestamp::from_second(d.to_timestamp()).ok());
-            let results = m
-                .headers()
+            let received = first("Date").and_then(|h| received_at(&header_text(h.raw_value())));
+            let results = headers
                 .all("Authentication-Results")
                 .map(|h| header_text(h.raw_value()))
                 .collect();
@@ -215,6 +223,90 @@ pub fn parse_header(key: &str, raw: &[u8], sent_from_here: bool) -> MessageHeade
         received_at,
         dkim_domains: dkim_domains(&results),
         sent_from_here,
+    }
+}
+
+/// The address of a From that is one plain address (`a@b`, or `Name <a@b>`), else empty:
+/// Python's strict `parseaddr` gives nothing for several addresses, a group, or junk.
+fn sender_of(value: &str) -> String {
+    let parsed = mail_parser::HeaderForm::Addresses.parse(value.as_bytes());
+    let Some(list) = parsed.value().as_address() else {
+        return String::new();
+    };
+    if list.has_groups() || value.matches('<').count() > 1 || value.matches('>').count() > 1 {
+        return String::new();
+    }
+    let mut boxes = list.mailboxes();
+    match (boxes.next(), boxes.next()) {
+        (Some(only), None) if only.name().is_none_or(|n| !n.contains(['@', '<', '>'])) => {
+            only.address().unwrap_or("").to_owned()
+        }
+        _ => String::new(),
+    }
+}
+
+/// When an email was sent, read as Python's `parsedate_to_datetime` reads its Date: with
+/// its zone when it has a numeric one other than `-0000` or one Python knows by name, else
+/// as this computer's local time. An impossible date gives none.
+fn received_at(value: &str) -> Option<Timestamp> {
+    static DATE: LazyLock<Regex> = LazyLock::new(|| {
+        py_regex(
+            r"(?i)(\d{1,2})\s+([a-z]{3})[a-z]*\.?\s+(\d{2,4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*([A-Za-z]+|[+-]\d{4})?",
+        )
+    });
+    const MONTHS: [&str; 12] = [
+        "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+    ];
+    let c = DATE.captures(value)?;
+    let num = |i: usize| c.get(i).map_or(Some(0), |m| m.as_str().parse::<i16>().ok());
+    let month = MONTHS.iter().position(|m| m.eq_ignore_ascii_case(&c[2]))?;
+    let mut year = num(3)?;
+    if c[3].len() <= 2 {
+        // Python's reading of a two-digit year.
+        year += if year > 68 { 1900 } else { 2000 };
+    }
+    let small = |v: i16| i8::try_from(v).ok();
+    let civil = jiff::civil::DateTime::new(
+        year,
+        i8::try_from(month + 1).ok()?,
+        small(num(1)?)?,
+        small(num(4)?)?,
+        small(num(5)?)?,
+        small(num(6)?)?,
+        0,
+    )
+    .ok()?;
+    let zone = c.get(7).map(|m| m.as_str().to_owned());
+    let offset_minutes = match zone.as_deref() {
+        Some("-0000") | None => None,
+        Some(z) if z.starts_with(['+', '-']) => {
+            let sign = if z.starts_with('-') { -1 } else { 1 };
+            let hours: i32 = z[1..3].parse().ok()?;
+            let minutes: i32 = z[3..5].parse().ok()?;
+            // Python refuses an offset of a day or more.
+            if hours * 60 + minutes >= 24 * 60 {
+                return None;
+            }
+            Some(sign * (hours * 60 + minutes))
+        }
+        Some(z) => match dhan_pytext::upper(z).as_str() {
+            "UT" | "UTC" | "GMT" | "Z" => Some(0),
+            // Python's table of zone names, in hours from UTC.
+            "ADT" => Some(-3 * 60),
+            "AST" | "EDT" => Some(-4 * 60),
+            "EST" | "CDT" => Some(-5 * 60),
+            "CST" | "MDT" => Some(-6 * 60),
+            "MST" | "PDT" => Some(-7 * 60),
+            "PST" => Some(-8 * 60),
+            _ => None,
+        },
+    };
+    match offset_minutes {
+        Some(m) => {
+            let offset = jiff::tz::Offset::from_seconds(m * 60).ok()?;
+            jiff::tz::TimeZone::fixed(offset).to_timestamp(civil).ok()
+        }
+        None => jiff::tz::TimeZone::system().to_timestamp(civil).ok(),
     }
 }
 
@@ -238,11 +330,25 @@ pub fn attachments(raw: &[u8]) -> Vec<Attachment> {
     files(raw, MAX_DEPTH)
 }
 
+/// Whether the parameter `param` of a header is written as an RFC 2047 encoded word, or
+/// `None` when the header has no such parameter (RFC 2231 forms count as present).
+fn encoded_param(header: Option<&str>, param: &str) -> Option<bool> {
+    let pattern = format!(r#"(?i)(?:^|;)\s*{param}(\*[0-9]*\*?)?\s*=\s*"?(=\?)?"#);
+    let caps = Regex::new(&pattern).ok()?.captures(header?)?;
+    Some(caps.get(1).is_none() && caps.get(2).is_some())
+}
+
 fn file_name(part: &MessagePart<'_>) -> String {
-    // Python reads a name written as an RFC 2047 encoded word (`=?utf-8?b?...?=`) as it
-    // stands, so such a file is never taken; the name is kept as written here too.
-    static ENCODED: LazyLock<Regex> = LazyLock::new(|| py_regex(r#"(?i)name\*?\s*=\s*"?\s*=\?"#));
-    if ENCODED.is_match(&String::from_utf8_lossy(part.raw_headers())) {
+    // Python takes Content-Disposition's filename, else Content-Type's name, and reads a
+    // name written as an RFC 2047 encoded word (`=?utf-8?b?...?=`) as it stands, so such a
+    // file is never taken. It is kept as written here too.
+    let headers = part.headers();
+    let raw = |name: &str| headers.all(name).next().map(|h| header_text(h.raw_value()));
+    let disposition = raw("Content-Disposition");
+    let encoded = encoded_param(disposition.as_deref(), "filename")
+        .or_else(|| encoded_param(raw("Content-Type").as_deref(), "name"))
+        .unwrap_or(false);
+    if encoded {
         return "=?".to_owned();
     }
     part.attachment_name()
@@ -250,6 +356,74 @@ fn file_name(part: &MessagePart<'_>) -> String {
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// Python's `binascii.a2b_qp`: unlike mail-parser, it keeps spaces at the end of a line.
+fn a2b_qp(data: &[u8]) -> Vec<u8> {
+    let hex = |b: u8| char::from(b).to_digit(16);
+    let mut out = Vec::with_capacity(data.len());
+    let mut i = 0;
+    while i < data.len() {
+        if data[i] != b'=' {
+            out.push(data[i]);
+            i += 1;
+            continue;
+        }
+        i += 1;
+        let Some(&next) = data.get(i) else { break };
+        if next == b'\n' || next == b'\r' {
+            // A soft line break.
+            while i < data.len() && data[i] != b'\n' {
+                i += 1;
+            }
+            i += 1;
+        } else if next == b'=' {
+            out.push(b'=');
+            i += 1;
+        } else if let (Some(h), Some(l)) = (hex(next), data.get(i + 1).copied().and_then(hex)) {
+            out.push(u8::try_from(h * 16 + l).unwrap_or(0));
+            i += 2;
+        } else {
+            out.push(b'=');
+        }
+    }
+    out
+}
+
+/// A part's content as sent, before any charset: Python's `get_payload(decode=True)`.
+fn payload(part: &MessagePart<'_>) -> Vec<u8> {
+    if part.encoding() == mail_parser::Encoding::QuotedPrintable {
+        a2b_qp(part.raw_body())
+    } else {
+        part.decoded().into_owned()
+    }
+}
+
+/// Text in a part's charset, as Python's `decode(charset, errors="replace")`.
+fn decoded_text(part: &MessagePart<'_>, bytes: &[u8]) -> String {
+    let charset = part
+        .content_type()
+        .and_then(|c| c.attribute("charset"))
+        .map_or_else(String::new, dhan_pytext::lower);
+    match charset.as_str() {
+        "us-ascii" | "ascii" => bytes
+            .iter()
+            .map(|&b| if b < 0x80 { char::from(b) } else { '\u{FFFD}' })
+            .collect(),
+        "" | "utf-8" | "utf8" => String::from_utf8_lossy(bytes).into_owned(),
+        other => mail_parser::Charset::from_label(other.as_bytes()).map_or_else(
+            || String::from_utf8_lossy(bytes).into_owned(),
+            |c| c.decode(bytes).into_owned(),
+        ),
+    }
+}
+
+/// A part with no content type, or `text` with no subtype, is `text/plain` to Python.
+fn is_plain_text(part: &MessagePart<'_>) -> bool {
+    part.content_type().is_none_or(|c| {
+        c.ctype().eq_ignore_ascii_case("text")
+            && c.subtype().is_none_or(|s| s.eq_ignore_ascii_case("plain"))
+    })
 }
 
 fn files(raw: &[u8], depth: u32) -> Vec<Attachment> {
@@ -263,18 +437,18 @@ fn files(raw: &[u8], depth: u32) -> Vec<Attachment> {
             continue;
         }
         let name = file_name(&part);
-        let content = part.decoded();
+        let content = payload(&part);
         if has_ext(&name, ".eml") && depth > 0 {
             found.extend(files(&content, depth - 1));
         } else if has_ext(&name, ".pdf") || has_ext(&name, ".csv") {
             found.push(Attachment {
                 filename: name,
-                content: content.into_owned(),
+                content,
             });
         } else if name.is_empty()
             && matches!(part.kind(), PartKind::Text)
-            && part.is_content_type("text", "plain")
-            && let Some(text) = part.text()
+            && is_plain_text(&part)
+            && let text = decoded_text(&part, &content)
             && let Some(order) = ORDER_EMAIL.captures(&text)
         {
             // The email itself is the statement: Paasa's "order executed".

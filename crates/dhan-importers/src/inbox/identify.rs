@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
 use dhan_pdf::{Pdf, PdfError};
-use dhan_pytext::{decode_utf8_sig_lossy, lower, py_regex, py_word_view, splitlines, translate};
+use dhan_pytext::{decode_utf8_sig_lossy, lower, py_regex, py_word_view, splitlines};
 use indexmap::IndexMap;
 use jiff::civil::Date;
 use regex::Regex;
@@ -138,29 +138,23 @@ pub fn open_file(
             password_owners: BTreeSet::new(),
         });
     }
-    let tries = std::iter::once((None, BTreeSet::new())).chain(
-        passwords(people, cams_password)
-            .into_iter()
-            .map(|(pw, ids)| (Some(pw), ids)),
-    );
-    for (password, owners) in tries {
-        let pdf = match Pdf::open(content, password.as_deref()) {
-            Ok(pdf) => pdf,
-            Err(PdfError::WrongPassword | PdfError::UnsupportedEncryption) => continue,
-            Err(_) => return Err(DAMAGED),
-        };
-        let content = if password.is_some() {
-            pdf.unlocked().map_err(|_| DAMAGED)?
-        } else {
-            content.to_vec()
-        };
-        return Ok(Opened {
-            content,
-            text: pdf.texts().join("\n"),
-            password_owners: owners,
-        });
-    }
-    Err(CannotRead("no saved password opens it"))
+    let found = passwords(people, cams_password);
+    let candidates: Vec<&str> = found.keys().map(String::as_str).collect();
+    let (pdf, which) = match Pdf::open_with_any(content, &candidates) {
+        Ok(opened) => opened,
+        Err(PdfError::WrongPassword) => return Err(CannotRead("no saved password opens it")),
+        Err(_) => return Err(DAMAGED),
+    };
+    let text = pdf.texts().join("\n");
+    let (content, owners) = match which {
+        Some(i) => (pdf.unlocked().map_err(|_| DAMAGED)?, found[i].clone()),
+        None => (content.to_vec(), BTreeSet::new()),
+    };
+    Ok(Opened {
+        content,
+        text,
+        password_owners: owners,
+    })
 }
 
 /// Which statement this is, from its content. Names of senders and files are not relied
@@ -270,34 +264,76 @@ fn pdf_kind(text: &str) -> Option<&'static str> {
 
 const PAN: &str = r"[A-Z]{5}\d{4}[A-Z]";
 
-/// A pattern made from a member's name; `None` if it cannot be built.
-fn name_pattern(pattern: &str) -> Option<Regex> {
-    Regex::new(&translate(pattern)).ok()
-}
+/// The most holder lines looked at in one file: a statement has a handful.
+const MAX_HOLDERS: usize = 1000;
 
 fn is_huf(pan: &str) -> bool {
     pan.get(3..4).is_some_and(|c| c.eq_ignore_ascii_case("H"))
 }
 
-/// Members whose full name stands as words in the text.
-fn named(text: &str, people: &[Person]) -> BTreeSet<i64> {
-    static HUF: LazyLock<Regex> = LazyLock::new(|| py_regex(r"\bHUF\b"));
-    let view = py_word_view(text);
-    // It is also in the karta's name.
-    let huf = HUF.is_match(&view);
+/// A member's name as patterns, built once per file: anywhere, and at the start.
+struct NamePattern<'p> {
+    person: &'p Person,
+    anywhere: Option<Regex>,
+    at_start: Option<Regex>,
+}
+
+fn patterns(people: &[Person]) -> Vec<NamePattern<'_>> {
     people
         .iter()
-        .filter(|p| !huf || is_huf(&p.pan))
-        .filter(|p| {
-            name_pattern(&format!(r"(?i)\b{}\b", regex::escape(&p.name)))
-                .is_some_and(|re| re.is_match(&view))
+        .map(|p| {
+            let escaped = regex::escape(&p.name);
+            NamePattern {
+                person: p,
+                anywhere: Regex::new(&format!("(?i){escaped}")).ok(),
+                at_start: Regex::new(&format!(r"(?i)\A{escaped}")).ok(),
+            }
         })
-        .map(|p| p.id)
+        .collect()
+}
+
+/// Python's `\b` at a byte offset: a word character on one side and not on the other.
+fn boundary(text: &str, at: usize) -> bool {
+    let before = text[..at]
+        .chars()
+        .next_back()
+        .is_some_and(dhan_pytext::is_word);
+    let after = text[at..].chars().next().is_some_and(dhan_pytext::is_word);
+    before != after
+}
+
+/// Whether the name stands in the text with Python's word boundaries on both sides
+/// (`\bname\b`). The boundaries are checked on the text itself, so that combining marks
+/// in a name match as Python matches them.
+fn has_word(re: &Regex, text: &str) -> bool {
+    let mut from = 0;
+    while let Some(m) = re.find_at(text, from) {
+        if boundary(text, m.start()) && boundary(text, m.end()) {
+            return true;
+        }
+        let Some(c) = text[m.start()..].chars().next() else {
+            break;
+        };
+        from = m.start() + c.len_utf8();
+    }
+    false
+}
+
+/// Members whose full name stands as words in the text.
+fn named(text: &str, names: &[NamePattern<'_>]) -> BTreeSet<i64> {
+    static HUF: LazyLock<Regex> = LazyLock::new(|| py_regex(r"\bHUF\b"));
+    // It is also in the karta's name.
+    let huf = HUF.is_match(&py_word_view(text));
+    names
+        .iter()
+        .filter(|n| !huf || is_huf(&n.person.pan))
+        .filter(|n| n.anywhere.as_ref().is_some_and(|re| has_word(re, text)))
+        .map(|n| n.person.id)
         .collect()
 }
 
 /// Whose name this is. The first name decides: a middle name is often another member's.
-fn holder(printed: &str, people: &[Person]) -> BTreeSet<i64> {
+fn holder(printed: &str, names: &[NamePattern<'_>]) -> BTreeSet<i64> {
     static HUF: LazyLock<Regex> = LazyLock::new(|| py_regex(r"\bHUF\b"));
     static TITLE: LazyLock<Regex> =
         LazyLock::new(|| py_regex(r"(?i)\A(M/?S|MRS?|MISS|DR|SHRI|SMT)\b\.?\s*"));
@@ -305,21 +341,22 @@ fn holder(printed: &str, people: &[Person]) -> BTreeSet<i64> {
         let stripped = dhan_pytext::strip(printed);
         let view = py_word_view(stripped);
         let name = TITLE.find(&view).map_or(stripped, |m| &stripped[m.end()..]);
-        let end = if name.contains(' ') { r"\b" } else { "" };
-        let name_view = py_word_view(name);
-        let first: BTreeSet<i64> = people
+        let whole_word = name.contains(' ');
+        let first: BTreeSet<i64> = names
             .iter()
-            .filter(|p| {
-                name_pattern(&format!(r"(?i)\A{}{end}", regex::escape(&p.name)))
-                    .is_some_and(|re| re.is_match(&name_view))
+            .filter(|n| {
+                n.at_start
+                    .as_ref()
+                    .and_then(|re| re.find(name))
+                    .is_some_and(|m| !whole_word || boundary(name, m.end()))
             })
-            .map(|p| p.id)
+            .map(|n| n.person.id)
             .collect();
         if !first.is_empty() {
             return first;
         }
     }
-    named(printed, people)
+    named(printed, names)
 }
 
 /// Whose file this is: `Ok(member ID)`, or `Err(why it is not certain)`.
@@ -350,6 +387,7 @@ pub fn find_member(
     });
     let text = &opened.text;
     let view = py_word_view(text);
+    let names = patterns(people);
     let pans: BTreeSet<&str> = PANS.find_iter(&view).map(|m| &text[m.range()]).collect();
     let mut certain: BTreeSet<i64> = people
         .iter()
@@ -377,7 +415,12 @@ pub fn find_member(
             .filter_map(|c| (1..=3).find_map(|i| c.get(i)).map(|m| &text[m.range()])),
     );
     if !holders.is_empty() {
-        let found: BTreeSet<i64> = holders.iter().flat_map(|h| holder(h, people)).collect();
+        let unique: BTreeSet<&str> = holders.into_iter().collect();
+        let found: BTreeSet<i64> = unique
+            .into_iter()
+            .take(MAX_HOLDERS)
+            .flat_map(|h| holder(h, &names))
+            .collect();
         return match found.len() {
             1 => Ok(found.into_iter().next().unwrap_or_default()),
             0 => Err("the holder's name is not a member's"),
@@ -385,7 +428,7 @@ pub fn find_member(
         };
     }
 
-    let mut by_address = named(subject, people);
+    let mut by_address = named(subject, &names);
     if by_address.is_empty() {
         by_address = people
             .iter()
@@ -393,7 +436,7 @@ pub fn find_member(
             .map(|p| p.id)
             .collect();
     }
-    let mentioned = named(text, people);
+    let mentioned = named(text, &names);
     if by_address.len() != 1 || (!mentioned.is_empty() && by_address.is_disjoint(&mentioned)) {
         return Err("cannot tell whose it is");
     }

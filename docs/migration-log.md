@@ -1046,7 +1046,21 @@ Intended differences:
 - Emails are read with the mail-parser crate in place of Python's `email` package.
 - An empty group of recipients (`undisclosed-recipients:;`) gives no address; Python gives an
   empty one, which matches no member either.
-- A locked PDF is opened and saved without its password by lopdf in place of pdfium.
+- A locked PDF is opened and saved without its password by lopdf in place of pdfium. The file
+  is read once to find which password opens it, not once per password. A kind of encryption
+  lopdf cannot read counts as a damaged file, as pdfium's failures do in Python.
+- At most 1,000 different holder lines of one file are matched against members, and an
+  Authentication-Results header longer than 8 KB is not read (Gmail's are under 2 KB).
+
+Reviews: the bug review found the last From, Subject and Date read where Python reads the
+first, a From with several addresses or junk taken where Python takes none, dates with no zone,
+`-0000` or an unknown zone name read as UTC where Python reads local time, impossible dates
+kept, a real file skipped when another header held an encoded word, a text part with no type
+not read as plain text, names with combining marks never matching, and quoted-printable
+bodies losing spaces at line ends. The security review found holder names matched with
+patterns built per line (minutes on a crafted file), nested comments stripped in quadratic
+time, and every password reading the whole PDF again. All are fixed, with the cases added to
+the recording.
 
 ## Python behaviour to confirm with the owner
 
@@ -1121,3 +1135,16 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
     word (`=?utf-8?b?...?=`, which some mailers use for names that are not plain ASCII) is
     skipped, because the name is not decoded and so does not end in `.pdf` or `.csv`. Rust
     keeps this until decided. (Found in E6.)
+15. `app/services/inbox/message.py` (`distrust_reason`) with `mailbox.py` (`dkim_domains`): the
+    first Authentication-Results header is taken as Gmail's. For mail Gmail receives itself that
+    holds, but mail brought in by Gmail's "Check mail from other accounts" (POP) or copied in
+    over IMAP can carry a header the sender wrote first, which would then be trusted. Such mail
+    has an `X-Gmail-Fetch-Info` header and could be refused. Rust keeps Python's behaviour until
+    decided. (Found in E6's security review.)
+16. `app/services/inbox/identify.py` (`find_member`): a password made from a member's details
+    that opens a file decides whose it is, even when the file prints a PAN that is no member's.
+    The passwords (four letters of the name and a date) can be shared by people outside the
+    household. Rust keeps this until decided. (Found in E6's security review.)
+17. `app/services/inbox/message.py` (`distrust_reason`): an email from a member's own address is
+    trusted when any subdomain of that address's domain signed it, where an exact match would
+    be stricter. Rust keeps this until decided. (Found in E6's security review.)
