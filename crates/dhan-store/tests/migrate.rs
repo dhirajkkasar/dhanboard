@@ -5,7 +5,9 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use dhan_store::{Database, PYTHON_HEAD, StoreError, migrate_from_python};
+use dhan_domain::Instrument;
+use dhan_ports::{AssetFilter, Clock, RepoError, Store};
+use dhan_store::{Database, PYTHON_HEAD, SqliteStore, StoreError, migrate_from_python};
 use rusqlite::Connection;
 use rusqlite::types::ValueRef;
 use serde_json::{Map, Value, json};
@@ -228,12 +230,12 @@ fn tax_years_hold_the_typed_totals_and_income_by_kind() {
             serde_json::from_str(y["income"].as_str().expect("json")).expect("json");
         assert_eq!(income[i["kind"].as_str().expect("kind")], i["amount_inr"]);
     }
-    // A year with income and no typed total has a total of nought.
+    // A year with income and no typed total has no total.
     let only_income = years
         .iter()
         .find(|y| y["fy_label"] == "2026-27")
         .expect("income alone");
-    assert_eq!(only_income["total_income_inr"], json!(0.0));
+    assert_eq!(only_income["total_income_inr"], Value::Null);
 }
 
 #[test]
@@ -495,5 +497,98 @@ fn undo_log_entries_of_deposits_are_named_by_their_holding() {
         after,
         json!({"asset_id": 3, "bank": "SBI", "is_matured": 0, "tds_applicable": 1,
                "created_at": "2026-12-21 09:00:00.000000"})
+    );
+}
+
+struct Now;
+
+impl Clock for Now {
+    fn now(&self) -> jiff::Timestamp {
+        jiff::Timestamp::UNIX_EPOCH
+    }
+}
+
+#[test]
+fn every_migrated_row_reads_through_the_repositories() {
+    let (dir, source) = python_copy("");
+    let target = dir.join("dhanboard.db");
+    migrate_from_python(&source, &target).expect("migrated");
+    let store = SqliteStore::new(
+        Database::open(&target).expect("opens"),
+        std::sync::Arc::new(Now),
+    );
+    let counts = store
+        .read(|r| {
+            let members = r.members()?;
+            let assets = r.assets(&AssetFilter::default())?;
+            let mut txns = 0;
+            let mut valuations = 0;
+            let mut deposits = 0;
+            let mut prices = 0;
+            for a in &assets {
+                txns += r.txns_of_asset(a.id)?.len();
+                valuations += r.valuations_of_asset(a.id)?.len();
+                deposits += usize::from(r.deposit(a.id)?.is_some());
+                prices += usize::from(r.price(a.id)?.is_some());
+                r.latest_cas_snapshot(a.id, None)?;
+                r.allocations_of_asset(a.id)?;
+            }
+            let goals = r.goals()?.len();
+            let family = r.family_infos(None, None)?.len();
+            let snapshots = r.snapshots(None, None, None)?.len();
+            let mut years = 0;
+            for m in &members {
+                years += r.tax_years(m.id)?.len();
+                r.tax_payments(m.id, "2025-26")?;
+                r.losses(m.id)?;
+                r.itr_returns(m.id)?;
+            }
+            let batches = r.batches(None)?;
+            let batch = r.batch(batches[0].id)?.expect("batch");
+            let files = r.inbox_files(None)?.len();
+            let plan = r.allocation_plan()?;
+            let ppf = r.stored_interest_rates(Instrument::Ppf)?.expect("copied");
+            let ran = r.last_job_run("prices", true)?.expect("a good run");
+            assert!(ran.ok);
+            Ok::<_, RepoError>(vec![
+                members.len(),
+                assets.len(),
+                txns,
+                valuations,
+                deposits,
+                prices,
+                goals,
+                family,
+                snapshots,
+                years,
+                batch.changes.len(),
+                files,
+                plan.targets.len(),
+                ppf.len(),
+            ])
+        })
+        .expect("read");
+    let rows = |t: &str| python_rows(t).len();
+    assert_eq!(
+        counts,
+        vec![
+            rows("members"),
+            rows("assets"),
+            rows("transactions"),
+            rows("valuations"),
+            rows("fd_details"),
+            rows("price_cache"),
+            rows("goals"),
+            rows("important_data"),
+            rows("portfolio_snapshots"),
+            3,
+            rows("import_changes"),
+            rows("inbox_files"),
+            2,
+            python_rows("interest_rates")
+                .iter()
+                .filter(|r| r["instrument"] == "PPF")
+                .count(),
+        ]
     );
 }

@@ -126,8 +126,8 @@ CREATE TABLE tax_years (
     id               INTEGER PRIMARY KEY,
     member_id        INTEGER NOT NULL REFERENCES members (id),
     fy_label         TEXT    NOT NULL,
-    -- The total income typed for the year, in rupees; 0 when none was.
-    total_income_inr REAL    NOT NULL DEFAULT 0.0,
+    -- The total income typed for the year, in rupees; null when none was.
+    total_income_inr REAL,
     -- Rough yearly income in paise by kind (SALARY, RENT, OTHER, UNSPLIT).
     income           TEXT    NOT NULL DEFAULT '{}' CHECK (json_valid(income)),
     created_at       TEXT    NOT NULL,

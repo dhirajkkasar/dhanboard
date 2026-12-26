@@ -85,10 +85,10 @@ crates/
   dhan-rules       bundled tax rates, ITR schemas, SBI TT rates, mutual fund scheme list
   dhan-engine      pure maths: lots, XIRR, capital gains, slab tax, deposits, goals
   dhan-itr         pure ITR preparation: schedules, tax, ITR-1 and ITR-2 builders, Form 16
-  dhan-ports       traits for everything outside the core
+  dhan-ports       traits for everything outside the core: the store and its repositories, the clock
   dhan-pdf         PDF text and tables
   dhan-importers   statement importers (all 17 of the Python app's), Form 26AS, AIS, challans
-  dhan-store       SQLite storage: the 19-table schema, and `dhan migrate` from the Python app
+  dhan-store       SQLite storage: the 19-table schema, repositories, undo log, `dhan migrate`
   dhan-services    use cases
   dhan-adapters    price feeds, mail, Keychain, Google Drive
   dhan-api         HTTP API

@@ -1,1 +1,22 @@
-//! Traits for everything outside the core: storage, prices, mailbox, secrets, notifier, backup, clock.
+//! Traits for everything outside the core: the database behind [`Store`], and the clock.
+//!
+//! Services are written against these traits; `dhan-store` implements them on SQLite, and
+//! tests may implement them however suits.
+
+mod error;
+mod records;
+mod repos;
+mod store;
+
+pub use error::{RepoError, RepoResult};
+pub use records::{
+    AllocationPlan, AssetFilter, CasSnapshot, Deposit, FamilyCategory, FamilyInfo, Goal,
+    GoalAllocation, ImportBatch, InboxFile, ItrReturn, JobRun, LossCarryforward, LossType,
+    NewImportBatch, PortfolioSnapshot, Price, RowChange, SnapshotTotal, Stored, TaxPayment,
+    TaxYear, Valuation,
+};
+pub use repos::{
+    Assets, CasSnapshots, Deposits, FamilyInfos, Goals, ImportBatches, Inbox, ItrReturns, Losses,
+    Members, Repos, Settings, Snapshots, TaxPayments, TaxYears, Transactions, Valuations,
+};
+pub use store::{Clock, Store};

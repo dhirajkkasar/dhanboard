@@ -385,6 +385,14 @@ dependencies = [
 [[package]]
 name = "dhan-ports"
 version = "0.1.0"
+dependencies = [
+ "dhan-domain",
+ "indexmap",
+ "jiff",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
 
 [[package]]
 name = "dhan-pytext"
@@ -418,6 +426,9 @@ version = "0.1.0"
 name = "dhan-store"
 version = "0.1.0"
 dependencies = [
+ "dhan-domain",
+ "dhan-ports",
+ "indexmap",
  "jiff",
  "rusqlite",
  "serde_json",

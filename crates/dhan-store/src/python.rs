@@ -431,7 +431,7 @@ fn copy_tax_years(tx: &Transaction<'_>) -> Result<(), StoreError> {
     tx.execute(
         "INSERT INTO tax_years (member_id, fy_label, total_income_inr, income, created_at, updated_at)
          SELECT y.member_id, y.fy_label,
-                coalesce(p.total_income_inr, 0.0),
+                p.total_income_inr,
                 coalesce((SELECT json_group_object(i.kind, i.amount_inr ORDER BY i.id)
                             FROM py.income_items i
                            WHERE i.member_id = y.member_id AND i.fy_label = y.fy_label), '{}'),

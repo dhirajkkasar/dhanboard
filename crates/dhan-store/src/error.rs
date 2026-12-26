@@ -15,6 +15,10 @@ pub enum StoreError {
     Python,
     #[error("this file is not a Dhanboard database")]
     Foreign,
+    #[error(
+        "this Dhanboard database's tables were changed outside Dhanboard; restore a backup or copy the data again"
+    )]
+    Altered,
     #[error("{0}")]
     Migrate(String),
     #[error("file error: {0}")]

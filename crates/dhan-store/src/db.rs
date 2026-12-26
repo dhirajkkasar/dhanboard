@@ -77,12 +77,16 @@ impl Database {
         conn.pragma_update(None, "foreign_keys", "ON")?;
         // Views and triggers of any database attached later run no functions with side effects.
         conn.pragma_update(None, "trusted_schema", "OFF")?;
-        upgrade(&mut conn).map_err(|e| match e {
-            StoreError::Sqlite(ref s) if s.sqlite_error_code() == Some(ErrorCode::NotADatabase) => {
-                StoreError::Foreign
-            }
-            other => other,
-        })?;
+        upgrade(&mut conn)
+            .and_then(|()| check_schema(&conn))
+            .map_err(|e| match e {
+                StoreError::Sqlite(ref s)
+                    if s.sqlite_error_code() == Some(ErrorCode::NotADatabase) =>
+                {
+                    StoreError::Foreign
+                }
+                other => other,
+            })?;
         Ok(Database { conn })
     }
 
@@ -110,6 +114,33 @@ impl Database {
 
     pub(crate) fn connection(&mut self) -> &mut Connection {
         &mut self.conn
+    }
+}
+
+/// Every table, index, trigger and view, with the SQL that made it.
+type Schema = Vec<(String, String, Option<String>)>;
+
+fn schema_of(conn: &Connection) -> Result<Schema, StoreError> {
+    let mut query = conn.prepare(
+        "SELECT type, name, sql FROM main.sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name",
+    )?;
+    let rows = query.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// The schema exactly as this build's migrations make it: a database whose tables, triggers
+/// or views were changed elsewhere could make the app run SQL it never wrote.
+fn check_schema(conn: &Connection) -> Result<(), StoreError> {
+    static EXPECTED: std::sync::OnceLock<Result<Schema, String>> = std::sync::OnceLock::new();
+    let expected = EXPECTED.get_or_init(|| {
+        let mut fresh = Connection::open_in_memory().map_err(|e| e.to_string())?;
+        upgrade(&mut fresh).map_err(|e| e.to_string())?;
+        schema_of(&fresh).map_err(|e| e.to_string())
+    });
+    match expected {
+        Ok(expected) if *expected == schema_of(conn)? => Ok(()),
+        Ok(_) => Err(StoreError::Altered),
+        Err(e) => Err(StoreError::Migrate(e.clone())),
     }
 }
 

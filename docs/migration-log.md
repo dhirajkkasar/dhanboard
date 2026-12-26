@@ -795,6 +795,36 @@ replaced. New databases are readable by their owner only (0600), and links at th
 not followed. Views in the source are refused and `trusted_schema` is off, so a crafted file
 cannot run its own queries; a migration name that is not one is not printed.
 
+## D2: repositories, units of work and the undo log (2026-12-26)
+
+**Built:** `dhan-ports` holds one trait per group of tables (members, assets, transactions,
+valuations, deposits, statement snapshots, goals, net worth snapshots, family information, tax
+years, tax payments, losses, ITR returns, imports, inbox, settings), joined as `Repos`, and a
+`Store` that runs each piece of work in one transaction: kept on `Ok`, undone on `Err`, never
+written by `read`. `dhan-store` implements them on SQLite (`SqliteStore`). The undo log uses
+temporary triggers on the five holdings tables, so every write is recorded whichever
+repository makes it; looked-up prices are left out, as they were in Python, where they lived
+in another table. Changed in D1's schema, before any database was made with it: a tax year's
+typed total is now nullable, since Python told "no total typed" from a total of nought.
+
+**Checked:** the Python suite's repository tests (members, unit of work, ITR returns, loss
+carry-forwards, statement snapshots), list orders tie for tie with Python's (the bug reviewer
+ran the Python repositories on equal dates), an import that touches every tracked table in
+every way undone back to the same rows, and every row of the migrated demo database read
+through the repositories. `test_price_cache_schema` is an API schema test, for F3.
+
+**Bug review:** losses of one year now list long-term before short-term, as Python's index
+gave them. Only unique and foreign-key breaches are a conflict; other broken rules are faults.
+For phase E: `Store` has generic methods, so services take it as a type parameter; the clock
+gives UTC only, and the scheduler will need the local day.
+
+**Security review:** a database file edited elsewhere could have named a column so that the
+undo log's SQL ran statements of its own. Column names in SQL are now checked, and a database
+whose tables, indexes, triggers or views differ from this build's schema is refused on
+opening. Tracking ends with the unit of work that started it, a stored date that does not
+parse gives a fixed message rather than quoting the cell, and a huge page number no longer
+overflows.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

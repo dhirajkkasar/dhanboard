@@ -126,3 +126,24 @@ fn the_schema_keeps_bad_rows_out() {
         .expect("count");
     assert_eq!(left, 0);
 }
+
+#[test]
+fn a_database_whose_tables_were_changed_elsewhere_is_refused() {
+    for change in [
+        r#"ALTER TABLE assets ADD COLUMN "x', 1)); END; --" TEXT"#,
+        "CREATE TRIGGER spy AFTER INSERT ON members BEGIN SELECT 1; END",
+        "CREATE VIEW extra AS SELECT 1",
+        "DROP INDEX transactions_lot",
+    ] {
+        let path = scratch(&format!("altered-{}", change.len()));
+        drop(Database::open(&path).expect("made"));
+        Connection::open(&path)
+            .expect("open")
+            .execute_batch(change)
+            .expect("change");
+        assert!(
+            matches!(Database::open(&path), Err(StoreError::Altered)),
+            "{change}"
+        );
+    }
+}
