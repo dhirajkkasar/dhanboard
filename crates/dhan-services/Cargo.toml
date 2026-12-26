@@ -29,6 +29,7 @@ thiserror.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+dhan-testkit.workspace = true
 dhan-store.workspace = true
 rusqlite.workspace = true
 serde_json.workspace = true

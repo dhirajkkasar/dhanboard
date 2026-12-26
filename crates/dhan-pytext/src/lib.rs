@@ -27,7 +27,7 @@ pub use format::{
     thousands_2,
 };
 pub use html::page_text;
-pub use json::{py_json_dumps, py_str, py_value_repr};
+pub use json::{py_json_dumps, py_json_dumps_indent, py_str, py_value_repr};
 pub use pattern::{
     py_regex, py_regex_cached, py_sub_words, py_sub_words_expand, py_word_view, translate,
 };

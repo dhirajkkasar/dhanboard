@@ -321,7 +321,8 @@ pub fn from_filed(node: &Value, fy_label: &str) -> Map<String, Value> {
 }
 
 /// Python's truth of a JSON value.
-pub(crate) fn truthy(v: &Value) -> bool {
+/// Python's truth of a JSON value: not null, false, zero or empty.
+pub fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
         Value::Bool(b) => *b,

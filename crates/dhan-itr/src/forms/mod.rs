@@ -114,6 +114,11 @@ impl Builder {
         self.ay_label
     }
 
+    /// The last day to file on time, `YYYY-MM-DD`.
+    pub fn filing_due_date(&self) -> &'static str {
+        self.filing_due_date
+    }
+
     /// The ITR document, `{"ITR": {...}}`, dated `generated_on` (no earlier than the year
     /// opened).
     pub fn build(

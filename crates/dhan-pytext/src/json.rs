@@ -45,11 +45,42 @@ pub fn py_value_repr(v: &serde_json::Value) -> String {
 /// every character outside ASCII written as `\uXXXX` (a surrogate pair above U+FFFF).
 pub fn py_json_dumps(v: &serde_json::Value) -> String {
     let mut out = String::new();
-    dump(v, &mut out);
+    dump(v, None, 0, &mut out);
     out
 }
 
-fn dump(v: &serde_json::Value, out: &mut String) {
+/// Python's `json.dumps(value, indent=n)`: each item on its own line, `n` spaces deeper
+/// than its container, `","` at line ends and `": "` after keys; empty containers as `[]`
+/// and `{}`.
+pub fn py_json_dumps_indent(v: &serde_json::Value, indent: usize) -> String {
+    let mut out = String::new();
+    dump(v, Some(indent), 0, &mut out);
+    out
+}
+
+/// Before an item: `", "` or, when indenting, a new line at the item's depth.
+fn separate(first: bool, indent: Option<usize>, level: usize, out: &mut String) {
+    match indent {
+        None if !first => out.push_str(", "),
+        None => {}
+        Some(n) => {
+            if !first {
+                out.push(',');
+            }
+            out.push('\n');
+            out.push_str(&" ".repeat(n * level));
+        }
+    }
+}
+
+fn close(indent: Option<usize>, level: usize, out: &mut String) {
+    if let Some(n) = indent {
+        out.push('\n');
+        out.push_str(&" ".repeat(n * level));
+    }
+}
+
+fn dump(v: &serde_json::Value, indent: Option<usize>, level: usize, out: &mut String) {
     use serde_json::Value;
     match v {
         Value::Null => out.push_str("null"),
@@ -64,22 +95,24 @@ fn dump(v: &serde_json::Value, out: &mut String) {
         Value::Array(items) => {
             out.push('[');
             for (i, item) in items.iter().enumerate() {
-                if i > 0 {
-                    out.push_str(", ");
-                }
-                dump(item, out);
+                separate(i == 0, indent, level + 1, out);
+                dump(item, indent, level + 1, out);
+            }
+            if !items.is_empty() {
+                close(indent, level, out);
             }
             out.push(']');
         }
         Value::Object(map) => {
             out.push('{');
             for (i, (k, item)) in map.iter().enumerate() {
-                if i > 0 {
-                    out.push_str(", ");
-                }
+                separate(i == 0, indent, level + 1, out);
                 quote(k, out);
                 out.push_str(": ");
-                dump(item, out);
+                dump(item, indent, level + 1, out);
+            }
+            if !map.is_empty() {
+                close(indent, level, out);
             }
             out.push('}');
         }
@@ -112,7 +145,17 @@ fn quote(s: &str, out: &mut String) {
 
 #[cfg(test)]
 mod tests {
-    use super::py_json_dumps;
+    use super::{py_json_dumps, py_json_dumps_indent};
+
+    #[test]
+    fn indented_as_python_writes_it() {
+        let v: serde_json::Value =
+            serde_json::from_str(r#"{"a": [1, {"b": []}], "c": {}, "é": 2.5}"#).expect("json");
+        assert_eq!(
+            py_json_dumps_indent(&v, 2),
+            "{\n  \"a\": [\n    1,\n    {\n      \"b\": []\n    }\n  ],\n  \"c\": {},\n  \"\\u00e9\": 2.5\n}"
+        );
+    }
 
     #[test]
     fn values_are_written_as_python_writes_them() {

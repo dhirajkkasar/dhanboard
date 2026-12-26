@@ -529,6 +529,7 @@ dependencies = [
  "dhan-pytext",
  "dhan-rules",
  "dhan-store",
+ "dhan-testkit",
  "indexmap",
  "jiff",
  "regex",
@@ -556,6 +557,9 @@ dependencies = [
 [[package]]
 name = "dhan-testkit"
 version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "dhanboard-server"

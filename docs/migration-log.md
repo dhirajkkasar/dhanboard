@@ -1125,6 +1125,43 @@ where Python, reading SQLite's index backwards, takes the last; fixed, with a te
 found a NaN XIRR written `NaN%` where Python writes `nan%`; fixed. The security review found no
 injection or leak in the sender, and the gaps in masking listed below (items 18 and 19).
 
+## E7: income tax returns (2026-12-26)
+
+Ported `app/services/itr_service.py`, `itr_json_service.py`, `itr_portfolio.py` and
+`itr_archive.py` as `dhan_services::itr`: `ItrService` (prepare and seed from last year, import
+a filed return, revise, attach a Form 16, a Form 26AS, AIS or challan, the pre-filled file,
+settle a difference, assemble, readiness, Schedule FA values, carry-forwards, edits),
+`ItrJsonService` (build, validate, generate) and `ItrArchive`. Parity: the made-up household's
+returns are prepared, filled, assembled, generated, imported as filed and revised in Python
+(`tools/parity/python/record_itr_service.py`) and in Rust; all 45 steps that succeed in Python
+give the same returns, drafts, files and losses, and the generated file text is byte for byte
+Python's (`json.dumps(indent=2)`, now `dhan_pytext::py_json_dumps_indent`).
+
+Differences, on purpose:
+- Generate builds the draft again and refuses when its figures differ from the draft kept at
+  assemble (warnings, which depend on the day, aside; numbers by value). Python built the file
+  from the kept draft with the newer input, which could mix the two.
+- An edit cannot change which return it is (member, years); a PAN other than the member's is
+  refused, since the PAN decides whose documents a return takes. Python allowed both.
+- Input that cannot be used is refused naming the field, never its value (Python's pydantic
+  message quoted the value). A stored input that cannot be read names only line and column.
+- A decision on a difference other than ours, theirs or typed is refused (the API refused it in
+  Python too).
+- Saving after work done outside the write checks again that the return was not filed
+  meanwhile. A filed return for a year the app does not know is refused before anything is
+  saved. Schedule FA values for a year with no peak price fail, as Python's note did, but
+  without its programming error.
+- Archive files and folders are private to the user and made new; `~` and an empty setting
+  are read as Python reads them.
+- The message for a year with no bundled schema leaves out Python's folder path.
+
+Reviews: the bug review found Python-kept drafts refused at generate (0 against 0.0), RD
+deposits rounded once more than Python, and the no-peak case; the security review found the
+PAN and identity fields editable by a patch, values in error messages, the Form 16 read inside
+the write, a filed return changed if filed between read and save, absurd years, the whole
+document in `GenerateResult`'s Debug, and archive file modes. All fixed, except as listed
+below (items 20 and 21).
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -1221,3 +1258,10 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
     so months without a pension share are undercounted (two months of two rows count as one).
     Two EPF holdings with no identifier and the same amounts get the same row IDs, so only the
     first is filled. Rust matches Python until decided. (Found in E6's bug review.)
+20. `app/services/itr_service.py` (`import_filed`): importing a filed return again overwrites the
+    filed one on record (the first return, or the latest revision), where adding it as a new
+    revision or refusing would keep the earlier file. Rust matches Python until decided.
+    (Found in E7's security review.)
+21. `app/services/itr_service.py` (`attach_form16`): a Form 16 of another PAN or year is only
+    warned about and still added; the other documents are refused. Rust matches Python until
+    decided. (Found in E7's security review.)
