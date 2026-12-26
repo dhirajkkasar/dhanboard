@@ -1304,6 +1304,40 @@ name, and floats refused as targets; the security review found unlimited event s
 cross-site loads without an Origin, overlapping refreshes and the class name echoed back.
 All fixed.
 
+## F4: the tax routes (2026-12-26)
+
+**Done:** `GET /api/tax/{member}/{fy}` (a member's ID, or `all` for the household) answers
+`{summary, unrealised, harvest, harvest_message}`: Python's `/tax/summary`,
+`/tax/unrealised` and `/tax/harvest-opportunities` in one answer. Unrealised gains and
+harvesting are about today, so they come only with the year under way (null for other
+years; `harvest_message` says why when harvesting cannot be worked out).
+`PUT /api/tax/{member}/{fy}/income`, `POST /api/tax/{member}/{fy}/payments` and
+`DELETE /api/tax/payments/{id}` take the member and year from the route.
+`/tax/fiscal-years` is in `GET /api/meta`.
+
+**Checked:** `tools/parity/python/record_tax_api.py` calls Python's API on the made-up
+household of the tax service's parity test (61 calls: every member and year, income by kind
+and as one total, payments added and deleted, and every check on them); the Rust API answers
+the same statuses, error codes and JSON. Steps that differ on purpose carry `rust_status`,
+`rust_code` and `why`, and the replay checks both.
+
+**Differences:**
+- A year without tax rules answers 422 `UNWORKABLE` (Python: 500 from a missing rules file).
+- A year written another way (`2024-025`) answers 422 asking for `2024-25` on the tax page
+  (Python: 500); income and payments take it and save it as `2024-25`, as Python does.
+- Member 0 or below answers 422 (Python answered an empty page, though its gains counted
+  the whole household for 0 and its losses treated 0 as a member).
+- Income and payment bodies are limited to 16 KiB.
+- Reading the tax page saves the year's carried losses, as in Python; it sends no change
+  event (only writes do), so a screen showing losses loads them when it opens.
+- If the year ends while the page is made, harvesting for the new year is left out.
+
+Reviews: the bug review found the error for a year written another way blamed missing rules,
+today read twice on the page, the replay's kept differences checked by status only, and the
+route docs naming the member a number; the security review found a large income body able
+to use much memory, the bodies' Debug output showing amounts and challan numbers, and a
+panic's message reaching the log. All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

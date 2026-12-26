@@ -629,3 +629,4 @@ f99c2042530acb1c6367fbe585fd711e3cde1dddc0b4b32ff3ad5c3528a3d3b1  tools/parity/r
 01040ecc3737a56aaabef7bacb0a3ebc13a93d34c3d632fbd4ec75a6393895e8  tools/parity/reference/api/records.json
 7cf0c594c3ee4dfa60c312b528005bf875f50ba67d90a0c8020a1c4fa78744a1  tools/parity/reference/api/portfolio.json
 32447a3d8fc67b0f503fb84b5e8140df2fafcfa5fbc111f0a281481fb73523b2  tools/parity/reference/api/records.json
+8ad0e60fb050e6d17a8452ddb248d5f7ae05a3c32e277881829b8c7706804b85  tools/parity/reference/api/tax.json

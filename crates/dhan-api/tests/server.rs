@@ -750,3 +750,79 @@ async fn a_holding_whose_returns_cannot_be_worked_out_is_still_shown() {
     assert!(asset["returns"].is_null(), "{asset}");
     assert!(asset["returns_message"].is_string(), "{asset}");
 }
+
+#[tokio::test]
+async fn the_tax_page_and_what_is_typed_for_it() {
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    for path in [
+        "/api/tax/someone/2025-26",
+        "/api/tax/0/2025-26",
+        "/api/tax/1/soon",
+    ] {
+        assert_eq!(
+            call(&r, get(path)).await.0,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "{path}"
+        );
+    }
+    // The year under way has today's open lots and what could be sold; other years have not.
+    let (status, _, body) = call(&r, get("/api/tax/1/2026-27")).await;
+    assert_eq!(status, StatusCode::OK);
+    let now = json_of(&body);
+    assert_eq!(now["summary"]["fy"], "2026-27");
+    assert!(now["unrealised"]["lots"].is_array(), "{now}");
+    assert!(
+        now["harvest"].is_object() || now["harvest_message"].is_string(),
+        "{now}"
+    );
+    let (_, _, body) = call(&r, get("/api/tax/all/2025-26")).await;
+    let before = json_of(&body);
+    assert!(
+        before["summary"].is_object()
+            && before["unrealised"].is_null()
+            && before["harvest"].is_null()
+    );
+    // Income and payments are one member's.
+    let total = r#"{"total_income_inr": 100}"#;
+    assert_eq!(
+        call(&r, put_json("/api/tax/all/2025-26/income", total))
+            .await
+            .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let (status, _, body) = call(&r, put_json("/api/tax/1/2025-026/income", total)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        json_of(&body),
+        json!({"member_id": 1, "fy": "2025-26", "total_income_inr": 100.0})
+    );
+    let tds = r#"{"kind": "TDS", "amount_inr": 10}"#;
+    assert_eq!(
+        call(&r, post_json("/api/tax/all/2025-26/payments", tds))
+            .await
+            .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let (status, _, body) = call(&r, post_json("/api/tax/1/2025-26/payments", tds)).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let id = json_of(&body)["id"].as_i64().unwrap();
+    let delete = |id: i64| {
+        Request::delete(format!("/api/tax/payments/{id}"))
+            .body(Body::empty())
+            .unwrap()
+    };
+    assert_eq!(call(&r, delete(id)).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(call(&r, delete(id)).await.0, StatusCode::NOT_FOUND);
+}
+
+fn put_json(path: &str, body: &str) -> Request<Body> {
+    Request::put(path)
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_owned()))
+        .unwrap()
+}

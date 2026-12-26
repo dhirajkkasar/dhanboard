@@ -9,11 +9,13 @@ pub(crate) mod members;
 pub(crate) mod meta;
 pub(crate) mod portfolio;
 pub(crate) mod snapshots;
+pub(crate) mod tax;
 
 use std::sync::Arc;
 
 use axum::Json;
 use axum::Router;
+use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
 use axum::routing::{get, put};
 use dhan_ports::{Store, TrialCopy};
@@ -22,6 +24,9 @@ use serde_json::{Value, json};
 
 use crate::error::blocking;
 use crate::{ApiError, App};
+
+/// The largest body of a route that takes a few fields: their own limit, below the server's.
+const SMALL_BODY: usize = 16 * 1024;
 
 /// The app as the routes hold it.
 pub(crate) type Shared<S> = axum::extract::State<Arc<App<S>>>;
@@ -146,6 +151,19 @@ pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
             axum::routing::post(market::corp_actions::<S>),
         )
         .route("/events", get(events::events::<S>))
+        .route("/tax/{member}/{fy}", get(tax::page::<S>))
+        .route(
+            "/tax/{member}/{fy}/income",
+            put(tax::income::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),
+        )
+        .route(
+            "/tax/{member}/{fy}/payments",
+            axum::routing::post(tax::add_payment::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),
+        )
+        .route(
+            "/tax/payments/{payment_id}",
+            axum::routing::delete(tax::delete_payment::<S>),
+        )
         .layer(axum::middleware::from_fn_with_state(
             Arc::clone(&app),
             changed::<S>,

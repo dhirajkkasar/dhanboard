@@ -136,7 +136,11 @@ pub(crate) async fn blocking<T: Send + 'static>(
     match tokio::task::spawn_blocking(work).await {
         Ok(result) => result.map_err(ApiError::from),
         Err(e) => {
-            tracing::error!(error = %e, "a request's work stopped unexpectedly");
+            // The panic's own message may hold what the request carried: never logged.
+            tracing::error!(
+                panicked = e.is_panic(),
+                "a request's work stopped unexpectedly"
+            );
             Err(ApiError::internal())
         }
     }

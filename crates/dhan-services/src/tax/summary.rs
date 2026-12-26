@@ -934,6 +934,47 @@ pub struct Harvest {
     pub profit: ProfitPlan,
 }
 
+impl Harvest {
+    /// As the Python app answers it.
+    pub fn to_json(&self) -> serde_json::Value {
+        fn sale(s: &dhan_engine::Sale) -> serde_json::Map<String, serde_json::Value> {
+            let serde_json::Value::Object(o) = serde_json::json!({
+                "asset_id": s.asset_id, "asset_name": s.asset_name, "asset_type": s.asset_type,
+                "asset_class": s.asset_class, "units_to_sell": s.units_to_sell,
+                "sale_value": s.sale_value,
+            }) else {
+                unreachable!("an object")
+            };
+            o
+        }
+        let loss = |r: &LossSale| {
+            let mut o = sale(&r.sale);
+            o.insert("unrealised_loss".into(), r.unrealised_loss.into());
+            o.insert("st_loss".into(), r.st_loss.into());
+            o.insert("lt_loss".into(), r.lt_loss.into());
+            o.insert("tax_saved".into(), r.tax_saved.into());
+            serde_json::Value::Object(o)
+        };
+        let profit = |r: &ProfitSale| {
+            let mut o = sale(&r.sale);
+            o.insert("gain".into(), r.gain.into());
+            o.insert("tax_saved".into(), r.tax_saved.into());
+            serde_json::Value::Object(o)
+        };
+        serde_json::json!({
+            "fy": self.fy,
+            "opportunities": self.opportunities.iter().map(loss).collect::<Vec<_>>(),
+            "loss_totals": {"loss": self.loss_totals.loss, "tax_saved": self.loss_totals.tax_saved},
+            "profit": {
+                "exemption_limit": self.profit.exemption_limit,
+                "exemption_used": self.profit.exemption_used,
+                "exemption_remaining": self.profit.exemption_remaining,
+                "opportunities": self.profit.opportunities.iter().map(profit).collect::<Vec<_>>(),
+            },
+        })
+    }
+}
+
 /// # Errors
 /// When this year has no tax rules.
 pub fn harvest(

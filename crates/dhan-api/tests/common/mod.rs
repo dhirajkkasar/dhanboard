@@ -108,6 +108,16 @@ pub async fn replay(router: &Router, name: &str, steps: &Value) -> Vec<String> {
     for step in steps.as_array().unwrap() {
         let label = format!("{name} / {}", step["name"].as_str().unwrap());
         let (status, rust) = call(router, &step["rust"]).await;
+        // A difference kept on purpose: the step says why, and what Rust answers instead.
+        if let Some(expected) = step["rust_status"].as_u64() {
+            if u64::from(status) != expected || rust["error"]["code"] != step["rust_code"] {
+                problems.push(format!(
+                    "{label}: status {status}, expected {expected} {}: {rust}",
+                    step["rust_code"]
+                ));
+            }
+            continue;
+        }
         for c in step["compare"].as_array().unwrap() {
             let python = &step["py_answers"][usize::try_from(c["py"].as_u64().unwrap()).unwrap()];
             let py_status = u16::try_from(python["status"].as_u64().unwrap()).unwrap();

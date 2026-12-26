@@ -20,6 +20,7 @@ use dhan_services::market::{Feeds, NseNotices, PriceService, Refreshed, SbiRates
 use dhan_services::records::{EntryRules, RecordsService};
 use dhan_services::returns::ReturnsService;
 use dhan_services::scheduler::{Job, Scheduler};
+use dhan_services::tax::TaxService;
 use dhan_services::{ServiceError, ServiceResult};
 
 /// The outside world, as traits, so tests put in their own.
@@ -135,6 +136,10 @@ impl<S: Store + TrialCopy + 'static> App<S> {
 
     pub fn returns(&self) -> ReturnsService<S> {
         ReturnsService::new(Arc::clone(&self.store), self.clock())
+    }
+
+    pub fn tax(&self) -> TaxService<S> {
+        TaxService::new(Arc::clone(&self.store), self.clock())
     }
 
     pub fn clock(&self) -> Arc<dyn Clock> {

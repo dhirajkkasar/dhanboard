@@ -17,7 +17,7 @@ use crate::error::{ServiceError, ServiceResult};
 use crate::returns::Context;
 
 /// A year's income as typed: amounts by kind and, or instead, the year's total.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Default, PartialEq)]
 pub struct IncomeUpdate {
     pub member_id: i64,
     pub fy: String,
@@ -28,7 +28,7 @@ pub struct IncomeUpdate {
 }
 
 /// A tax payment as typed, in rupees.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct NewPayment {
     pub member_id: i64,
     pub fy: String,
@@ -37,6 +37,27 @@ pub struct NewPayment {
     pub paid_on: Option<Date>,
     pub reference: Option<String>,
     pub amount_inr: f64,
+}
+
+impl std::fmt::Debug for IncomeUpdate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Never the amounts.
+        f.debug_struct("IncomeUpdate")
+            .field("member_id", &self.member_id)
+            .field("fy", &self.fy)
+            .finish_non_exhaustive()
+    }
+}
+
+impl std::fmt::Debug for NewPayment {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Never the amount, description or challan number.
+        f.debug_struct("NewPayment")
+            .field("member_id", &self.member_id)
+            .field("fy", &self.fy)
+            .field("kind", &self.kind)
+            .finish_non_exhaustive()
+    }
 }
 
 pub struct TaxService<S> {
@@ -165,9 +186,9 @@ impl<S: Store> TaxService<S> {
     pub fn summary(&self, fy_text: &str, member_id: Option<i64>) -> ServiceResult<TaxSummary> {
         let fy = usual_label(fy_text)?;
         if fy.label() != fy_text {
-            // Python looks for the rules file under the label as given, and finds none.
-            return Err(ServiceError::Unworkable(format!(
-                "No tax rate config for FY {}",
+            // Python looks for the rules file under the label as given, finds none and fails.
+            return Err(ServiceError::Invalid(format!(
+                "Write the year as {}.",
                 fy.label()
             )));
         }

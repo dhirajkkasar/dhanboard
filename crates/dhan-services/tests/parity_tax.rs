@@ -6,10 +6,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use dhan_engine::{LossSale, ProfitSale};
 use dhan_ports::{Clock, Store};
 use dhan_services::tax::TaxService;
-use dhan_services::tax::summary::Harvest;
 use dhan_store::{Database, SqliteStore, migrate_from_python};
 use dhan_testkit::json_differences as differences;
 use jiff::Timestamp;
@@ -29,45 +27,6 @@ impl Clock for Fixed {
     fn today(&self) -> Date {
         self.0
     }
-}
-
-fn sale_json(asset_id: i64, s: &dhan_engine::Sale) -> Value {
-    json!({
-        "asset_id": asset_id, "asset_name": s.asset_name, "asset_type": s.asset_type,
-        "asset_class": s.asset_class, "units_to_sell": s.units_to_sell, "sale_value": s.sale_value,
-    })
-}
-
-fn loss_json(r: &LossSale) -> Value {
-    let mut v = sale_json(r.sale.asset_id, &r.sale);
-    let o = v.as_object_mut().expect("object");
-    o.insert("unrealised_loss".into(), json!(r.unrealised_loss));
-    o.insert("st_loss".into(), json!(r.st_loss));
-    o.insert("lt_loss".into(), json!(r.lt_loss));
-    o.insert("tax_saved".into(), json!(r.tax_saved));
-    v
-}
-
-fn profit_json(r: &ProfitSale) -> Value {
-    let mut v = sale_json(r.sale.asset_id, &r.sale);
-    let o = v.as_object_mut().expect("object");
-    o.insert("gain".into(), json!(r.gain));
-    o.insert("tax_saved".into(), json!(r.tax_saved));
-    v
-}
-
-fn harvest_json(h: &Harvest) -> Value {
-    json!({
-        "fy": h.fy,
-        "opportunities": h.opportunities.iter().map(loss_json).collect::<Vec<_>>(),
-        "loss_totals": {"loss": h.loss_totals.loss, "tax_saved": h.loss_totals.tax_saved},
-        "profit": {
-            "exemption_limit": h.profit.exemption_limit,
-            "exemption_used": h.profit.exemption_used,
-            "exemption_remaining": h.profit.exemption_remaining,
-            "opportunities": h.profit.opportunities.iter().map(profit_json).collect::<Vec<_>>(),
-        },
-    })
 }
 
 fn member(page: &Value) -> Option<i64> {
@@ -107,7 +66,7 @@ fn the_tax_pages_of_a_made_up_household_match_python() {
             "unrealised" => service
                 .unrealised(who)
                 .map(|u| serde_json::to_value(u).expect("json")),
-            _ => service.harvest(who).map(|h| harvest_json(&h)),
+            _ => service.harvest(who).map(|h| h.to_json()),
         };
         match (rust, page.get("result")) {
             (Ok(r), Some(py)) => differences(&here, &r, py, &mut found),

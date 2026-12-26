@@ -135,7 +135,7 @@ fn the_page_takes_a_year_as_its_rules_name_it() {
     assert!(s.summary("2025-26", Some(1)).is_ok());
     assert!(matches!(
         s.summary("2025-2026", Some(1)),
-        Err(ServiceError::Unworkable(_))
+        Err(ServiceError::Invalid(_))
     ));
     assert!(invalid(&s.summary("last year", Some(1))));
 }
