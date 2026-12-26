@@ -47,8 +47,9 @@ serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order"]
 serde_norway = "0.9.42"
 sha2 = "0.10.9"
 thiserror = "2.0.24"
-# Version 5 UUIDs: the Fidelity importers name a lot as the Python app did.
-uuid = { version = "1", default-features = false, features = ["v5"] }
+# Version 5 UUIDs: the Fidelity importers name a lot as the Python app did. Version 4: a lot
+# typed in by hand gets a random ID, as in Python.
+uuid = { version = "1", default-features = false, features = ["v4", "v5"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

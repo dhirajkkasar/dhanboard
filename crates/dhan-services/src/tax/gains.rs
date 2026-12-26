@@ -326,9 +326,9 @@ fn nps(h: &Holding<'_>, fy: Fy) -> TaxGains {
     }
 }
 
-/// The rate in force on `day`: of the database's rates and the seeded ones the Python app
+/// An instrument's rates, latest first: the database's and the seeded ones the Python app
 /// adds beside them on every start (each start date once, the database's first).
-pub fn rate_on(p: &Portfolio, instrument: Instrument, day: Date) -> Option<InterestRate> {
+pub fn rates_of(p: &Portfolio, instrument: Instrument) -> Vec<InterestRate> {
     let mut rates: Vec<InterestRate> = p
         .interest_rates
         .get(&instrument)
@@ -343,7 +343,12 @@ pub fn rate_on(p: &Portfolio, instrument: Instrument, day: Date) -> Option<Inter
         }
     }
     rates.sort_by_key(|r| std::cmp::Reverse(r.effective_from));
-    dhan_engine::applicable_rate(instrument, day, &rates).cloned()
+    rates
+}
+
+/// The rate in force on `day`, of [`rates_of`].
+pub fn rate_on(p: &Portfolio, instrument: Instrument, day: Date) -> Option<InterestRate> {
+    dhan_engine::applicable_rate(instrument, day, &rates_of(p, instrument)).cloned()
 }
 
 /// EPF: interest on the employee's contributions above ₹2.5 lakh a year (₹5 lakh with no

@@ -914,6 +914,47 @@ losses only for a member who exists. The recorders point the app at an empty in-
 database before importing it, and the binary fixture is rebuilt from the next seed until its
 bytes pass the personal-data check.
 
+## E3: records typed by hand (2026-12-26)
+
+**Built:** members (a PAN of the usual shape, one member each), holdings (partial changes; a
+removed holding is closed and keeps its history; the goals an open one counts towards),
+transactions (purchases stored negative and proceeds positive whatever the sign typed; the
+ID Python hashes from the holding, kind, date, amount and units; a new lot ID for purchases,
+SIPs, contributions and vests; pages of 10, 25 or 50; a change signs the amount by the kind),
+valuations, deposit terms (the maturity amount worked out unless given, again when the terms
+change; matured closes the holding and back; the daily job keeps an amount already recorded),
+goals (Python's checks; progress from open holdings only; the projection, and one with other
+numbers), shares of holdings set out among goals (all or none, in steps of 10, adding up to
+100 or nothing; a closed holding gets none; a goal goes only once no holding is shared with
+another, and takes a closed holding's other shares with it), family information cards (saved
+as Python's `json.dumps` writes them; a change touches only what is sent, null empties), the
+list of holdings no card mentions, the entry rules (what a statement covers is imported, by
+email once the mailbox is set up; the rest needs the risk seen), interest rates as Python lists
+them, and the net worth snapshot (each member's total and totals by type on India's date) with
+the money put in by each day.
+
+**Changed on purpose:** the one-goal-at-a-time share routes are gone; one call sets a
+holding's shares (the plan's `PUT /goals/allocations`). The mailbox message names `dhan inbox
+check`. Dates typed in must be within the years the app works with (1900 to 2999); Python
+takes any date from year 1. A card whose saved fields are JSON but not an object shows no
+fields, where Python fails. A new holding for an unknown member is "not found", where Python
+fails on the database's check. Debug output of a card leaves out what it says.
+
+**Checked:** 13 tests, among them the transaction IDs Python's sha256 gives for two cases,
+the sign rules, the paging, the deposit maturity and the daily job, the goal checks, shares,
+progress and deletion, card changes and their saved JSON, the entry rule messages, the rate
+order, and snapshots on India's date (20:00 UTC on 20 December is the 21st there).
+
+**Bug review:** an empty transaction ID is worked out, as Python's `or` does; a blank card
+name is refused before the card is looked up, and a projection's monthly amount and return
+are checked before the goal is, as Python's request checks are; page 0 is refused; the
+not-found message for a rate names the instrument as Python prints it.
+
+**Security review:** no panic, overflow or injection was reachable. Dates are checked on the
+way in (a year of -9999 sorted wrongly as text), a holding's member must exist, and a card's
+contents stay out of Debug output, so out of any log line. Three findings match Python and
+wait for the owner (items 8 to 10 below).
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -931,6 +972,7 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
 - Item 4 (employer NPS): fixed in `deductions::employer_nps`; test `owner_fixes.rs`.
 - Item 5 (challan dates): a date not written YYYY-MM-DD is refused before a file is made, and
   dates are compared as dates; test `owner_fixes.rs`.
+- Item 6 (damaged PDFs): the owner chose on 2026-12-26 to keep reading them; nothing changes.
 
 1. `app/importers/cas_importer.py:103`: the "CAS PDF is password-protected" message looks for
    "encrypt" or "password" in the error text, but pdfplumber's error for a locked PDF has empty
@@ -960,3 +1002,15 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
    covers the year. A loss typed from a filed return (with its filing date), or one whose
    remainder was adjusted, is replaced on each visit. Rust keeps this until decided. (Found in
    E2.)
+8. `app/services/transaction_service.py` (`update`): changing a transaction's kind without
+   sending the amount keeps the old sign, so a purchase changed to a sale stays stored as money
+   paid in, and returns and tax read it the wrong way round. The ID stays the old one too. Rust
+   keeps this until decided. (Found in E3.)
+9. `app/schemas/fd_detail.py`: deposit terms are not checked. A maturity date before the start
+   date gives a maturity amount of 0, and a principal of 0 or less, any rate, terms on a
+   holding that is not a deposit, or a deposit kind other than the holding's are all saved. Rust
+   keeps this until decided. (Found in E3.)
+10. `app/api/fd_detail.py` (update) and `app/services/entry_rules.py` (`allow_change`): the
+    rule for a deposit only looks at the bank sent with the change, so changing an HDFC, ICICI
+    or SBI deposit without sending its bank needs only a confirmation, though its advice is
+    imported. Rust keeps this until decided. (Found in E3.)

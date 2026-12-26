@@ -156,8 +156,9 @@ string_enum! {
     }
 }
 
-/// A family information card: an account, document or contact, as named fields.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// A family information card: an account, document or contact, as named fields. Debug
+/// leaves out what it says, which can hold account and policy numbers.
+#[derive(Clone, PartialEq, Eq)]
 pub struct FamilyInfo {
     pub id: i64,
     pub member_id: Option<i64>,
@@ -166,6 +167,16 @@ pub struct FamilyInfo {
     /// A JSON object of field names and values, as the screen saved it.
     pub fields_json: Option<String>,
     pub notes: Option<String>,
+}
+
+impl std::fmt::Debug for FamilyInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FamilyInfo")
+            .field("id", &self.id)
+            .field("member_id", &self.member_id)
+            .field("category", &self.category)
+            .finish_non_exhaustive()
+    }
 }
 
 /// A member's financial year: the total income typed in, and the rough income by kind.
