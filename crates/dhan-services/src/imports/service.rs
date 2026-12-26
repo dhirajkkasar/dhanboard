@@ -258,7 +258,9 @@ impl<S: Store + TrialCopy> ImportService<S> {
             ));
         }
         self.backup.take().map_err(|_| {
-            ServiceError::Failed("The backup before saving failed, so nothing was saved.".into())
+            ServiceError::BackupFailed(
+                "The backup before saving failed, so nothing was saved.".into(),
+            )
         })?;
         let done = self.commit_staged(&staged)?;
         self.previews.delete(preview_id);

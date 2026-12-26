@@ -1162,6 +1162,50 @@ the write, a filed return changed if filed between read and save, absurd years, 
 document in `GenerateResult`'s Debug, and archive file modes. All fixed, except as listed
 below (items 20 and 21).
 
+## F1: the server (2026-12-26)
+
+Ported `app/main.py`, `app/api/auth.py`, `app/middleware/error_handler.py` and the
+wiring of `app/api/dependencies.py` as `dhan-api` (axum) and `dhanboard-server`:
+- `dhan_api::App` puts the services together from the store and the outside world (`Ports`:
+  clock, web, Keychain, mailbox, mail sender, notifications, backup), as Python's dependency
+  functions do; `dhan_api::router` serves `/health`, `/api/...` behind the token, `/docs` and
+  `/openapi.json`, and the web app built into the binary for every other path.
+- The token: `Authorization: Bearer` or `X-API-Token`, compared in constant time; empty or
+  `changeme` lets every request in with one warning, as in Python. Refusals answer
+  `{"detail": "Unauthorized"}` with 401.
+- Errors answer `{"error": {"code", "message"}}` with Python's codes and statuses; a failure of
+  the database answers a fixed message and goes to the log only.
+- Start-up marks matured deposits and fills the EPF months when `EPF_AUTOFILL_ON_STARTUP=1`.
+  `INBOX_SYNC_ENABLED=1` runs the hourly schedule (prices, then the snapshot; the statement
+  check, then the summary email) and shows macOS notifications, as in Python.
+- `dhan_adapters::SystemClock` is the computer's clock; `dhan_testkit::fakes` holds the
+  stand-ins the API tests use.
+
+Differences, on purpose:
+- Interest rates are not seeded at start-up: Rust bundles them in `dhan-rules`, and the rates
+  copied from a Python database are read from its settings.
+- The server listens on `127.0.0.1:8000` unless `HOST` and `PORT` say otherwise, and takes
+  `DHANBOARD_DB` (or Python's `DATABASE_URL=sqlite:///...`).
+- Requests over 64 MB are refused before they are read.
+- The Google Drive backup job is not ported (it needs Google sign-in; noted for G).
+- A server on this computer answers only to `localhost`, `127.0.0.1` and `[::1]` (421
+  otherwise), so a web page cannot point its own name at it. With no token, a request a web
+  page sent must come from the server's own pages or from `CORS_ORIGINS` (403 otherwise),
+  and the server refuses to start on an address other computers reach, or with
+  `CORS_ORIGINS=*`. Python let any page on this computer's browser read and change the data.
+- The token is compared as SHA-256 digests; `API_TOKEN`, the flags and the `X-API-Token`
+  value are read without surrounding spaces. A token under 32 characters is warned about.
+- Requests that cannot be read answer 422 `VALIDATION_ERROR` naming the part (body, path,
+  query) in fixed words; Python's message quoted the value sent, which can be a PAN.
+- A unique key that would repeat answers 409 `DUPLICATE` with a fixed message (Python: 500).
+  The secret store failing answers 503 `SECRET_STORE_UNAVAILABLE` as in Python; the mailbox
+  failing answers 502 `MAILBOX_UNAVAILABLE`, figures that cannot be worked out 422 `UNWORKABLE`.
+- `GET /api/meta` gives the version and the years with tax rules in one place (Python had
+  `/tax/fiscal-years` and `/itr/fiscal-years`; the route list of the plan merges them).
+- The log names the method and the route of a request, never its address or query.
+- The server stops cleanly on TERM as well as Ctrl-C, and binds its port before the schedule
+  starts, so a second copy runs no job.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

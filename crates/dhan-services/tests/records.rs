@@ -90,6 +90,7 @@ fn is<T: std::fmt::Debug>(r: &Result<T, ServiceError>, kind: &str) -> bool {
         Err(ServiceError::NotFound(_)) => "not found",
         Err(ServiceError::Invalid(_)) => "invalid",
         Err(ServiceError::Conflict(_)) => "conflict",
+        Err(ServiceError::Duplicate(_)) => "duplicate",
         Err(ServiceError::Forbidden(_)) => "forbidden",
         Err(ServiceError::NeedsConfirmation(_)) => "confirm",
         _ => "other",
@@ -104,7 +105,7 @@ fn a_member_needs_a_well_formed_pan_of_their_own() {
     assert_eq!(m.pan.as_str(), "ABCPA0001A");
     assert!(is(
         &write(&s, |r| records::create_member(r, "ABCPA0001A", "Again")),
-        "conflict"
+        "duplicate"
     ));
     for bad in [
         "ABCP0001A",
@@ -188,7 +189,7 @@ fn transactions_get_the_sign_and_id_python_gives_them() {
             a.id,
             &txn(TxnType::Buy, 12_345.5, Some(10.5))
         )),
-        "conflict"
+        "duplicate"
     ));
     assert!(is(
         &write(&s, |r| records::create_txn(
@@ -340,7 +341,7 @@ fn deposit_terms_work_out_maturity_and_open_or_close_the_holding() {
     );
     assert!(is(
         &write(&s, |r| records::create_deposit(r, a.id, &deposit(false))),
-        "conflict"
+        "duplicate"
     ));
 
     // A new rate works it out again; a bank name alone does not.

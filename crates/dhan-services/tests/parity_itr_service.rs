@@ -81,10 +81,7 @@ fn the_returns_of_a_made_up_household_match_python() {
         clock,
         ItrArchive::default(),
     );
-    assert_eq!(
-        json(&ItrService::<SqliteStore>::available_fys()),
-        doc["years"]
-    );
+    assert_eq!(json(&dhan_services::itr::available_fys()), doc["years"]);
 
     let mut found = Vec::new();
     let mut compared = 0;

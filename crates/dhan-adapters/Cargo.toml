@@ -14,6 +14,7 @@ workspace = true
 [dependencies]
 base64.workspace = true
 dhan-ports.workspace = true
+jiff.workspace = true
 regex.workspace = true
 rustls.workspace = true
 ureq.workspace = true

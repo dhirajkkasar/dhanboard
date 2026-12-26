@@ -46,7 +46,7 @@ pub fn create_member(r: &mut dyn Repos, pan: &str, name: &str) -> ServiceResult<
             ServiceError::Invalid("Invalid PAN format. Expected: ABCDE1234F".into())
         })?;
     if r.member_by_pan(pan.as_str())?.is_some() {
-        return Err(ServiceError::Conflict(
+        return Err(ServiceError::Duplicate(
             "A member with this PAN already exists".into(),
         ));
     }
@@ -270,7 +270,7 @@ pub fn create_txn(r: &mut dyn Repos, asset_id: i64, t: &NewTxn) -> ServiceResult
         .filter(|id| !id.is_empty())
         .unwrap_or_else(|| txn_id_for(asset_id, t.kind, t.date, amount, t.units));
     if r.txn_by_txn_id(&txn_id)?.is_some() {
-        return Err(ServiceError::Conflict(
+        return Err(ServiceError::Duplicate(
             "This transaction is already there".into(),
         ));
     }
@@ -492,7 +492,7 @@ pub fn create_deposit(
         .asset(asset_id)?
         .ok_or_else(|| not_found("Asset", asset_id))?;
     if r.deposit(asset_id)?.is_some() {
-        return Err(ServiceError::Conflict(format!(
+        return Err(ServiceError::Duplicate(format!(
             "FD detail already exists for asset {asset_id}"
         )));
     }

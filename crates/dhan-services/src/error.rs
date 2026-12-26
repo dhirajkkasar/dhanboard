@@ -12,6 +12,9 @@ pub enum ServiceError {
     Invalid(String),
     /// It would duplicate something already there.
     #[error("{0}")]
+    Duplicate(String),
+    /// It cannot be done in the state things are in; the message says why.
+    #[error("{0}")]
     Conflict(String),
     /// Not allowed: the message says what to do instead.
     #[error("{0}")]
@@ -25,6 +28,9 @@ pub enum ServiceError {
     /// No importer reads this source and format.
     #[error("{0}")]
     UnknownImporter(String),
+    /// The backup before saving failed, so nothing was saved.
+    #[error("{0}")]
+    BackupFailed(String),
     /// Something the app needed did not work, so nothing was done; the message is safe to show.
     #[error("{0}")]
     Failed(String),

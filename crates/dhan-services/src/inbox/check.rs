@@ -187,7 +187,7 @@ impl<S: Store + TrialCopy> Saver<'_, S> {
     fn save(&mut self, f: &OpenedFile) -> ServiceResult<(Option<i64>, Vec<String>)> {
         if let Some(b) = self.backup.take() {
             b.take().map_err(|_| {
-                ServiceError::Failed(
+                ServiceError::BackupFailed(
                     "The backup before saving failed, so nothing was saved.".into(),
                 )
             })?;

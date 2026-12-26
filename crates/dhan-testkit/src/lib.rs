@@ -1,5 +1,7 @@
 //! Test support: builders, fakes for every port, made-up statements. Never a normal dependency.
 
+pub mod fakes;
+
 use serde_json::Value;
 
 /// Differences between two JSON documents, numbers compared as floats (Python writes 0 for

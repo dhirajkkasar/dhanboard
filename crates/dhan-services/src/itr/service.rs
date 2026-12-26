@@ -54,6 +54,16 @@ const SEED_BLOCKS: [&str; 14] = [
     "assets_liabilities",
 ];
 
+/// The years with tax rules, sorted.
+pub fn available_fys() -> Vec<String> {
+    let mut out: Vec<String> = TaxRules::bundled()
+        .years()
+        .map(dhan_domain::Fy::label)
+        .collect();
+    out.sort();
+    out
+}
+
 /// Prices and dividends of US shares, and SBI's USD rates, for Schedule FA.
 pub trait ForeignMarket: Send + Sync {
     /// # Errors
@@ -405,16 +415,6 @@ impl<S: Store> ItrService<S> {
     /// `NotFound` for an unknown return.
     pub fn draft(&self, id: i64) -> ServiceResult<Option<Value>> {
         stored_draft(&self.record(id)?)
-    }
-
-    /// The years with tax rules, sorted.
-    pub fn available_fys() -> Vec<String> {
-        let mut out: Vec<String> = TaxRules::bundled()
-            .years()
-            .map(dhan_domain::Fy::label)
-            .collect();
-        out.sort();
-        out
     }
 
     // ── filed returns ─────────────────────────────────────────────────────────

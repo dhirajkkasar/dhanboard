@@ -177,7 +177,7 @@ fn risks_must_be_accepted_and_a_failed_backup_saves_nothing() {
     }
     assert!(matches!(
         svc.commit(&preview.preview_id, true),
-        Err(ServiceError::Failed(_))
+        Err(ServiceError::BackupFailed(_))
     ));
     assert!(
         svc.pending(&preview.preview_id).is_some(),

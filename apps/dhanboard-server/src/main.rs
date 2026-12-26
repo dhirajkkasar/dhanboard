@@ -1,3 +1,148 @@
-//! Dhanboard server: builds the app from its parts and serves the API and the web app.
+//! dhanboard-server: builds the app from its parts and serves the API and the web app.
 
-fn main() {}
+mod settings;
+
+use std::process::ExitCode;
+use std::sync::Arc;
+use std::time::Duration;
+
+use dhan_adapters::{
+    GmailMailbox, GmailSender, HttpWeb, KeychainSecrets, MacNotifier, SystemClock,
+};
+use dhan_api::{App, Ports};
+use dhan_ports::{Clock, Notifier, NullNotifier, SecretStore};
+use dhan_store::{Database, LocalBackup, SqliteStore};
+use settings::Settings;
+
+/// How often the schedule looks at what is due: what is due comes from stored runs, so a
+/// sleeping computer only delays the jobs.
+const TICK: Duration = Duration::from_secs(3600);
+
+fn main() -> ExitCode {
+    // A missing .env is fine; the environment is used as it is.
+    let env_file = dotenvy::dotenv();
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "info,tower_http=warn".into()),
+        )
+        .init();
+    if let Ok(path) = env_file {
+        tracing::info!("settings read from {}", path.display());
+    }
+    let settings = match Settings::from(|name| std::env::var(name).ok()) {
+        Ok(s) => s,
+        Err(e) => {
+            tracing::error!("{e}");
+            return ExitCode::from(2);
+        }
+    };
+    let runtime = match tokio::runtime::Runtime::new() {
+        Ok(r) => r,
+        Err(e) => {
+            tracing::error!(error = %e, "could not start");
+            return ExitCode::FAILURE;
+        }
+    };
+    match runtime.block_on(serve(settings)) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            tracing::error!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn serve(settings: Settings) -> Result<(), String> {
+    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+    let db = Database::open(&settings.database)
+        .map_err(|e| format!("cannot open {}: {e}", settings.database.display()))?;
+    let store = Arc::new(SqliteStore::new(db, Arc::clone(&clock)));
+    let secrets: Arc<dyn SecretStore> = Arc::new(KeychainSecrets);
+    // Notifications only from the server that runs the schedule, as in Python.
+    let notifier: Arc<dyn Notifier> = if settings.schedule {
+        Arc::new(MacNotifier)
+    } else {
+        Arc::new(NullNotifier)
+    };
+    let ports = Ports {
+        web: Arc::new(HttpWeb::new()),
+        mailbox: Arc::new(GmailMailbox::new(Arc::clone(&secrets))),
+        sender: Arc::new(GmailSender::new(Arc::clone(&secrets))),
+        backup: Arc::new(LocalBackup::new(
+            Some(settings.database.clone()),
+            Arc::clone(&clock),
+        )),
+        secrets,
+        notifier,
+        clock,
+    };
+    let app = Arc::new(App::new(store, ports, settings.options.clone()));
+    {
+        let app = Arc::clone(&app);
+        tokio::task::spawn_blocking(move || app.start_up())
+            .await
+            .map_err(|e| format!("start-up tasks stopped: {e}"))?;
+    }
+    // Bound first: a second server on the same port stops here, before it runs any job.
+    let listener = tokio::net::TcpListener::bind(settings.listen)
+        .await
+        .map_err(|e| format!("cannot listen on {}: {e}", settings.listen))?;
+    if settings
+        .http
+        .real_token()
+        .is_some_and(|t| t.chars().count() < 32)
+    {
+        tracing::warn!("API_TOKEN is short; a random value of 32 characters or more is safer");
+    }
+    if settings.schedule {
+        tokio::spawn(hourly(Arc::clone(&app)));
+    }
+    tracing::info!("Dhanboard is at http://{}", settings.listen);
+    axum::serve(listener, dhan_api::router(app, &settings.http))
+        .with_graceful_shutdown(stopped())
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Ctrl-C, or the TERM signal launchd and Docker send: requests under way finish first.
+async fn stopped() {
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        match signal(SignalKind::terminate()) {
+            Ok(mut term) => {
+                tokio::select! {
+                    _ = tokio::signal::ctrl_c() => {}
+                    _ = term.recv() => {}
+                }
+            }
+            Err(_) => {
+                let _ = tokio::signal::ctrl_c().await;
+            }
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = tokio::signal::ctrl_c().await;
+    }
+    tracing::info!("stopping");
+}
+
+/// The schedule: prices and the snapshot daily, the statement check monthly. A failure is
+/// logged, kept for the Imports page and tried an hour later.
+async fn hourly(app: Arc<App<SqliteStore>>) {
+    let mut every = tokio::time::interval(TICK);
+    // As Python: an hour after the last tick ended, never several at once to catch up.
+    every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    loop {
+        every.tick().await;
+        let app = Arc::clone(&app);
+        match tokio::task::spawn_blocking(move || app.scheduler().tick()).await {
+            Ok(Ok(ran)) if !ran.is_empty() => tracing::info!("Scheduled: ran {}", ran.join(", ")),
+            Ok(Ok(_)) => {}
+            Ok(Err(e)) => tracing::warn!(error = %e, "scheduled tick failed"),
+            Err(e) => tracing::warn!(error = %e, "scheduled tick stopped"),
+        }
+    }
+}

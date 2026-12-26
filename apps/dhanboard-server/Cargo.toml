@@ -12,3 +12,12 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+axum.workspace = true
+dhan-adapters.workspace = true
+dhan-api.workspace = true
+dhan-ports.workspace = true
+dhan-store.workspace = true
+dotenvy.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

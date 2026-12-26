@@ -73,8 +73,39 @@ if a row cannot be copied as it is. Try it first on the made-up demo database:
 
 ### Run the app
 
-Not yet. This section will give the commands to seed a demo database, start the server and open
-the app in the browser once step F1 lands.
+The server keeps everything in one SQLite file and listens on this computer only. The web app
+arrives in phase W; until then the server answers with a short page that points to the API.
+
+```bash
+cp .env.example .env                       # then set API_TOKEN: openssl rand -hex 32
+cargo run --release -p dhanboard-server    # serves http://127.0.0.1:8000
+```
+
+With the server running:
+
+- `curl http://127.0.0.1:8000/health` answers `{"status":"ok"}`.
+- http://127.0.0.1:8000/docs lists every API route and lets you try them; press Authorize and
+  give the token from `.env`.
+- `curl -H "Authorization: Bearer $API_TOKEN" http://127.0.0.1:8000/api/meta` shows the version
+  and the financial years the tax rules cover.
+
+To use your own data, point `DHANBOARD_DB` in `.env` at the database `dhan migrate` wrote. The
+settings, all optional:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `DHANBOARD_DB` | the database file (`DATABASE_URL=sqlite:///path` from the Python app works too) | `dhanboard.db` |
+| `HOST`, `PORT` | where the server listens; an address other computers can reach needs `API_TOKEN` | `127.0.0.1`, `8000` |
+| `API_TOKEN` | asked for on every `/api` route. Empty (or `changeme`) lets in requests from this computer's own pages and from `CORS_ORIGINS` only | empty |
+| `CORS_ORIGINS` | web pages from other addresses that may call the API, comma separated; `*` needs `API_TOKEN` | `http://localhost:3000` |
+| `INBOX_SYNC_ENABLED` | `1` runs the hourly schedule (prices daily, statements from the 20th) and shows macOS notifications | off |
+| `EPF_AUTOFILL_ON_STARTUP` | `1` adds the monthly EPF contribution by itself | off |
+| `ITR_ARCHIVE_DIR` | where filed returns and their papers are kept | off |
+| `ALLOW_MANUAL_ENTRY` | `1` lets you type entries the inbox would otherwise bring | off |
+| `RUST_LOG` | how much the server logs | `info` |
+
+The mailbox password and statement passwords are never in `.env`: they stay in the macOS
+Keychain, as in the Python app.
 
 ## Repository layout
 
