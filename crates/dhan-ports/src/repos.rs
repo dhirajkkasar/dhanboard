@@ -13,8 +13,8 @@ use crate::error::RepoResult;
 use crate::records::{
     AllocationPlan, AssetFilter, CasSnapshot, Deposit, FamilyCategory, FamilyInfo, Goal,
     GoalAllocation, ImportBatch, InboxFile, ItrReturn, JobRun, LossCarryforward, LossType,
-    NewImportBatch, PortfolioSnapshot, Price, RowChange, SnapshotTotal, Stored, TaxPayment,
-    TaxYear, Valuation,
+    NewImportBatch, Portfolio, PortfolioSnapshot, Price, RowChange, SnapshotTotal, Stored,
+    TaxPayment, TaxYear, Valuation,
 };
 
 pub trait Members {
@@ -320,6 +320,12 @@ pub trait Settings {
     ) -> RepoResult<Option<Vec<InterestRate>>>;
 }
 
+pub trait PortfolioReads {
+    /// Every holding and what hangs off it, in a fixed number of queries however many
+    /// there are. A household's data is small: one member's figures filter it in memory.
+    fn portfolio(&mut self) -> RepoResult<Portfolio>;
+}
+
 /// Every repository: what a unit of work hands out.
 pub trait Repos:
     Members
@@ -338,6 +344,7 @@ pub trait Repos:
     + ImportBatches
     + Inbox
     + Settings
+    + PortfolioReads
 {
 }
 
@@ -358,5 +365,6 @@ impl<T> Repos for T where
         + ImportBatches
         + Inbox
         + Settings
+        + PortfolioReads
 {
 }

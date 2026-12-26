@@ -101,6 +101,14 @@ impl Database {
     ///
     /// # Errors
     /// Only if SQLite cannot read it.
+    /// Checks the schema is this app's own, as opening does.
+    ///
+    /// # Errors
+    /// When it is another program's, newer, or altered.
+    pub fn check(&self) -> Result<(), StoreError> {
+        check_schema(&self.conn)
+    }
+
     pub fn schema_version(&self) -> Result<i64, StoreError> {
         Ok(self
             .conn

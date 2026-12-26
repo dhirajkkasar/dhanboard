@@ -50,7 +50,7 @@ impl Tx<'_> {
         all.push(&now);
         all.extend_from_slice(values);
         let n = self
-            .tx
+            .sql
             .execute(
                 &format!("UPDATE itr_returns SET {set}, updated_at = ?2 WHERE id = ?1"),
                 all.as_slice(),
@@ -73,7 +73,7 @@ impl Tx<'_> {
         form_type: &str,
         revision: i64,
     ) -> RepoResult<Stored<ItrReturn>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO itr_returns (member_id, fy_label, ay_label, revision, form_type, status,
                                           created_at, updated_at)
@@ -81,7 +81,7 @@ impl Tx<'_> {
                 params![member_id, fy_label, ay_label, revision, form_type, At(self.now)],
             )
             .sql()?;
-        let id = self.tx.last_insert_rowid();
+        let id = self.sql.last_insert_rowid();
         self.saved_itr(id)
     }
 }

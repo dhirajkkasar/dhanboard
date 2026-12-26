@@ -2,9 +2,13 @@
 //! (members, assets, transactions). IDs given to `create` methods are ignored: the store
 //! gives each new row its own.
 
+use std::collections::HashMap;
 use std::ops::{Deref, DerefMut};
 
-use dhan_domain::{AssetClass, AssetType, Compounding, DepositType, Paise, string_enum};
+use dhan_domain::{
+    Asset, AssetClass, AssetType, Compounding, DepositType, Instrument, InterestRate, Paise, Txn,
+    string_enum,
+};
 use indexmap::IndexMap;
 use jiff::Timestamp;
 use jiff::civil::{Date, DateTime};
@@ -317,4 +321,81 @@ pub struct JobRun {
     pub finished_at: DateTime,
     pub ok: bool,
     pub detail: Option<String>,
+}
+
+/// Everything figures are worked out from, read once: every holding, with their transactions, valuations, deposit terms and prices, the goals and their shares,
+/// and the interest rates kept in the database. It cannot write, and it does not see later
+/// changes: read one per answer.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Portfolio {
+    /// By ID.
+    pub assets: Vec<Stored<Asset>>,
+    /// Per asset, in the repositories' order: newest first, the last saved first on a day.
+    pub txns: HashMap<i64, Vec<Stored<Txn>>>,
+    /// Per asset: newest first, the first saved first on a day.
+    pub valuations: HashMap<i64, Vec<Stored<Valuation>>>,
+    pub deposits: HashMap<i64, Stored<Deposit>>,
+    pub prices: HashMap<i64, Price>,
+    /// By ID.
+    pub goals: Vec<Stored<Goal>>,
+    /// By ID.
+    pub allocations: Vec<GoalAllocation>,
+    /// Latest first; empty when the database keeps none and the bundled rates apply.
+    pub interest_rates: HashMap<Instrument, Vec<InterestRate>>,
+}
+
+impl Portfolio {
+    pub fn asset(&self, id: i64) -> Option<&Stored<Asset>> {
+        self.assets
+            .binary_search_by_key(&id, |a| a.id)
+            .ok()
+            .map(|i| &self.assets[i])
+    }
+
+    /// The holdings, open or closed or both; `member_ids` as in [`AssetFilter`].
+    pub fn holdings(
+        &self,
+        active: Option<bool>,
+        member_ids: Option<&[i64]>,
+    ) -> Vec<&Stored<Asset>> {
+        self.assets
+            .iter()
+            .filter(|a| active.is_none_or(|on| a.is_active == on))
+            .filter(|a| member_ids.is_none_or(|ids| a.member_id.is_some_and(|m| ids.contains(&m))))
+            .collect()
+    }
+
+    pub fn txns_of(&self, asset_id: i64) -> &[Stored<Txn>] {
+        self.txns.get(&asset_id).map_or(&[], Vec::as_slice)
+    }
+
+    pub fn valuations_of(&self, asset_id: i64) -> &[Stored<Valuation>] {
+        self.valuations.get(&asset_id).map_or(&[], Vec::as_slice)
+    }
+
+    pub fn deposit(&self, asset_id: i64) -> Option<&Stored<Deposit>> {
+        self.deposits.get(&asset_id)
+    }
+
+    pub fn price(&self, asset_id: i64) -> Option<&Price> {
+        self.prices.get(&asset_id)
+    }
+
+    /// The goal's shares, by ID.
+    pub fn allocations_of_goal(&self, goal_id: i64) -> Vec<&GoalAllocation> {
+        self.allocations
+            .iter()
+            .filter(|a| a.goal_id == goal_id)
+            .collect()
+    }
+
+    /// The stored rate in force on a day: the latest one that began by then and had not
+    /// ended. `None` when none applies or none is stored: callers use the bundled rates when
+    /// `interest_rates` is empty.
+    pub fn rate_on(&self, instrument: Instrument, day: Date) -> Option<&InterestRate> {
+        self.interest_rates
+            .get(&instrument)?
+            .iter()
+            .find(|r| r.effective_from <= day && r.effective_to.is_none_or(|to| to >= day))
+    }
 }

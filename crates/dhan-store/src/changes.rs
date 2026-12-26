@@ -127,21 +127,8 @@ pub(crate) fn start(tx: &Transaction<'_>) -> RepoResult<()> {
     Ok(())
 }
 
-/// Stops tracking if it is on. Every unit of work ends with this, so that nothing is
-/// tracked beyond the work that asked.
-pub(crate) fn end(tx: &Transaction<'_>) -> RepoResult<()> {
-    let on: Option<i64> = tx
-        .query_row(
-            "SELECT 1 FROM temp.sqlite_schema WHERE name = 'row_log'",
-            [],
-            |r| r.get(0),
-        )
-        .optional()
-        .sql()?;
-    if on.is_some() { stop(tx) } else { Ok(()) }
-}
-
-fn stop(tx: &Transaction<'_>) -> RepoResult<()> {
+/// Stops tracking: the triggers and the log go.
+pub(crate) fn stop(tx: &Transaction<'_>) -> RepoResult<()> {
     for table in &TRACKED {
         let name = table.name;
         tx.execute_batch(&format!(

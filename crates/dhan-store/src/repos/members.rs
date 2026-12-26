@@ -37,7 +37,7 @@ impl Tx<'_> {
         filter: &str,
         value: &dyn rusqlite::ToSql,
     ) -> RepoResult<Option<Stored<Member>>> {
-        self.tx
+        self.sql
             .query_row(
                 &format!("SELECT {COLUMNS} FROM members WHERE {filter} ORDER BY id LIMIT 1"),
                 [value],
@@ -50,13 +50,13 @@ impl Tx<'_> {
 
 impl Members for Tx<'_> {
     fn create_member(&mut self, m: &Member) -> RepoResult<Stored<Member>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO members (pan, name, is_default, created_at) VALUES (?1, ?2, ?3, ?4)",
                 params![m.pan.as_str(), m.name, m.is_default, At(self.now)],
             )
             .sql()?;
-        let id = self.tx.last_insert_rowid();
+        let id = self.sql.last_insert_rowid();
         Ok(Stored {
             row: Member { id, ..m.clone() },
             created_at: self.now,
@@ -77,7 +77,7 @@ impl Members for Tx<'_> {
 
     fn members(&mut self) -> RepoResult<Vec<Stored<Member>>> {
         let mut query = self
-            .tx
+            .sql
             .prepare_cached(&format!("SELECT {COLUMNS} FROM members ORDER BY id"))
             .sql()?;
         let rows = query.query_map([], member).sql()?;
@@ -86,7 +86,7 @@ impl Members for Tx<'_> {
 
     fn update_member(&mut self, m: &Member) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE members SET pan = ?2, name = ?3, is_default = ?4 WHERE id = ?1",
                 params![m.id, m.pan.as_str(), m.name, m.is_default],
@@ -97,7 +97,7 @@ impl Members for Tx<'_> {
 
     fn addresses(&mut self) -> RepoResult<BTreeMap<i64, Vec<String>>> {
         let mut query = self
-            .tx
+            .sql
             .prepare_cached("SELECT id, addresses FROM members WHERE addresses <> '[]' ORDER BY id")
             .sql()?;
         let rows = query
@@ -117,7 +117,7 @@ impl Members for Tx<'_> {
     fn replace_addresses(&mut self, addresses: &BTreeMap<i64, Vec<String>>) -> RepoResult<()> {
         for (id, list) in addresses {
             let n = self
-                .tx
+                .sql
                 .execute(
                     "UPDATE members SET addresses = ?2 WHERE id = ?1",
                     params![id, serde_json::Value::from(list.clone()).to_string()],
@@ -127,7 +127,7 @@ impl Members for Tx<'_> {
         }
         // An address belongs to one member at most, as the Python app's unique key had it.
         let repeated: Option<String> = self
-            .tx
+            .sql
             .query_row(
                 "SELECT a.value FROM members, json_each(members.addresses) a
                  GROUP BY a.value HAVING count(*) > 1 LIMIT 1",

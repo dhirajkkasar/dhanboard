@@ -28,6 +28,14 @@ pub trait Store: Send + Sync {
     ) -> Result<T, E>;
 }
 
+/// A copy of a store, everything as it is now, whose changes are thrown away: to try an
+/// import on before it is saved.
+pub trait TrialCopy: Store + Sized {
+    /// # Errors
+    /// When the data cannot be copied.
+    fn trial_copy(&self) -> Result<Self, RepoError>;
+}
+
 /// The time now. Tests give a fixed one.
 pub trait Clock: Send + Sync {
     fn now(&self) -> Timestamp;

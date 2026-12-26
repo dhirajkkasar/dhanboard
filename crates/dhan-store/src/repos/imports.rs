@@ -67,11 +67,15 @@ fn text(side: Option<&Map<String, Value>>) -> Option<String> {
 
 impl ImportBatches for Tx<'_> {
     fn start_tracking(&mut self) -> RepoResult<()> {
-        changes::start(&self.tx)
+        // Set first: a start that fails partway still has its triggers cleaned up.
+        self.logging = true;
+        changes::start(&self.sql)
     }
 
     fn take_changes(&mut self) -> RepoResult<Vec<RowChange>> {
-        changes::take(&self.tx)
+        let changes = changes::take(&self.sql)?;
+        self.logging = false;
+        Ok(changes)
     }
 
     fn create_batch(
@@ -81,7 +85,7 @@ impl ImportBatches for Tx<'_> {
     ) -> RepoResult<Stored<ImportBatch>> {
         let count =
             i64::try_from(rows.len()).map_err(|_| RepoError::Storage("too many changes".into()))?;
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO import_batches (source, filename, member_id, period_start, period_end,
                                              inserted, skipped, pruned, changes, created_at)
@@ -100,10 +104,10 @@ impl ImportBatches for Tx<'_> {
                 ],
             )
             .sql()?;
-        let id = self.tx.last_insert_rowid();
+        let id = self.sql.last_insert_rowid();
         {
             let mut insert = self
-                .tx
+                .sql
                 .prepare_cached(
                     "INSERT INTO import_changes (batch_id, table_name, row_id, asset_id, before, after)
                      VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -160,7 +164,7 @@ impl ImportBatches for Tx<'_> {
             values.extend(ids.iter().map(|&i| Box::new(i) as Box<dyn ToSql>));
         }
         sql.push_str(" ORDER BY id DESC");
-        let mut query = self.tx.prepare(&sql).sql()?;
+        let mut query = self.sql.prepare(&sql).sql()?;
         let rows = query
             .query_map(params_from_iter(values.iter()), batch)
             .sql()?;
@@ -202,13 +206,13 @@ impl ImportBatches for Tx<'_> {
     }
 
     fn changed_since(&mut self, b: &ImportBatch) -> RepoResult<bool> {
-        changes::conflicts(&self.tx, &b.changes)
+        changes::conflicts(&self.sql, &b.changes)
     }
 
     fn undo_batch(&mut self, b: &ImportBatch) -> RepoResult<()> {
-        changes::restore(&self.tx, &b.changes)?;
+        changes::restore(&self.sql, &b.changes)?;
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE import_batches SET undone_at = ?2 WHERE id = ?1",
                 params![b.id, At(self.now)],

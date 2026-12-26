@@ -73,14 +73,14 @@ impl Tx<'_> {
         change: &str,
         value: &dyn rusqlite::ToSql,
     ) -> RepoResult<()> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO tax_years (member_id, fy_label, created_at, updated_at)
                  VALUES (?1, ?2, ?3, ?3) ON CONFLICT (member_id, fy_label) DO NOTHING",
                 params![member_id, fy_label, At(self.now)],
             )
             .sql()?;
-        self.tx
+        self.sql
             .execute(
                 &format!(
                     "UPDATE tax_years SET {change}, updated_at = ?3 WHERE member_id = ?1 AND fy_label = ?2"
@@ -88,7 +88,7 @@ impl Tx<'_> {
                 params![member_id, fy_label, At(self.now), value],
             )
             .sql()?;
-        self.tx
+        self.sql
             .execute(
                 "DELETE FROM tax_years WHERE member_id = ?1 AND fy_label = ?2
                    AND total_income_inr IS NULL AND income = '{}'",
@@ -179,7 +179,7 @@ impl TaxPayments for Tx<'_> {
     }
 
     fn create_tax_payment(&mut self, p: &TaxPayment) -> RepoResult<Stored<TaxPayment>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO tax_payments (member_id, fy_label, kind, description, paid_on, reference,
                                            amount_inr, created_at)
@@ -198,7 +198,7 @@ impl TaxPayments for Tx<'_> {
             .sql()?;
         Ok(Stored {
             row: TaxPayment {
-                id: self.tx.last_insert_rowid(),
+                id: self.sql.last_insert_rowid(),
                 ..p.clone()
             },
             created_at: self.now,
@@ -207,7 +207,7 @@ impl TaxPayments for Tx<'_> {
 
     fn delete_tax_payment(&mut self, id: i64) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute("DELETE FROM tax_payments WHERE id = ?1", [id])
             .sql()?;
         found(n, "tax payment", id)
@@ -250,7 +250,7 @@ impl Losses for Tx<'_> {
         expires_fy_label: &str,
         date_of_filing: Option<&str>,
     ) -> RepoResult<Stored<LossCarryforward>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO loss_carryforwards (member_id, fy_label, loss_type, amount_inr,
                                                  remaining_inr, expires_fy_label, date_of_filing,
@@ -283,7 +283,7 @@ impl Losses for Tx<'_> {
         amount_inr: f64,
         expires_fy_label: &str,
     ) -> RepoResult<Stored<LossCarryforward>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO loss_carryforwards (member_id, fy_label, loss_type, amount_inr,
                                                  remaining_inr, expires_fy_label, created_at,
@@ -313,7 +313,7 @@ impl Losses for Tx<'_> {
         fy_label: &str,
         loss_type: LossType,
     ) -> RepoResult<()> {
-        self.tx
+        self.sql
             .execute(
                 "DELETE FROM loss_carryforwards WHERE member_id = ?1 AND fy_label = ?2 AND loss_type = ?3",
                 params![member_id, fy_label, loss_type.as_str()],

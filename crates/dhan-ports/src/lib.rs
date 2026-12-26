@@ -12,11 +12,12 @@ pub use error::{RepoError, RepoResult};
 pub use records::{
     AllocationPlan, AssetFilter, CasSnapshot, Deposit, FamilyCategory, FamilyInfo, Goal,
     GoalAllocation, ImportBatch, InboxFile, ItrReturn, JobRun, LossCarryforward, LossType,
-    NewImportBatch, PortfolioSnapshot, Price, RowChange, SnapshotTotal, Stored, TaxPayment,
-    TaxYear, Valuation,
+    NewImportBatch, Portfolio, PortfolioSnapshot, Price, RowChange, SnapshotTotal, Stored,
+    TaxPayment, TaxYear, Valuation,
 };
 pub use repos::{
     Assets, CasSnapshots, Deposits, FamilyInfos, Goals, ImportBatches, Inbox, ItrReturns, Losses,
-    Members, Repos, Settings, Snapshots, TaxPayments, TaxYears, Transactions, Valuations,
+    Members, PortfolioReads, Repos, Settings, Snapshots, TaxPayments, TaxYears, Transactions,
+    Valuations,
 };
-pub use store::{Clock, Store};
+pub use store::{Clock, Store, TrialCopy};

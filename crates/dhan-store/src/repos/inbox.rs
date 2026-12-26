@@ -56,7 +56,7 @@ impl Inbox for Tx<'_> {
     fn save_inbox_file(&mut self, f: &InboxFile) -> RepoResult<Stored<InboxFile>> {
         let reasons =
             serde_json::to_string(&f.reasons).map_err(|e| RepoError::Storage(e.to_string()))?;
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO inbox_files (message_key, digest, filename, sender, subject, received_at,
                                           kind, member_id, status, reasons, added, matched,
@@ -104,7 +104,7 @@ impl Inbox for Tx<'_> {
     }
 
     fn add_message(&mut self, key: &str, status: &str, reason: Option<&str>) -> RepoResult<()> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO inbox_messages (message_key, status, reason, created_at)
                  VALUES (?1, ?2, ?3, ?4) ON CONFLICT (message_key) DO NOTHING",

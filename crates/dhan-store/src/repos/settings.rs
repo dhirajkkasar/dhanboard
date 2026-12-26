@@ -1,6 +1,8 @@
 //! Small things kept as one JSON value each: the allocation plan, the last run of each job,
 //! statement reminders put off, and the interest rates copied from the Python app.
 
+use std::collections::HashMap;
+
 use dhan_domain::{Instrument, InterestRate};
 use dhan_ports::{AllocationPlan, JobRun, RepoError, RepoResult, Settings};
 use indexmap::IndexMap;
@@ -33,7 +35,7 @@ impl Tx<'_> {
     }
 
     fn put_setting(&mut self, key: &str, value: &Value) -> RepoResult<()> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO settings (key, value) VALUES (?1, ?2)
                  ON CONFLICT (key) DO UPDATE SET value = excluded.value",
@@ -163,6 +165,18 @@ impl Settings for Tx<'_> {
         &mut self,
         instrument: Instrument,
     ) -> RepoResult<Option<Vec<InterestRate>>> {
+        Ok(self
+            .all_stored_rates()?
+            .map(|mut all| all.remove(&instrument).unwrap_or_default()))
+    }
+}
+
+impl Tx<'_> {
+    /// Every stored rate, by instrument, latest first: `None` when none is stored and the
+    /// bundled rates apply. One read of the setting.
+    pub(crate) fn all_stored_rates(
+        &mut self,
+    ) -> RepoResult<Option<HashMap<Instrument, Vec<InterestRate>>>> {
         let Some(list) = self.setting("interest_rates")? else {
             return Ok(None);
         };
@@ -170,27 +184,31 @@ impl Settings for Tx<'_> {
         if rows.is_empty() {
             return Ok(None);
         }
-        let mut rates = Vec::new();
-        for r in rows {
-            if r["instrument"].as_str() != Some(instrument.as_str()) {
-                continue;
+        let mut all = HashMap::new();
+        for instrument in Instrument::ALL.iter().copied() {
+            let mut rates = Vec::new();
+            for r in rows {
+                if r["instrument"].as_str() != Some(instrument.as_str()) {
+                    continue;
+                }
+                rates.push(InterestRate {
+                    instrument,
+                    rate_pct: r["rate_pct"]
+                        .as_f64()
+                        .ok_or_else(|| bad("interest_rates"))?,
+                    effective_from: date_of(&r["effective_from"])
+                        .ok_or_else(|| bad("interest_rates"))?,
+                    effective_to: match &r["effective_to"] {
+                        Value::Null => None,
+                        to => Some(date_of(to).ok_or_else(|| bad("interest_rates"))?),
+                    },
+                    fy_label: r["fy_label"].as_str().unwrap_or_default().to_owned(),
+                });
             }
-            rates.push(InterestRate {
-                instrument,
-                rate_pct: r["rate_pct"]
-                    .as_f64()
-                    .ok_or_else(|| bad("interest_rates"))?,
-                effective_from: date_of(&r["effective_from"])
-                    .ok_or_else(|| bad("interest_rates"))?,
-                effective_to: match &r["effective_to"] {
-                    Value::Null => None,
-                    to => Some(date_of(to).ok_or_else(|| bad("interest_rates"))?),
-                },
-                fy_label: r["fy_label"].as_str().unwrap_or_default().to_owned(),
-            });
+            // Latest first, as the Python app listed them.
+            rates.sort_by_key(|r| std::cmp::Reverse(r.effective_from));
+            all.insert(instrument, rates);
         }
-        // Latest first, as the Python app listed them.
-        rates.sort_by_key(|r| std::cmp::Reverse(r.effective_from));
-        Ok(Some(rates))
+        Ok(Some(all))
     }
 }

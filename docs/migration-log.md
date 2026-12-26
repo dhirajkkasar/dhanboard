@@ -825,6 +825,33 @@ opening. Tracking ends with the unit of work that started it, a stored date that
 parse gives a fixed message rather than quoting the cell, and a huge page number no longer
 overflows.
 
+## D3: the portfolio view, the trial copy and the query counter (2026-12-26)
+
+**Built:** `Portfolio`, read once per answer through `PortfolioReads`: every holding with its
+transactions, valuations, deposit terms and price, the goals and their shares, and the stored
+interest rates, in seven queries however many holdings there are. It is plain data, so it
+cannot write and a caller cannot change what the next one gets. `TrialCopy` copies the
+database into memory with SQLite's backup, as Python's workspace did, for trying an import
+before it is saved. `SqliteStore::reads` counts the queries the connection starts, for the
+page budgets of Python's `test_query_counts`.
+
+**Checked:** the Python suite's `test_portfolio_reader` (rows in the repositories' order, tie
+for tie; open and closed holdings; an unknown asset; the stored rate of each day), the same
+number of queries for 2 holdings as for 20, a trial copy of a database on disk in WAL mode
+that starts the same and changes only itself, and stored rates kept apart by instrument. The
+page budgets themselves are checked when the services and routes exist (phases E and F).
+
+**Bug review:** rows, column positions and the choice of rate matched Python. The interest
+rate setting is now read once, not once per instrument; the counter now also counts queries
+that start with a comment, `WITH` or `VALUES`, and a test fails if it never counts; the copy
+is made in one step, so another program writing cannot make it start over and over.
+
+**Security review:** the undo log's triggers could have outlived a unit of work whose start
+failed partway and whose error was ignored. The unit now ends tracking whenever it began,
+even partly, and clears it only once the changes are taken. The counter reads statement text
+as bytes, so text it cannot split no longer stops it, and it never keeps or logs the text. The
+copy keeps the database's protections and its schema is checked again after copying.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

@@ -12,10 +12,10 @@ use super::members::found;
 use crate::sql::{At, Day, Sql, at, day, named, placeholders};
 use crate::store::Tx;
 
-const GOAL: &str = "id, name, target_amount_inr, target_date, assumed_return_pct, \
+pub(super) const GOAL: &str = "id, name, target_amount_inr, target_date, assumed_return_pct, \
                     monthly_contribution_inr, notes, created_at";
 
-fn goal(row: &Row<'_>) -> rusqlite::Result<Stored<Goal>> {
+pub(super) fn goal(row: &Row<'_>) -> rusqlite::Result<Stored<Goal>> {
     Ok(Stored {
         row: Goal {
             id: row.get(0)?,
@@ -30,9 +30,9 @@ fn goal(row: &Row<'_>) -> rusqlite::Result<Stored<Goal>> {
     })
 }
 
-const ALLOCATION: &str = "id, goal_id, asset_id, allocation_pct";
+pub(super) const ALLOCATION: &str = "id, goal_id, asset_id, allocation_pct";
 
-fn allocation(row: &Row<'_>) -> rusqlite::Result<GoalAllocation> {
+pub(super) fn allocation(row: &Row<'_>) -> rusqlite::Result<GoalAllocation> {
     Ok(GoalAllocation {
         id: row.get(0)?,
         goal_id: row.get(1)?,
@@ -104,7 +104,7 @@ impl Tx<'_> {
         values: &[Box<dyn ToSql>],
         map: impl FnMut(&Row<'_>) -> rusqlite::Result<T>,
     ) -> RepoResult<Vec<T>> {
-        let mut query = self.tx.prepare(sql).sql()?;
+        let mut query = self.sql.prepare(sql).sql()?;
         let rows = query
             .query_map(params_from_iter(values.iter()), map)
             .sql()?;
@@ -114,7 +114,7 @@ impl Tx<'_> {
 
 impl Goals for Tx<'_> {
     fn create_goal(&mut self, g: &Goal) -> RepoResult<Stored<Goal>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO goals (name, target_amount_inr, target_date, assumed_return_pct,
                                     monthly_contribution_inr, notes, created_at)
@@ -132,7 +132,7 @@ impl Goals for Tx<'_> {
             .sql()?;
         Ok(Stored {
             row: Goal {
-                id: self.tx.last_insert_rowid(),
+                id: self.sql.last_insert_rowid(),
                 ..g.clone()
             },
             created_at: self.now,
@@ -153,7 +153,7 @@ impl Goals for Tx<'_> {
 
     fn update_goal(&mut self, g: &Goal) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE goals SET name = ?2, target_amount_inr = ?3, target_date = ?4,
                         assumed_return_pct = ?5, monthly_contribution_inr = ?6, notes = ?7
@@ -174,21 +174,21 @@ impl Goals for Tx<'_> {
 
     fn delete_goal(&mut self, id: i64) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute("DELETE FROM goals WHERE id = ?1", [id])
             .sql()?;
         found(n, "goal", id)
     }
 
     fn create_allocation(&mut self, a: &GoalAllocation) -> RepoResult<GoalAllocation> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO goal_allocations (goal_id, asset_id, allocation_pct) VALUES (?1, ?2, ?3)",
                 params![a.goal_id, a.asset_id, a.allocation_pct],
             )
             .sql()?;
         Ok(GoalAllocation {
-            id: self.tx.last_insert_rowid(),
+            id: self.sql.last_insert_rowid(),
             ..a.clone()
         })
     }
@@ -229,7 +229,7 @@ impl Goals for Tx<'_> {
 
     fn update_allocation(&mut self, id: i64, allocation_pct: i64) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE goal_allocations SET allocation_pct = ?2 WHERE id = ?1",
                 params![id, allocation_pct],
@@ -240,7 +240,7 @@ impl Goals for Tx<'_> {
 
     fn delete_allocation(&mut self, id: i64) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute("DELETE FROM goal_allocations WHERE id = ?1", [id])
             .sql()?;
         found(n, "goal share", id)
@@ -250,7 +250,7 @@ impl Goals for Tx<'_> {
 impl Snapshots for Tx<'_> {
     fn upsert_snapshot(&mut self, s: &PortfolioSnapshot) -> RepoResult<Stored<PortfolioSnapshot>> {
         // One per member (or household) and day: the unique index on coalesce(member_id, 0).
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO portfolio_snapshots (member_id, date, total_value_paise, breakdown_json, created_at)
                  VALUES (?1, ?2, ?3, ?4, ?5)
@@ -318,7 +318,7 @@ impl Snapshots for Tx<'_> {
 
 impl FamilyInfos for Tx<'_> {
     fn create_family_info(&mut self, f: &FamilyInfo) -> RepoResult<Stored<FamilyInfo>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO family_info (member_id, category, label, fields_json, notes, created_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -327,7 +327,7 @@ impl FamilyInfos for Tx<'_> {
             .sql()?;
         Ok(Stored {
             row: FamilyInfo {
-                id: self.tx.last_insert_rowid(),
+                id: self.sql.last_insert_rowid(),
                 ..f.clone()
             },
             created_at: self.now,
@@ -360,7 +360,7 @@ impl FamilyInfos for Tx<'_> {
 
     fn update_family_info(&mut self, f: &FamilyInfo) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE family_info SET member_id = ?2, category = ?3, label = ?4, fields_json = ?5,
                         notes = ?6
@@ -373,7 +373,7 @@ impl FamilyInfos for Tx<'_> {
 
     fn delete_family_info(&mut self, id: i64) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute("DELETE FROM family_info WHERE id = ?1", [id])
             .sql()?;
         found(n, "family information card", id)

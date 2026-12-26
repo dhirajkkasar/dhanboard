@@ -6,5 +6,6 @@ mod inbox;
 mod itr;
 mod members;
 mod plans;
+mod portfolio;
 mod settings;
 mod tax;

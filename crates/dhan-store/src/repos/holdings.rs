@@ -15,10 +15,10 @@ use super::members::found;
 use crate::sql::{At, Day, Sql, at, day, named, placeholders};
 use crate::store::Tx;
 
-const ASSET: &str = "id, member_id, name, identifier, mfapi_scheme_code, scheme_category, \
+pub(super) const ASSET: &str = "id, member_id, name, identifier, mfapi_scheme_code, scheme_category, \
                      asset_type, asset_class, currency, is_active, notes, created_at";
 
-fn asset(row: &Row<'_>) -> rusqlite::Result<Stored<Asset>> {
+pub(super) fn asset(row: &Row<'_>) -> rusqlite::Result<Stored<Asset>> {
     Ok(Stored {
         row: Asset {
             id: row.get(0)?,
@@ -37,10 +37,10 @@ fn asset(row: &Row<'_>) -> rusqlite::Result<Stored<Asset>> {
     })
 }
 
-const TXN: &str = "id, txn_id, asset_id, type, date, units, price_per_unit, forex_rate, \
+pub(super) const TXN: &str = "id, txn_id, asset_id, type, date, units, price_per_unit, forex_rate, \
                    amount_inr, charges_inr, lot_id, notes, created_at";
 
-fn txn(row: &Row<'_>) -> rusqlite::Result<Stored<Txn>> {
+pub(super) fn txn(row: &Row<'_>) -> rusqlite::Result<Stored<Txn>> {
     Ok(Stored {
         row: Txn {
             id: row.get(0)?,
@@ -60,9 +60,9 @@ fn txn(row: &Row<'_>) -> rusqlite::Result<Stored<Txn>> {
     })
 }
 
-const VALUATION: &str = "id, asset_id, date, value_inr, source, notes, created_at";
+pub(super) const VALUATION: &str = "id, asset_id, date, value_inr, source, notes, created_at";
 
-fn valuation(row: &Row<'_>) -> rusqlite::Result<Stored<Valuation>> {
+pub(super) fn valuation(row: &Row<'_>) -> rusqlite::Result<Stored<Valuation>> {
     Ok(Stored {
         row: Valuation {
             id: row.get(0)?,
@@ -76,11 +76,11 @@ fn valuation(row: &Row<'_>) -> rusqlite::Result<Stored<Valuation>> {
     })
 }
 
-const DEPOSIT: &str = "asset_id, bank, fd_type, principal_amount, interest_rate_pct, compounding, \
+pub(super) const DEPOSIT: &str = "asset_id, bank, fd_type, principal_amount, interest_rate_pct, compounding, \
                        start_date, maturity_date, maturity_amount, is_matured, tds_applicable, \
                        notes, created_at";
 
-fn deposit(row: &Row<'_>) -> rusqlite::Result<Stored<Deposit>> {
+pub(super) fn deposit(row: &Row<'_>) -> rusqlite::Result<Stored<Deposit>> {
     Ok(Stored {
         row: Deposit {
             asset_id: row.get(0)?,
@@ -125,7 +125,7 @@ impl Tx<'_> {
         params: &[&dyn ToSql],
         map: impl FnMut(&Row<'_>) -> rusqlite::Result<T>,
     ) -> RepoResult<Vec<T>> {
-        let mut query = self.tx.prepare_cached(sql).sql()?;
+        let mut query = self.sql.prepare_cached(sql).sql()?;
         let rows = query.query_map(params, map).sql()?;
         rows.collect::<Result<_, _>>().sql()
     }
@@ -136,14 +136,14 @@ impl Tx<'_> {
         params: &[&dyn ToSql],
         map: impl FnOnce(&Row<'_>) -> rusqlite::Result<T>,
     ) -> RepoResult<Option<T>> {
-        let mut query = self.tx.prepare_cached(sql).sql()?;
+        let mut query = self.sql.prepare_cached(sql).sql()?;
         query.query_row(params, map).optional().sql()
     }
 }
 
 impl Assets for Tx<'_> {
     fn create_asset(&mut self, a: &Asset) -> RepoResult<Stored<Asset>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO assets (member_id, name, identifier, mfapi_scheme_code, scheme_category,
                                      asset_type, asset_class, currency, is_active, notes, created_at)
@@ -165,7 +165,7 @@ impl Assets for Tx<'_> {
             .sql()?;
         Ok(Stored {
             row: Asset {
-                id: self.tx.last_insert_rowid(),
+                id: self.sql.last_insert_rowid(),
                 ..a.clone()
             },
             created_at: self.now,
@@ -208,7 +208,7 @@ impl Assets for Tx<'_> {
             values.push(Box::new(active));
         }
         sql.push_str(" ORDER BY id");
-        let mut query = self.tx.prepare(&sql).sql()?;
+        let mut query = self.sql.prepare(&sql).sql()?;
         let rows = query
             .query_map(params_from_iter(values.iter()), asset)
             .sql()?;
@@ -217,7 +217,7 @@ impl Assets for Tx<'_> {
 
     fn update_asset(&mut self, a: &Asset) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE assets SET member_id = ?2, name = ?3, identifier = ?4, mfapi_scheme_code = ?5,
                         scheme_category = ?6, asset_type = ?7, asset_class = ?8, currency = ?9,
@@ -281,7 +281,7 @@ impl Assets for Tx<'_> {
 
     fn set_price(&mut self, asset_id: i64, p: &Price) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE assets SET price_inr = ?2, price_fetched_at = ?3, price_source = ?4,
                         price_is_stale = ?5
@@ -295,7 +295,7 @@ impl Assets for Tx<'_> {
 
 impl Transactions for Tx<'_> {
     fn create_txn(&mut self, t: &Txn) -> RepoResult<Stored<Txn>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO transactions (txn_id, asset_id, type, date, units, price_per_unit,
                                            forex_rate, amount_inr, charges_inr, lot_id, notes,
@@ -319,7 +319,7 @@ impl Transactions for Tx<'_> {
             .sql()?;
         Ok(Stored {
             row: Txn {
-                id: self.tx.last_insert_rowid(),
+                id: self.sql.last_insert_rowid(),
                 ..t.clone()
             },
             created_at: self.now,
@@ -389,7 +389,7 @@ impl Transactions for Tx<'_> {
 
     fn update_txn(&mut self, t: &Txn) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE transactions SET txn_id = ?2, asset_id = ?3, type = ?4, date = ?5, units = ?6,
                         price_per_unit = ?7, forex_rate = ?8, amount_inr = ?9, charges_inr = ?10,
@@ -416,7 +416,7 @@ impl Transactions for Tx<'_> {
 
     fn delete_txn(&mut self, id: i64) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute("DELETE FROM transactions WHERE id = ?1", [id])
             .sql()?;
         found(n, "transaction", id)
@@ -425,7 +425,7 @@ impl Transactions for Tx<'_> {
 
 impl Valuations for Tx<'_> {
     fn create_valuation(&mut self, v: &Valuation) -> RepoResult<Stored<Valuation>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO valuations (asset_id, date, value_inr, source, notes, created_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -441,7 +441,7 @@ impl Valuations for Tx<'_> {
             .sql()?;
         Ok(Stored {
             row: Valuation {
-                id: self.tx.last_insert_rowid(),
+                id: self.sql.last_insert_rowid(),
                 ..v.clone()
             },
             created_at: self.now,
@@ -468,7 +468,7 @@ impl Valuations for Tx<'_> {
 
     fn delete_valuation(&mut self, id: i64) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute("DELETE FROM valuations WHERE id = ?1", [id])
             .sql()?;
         found(n, "valuation", id)
@@ -477,7 +477,7 @@ impl Valuations for Tx<'_> {
 
 impl Deposits for Tx<'_> {
     fn create_deposit(&mut self, d: &Deposit) -> RepoResult<Stored<Deposit>> {
-        self.tx
+        self.sql
             .execute(
                 &format!("INSERT INTO deposits ({DEPOSIT}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)"),
                 params![
@@ -513,7 +513,7 @@ impl Deposits for Tx<'_> {
 
     fn update_deposit(&mut self, d: &Deposit) -> RepoResult<()> {
         let n = self
-            .tx
+            .sql
             .execute(
                 "UPDATE deposits SET bank = ?2, fd_type = ?3, principal_amount = ?4,
                         interest_rate_pct = ?5, compounding = ?6, start_date = ?7,
@@ -542,7 +542,7 @@ impl Deposits for Tx<'_> {
 
 impl CasSnapshots for Tx<'_> {
     fn create_cas_snapshot(&mut self, c: &CasSnapshot) -> RepoResult<Stored<CasSnapshot>> {
-        self.tx
+        self.sql
             .execute(
                 "INSERT INTO cas_snapshots (asset_id, date, closing_units, nav_price_inr,
                                             market_value_inr, total_cost_inr, created_at)
@@ -560,7 +560,7 @@ impl CasSnapshots for Tx<'_> {
             .sql()?;
         Ok(Stored {
             row: CasSnapshot {
-                id: self.tx.last_insert_rowid(),
+                id: self.sql.last_insert_rowid(),
                 ..c.clone()
             },
             created_at: self.now,
