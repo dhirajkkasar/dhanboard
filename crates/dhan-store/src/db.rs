@@ -56,8 +56,15 @@ impl Database {
         // A new file is made readable by its owner alone; SQLite gives its journal files
         // the same rights. A link at the path is not followed.
         create_private(path, false)?;
+        // SQLite refuses a path with any link in it (macOS's /var is one), so the folder is
+        // resolved first; a link in place of the file itself is still refused.
+        let folder = match path.parent() {
+            Some(p) if !p.as_os_str().is_empty() => std::fs::canonicalize(p)?,
+            _ => std::env::current_dir()?,
+        };
+        let path = folder.join(path.file_name().ok_or(StoreError::Foreign)?);
         let flags = OpenFlags::default() | OpenFlags::SQLITE_OPEN_NOFOLLOW;
-        let db = Database::ready(Connection::open_with_flags(path, flags)?)?;
+        let db = Database::ready(Connection::open_with_flags(&path, flags)?)?;
         // Only once the file is known to be Dhanboard's: another program's is left as it was.
         db.conn.pragma_update(None, "journal_mode", "WAL")?;
         db.conn.pragma_update(None, "synchronous", "NORMAL")?;

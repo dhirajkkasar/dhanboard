@@ -147,3 +147,18 @@ fn a_database_whose_tables_were_changed_elsewhere_is_refused() {
         );
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn a_folder_reached_through_a_link_is_fine_but_a_linked_file_is_not() {
+    let base = scratch("links").parent().expect("folder").to_path_buf();
+    let real = base.join("real");
+    std::fs::create_dir_all(&real).expect("folder");
+    std::os::unix::fs::symlink(&real, base.join("link")).expect("link");
+    drop(
+        Database::open(&base.join("link").join("dhanboard.db"))
+            .expect("opens through the folder link"),
+    );
+    std::os::unix::fs::symlink(real.join("dhanboard.db"), base.join("file-link.db")).expect("link");
+    assert!(Database::open(&base.join("file-link.db")).is_err());
+}
