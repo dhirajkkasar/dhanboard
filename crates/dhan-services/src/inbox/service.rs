@@ -17,6 +17,9 @@ use sha2::{Digest, Sha256};
 
 use crate::error::{ServiceError, ServiceResult};
 
+/// The emails fetched in one go.
+const FETCH_AT_ONCE: usize = 10;
+
 /// The most files read from one email: a statement email carries a few.
 pub const MAX_FILES_PER_EMAIL: usize = 50;
 
@@ -193,7 +196,11 @@ impl<S: Store> InboxService<S> {
     pub fn settings(&self) -> ServiceResult<InboxSettings> {
         let mut with_birth = Vec::new();
         for id in self.member_ids()? {
-            if self.secrets.get(&birth_date_key(id))?.is_some() {
+            if self
+                .secrets
+                .get(&birth_date_key(id))?
+                .is_some_and(|d| !d.is_empty())
+            {
                 with_birth.push(id);
             }
         }
@@ -293,6 +300,8 @@ impl<S: Store> InboxService<S> {
     }
 
     fn unprocessed_raw(&self) -> ServiceResult<Vec<MessageHeader>> {
+        // A Keychain that cannot be used is told as such, not as a mailbox problem.
+        self.secrets.get(ADDRESS)?;
         let done: HashSet<String> = self.store.read(|r| r.message_keys())?.into_iter().collect();
         Ok(self
             .mailbox
@@ -376,7 +385,9 @@ impl<S: Store> InboxService<S> {
             .filter(|(_, r)| r.is_none())
             .map(|(h, _)| h.key.clone())
             .collect();
-        let raw = self.mailbox.fetch(&trusted)?;
+        // A few emails at a time, each dropped once read: a first check can find years of them.
+        let mut next = 0;
+        let mut raw: BTreeMap<String, Vec<u8>> = BTreeMap::new();
         let cams = self.secrets.get(CAMS_PASSWORD)?;
         let mut seen = done.clone();
         let mut found = Vec::new();
@@ -389,7 +400,13 @@ impl<S: Store> InboxService<S> {
                 });
                 continue;
             }
-            let body = raw.get(&h.key).map_or(&[][..], Vec::as_slice);
+            if !raw.contains_key(&h.key) && next < trusted.len() {
+                let end = (next + FETCH_AT_ONCE).min(trusted.len());
+                raw = self.mailbox.fetch(&trusted[next..end])?;
+                next = end;
+            }
+            let body = raw.remove(&h.key).unwrap_or_default();
+            let body = body.as_slice();
             let by_household = h.sent_from_here || own.contains(&mailbox(&h.sender));
             let mut addresses = vec![mailbox(&h.sender)];
             addresses.extend(recipients(body));

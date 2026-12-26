@@ -225,12 +225,18 @@ impl<S: Store> Scheduler<S> {
             .get(job)
             .ok_or_else(|| ServiceError::NotFound(format!("There is no job {job}.")))?;
         let started_at = self.now();
-        let outcome = work();
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work()))
+            .unwrap_or_else(|_| Err("it stopped unexpectedly".into()));
         let run = JobRun {
             started_at,
             finished_at: self.now(),
             ok: outcome.is_ok(),
-            detail: outcome.as_ref().err().cloned(),
+            // As Python keeps it: at most 2,000 characters, and none when empty.
+            detail: outcome
+                .as_ref()
+                .err()
+                .filter(|d| !d.is_empty())
+                .map(|d| d.chars().take(2000).collect()),
         };
         self.store.write(|r| r.record_job_run(job, &run))?;
         Ok(outcome)

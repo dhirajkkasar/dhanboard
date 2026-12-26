@@ -18,6 +18,11 @@ const BATCH: usize = 200;
 /// by a third in base64.
 const MAX_LITERAL: usize = 64 << 20;
 const MAX_LINE: usize = 1 << 20;
+/// The most answer lines and bytes taken for one command.
+const MAX_LINES: usize = 200_000;
+const MAX_ANSWER: usize = 128 << 20;
+/// The longest a whole conversation may take, however slowly the server answers.
+const DEADLINE: Duration = Duration::from_mins(15);
 
 fn error(text: &str) -> MailboxError {
     MailboxError(text.to_owned())
@@ -59,11 +64,12 @@ struct Line {
 struct Session<T: Read + Write> {
     io: BufReader<T>,
     tag: u32,
+    started: std::time::Instant,
 }
 
 /// A string as an IMAP quoted string. Line breaks cannot be sent in one.
 fn quoted(s: &str) -> Option<String> {
-    if s.contains(['\r', '\n']) {
+    if s.chars().any(|c| c.is_ascii_control()) {
         return None;
     }
     Some(format!(
@@ -94,10 +100,16 @@ impl<T: Read + Write> Session<T> {
         Session {
             io: BufReader::new(stream),
             tag: 0,
+            started: std::time::Instant::now(),
         }
     }
 
     fn raw_line(&mut self) -> Result<Vec<u8>, MailboxError> {
+        if self.started.elapsed() > DEADLINE {
+            return Err(error(
+                "Gmail took too long to answer. Try again in a minute.",
+            ));
+        }
         let mut buf = Vec::new();
         let read = (&mut self.io)
             .take(MAX_LINE as u64)
@@ -125,8 +137,15 @@ impl<T: Read + Write> Session<T> {
             if size > MAX_LITERAL {
                 return Err(error(UNEXPECTED));
             }
-            let mut data = vec![0; size];
-            self.io.read_exact(&mut data).map_err(|e| io_problem(&e))?;
+            // Read as it comes, not set aside up front: the size is only the server's word.
+            let mut data = Vec::new();
+            let got = (&mut self.io)
+                .take(size as u64)
+                .read_to_end(&mut data)
+                .map_err(|e| io_problem(&e))?;
+            if got != size {
+                return Err(error(DROPPED));
+            }
             out.literals.push(data);
         }
     }
@@ -141,8 +160,13 @@ impl<T: Read + Write> Session<T> {
             .map_err(|e| io_problem(&e))?;
         stream.flush().map_err(|e| io_problem(&e))?;
         let mut untagged = Vec::new();
+        let mut bytes = 0usize;
         loop {
             let line = self.line()?;
+            bytes += line.text.len() + line.literals.iter().map(Vec::len).sum::<usize>();
+            if untagged.len() > MAX_LINES || bytes > MAX_ANSWER {
+                return Err(error(UNEXPECTED));
+            }
             if line.text.starts_with(format!("{tag} ").as_bytes()) {
                 let ok = line.text[tag.len() + 1..].starts_with(b"OK");
                 return Ok((untagged, ok));
@@ -261,12 +285,16 @@ fn headers_of<T: Read + Write>(
     };
     let mut found = Vec::new();
     for batch in uids.chunks(BATCH) {
-        for (uid, raw) in s.fetch(batch, "BODY.PEEK[HEADER]")? {
-            found.push(RawHeader {
-                key: format!("{validity}:{uid}"),
-                sent_from_here: sent.contains(&uid),
-                raw,
-            });
+        let mut fetched = s.fetch(batch, "BODY.PEEK[HEADER]")?;
+        // In the order Gmail listed them, oldest first, as Python reads them.
+        for uid in batch {
+            if let Some(raw) = fetched.remove(uid) {
+                found.push(RawHeader {
+                    key: format!("{validity}:{uid}"),
+                    sent_from_here: sent.contains(uid),
+                    raw,
+                });
+            }
         }
     }
     Ok(found)
@@ -318,12 +346,19 @@ type Tls = rustls::StreamOwned<rustls::ClientConnection, TcpStream>;
 
 fn connect() -> Result<Tls, MailboxError> {
     let reach = || error("Could not reach Gmail. Check the internet connection and try again.");
-    let addr = (HOST, PORT)
-        .to_socket_addrs()
-        .map_err(|_| reach())?
-        .next()
-        .ok_or_else(reach)?;
-    let tcp = TcpStream::connect_timeout(&addr, TIMEOUT).map_err(|e| io_problem(&e))?;
+    // Each address in turn, as Python's `create_connection` tries them.
+    let mut last = reach();
+    let mut tcp = None;
+    for addr in (HOST, PORT).to_socket_addrs().map_err(|_| reach())? {
+        match TcpStream::connect_timeout(&addr, TIMEOUT) {
+            Ok(t) => {
+                tcp = Some(t);
+                break;
+            }
+            Err(e) => last = io_problem(&e),
+        }
+    }
+    let tcp = tcp.ok_or(last)?;
     tcp.set_read_timeout(Some(TIMEOUT))
         .map_err(|e| io_problem(&e))?;
     tcp.set_write_timeout(Some(TIMEOUT))
@@ -462,6 +497,21 @@ mod tests {
     }
 
     #[test]
+    fn emails_come_in_the_order_gmail_lists_them() {
+        let h = "From: x@example.com\r\n\r\n";
+        let answers = format!(
+            "* SEARCH 9 10\r\nA1 OK\r\n* SEARCH\r\nA2 OK\r\n\
+             * 2 FETCH (UID 10 BODY[HEADER] {{{n}}}\r\n{h})\r\n* 1 FETCH (UID 9 BODY[HEADER] {{{n}}}\r\n{h})\r\nA3 OK\r\n",
+            n = h.len()
+        );
+        let found = headers_of(&mut session(&answers), "7", &HashSet::new()).expect("headers");
+        assert_eq!(
+            found.iter().map(|f| f.key.as_str()).collect::<Vec<_>>(),
+            ["7:9", "7:10"]
+        );
+    }
+
+    #[test]
     fn refusals_and_odd_answers() {
         let mut s = session("* OK\r\nA1 NO [AUTHENTICATIONFAILED] Invalid credentials\r\n");
         s.greeting().expect("greeting");
@@ -473,6 +523,7 @@ mod tests {
         );
         assert_eq!(quoted("a\"b\\c"), Some("\"a\\\"b\\\\c\"".into()));
         assert_eq!(quoted("a\r\nA9 DELETE"), None);
+        assert_eq!(quoted("a\u{0}b"), None);
         let mut s = session("* OK\r\n");
         s.greeting().expect("greeting");
         assert_eq!(s.command("NOOP").expect_err("closed").0, DROPPED);

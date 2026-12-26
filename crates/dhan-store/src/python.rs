@@ -248,6 +248,7 @@ fn copy(source: &Path, partial: &Path) -> Result<MigrateReport, StoreError> {
         let tx = conn.transaction()?;
         check_source(&tx)?;
         let report = copy_rows(&tx)?;
+        localize_received(&tx, &jiff::tz::TimeZone::system())?;
         tx.commit()?;
         report
     };
@@ -271,6 +272,33 @@ fn copy(source: &Path, partial: &Path) -> Result<MigrateReport, StoreError> {
     conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE)")?;
     drop(db);
     Ok(report)
+}
+
+/// A time Python kept as this computer's wall-clock time, as the UTC text the store keeps.
+fn local_to_utc(text: &str, tz: &jiff::tz::TimeZone) -> Option<String> {
+    let at: jiff::civil::DateTime = text.trim().replace(' ', "T").parse().ok()?;
+    tz.to_timestamp(at).ok().map(crate::time::format_utc)
+}
+
+/// Python stored when each inbox email came as local time (`mailbox.py` drops the zone);
+/// the store keeps UTC.
+fn localize_received(tx: &Transaction<'_>, tz: &jiff::tz::TimeZone) -> Result<(), StoreError> {
+    let rows: Vec<(i64, String)> = {
+        let mut q =
+            tx.prepare("SELECT id, received_at FROM inbox_files WHERE received_at IS NOT NULL")?;
+        let rows = q.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        rows.collect::<Result<_, _>>()?
+    };
+    for (id, text) in rows {
+        let utc = local_to_utc(&text, tz).ok_or_else(|| {
+            StoreError::Migrate("an inbox file has a time that cannot be read".into())
+        })?;
+        tx.execute(
+            "UPDATE inbox_files SET received_at = ?1 WHERE id = ?2",
+            rusqlite::params![utc, id],
+        )?;
+    }
+    Ok(())
 }
 
 /// A path as a `file:` URI wants it: `%`, `?` and `#` escaped.
@@ -639,4 +667,23 @@ fn rows_as_json(tx: &Transaction<'_>, sql: &str, names: &[&str]) -> Result<Value
         out.push(Value::Object(fields));
     }
     Ok(Value::Array(out))
+}
+
+#[cfg(test)]
+mod local_times {
+    use super::local_to_utc;
+
+    #[test]
+    fn inbox_times_become_utc() {
+        let india = jiff::tz::TimeZone::get("Asia/Kolkata").expect("zone");
+        assert_eq!(
+            local_to_utc("2026-11-14 09:00:00.000000", &india).as_deref(),
+            Some("2026-11-14 03:30:00.000000")
+        );
+        assert_eq!(
+            local_to_utc("2026-11-14 09:00:00", &india).as_deref(),
+            Some("2026-11-14 03:30:00.000000")
+        );
+        assert_eq!(local_to_utc("not a time", &india), None);
+    }
 }

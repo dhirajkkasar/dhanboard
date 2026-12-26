@@ -423,8 +423,13 @@ impl<S: Store + TrialCopy> StatementCheckService<S> {
         let mut results: Vec<Option<CheckedFile>> = files
             .iter()
             .map(|f| {
-                (f.status != "ready")
-                    .then(|| result(f, f.status, f.reason.iter().cloned().collect()))
+                (f.status != "ready").then(|| {
+                    result(
+                        f,
+                        f.status,
+                        f.reason.iter().filter(|r| !r.is_empty()).cloned().collect(),
+                    )
+                })
             })
             .collect();
 

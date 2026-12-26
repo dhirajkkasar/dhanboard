@@ -52,8 +52,14 @@ impl LocalBackup {
             .to_zoned_datetime(TimeZone::system())
             .strftime("%Y%m%d-%H%M%S");
         let target = folder.join(format!("{prefix}{stamp}.db"));
-        let unfinished = target.with_extension("tmp");
+        // A name no one else uses, made new: nothing planted there is followed or reused.
+        let nanos = self.clock.now().subsec_nanosecond();
+        let unfinished = folder.join(format!(
+            "{prefix}{stamp}.{}-{nanos}.tmp",
+            std::process::id()
+        ));
         create_private_file(&unfinished)?;
+        let guard = Unfinished(&unfinished);
         // SQLite's own copy includes changes still in the -wal file, which copying the file
         // would miss.
         let src = rusqlite::Connection::open_with_flags(
@@ -80,6 +86,7 @@ impl LocalBackup {
         }
         drop(dst);
         std::fs::rename(&unfinished, &target).map_err(|e| e.to_string())?;
+        std::mem::forget(guard);
         let mut old: Vec<PathBuf> = std::fs::read_dir(&folder)
             .map_err(|e| e.to_string())?
             .filter_map(Result::ok)
@@ -99,14 +106,39 @@ impl LocalBackup {
     }
 }
 
+/// Removes a copy that was not finished, and its journal, when the backup fails.
+struct Unfinished<'a>(&'a Path);
+
+impl Drop for Unfinished<'_> {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(self.0);
+        let mut journal = self.0.as_os_str().to_owned();
+        journal.push("-journal");
+        let _ = std::fs::remove_file(journal);
+    }
+}
+
 #[cfg(unix)]
 fn make_private_dir(folder: &Path) -> Result<(), String> {
-    use std::os::unix::fs::DirBuilderExt;
+    use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
     match std::fs::DirBuilder::new().mode(0o700).create(folder) {
-        Ok(()) => Ok(()),
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
-        Err(e) => Err(e.to_string()),
+        Ok(()) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+        Err(e) => return Err(e.to_string()),
     }
+    // A link, or a folder someone else owns, is not used.
+    let meta = std::fs::symlink_metadata(folder).map_err(|e| e.to_string())?;
+    let mine = std::fs::metadata(folder.parent().unwrap_or(Path::new(".")))
+        .map_err(|e| e.to_string())?
+        .uid();
+    if !meta.is_dir() || meta.uid() != mine {
+        return Err("the backup folder is not a folder of this user's".into());
+    }
+    if meta.permissions().mode() & 0o777 != 0o700 {
+        std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o700))
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 #[cfg(not(unix))]
@@ -119,8 +151,7 @@ fn create_private_file(path: &Path) -> Result<(), String> {
     use std::os::unix::fs::OpenOptionsExt;
     std::fs::OpenOptions::new()
         .write(true)
-        .create(true)
-        .truncate(true)
+        .create_new(true)
         .mode(0o600)
         .open(path)
         .map(drop)

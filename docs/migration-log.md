@@ -1085,6 +1085,18 @@ Intended differences:
 - At most 50 files are read from one email.
 - The command named in "not set up" messages is `dhan inbox setup`.
 - The Google Drive backup job is not ported yet; the schedule runs it when one is given.
+- Emails are fetched ten at a time and dropped once read, and one IMAP conversation may take
+  at most 15 minutes, with caps on the lines and bytes of one answer.
+- A scheduled job that stops unexpectedly is recorded as failed instead of ending the schedule.
+
+Reviews: the bug review found emails taken in text order of their numbers (10 before 9) where
+Gmail lists them oldest first, and the times of inbox emails copied from the Python database
+read as UTC though Python kept local time (`dhan migrate` now converts them). The security
+review found the backup's unfinished file could follow a link planted in the folder and was
+left behind on failure, every trusted email held in memory at once, a job's panic ending the
+schedule, and no cap on what one IMAP answer may hold. All are fixed. Still to do when the
+server is wired (phase F): a lock file so that the CLI and the server never run a check at the
+same time.
 
 ## Python behaviour to confirm with the owner
 
