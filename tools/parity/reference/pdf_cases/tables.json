@@ -1,0 +1,146 @@
+{
+ "pages": [
+  {
+   "text": "Date Scheme Units Amount\n01-Apr-2025 Made Up Fund 12.345 1,000.00\nGrowth\n15-Apr-2025 Sample Index Fund 2,500.50\nTotal 3,500.50\nOpening 10.000\nClosing 12.500",
+   "tables": [
+    [
+     [
+      "Date",
+      "Scheme",
+      "Units",
+      "Amount"
+     ],
+     [
+      "01-Apr-2025",
+      "Made Up Fund\nGrowth",
+      "12.345",
+      "1,000.00"
+     ],
+     [
+      "15-Apr-2025",
+      "Sample Index Fund",
+      "",
+      "2,500.50"
+     ],
+     [
+      "Total",
+      "",
+      "",
+      "3,500.50"
+     ]
+    ],
+    [
+     [
+      "Opening",
+      "10.000"
+     ],
+     [
+      "Closing",
+      "12.500"
+     ]
+    ]
+   ]
+  },
+  {
+   "text": "Date Scheme Units Amount\n01-Apr-2025 Made Up Fund 12.345 1,000.00\nGrowth\n15-Apr-2025 Sample Index Fund 2,500.50\nTotal 3,500.50",
+   "tables": [
+    [
+     [
+      "Date",
+      "Scheme",
+      "Units",
+      "Amount"
+     ],
+     [
+      "01-Apr-2025",
+      "Made Up Fund\nGrowth",
+      "12.345",
+      "1,000.00"
+     ],
+     [
+      "15-Apr-2025",
+      "Sample Index Fund",
+      "",
+      "2,500.50"
+     ],
+     [
+      "Total",
+      "",
+      "",
+      "3,500.50"
+     ]
+    ]
+   ]
+  },
+  {
+   "text": "Date Scheme Units Amount\n01-Apr-2025 Made Up Fund 12.345 1,000.00\nGrowth\n15-Apr-2025 Sample Index Fund 2,500.50\nTotal 3,500.50",
+   "tables": [
+    [
+     [
+      "Date",
+      "Scheme",
+      "Units",
+      "Amount"
+     ],
+     [
+      "01-Apr-2025",
+      "Made Up Fund\nGrowth",
+      "12.345",
+      "1,000.00"
+     ],
+     [
+      "15-Apr-2025",
+      "Sample Index Fund",
+      "",
+      "2,500.50"
+     ],
+     [
+      "Total",
+      "",
+      "",
+      "3,500.50"
+     ]
+    ]
+   ]
+  },
+  {
+   "text": "A B C\nSpans all three\nx y z",
+   "tables": [
+    [
+     [
+      "A",
+      "B",
+      "C"
+     ],
+     [
+      "Spans all three",
+      null,
+      null
+     ],
+     [
+      "x",
+      "y",
+      "z"
+     ]
+    ]
+   ]
+  },
+  {
+   "text": "cell\ntext\nRotated\npage",
+   "tables": [
+    [
+     [
+      "cell",
+      "Rotated"
+     ],
+     [
+      "text",
+      "page"
+     ]
+    ]
+   ]
+  }
+ ],
+ "creation_date": "",
+ "password": null
+}

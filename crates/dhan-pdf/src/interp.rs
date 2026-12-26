@@ -3,6 +3,8 @@
 
 // The matrix arithmetic keeps pdfminer's names (a to f, x, y), so the two read side by side.
 #![allow(clippy::many_single_char_names)]
+// Points are compared exactly, as Python compares them.
+#![allow(clippy::float_cmp)]
 
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -77,11 +79,60 @@ pub(crate) struct Char {
     pub upright: bool,
 }
 
-/// What a page holds once its contents have run.
+/// What pdfminer makes of a painted path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ShapeKind {
+    Line,
+    Rect,
+    Curve,
+}
+
+/// A painted line, rectangle or curve: its points and box in page space.
+#[derive(Clone, Debug)]
+pub(crate) struct Shape {
+    pub kind: ShapeKind,
+    pub pts: Vec<(f64, f64)>,
+    /// `(x0, y0, x1, y1)`.
+    pub bbox: [f64; 4],
+}
+
+impl Shape {
+    /// `LTCurve`: the points, and the box that holds them (`get_bound`).
+    fn new(kind: ShapeKind, pts: Vec<(f64, f64)>) -> Shape {
+        let mut b = [
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        for &(x, y) in &pts {
+            b[0] = py_min(&[b[0], x]);
+            b[1] = py_min(&[b[1], y]);
+            b[2] = py_max(&[b[2], x]);
+            b[3] = py_max(&[b[3], y]);
+        }
+        Shape { kind, pts, bbox: b }
+    }
+}
+
+/// What a page holds once its contents have run, each list in drawing order.
 #[derive(Default)]
 pub(crate) struct Layout {
     pub chars: Vec<Char>,
+    pub shapes: Vec<Shape>,
+    /// Some shape was left out (a limit was reached), so the page's tables cannot be trusted.
+    pub shapes_lost: bool,
 }
+
+/// One path segment: its operator, and the point it ends at (`h` ends where its subpath began).
+#[derive(Clone, Copy)]
+struct Segment {
+    op: u8,
+    end: Option<(f64, f64)>,
+}
+
+/// The most segments one path keeps.
+const MAX_SEGMENTS: usize = 100_000;
 
 /// How deep form `XObject`s may nest.
 const MAX_DEPTH: usize = 12;
@@ -153,6 +204,7 @@ pub(crate) struct Run<'a> {
     device_ctm: Matrix,
     /// Set once the document's budget is spent: nothing more is run.
     stopped: bool,
+    keep_shapes: bool,
 }
 
 impl<'a> Run<'a> {
@@ -163,7 +215,14 @@ impl<'a> Run<'a> {
             out: Layout::default(),
             device_ctm: IDENTITY,
             stopped: false,
+            keep_shapes: true,
         }
+    }
+
+    /// Leaves out lines, rectangles and curves, when only text is wanted.
+    pub(crate) fn without_shapes(mut self) -> Run<'a> {
+        self.keep_shapes = false;
+        self
     }
 
     pub(crate) fn finish(self) -> Layout {
@@ -189,6 +248,8 @@ impl<'a> Run<'a> {
             ctm,
             text: TextState::new(),
             colours: Colours::GRAY,
+            path: Vec::new(),
+            path_cut: false,
             gstack: Vec::new(),
             args: Vec::new(),
         };
@@ -289,6 +350,17 @@ impl<'a> Run<'a> {
                 }
             }
             b"TJ" | b"Tj" | b"'" | b"\"" => self.text_operator(state, word, args),
+            b"S" | b"s" | b"f" | b"f*" | b"B" | b"B*" | b"b" | b"b*" => {
+                if matches!(word, b"s" | b"b" | b"b*") {
+                    state.add_segment(b'h', None);
+                }
+                let path = std::mem::take(&mut state.path);
+                if std::mem::take(&mut state.path_cut) {
+                    self.out.shapes_lost = true;
+                } else if self.keep_shapes {
+                    self.paint(&path);
+                }
+            }
             other => {
                 if state.operator(other, args) {
                     self.device_ctm = state.ctm;
@@ -356,6 +428,72 @@ impl<'a> Run<'a> {
             Some(n) => predefined(n.as_bytes()).or_else(|| predefined(name)),
             None => predefined(name),
         }
+    }
+
+    /// `paint_path`: keeps a painted path as a line, a rectangle or a curve, as pdfminer's
+    /// `PDFLayoutAnalyzer` does. Points go through the device's matrix.
+    fn paint(&mut self, path: &[Segment]) {
+        if path.first().is_none_or(|s| s.op != b'm') {
+            return;
+        }
+        if path.iter().filter(|s| s.op == b'm').count() > 1 {
+            // Each `m` and what follows it, when something does (`m[^m]+`).
+            let mut start = 0;
+            for i in 1..=path.len() {
+                if i == path.len() || path[i].op == b'm' {
+                    if i - start > 1 {
+                        self.paint(&path[start..i]);
+                    }
+                    start = i;
+                }
+            }
+            return;
+        }
+        // Past the budget, shapes are no longer kept, but the text goes on.
+        if self.out.shapes_lost || !self.shared.budget.shapes(path.len()) {
+            self.out.shapes_lost = true;
+            return;
+        }
+        let ctm = self.device_ctm;
+        let mut shape: Vec<u8> = path.iter().map(|s| s.op).collect();
+        let mut pts: Vec<(f64, f64)> = path
+            .iter()
+            .map(|s| {
+                let (x, y) = s.end.or(path[0].end).unwrap_or((0.0, 0.0));
+                apply_pt(&ctm, x, y)
+            })
+            .collect();
+        // Drop a redundant `l` on a path closed with `h`.
+        if shape.len() > 3 && shape.ends_with(b"lh") && pts[pts.len() - 2] == pts[0] {
+            shape.truncate(shape.len() - 2);
+            shape.push(b'h');
+            pts.pop();
+        }
+        let kind = match shape.as_slice() {
+            b"mlh" | b"ml" => ShapeKind::Line,
+            b"mlllh" | b"mllll" => {
+                let [(x0, y0), (x1, y1), (x2, y2), (x3, y3), last] = pts[..] else {
+                    return;
+                };
+                let closed = pts[0] == last;
+                let square = (x0 == x1 && y1 == y2 && x2 == x3 && y3 == y0)
+                    || (y0 == y1 && x1 == x2 && y2 == y3 && x3 == x0);
+                if closed && square {
+                    // `LTRect((*pts[0], *pts[2]))` and its four corners.
+                    let corners = vec![(x0, y0), (x2, y0), (x2, y2), (x0, y2)];
+                    self.out.shapes.push(Shape::new(ShapeKind::Rect, corners));
+                    return;
+                }
+                ShapeKind::Curve
+            }
+            _ => ShapeKind::Curve,
+        };
+        let pts = if kind == ShapeKind::Line {
+            pts[..2].to_vec()
+        } else {
+            pts
+        };
+        self.out.shapes.push(Shape::new(kind, pts));
     }
 
     /// `TJ`, `Tj`, `'` and `"`.
@@ -556,11 +694,22 @@ struct State {
     ctm: Matrix,
     text: TextState,
     colours: Colours,
+    path: Vec<Segment>,
+    /// The path grew past its limit and lost segments.
+    path_cut: bool,
     gstack: Vec<(Matrix, TextState, Colours)>,
     args: Vec<Obj>,
 }
 
 impl State {
+    fn add_segment(&mut self, op: u8, end: Option<(f64, f64)>) {
+        if self.path.len() < MAX_SEGMENTS {
+            self.path.push(Segment { op, end });
+        } else {
+            self.path_cut = true;
+        }
+    }
+
     fn next_line(&mut self) {
         let [a, b, c, d, e, f] = self.text.matrix;
         self.text.matrix = [
@@ -572,6 +721,39 @@ impl State {
             self.text.leading * d + f,
         ];
         self.text.linematrix = (0.0, 0.0);
+    }
+
+    /// Path construction: `m`, `l`, `c`, `v`, `y`, `h`, `re` and `n`. A segment whose
+    /// numbers do not read as numbers is left out, as pdfminer leaves it out.
+    fn path_operator(&mut self, op: &[u8], args: &[Obj]) {
+        let n = |i: usize| args.get(i).and_then(Obj::num);
+        match op {
+            b"m" | b"l" => {
+                if let (Some(x), Some(y)) = (n(0), n(1)) {
+                    self.add_segment(op[0], Some((x, y)));
+                }
+            }
+            b"c" | b"v" | b"y" => {
+                if args.iter().all(|a| a.num().is_some()) {
+                    let last = args.len();
+                    self.add_segment(op[0], n(last - 2).zip(n(last - 1)));
+                }
+            }
+            b"h" => self.add_segment(b'h', None),
+            b"re" => {
+                if let (Some(x), Some(y), Some(w), Some(h)) = (n(0), n(1), n(2), n(3)) {
+                    self.add_segment(b'm', Some((x, y)));
+                    self.add_segment(b'l', Some((x + w, y)));
+                    self.add_segment(b'l', Some((x + w, y + h)));
+                    self.add_segment(b'l', Some((x, y + h)));
+                    self.add_segment(b'h', None);
+                }
+            }
+            _ => {
+                self.path.clear();
+                self.path_cut = false;
+            }
+        }
     }
 
     /// Runs a state operator; true when it set the device's matrix.
@@ -646,6 +828,7 @@ impl State {
                 }
             }
             b"T*" => self.next_line(),
+            b"m" | b"l" | b"c" | b"v" | b"y" | b"h" | b"re" | b"n" => self.path_operator(op, args),
             // A colour sets its device colour space, when its numbers read as numbers.
             b"G" | b"g" | b"RG" | b"rg" | b"K" | b"k" if args.iter().all(|a| a.num().is_some()) => {
                 if op[0].is_ascii_uppercase() {

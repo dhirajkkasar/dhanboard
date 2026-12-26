@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use crate::tables::{GLYPHS, MAC_ROMAN, PDF_DOC, STANDARD, WIN_ANSI};
+use crate::fontdata::{GLYPHS, MAC_ROMAN, PDF_DOC, STANDARD, WIN_ANSI};
 
 /// A simple font's code to text.
 pub(crate) type CodeMap = HashMap<u32, Rc<str>>;

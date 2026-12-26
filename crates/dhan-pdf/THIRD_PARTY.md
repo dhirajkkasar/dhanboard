@@ -1,7 +1,7 @@
 # Third-party notices for dhan-pdf
 
 dhan-pdf reads PDFs the way pdfminer.six and pdfplumber do: its parsing, font, interpreter
-and text-grouping code follows theirs line for line, and `src/tables.rs` holds data copied
+and text-grouping code follows theirs line for line, and `src/fontdata.rs` holds data copied
 from pdfminer.six (font metrics, encodings and the Adobe glyph list). Their licences follow.
 
 ## pdfminer.six
@@ -59,5 +59,5 @@ SOFTWARE.
 
 ## Adobe data
 
-The font metrics and the glyph list in `src/tables.rs` carry Adobe's own notices, kept
+The font metrics and the glyph list in `src/fontdata.rs` carry Adobe's own notices, kept
 verbatim at the top of that file.

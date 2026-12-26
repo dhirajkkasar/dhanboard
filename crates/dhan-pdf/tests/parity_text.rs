@@ -1,5 +1,6 @@
 //! Every PDF the Python test suite opened, read here and compared with what pdfplumber
-//! returned for it: each page's `extract_text()`, the creation date, or the error.
+//! returned for it: each page's `extract_text()` and `extract_tables()`, the creation date,
+//! or the error.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -30,7 +31,7 @@ fn recorded() -> Vec<(PathBuf, Value)> {
 }
 
 #[test]
-fn text_matches_pdfplumber() {
+fn text_and_tables_match_pdfplumber() {
     let cases = recorded();
     assert!(cases.len() > 145, "only {} recordings", cases.len());
     let mut failures = Vec::new();
@@ -54,21 +55,29 @@ fn text_matches_pdfplumber() {
             (Ok(_), Some(error)) => failures.push(format!("{name}: opened, Python had {error}")),
             (Err(e), None) => failures.push(format!("{name}: {e:?}, Python read it")),
             (Ok(pdf), None) => {
-                let texts = pdf.texts();
+                let got = pdf.pages();
                 let pages = want["pages"].as_array().expect("pages");
-                if texts.len() != pages.len() {
+                if got.len() != pages.len() {
                     failures.push(format!(
                         "{name}: {} pages, Python had {}",
-                        texts.len(),
+                        got.len(),
                         pages.len()
                     ));
                     continue;
                 }
-                for (i, (text, page)) in texts.iter().zip(pages).enumerate() {
-                    let expected = page["text"].as_str().expect("text");
-                    if text != expected {
+                for (i, (page, expected)) in got.iter().zip(pages).enumerate() {
+                    let text = expected["text"].as_str().expect("text");
+                    if page.text != text {
                         failures.push(format!(
-                            "{name} page {i}:\n--- rust\n{text}\n--- python\n{expected}"
+                            "{name} page {i}:\n--- rust\n{}\n--- python\n{text}",
+                            page.text
+                        ));
+                    }
+                    let tables = serde_json::to_value(&page.tables).expect("tables");
+                    if tables != expected["tables"] {
+                        failures.push(format!(
+                            "{name} page {i} tables:\n--- rust\n{tables}\n--- python\n{}",
+                            expected["tables"]
                         ));
                     }
                 }

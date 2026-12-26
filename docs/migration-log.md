@@ -523,7 +523,7 @@ ported: the content-stream syntax, `ToUnicode` maps, simple, Type 3 and CID font
 standard fonts' metrics, the page interpreter, and pdfplumber's character boxes, words, line
 clusters and text. Font metrics, encodings and the Adobe glyph list are generated from
 pdfminer's own data by `tools/gen_pdf_tables.py`; their licences are in
-`crates/dhan-pdf/THIRD_PARTY.md` and at the top of `tables.rs`. pdfminer quirks kept on
+`crates/dhan-pdf/THIRD_PARTY.md` and at the top of `fontdata.rs`. pdfminer quirks kept on
 purpose: page text after a form `XObject` is drawn with the form's matrix until the next `cm`
 or `Q`; `"` does not move to the next line; a character mapped to no text is a word of its own.
 
@@ -562,6 +562,35 @@ unknown glyph name in a `ToUnicode` array, an odd-length dictionary in content, 
 escape over 255, a Type 0 font with no descendant) give text. Adobe's bundled CJK `CMap`s and
 a TrueType program's own cmap are not read; no statement the app imports uses them. Listed as
 item 6 below.
+
+## C2: tables from PDFs (2026-12-26)
+
+**Built:** `Pdf::pages()` gives each page's text and `extract_tables()`, pdfplumber's default
+table finder: the interpreter now keeps painted paths as pdfminer's lines, rectangles and
+curves (`paint_path`), and `table.rs` ports pdfplumber's edges, snapping, joining, crossings,
+cells, tables and cell text. The pdfplumber text layer moved to `plumber.rs`; the generated
+font data is now `fontdata.rs`.
+
+**Checked:** the 81 recorded pages with tables (132 tables, 4,138 rows), a made-up file of
+ruled grids drawn as lines, rectangles and curves (jittered to snap and join, merged cells,
+two tables on a page, a rotated page), and reproducers: identical. The bug reviewer also
+compared 3,000 fuzzed pages (grids at the tolerances, every paint operator, `-0`, forms,
+offset and rotated pages): identical after the fixes below.
+
+**Bug review:** pdfplumber averages snapped edges with Python's `sum()`, which since 3.12
+adds with compensation; the plain sum could put a rule one unit in the last place off and move
+a character to the next row. Ported. Running out of the shape budget stopped the rest of the
+document's text: now shapes are simply no longer kept (that page and later ones give no
+tables) and `texts()` keeps none at all. A failure finding tables no longer loses the page's
+text.
+
+**Security review:** cells that overlap copied the same characters into each (1 GB from a
+64 KB file), and a staircase of cells made a table of 1,660 by 1,660 (7.8 GB over 121
+pages). Now the document's budget also counts table cells (2 million), characters read into
+cells (4 million, 64 MiB of text), and a row finds its characters by search rather than a
+scan of the page. Past the budget, the tables found so far are kept. A page with more than
+5,000 crossings (or 20 million pairs of edges to test) is not searched for tables; real
+statements have a few hundred.
 
 ## Python behaviour to confirm with the owner
 

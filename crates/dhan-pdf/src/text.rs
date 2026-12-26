@@ -6,14 +6,15 @@
 use std::collections::HashSet;
 use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::rc::Rc;
 
 use lopdf::{Dictionary, Document, LoadOptions, Object, ObjectId};
 
 use crate::font::Shared;
-use crate::interp::{Char, Matrix, Run};
+use crate::fontdata::PDF_DOC_TEXT;
+use crate::interp::{Char, Matrix, Run, Shape, ShapeKind};
 use crate::pdfobj::{self, get, num, resolve};
-use crate::tables::PDF_DOC_TEXT;
+use crate::plumber::{PlumberChar, extract_text};
+use crate::table::{Boxed, PlumberShape, extract_tables};
 
 /// Why a file could not be opened.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,6 +58,14 @@ const INHERITABLE: [&[u8]; 4] = [b"Resources", b"MediaBox", b"CropBox", b"Rotate
 struct PageRef {
     id: ObjectId,
     owners: [Option<ObjectId>; 4],
+}
+
+/// One page's text and tables. A table is its rows; a row is its cells; a cell is `None`
+/// where the table has no cell (pdfplumber's `None`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Page {
+    pub text: String,
+    pub tables: Vec<Vec<Vec<Option<String>>>>,
 }
 
 /// An open PDF.
@@ -142,12 +151,34 @@ impl Pdf {
     /// Every page's text, as `[page.extract_text() for page in pdf.pages]`. Work on one
     /// document is bounded; pages past the bound come back empty.
     pub fn texts(&self) -> Vec<String> {
+        self.read(false).into_iter().map(|p| p.text).collect()
+    }
+
+    /// Every page's text and tables, as `page.extract_text()` and `page.extract_tables()`.
+    pub fn pages(&self) -> Vec<Page> {
+        self.read(true)
+    }
+
+    fn read(&self, with_tables: bool) -> Vec<Page> {
         let mut shared = Shared::default();
         self.pages
             .iter()
             .map(|p| {
-                let run = AssertUnwindSafe(|| extract_text(&self.chars(*p, &mut shared)));
-                catch_unwind(run).unwrap_or_default()
+                let objects = AssertUnwindSafe(|| self.objects(*p, &mut shared, with_tables));
+                let Ok((chars, shapes)) = catch_unwind(objects) else {
+                    return Page::default();
+                };
+                let text =
+                    catch_unwind(AssertUnwindSafe(|| extract_text(&chars))).unwrap_or_default();
+                // As in Python, a failure finding tables leaves the page's text alone.
+                let tables = match shapes {
+                    Some(shapes) if with_tables => catch_unwind(AssertUnwindSafe(|| {
+                        extract_tables(&shapes, &chars, &mut shared.budget)
+                    }))
+                    .unwrap_or_default(),
+                    _ => Vec::new(),
+                };
+                Page { text, tables }
             })
             .collect()
     }
@@ -161,8 +192,14 @@ impl Pdf {
             .map(|o| resolve(&self.doc, o))
     }
 
-    /// The page's characters as pdfplumber lists them, in drawing order.
-    fn chars(&self, page: PageRef, shared: &mut Shared) -> Vec<PlumberChar> {
+    /// The page's characters and shapes as pdfplumber lists them, in drawing order.
+    /// The shapes are `None` when some were left out, so the page's tables cannot be found.
+    fn objects(
+        &self,
+        page: PageRef,
+        shared: &mut Shared,
+        with_shapes: bool,
+    ) -> (Vec<PlumberChar>, Option<Vec<PlumberShape>>) {
         let doc = &self.doc;
         let empty = Dictionary::new();
         let resources = self.attr(page, 0).and_then(pdfobj::dict).unwrap_or(&empty);
@@ -194,10 +231,13 @@ impl Pdf {
             _ => [1.0, 0.0, 0.0, 1.0, -x0, -y0],
         };
         let mut run = Run::new(doc, shared);
+        if !with_shapes {
+            run = run.without_shapes();
+        }
         run.contents(resources, &contents, ctm, &HashSet::new(), 0);
         let layout = run.finish();
         let (mb_x0, mb_top, height) = plumber_box(raw_box, rotation);
-        layout
+        let chars = layout
             .chars
             .into_iter()
             .map(|c: Char| {
@@ -215,7 +255,35 @@ impl Pdf {
                     upright: c.upright,
                 }
             })
-            .collect()
+            .collect();
+        let lost = layout.shapes_lost;
+        let shapes = layout
+            .shapes
+            .into_iter()
+            .map(|s: Shape| {
+                let [x0, y0, x1, y1] = s.bbox;
+                let boxed = Boxed {
+                    x0: if mb_x0 == 0.0 { x0 } else { x0 + mb_x0 },
+                    x1: if mb_x0 == 0.0 { x1 } else { x1 + mb_x0 },
+                    top: (height - y1) + mb_top,
+                    bottom: (height - y0) + mb_top,
+                    width: x1 - x0,
+                    height: y1 - y0,
+                };
+                match s.kind {
+                    ShapeKind::Line => PlumberShape::Line(boxed),
+                    ShapeKind::Rect => PlumberShape::Rect(boxed),
+                    // `point2coord`
+                    ShapeKind::Curve => PlumberShape::Curve(
+                        s.pts
+                            .iter()
+                            .map(|&(x, y)| (mb_x0 + x, mb_top + height - y))
+                            .collect(),
+                    ),
+                }
+            })
+            .collect();
+        (chars, (!lost).then_some(shapes))
     }
 }
 
@@ -352,187 +420,4 @@ fn reference(o: &Object) -> Option<ObjectId> {
         Object::Reference(id) => Some(*id),
         _ => None,
     }
-}
-
-/// A character as pdfplumber's `page.chars` holds it.
-#[derive(Clone, Debug)]
-struct PlumberChar {
-    text: Rc<str>,
-    x0: f64,
-    x1: f64,
-    top: f64,
-    bottom: f64,
-    upright: bool,
-}
-
-const TOLERANCE: f64 = 3.0;
-
-/// Python's `str.isspace()`.
-fn is_space(s: &str) -> bool {
-    !s.is_empty()
-        && s.chars()
-            .all(|c| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c))
-}
-
-fn ligature(text: &str) -> &str {
-    match text {
-        "\u{fb00}" => "ff",
-        "\u{fb03}" => "ffi",
-        "\u{fb04}" => "ffl",
-        "\u{fb01}" => "fi",
-        "\u{fb02}" => "fl",
-        "\u{fb06}" | "\u{fb05}" => "st",
-        other => other,
-    }
-}
-
-/// `cluster_list` then `make_cluster_dict`: each distinct value's cluster number.
-fn cluster_ids(values: &[f64]) -> Vec<usize> {
-    let mut unique: Vec<f64> = values.to_vec();
-    unique.sort_by(f64::total_cmp);
-    unique.dedup_by(|a, b| a.to_bits() == b.to_bits() || a == b);
-    let mut ids = Vec::with_capacity(unique.len());
-    let mut id = 0;
-    let mut last: Option<f64> = None;
-    for x in &unique {
-        if let Some(l) = last
-            // Python's `x <= last + tolerance` keeps the group; anything else starts one.
-            && !matches!(x.partial_cmp(&(l + TOLERANCE)), Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal))
-        {
-            id += 1;
-        }
-        ids.push(id);
-        last = Some(*x);
-    }
-    values
-        .iter()
-        .map(|v| {
-            let i = unique.partition_point(|u| *u < *v);
-            ids.get(i).copied().unwrap_or(0)
-        })
-        .collect()
-}
-
-/// `cluster_objects`: groups by cluster, keeping the order within each group.
-fn cluster<T: Clone>(items: &[T], key: impl Fn(&T) -> f64, preserve_order: bool) -> Vec<Vec<T>> {
-    let keys: Vec<f64> = items.iter().map(&key).collect();
-    let ids = cluster_ids(&keys);
-    let mut tagged: Vec<(usize, &T)> = ids.into_iter().zip(items).collect();
-    if !preserve_order {
-        tagged.sort_by_key(|t| t.0);
-    }
-    let mut out: Vec<Vec<T>> = Vec::new();
-    let mut last = None;
-    for (id, item) in tagged {
-        if last == Some(id) {
-            if let Some(group) = out.last_mut() {
-                group.push(item.clone());
-            }
-        } else {
-            out.push(vec![item.clone()]);
-            last = Some(id);
-        }
-    }
-    out
-}
-
-/// A word: its characters and its top.
-#[derive(Clone)]
-struct Word {
-    chars: Vec<PlumberChar>,
-    top: f64,
-}
-
-fn begins_new_word(prev: &PlumberChar, curr: &PlumberChar, upright: bool) -> bool {
-    let (ax, bx, cx, ay, cy) = if upright {
-        (prev.x0, prev.x1, curr.x0, prev.top, curr.top)
-    } else {
-        (prev.top, prev.bottom, curr.top, prev.x0, curr.x0)
-    };
-    cx < ax || cx > bx + TOLERANCE || (cy - ay).abs() > TOLERANCE
-}
-
-/// `WordExtractor.iter_extract_tuples` with pdfplumber's defaults.
-fn words(chars: &[PlumberChar]) -> Vec<Word> {
-    let mut out = Vec::new();
-    let mut start = 0;
-    while start < chars.len() {
-        let upright = chars[start].upright;
-        let end = start
-            + chars[start..]
-                .iter()
-                .take_while(|c| c.upright == upright)
-                .count();
-        let group = &chars[start..end];
-        let lines = if upright {
-            cluster(group, |c| c.top, false)
-        } else {
-            cluster(group, |c| c.x0, false)
-        };
-        for mut line in lines {
-            if upright {
-                line.sort_by(|a, b| a.x0.total_cmp(&b.x0));
-            } else {
-                line.sort_by(|a, b| a.top.total_cmp(&b.top).then(a.bottom.total_cmp(&b.bottom)));
-            }
-            let mut current: Vec<PlumberChar> = Vec::new();
-            let flush = |current: &mut Vec<PlumberChar>, out: &mut Vec<Word>| {
-                if !current.is_empty() {
-                    let top = current
-                        .iter()
-                        .map(|c| c.top)
-                        .fold(f64::INFINITY, |m, t| if t < m { t } else { m });
-                    out.push(Word {
-                        chars: std::mem::take(current),
-                        top,
-                    });
-                }
-            };
-            for c in line {
-                if is_space(&c.text) {
-                    flush(&mut current, &mut out);
-                } else if c.text.is_empty() {
-                    // `"" in ""` is true: an empty character is a word of its own.
-                    flush(&mut current, &mut out);
-                    current.push(c);
-                    flush(&mut current, &mut out);
-                } else if current
-                    .last()
-                    .is_some_and(|p| begins_new_word(p, &c, upright))
-                {
-                    flush(&mut current, &mut out);
-                    current.push(c);
-                } else {
-                    current.push(c);
-                }
-            }
-            flush(&mut current, &mut out);
-        }
-        start = end;
-    }
-    out
-}
-
-/// pdfplumber's `Page.extract_text()` with its defaults.
-fn extract_text(chars: &[PlumberChar]) -> String {
-    let words = words(chars);
-    let mut out = String::new();
-    for (i, line) in cluster(&words, |w| w.top, true).into_iter().enumerate() {
-        if i > 0 {
-            out.push('\n');
-        }
-        let mut line_len = 0usize;
-        for word in line {
-            if line_len > 0 {
-                out.push(' ');
-                line_len += 1;
-            }
-            for c in &word.chars {
-                let letters = ligature(&c.text);
-                out.push_str(letters);
-                line_len += letters.chars().count();
-            }
-        }
-    }
-    out
 }

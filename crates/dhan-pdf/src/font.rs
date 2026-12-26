@@ -9,9 +9,9 @@ use crate::budget::Budget;
 
 use crate::cmap::{CodeMap, UnicodeMap, identity_unicode};
 use crate::encoding::{self, DiffItem, name2unicode};
+use crate::fontdata::METRICS;
 use crate::pdfobj::{self, get, int_or_zero, num, num_or_zero, resolve, stream_data};
 use crate::ps::{Lexer, Obj};
-use crate::tables::METRICS;
 
 /// How a font's codes become text.
 enum Text {

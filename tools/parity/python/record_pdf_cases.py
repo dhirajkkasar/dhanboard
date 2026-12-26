@@ -251,6 +251,68 @@ endbfrange
         lines.append(b"BT /F1 10 Tf %g %g Td (%s) Tj ET" % (x, y, text))
     out["grouping"] = simple([{"fonts": {"F1": HELV}, "content": b"\n".join(lines), "attrs": MB}])
 
+    # Tables: ruled grids drawn as lines, rectangles and curves, slightly off so they snap and
+    # join, with merged cells, two tables on a page, text over two lines, and a rotated page.
+    def grid(x0, y0, widths, heights, how):
+        ops = []
+        xs = [x0]
+        for w in widths:
+            xs.append(xs[-1] + w)
+        ys = [y0]
+        for h in heights:
+            ys.append(ys[-1] - h)
+        if how == "lines":
+            for i, y in enumerate(ys):
+                jitter = 0.4 if i % 2 else 0
+                ops.append(b"%g %g m %g %g l S" % (xs[0] - 0.5, y + jitter, xs[-1] + 0.5, y + jitter))
+            for i, x in enumerate(xs):
+                # each vertical drawn in two pieces with a small gap, to be joined
+                mid = (ys[0] + ys[-1]) / 2
+                ops.append(b"%g %g m %g %g l S %g %g m %g %g l S" % (x + 0.3 * (i % 2), ys[0], x + 0.3 * (i % 2), mid + 1, x, mid - 1, x, ys[-1]))
+        elif how == "rects":
+            for r in range(len(heights)):
+                for c in range(len(widths)):
+                    ops.append(b"%g %g %g %g re S" % (xs[c], ys[r + 1], widths[c], heights[r]))
+        elif how == "curves":
+            ops.append(b"%g %g m" % (xs[0], ys[0]) + b"".join(b" %g %g l" % (x, ys[0]) for x in xs[1:]) +
+                       b" %g %g l %g %g l h S" % (xs[-1], ys[-1], xs[0], ys[-1]))
+            for y in ys[1:-1]:
+                ops.append(b"%g %g m %g %g l %g %g l S" % (xs[0], y, (xs[0] + xs[-1]) / 2, y, xs[-1], y))
+            for x in xs[1:-1]:
+                ops.append(b"%g %g m %g %g l S" % (x, ys[0], x, ys[-1]))
+        return xs, ys, b"\n".join(ops)
+
+    def fill(xs, ys, rows, size=8):
+        out = []
+        for r, row in enumerate(rows):
+            for c, text in enumerate(row):
+                if text is None:
+                    continue
+                for k, line in enumerate(text.split("\n")):
+                    out.append(b"BT /F1 %d Tf %g %g Td (%s) Tj ET" % (size, xs[c] + 2, ys[r] - size - 2 - k * (size + 1), line.encode("latin-1")))
+        return b"\n".join(out)
+
+    rows = [["Date", "Scheme", "Units", "Amount"], ["01-Apr-2025", "Made Up Fund\nGrowth", "12.345", "1,000.00"],
+            ["15-Apr-2025", "Sample Index Fund", "", "2,500.50"], ["Total", None, "", "3,500.50"]]
+    pages = []
+    for how in ("lines", "rects", "curves"):
+        xs, ys, ops = grid(60, 760, [80, 150, 60, 80], [16, 26, 16, 16], how)
+        body = ops + b"\n" + fill(xs, ys, rows)
+        if how == "lines":
+            xs2, ys2, ops2 = grid(60, 500, [100, 100], [14, 14], "rects")
+            body += b"\n" + ops2 + b"\n" + fill(xs2, ys2, [["Opening", "10.000"], ["Closing", "12.500"]])
+        pages.append({"fonts": {"F1": HELV}, "content": body, "attrs": MB})
+    # Merged cell: a row whose middle vertical is missing, and a diagonal line nearby.
+    xs, ys, ops = grid(60, 700, [100, 100, 100], [16, 16, 16], "rects")
+    merged = b"%g %g %g %g re S" % (xs[0], ys[2], 300, 16)
+    body = b"\n".join(o for o in ops.split(b"\n") if not o.startswith(b"%g %g" % (xs[1], ys[2])) and not o.startswith(b"%g %g" % (xs[0], ys[2])) and not o.startswith(b"%g %g" % (xs[2], ys[2])))
+    body += b"\n" + merged + b"\n100 100 m 300 300 l S\n" + fill(xs, ys, [["A", "B", "C"], ["Spans all three", None, None], ["x", "y", "z"]])
+    pages.append({"fonts": {"F1": HELV}, "content": body, "attrs": MB})
+    xs, ys, ops = grid(60, 560, [120, 120], [20, 20], "rects")
+    pages.append({"fonts": {"F1": HELV}, "content": ops + b"\n" + fill(xs, ys, [["Rotated", "page"], ["cell", "text"]]),
+                  "attrs": b"/MediaBox [0 0 842 595] /Rotate 90"})
+    out["tables"] = simple(pages)
+
     # A real embedded TrueType subset (DejaVu Sans, under its permissive Bitstream Vera
     # licence), as fpdf2 writes it: Type0, Identity-H, a ToUnicode map and W widths.
     ttf = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")

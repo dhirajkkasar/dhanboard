@@ -1,10 +1,10 @@
-"""Writes crates/dhan-pdf/src/tables.rs from pdfminer.six's own data, so Dhanboard reads
+"""Writes crates/dhan-pdf/src/fontdata.rs from pdfminer.six's own data, so Dhanboard reads
 fonts exactly as pdfplumber does: the metrics of the 14 standard fonts (Adobe's AFM files,
 whose licence is kept verbatim below), the four simple encodings, PDFDocEncoding for
 metadata, and the Adobe glyph list.
 
 Run from the backend directory of the Python app:
-  uv run python /path/to/tools/gen_pdf_tables.py /path/to/crates/dhan-pdf/src/tables.rs
+  uv run python /path/to/tools/gen_pdf_tables.py /path/to/crates/dhan-pdf/src/fontdata.rs
 """
 import sys
 from pathlib import Path
