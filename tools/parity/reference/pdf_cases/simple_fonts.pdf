@@ -1,0 +1,68 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /Contents 12 0 R /Resources << /Font << /T 4 0 R /D 5 0 R /O 7 0 R /Z 8 0 R /R 9 0 R /A 10 0 R /F3 11 0 R >> >> >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /TrueType /BaseFont /ABCDEF+MadeUpSans /FirstChar 32 /LastChar 126 /Widths [400 437 474 511 548 585 622 659 696 433 470 507 544 581 618 655 692 429 466 503 540 577 614 651 688 425 462 499 536 573 610 647 684 421 458 495 532 569 606 643 680 417 454 491 528 565 602 639 676 413 450 487 524 561 598 635 672 409 446 483 520 557 594 631 668 405 442 479 516 553 590 627 664 401 438 475 512 549 586 623 660 697 434 471 508 545 582 619 656 693 430 467 504 541 578] /FontDescriptor << /Descent 180 /MissingWidth 333 >> >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /MadeUpSerif /FirstChar 32 /Widths [400 437 474 511 548 585 622 659 696 433 470 507 544 581 618 655 692 429 466 503 540 577 614 651 688 425 462 499 536 573 610 647 684 421 458 495 532 569 606 643 680 417 454 491 528 565 602 639 676 413 450 487 524 561 598 635 672 409 446 483 520 557 594 631 668 405 442 479 516 553 590 627 664 401 438 475 512 549 586 623 660 697 434 471 508 545 582 619 656 693 430 467 504 541 578] /Encoding << /BaseEncoding /MacRomanEncoding /Differences [65 /uni0905 /uni0915094D /f_f /a.sc /rupee /u20B9 /nonsense 128 /Euro] >> >>
+endobj
+6 0 obj
+<< /Length 264 >>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap
+/CMapName /Test-UCS def /CMapType 2 def
+1 begincodespacerange <0000> <FFFF> endcodespacerange
+2 beginbfchar <41> <20B9> <42> <00A0> endbfchar
+endcmap CMapName currentdict /CMap defineresource pop end end
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /MadeUpMono /Encoding /WinAnsiEncoding /ToUnicode 6 0 R >>
+endobj
+8 0 obj
+<< /Type /Font /Subtype /Type1 >>
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>
+endobj
+10 0 obj
+<< /Type /Font /Subtype /TrueType /BaseFont /Arial,Bold >>
+endobj
+11 0 obj
+<< /Type /Font /Subtype /Type3 /FontBBox [0 -100 1000 900] /FontMatrix [0.002 0 0 0.002 0 0] /CharProcs << >> /Encoding << /Differences [65 /A /B /C] >> /FirstChar 65 /LastChar 67 /Widths [500 500 500] /Resources << >> >>
+endobj
+12 0 obj
+<< /Length 401 >>
+stream
+BT /T 11 Tf 72 720 Td (TrueType with widths ~ and \200 \377) Tj ET BT /D 11 Tf 72 700 Td (ABCDEFGH\200\216xyz) Tj ET BT /O 11 Tf 72 680 Td (AB price AB) Tj ET BT /Z 11 Tf 72 660 Td (No base font means no width) Tj ET BT /R 11 Tf 72 640 Td (Times words \222quoted\223) Tj ET BT /A 11 Tf 72 620 Td (Arial alias \200) Tj ET BT /E 11 Tf 72 600 Td (Unknown font) Tj ET BT /F3 20 Tf 72 580 Td (ABCABC) Tj ET
+endstream
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000145 00000 n 
+0000000304 00000 n 
+0000000856 00000 n 
+0000001465 00000 n 
+0000001780 00000 n 
+0000001895 00000 n 
+0000001944 00000 n 
+0000002016 00000 n 
+0000002091 00000 n 
+0000002329 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+2782
+%%EOF

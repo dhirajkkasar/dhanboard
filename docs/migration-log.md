@@ -514,6 +514,55 @@ characters; where Python's check fails on an odd value in an uploaded file (a mi
 `PartB-TI`, text where a figure belongs, a multiple of 0.0001 beyond 1e24), Rust reads the
 figure as Python's `float()` would, or 0, and goes on.
 
+## C1: text from PDFs (2026-12-26)
+
+**Built:** `dhan-pdf`, a port of the parts of pdfminer.six (20251230) and pdfplumber 0.11.9
+that the importers use: opening a file with its password, each page's `extract_text()`, and
+the creation date. lopdf 0.48 (no default features) loads and decrypts the file; the rest is
+ported: the content-stream syntax, `ToUnicode` maps, simple, Type 3 and CID fonts with the 14
+standard fonts' metrics, the page interpreter, and pdfplumber's character boxes, words, line
+clusters and text. Font metrics, encodings and the Adobe glyph list are generated from
+pdfminer's own data by `tools/gen_pdf_tables.py`; their licences are in
+`crates/dhan-pdf/THIRD_PARTY.md` and at the top of `tables.rs`. pdfminer quirks kept on
+purpose: page text after a form `XObject` is drawn with the form's matrix until the next `cm`
+or `Q`; `"` does not move to the next line; a character mapped to no text is a word of its own.
+
+**Checked:** every PDF the Python suite opened (125 files and 18 locked ones), 9 made-up files
+that reach other font kinds, operators, rotations, forms, inline images and split streams
+(`tools/parity/python/record_pdf_cases.py`, one with an embedded DejaVu Sans subset), and 21
+reproducers from the bug review: 173 files, every page's text, creation date and error
+identical. The bug reviewer also compared every character's box with Python's on all of them
+and on 20 more files, bit for bit. Broken files: 600 mangled copies and hostile files
+(`tests/hostile.rs`) end quickly without a panic; the hostile tests peak at about 200 MB.
+
+**Bug review:** a `/Rotate` near the largest integer, a `Differences` code there, and a range
+ending at the largest code overflowed; a reversed `ToUnicode` range mapped one code; `c` was
+missing from the operand counts and `sc`/`scn` took none, where pdfminer takes as many as the
+colour space has components; a close that does not match what is open closed it anyway; a
+Type 1 font header's `put` inside a procedure was skipped; a five-number `MediaBox` and a
+number past 64 bits differed; a file whose `%PDF-` header is late or missing was refused. All
+fixed and kept as reproducers.
+
+**Security review:** a font mapping one code to a long text could fill memory; every page took
+its own copy of shared resources; fonts and maps were rebuilt for every form drawn; the limits
+reset on each page; `q` could nest without end; a long `Widths` array was read whole; resource
+lookups were linear. Now: mapped text is capped (512 bytes a code, 4 MiB a map), resources are
+read in place, fonts and `ToUnicode` maps are built when first used and once per document, and
+one budget covers the whole document (30 million operators, 512 MiB decoded, 2 million
+characters and 64 MiB of text, 20,000 forms drawn, 2,000 fonts); a stream that fails to
+decode counts as 16 MiB. Files over 16 MiB are refused, and lopdf decodes at most 4 MiB per
+object stream while loading. lopdf still takes many times a file's size in memory to load
+it, so **phase E must run PDF imports in a worker with a memory cap and a time limit**, as
+the reviewer advised.
+
+**Deliberate differences from Python:** on damaged files Rust reads what lopdf can recover: a
+stream whose `/Length` is wrong is read to its `endstream` (pdfminer cuts it at `/Length`, or
+reads nothing when it runs past), and a few malformed pages that make pdfplumber raise (an
+unknown glyph name in a `ToUnicode` array, an odd-length dictionary in content, an octal
+escape over 255, a Type 0 font with no descendant) give text. Adobe's bundled CJK `CMap`s and
+a TrueType program's own cmap are not read; no statement the app imports uses them. Listed as
+item 6 below.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -551,3 +600,8 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
    written into the file as typed, which the form's YYYY-MM-DD pattern refuses, and a payment
    made in March counts as self-assessment tax instead of advance tax, because the dates are
    compared as text. Rust keeps this until decided. (Found in B6.)
+6. Damaged PDFs (found in C1): pdfminer reads nothing, or stops with an error, on some broken
+   files (a wrong stream `/Length`, a few malformed font or content details) where Rust,
+   through lopdf, reads the text. Rust keeps the more forgiving reading unless the owner
+   would rather match Python's failures.
+

@@ -1,6 +1,6 @@
 [package]
 name = "dhan-pdf"
-description = "PDF text and tables, compatible with pdfplumber's output, over PDFium."
+description = "PDF text and tables, read as pdfplumber and pdfminer.six read them."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,3 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+lopdf = { version = "0.48", default-features = false }
+
+[dev-dependencies]
+serde_json.workspace = true

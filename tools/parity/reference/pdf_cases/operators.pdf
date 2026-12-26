@@ -1,0 +1,52 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1   >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 527 >>
+stream
+BT /F1 12 Tf 72 760 Td (Opening balance) Tj
+0 -16 Td [(Ke) 120 (rned) -300 (text) 1200 (far)] TJ
+14 TL T* (After T star) Tj (\101\102C \(paren\)) '
+3 1 (Quoted with spacing) "
+0 -20 TD (Moved with TD) Tj T* (Leading from TD) Tj
+/F2 10 Tf 150 Tz 0 -14 Td (Wide bold) Tj 100 Tz
+2 Tc 0 -14 Td (Char spaced) Tj 0 Tc
+6 Tw 0 -14 Td (Word spaced words here) Tj 0 Tw
+5 Ts 0 -14 Td (Risen) Tj 0 Ts ( and back) Tj
+ET
+BT /F1 9 Tf 72 500 Td (Total) Tj 200 0 Td (1,23,456.00) Tj ET
+BT /F1 9 Tf 72 501.5 Td (Units) Tj 300 0 Td (12.345) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject <<  >> >> /Contents 5 0 R /MediaBox [0 0 595 842] >>
+endobj
+7 0 obj
+<< /CreationDate (D:20260101000000+05'30') /Producer (Made up) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000123 00000 n 
+0000000193 00000 n 
+0000000295 00000 n 
+0000000873 00000 n 
+0000001025 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+1106
+%%EOF
