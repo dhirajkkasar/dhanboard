@@ -105,11 +105,16 @@ fn registry_finds_by_source_and_format_and_names_what_it_has() {
             ("cdsl", "pdf"),
             ("fidelity_closed", "csv"),
             ("fidelity_open", "csv"),
+            ("hdfc_fd", "pdf"),
             ("ibkr", "csv"),
+            ("icici_fd", "pdf"),
             ("mfcentral", "pdf"),
             ("nps", "csv"),
+            ("nps", "pdf"),
             ("ppf", "csv"),
-            ("zerodha", "csv")
+            ("sbi_fd", "pdf"),
+            ("zerodha", "csv"),
+            ("zerodha", "pdf")
         ]
     );
 }

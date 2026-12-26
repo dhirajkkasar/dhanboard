@@ -250,3 +250,54 @@ fn many_cdsl_holdings_and_sections_match_in_linear_time() {
     });
     assert_eq!(read.snapshots.len(), 80_000);
 }
+
+#[test]
+fn many_nps_schemes_side_by_side_are_refused_and_long_cells_cut() {
+    use dhan_pdf::Page;
+    let cell = |s: &str| Some(s.to_owned());
+    let mut head = vec![cell("Date"), cell("Particulars")];
+    for i in 0..450 {
+        head.push(cell(&format!("S{i} SCHEME E - TIER I")));
+        head.push(cell("Units"));
+    }
+    let wide = Page {
+        text: String::new(),
+        tables: vec![vec![head]],
+    };
+    let read = quick("wide nps", || dhan_importers::parse_nps_pages(&[wide]));
+    assert_eq!(read.transactions.len(), 0);
+    assert_eq!(read.errors.len(), 1);
+
+    let long = "x".repeat(100_000);
+    let mut rows = vec![vec![
+        cell(&format!("{long} SCHEME E - TIER I")),
+        cell(""),
+        cell(""),
+        cell(""),
+        cell(""),
+    ]];
+    rows.push(vec![
+        cell("Date"),
+        cell("Description"),
+        cell("Amount"),
+        cell("NAV"),
+        cell("Units"),
+    ]);
+    for _ in 0..2_000 {
+        rows.push(vec![
+            cell("08-Jun-26"),
+            cell(&long),
+            cell("1.00"),
+            cell("1.0"),
+            cell("1.0"),
+        ]);
+    }
+    let page = Page {
+        text: String::new(),
+        tables: vec![rows],
+    };
+    let read = quick("long nps cells", || {
+        dhan_importers::parse_nps_pages(&[page])
+    });
+    assert!(read.warnings.iter().all(|w| w.len() < 2_000));
+}

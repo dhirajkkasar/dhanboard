@@ -113,6 +113,22 @@ pub fn round_to_int(x: f64) -> Result<String, String> {
     Ok(out)
 }
 
+/// Python's `f"{v:,.2f}"`: two decimals, commas between thousands.
+pub fn thousands_2(v: f64) -> String {
+    if !v.is_finite() {
+        return thousands(v);
+    }
+    let plain = format!("{v:.2}");
+    let (whole, cents) = plain.split_once('.').unwrap_or((&plain, "00"));
+    let whole: f64 = whole.parse().unwrap_or(0.0);
+    let sign = if plain.starts_with('-') && !thousands(whole).starts_with('-') {
+        "-"
+    } else {
+        ""
+    };
+    format!("{sign}{}.{cents}", thousands(whole))
+}
+
 /// Python's `f"{v:,.0f}"`: whole number, ties to even, commas between thousands.
 pub fn thousands(v: f64) -> String {
     if v.is_nan() {

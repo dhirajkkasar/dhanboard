@@ -188,6 +188,8 @@ pub(crate) fn read_scheme(
     result: &mut ImportResult,
     totals: &mut UnitTotals,
 ) {
+    // Each transaction copies the name; real ones are well under the limit.
+    let scheme = crate::mf::clip(scheme);
     for row in rows {
         if let Some(txn) = transaction(row, scheme, tier) {
             result.transactions.push(txn);

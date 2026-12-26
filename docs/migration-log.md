@@ -706,6 +706,29 @@ ID leaves out its direction and scheme, so a purchase and its reversal of the sa
 one day, or two schemes in one folio, are told apart only by their order; changing it would
 break matching with rows imported earlier.
 
+## C6, part 1: NPS statement PDFs, fixed deposit advices, contract notes (2026-12-26)
+
+**Built:** NPS statement PDFs in both table layouts, turned into the CSV statement's rows
+and read by the CSV reader (`nps_pdf.rs`); SBI, ICICI and HDFC fixed deposit advices, with
+the maturity check (`fd.rs`); and contract notes behind a `NoteLayout` trait, with Zerodha's
+layout (`contract_note.rs`), giving trades the tradebook's IDs. `dhan-pytext` gains
+`thousands_2` (`f"{v:,.2f}"`) and `py_sub_words_expand` (a `\b` substitution with groups).
+
+**Checked:** 1,717 recorded cases (the Python suite's made-up statements, advices and notes,
+their pages varied, and the PDFs read whole). The Python suite's tests of these importers are
+ported to `tests/c6_importers.rs`. The bug reviewer compared about 50,000 more.
+
+**Bug review:** a maturity figure that overflows only in the last multiplication is `inf` in
+Python, which reads the advice on; Rust stopped there. The check now stops only where
+Python's power raised.
+
+**Security review:** a side-by-side NPS table with hundreds of scheme columns copied each row
+once per column (3 GB): more than 16 schemes side by side is refused. Scheme names and NPS
+cells are kept to 300 characters, in the CSV reader too, as each transaction copies them.
+Python had neither limit. Left as Python has it: a contract note's trade ID holds no ISIN or
+exchange, so two trades with one number and side on one note would be taken as one, and an
+NPS row's ID holds no row count, so two identical rows on one day are one.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

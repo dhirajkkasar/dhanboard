@@ -198,6 +198,23 @@ pub fn py_sub_words(re: &Regex, text: &str, replacement: &str) -> String {
     out
 }
 
+/// [`py_sub_words`] with a replacement that names groups (`${1}`), as `re.sub` with `\1`.
+/// The groups are read from [`py_word_view`], so they must hold only characters both
+/// regexes agree on (digits, ASCII letters), as the patterns passed here do.
+pub fn py_sub_words_expand(re: &Regex, text: &str, replacement: &str) -> String {
+    let view = py_word_view(text);
+    let mut out = String::with_capacity(text.len());
+    let mut last = 0;
+    for caps in re.captures_iter(&view) {
+        let m = caps.get(0).expect("group 0");
+        out.push_str(&text[last..m.start()]);
+        caps.expand(replacement, &mut out);
+        last = m.end();
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
 /// A regex from a fixed Python pattern for a `str`, read as [`translate`] says.
 ///
 /// # Panics

@@ -1,0 +1,1870 @@
+{
+"nps0": [
+{
+"text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT\nParticulars References SBI PENSION FUND SCHEME C - TIER I POP\nLIMITED SCHEME E - TIER I POP\nScheme wise Value E=U*N 1.00 1.00\nTotal Units U 29.9000 5.9800\nNPS TRUST- A/C HDFC PENSION FUND\nSBI PENSION FUND SCHEME C - TIER I POP\nMANAGEMENT LIMITED SCHEME E - TIER I POP\nDate Particulars\nAmount (Rs) Amount (Rs)\nUnits Units\nNAV (Rs) NAV (Rs)\n01-Jun-26 Opening balance 0.0000 0.0000\n450.00 90.00\n08-Jun-26 By Arrear - Arrear Contribution 10.0000 2.0000\n45.0000 45.0000\n900.00 180.00\n08-Jun-26 By Contribution for May,2026 20.0000 4.0000\n45.0000 45.0000\n(4.50) (0.90)\n04-Jul-26 Billing for Q1, 2026-2027 (0.1000) (0.0200)\n45.0000 45.0000\n31-Jul-26 Closing Balance 29.9000 5.9800",
+"tables": [
+[
+[
+"Particulars",
+"References",
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT\nLIMITED SCHEME E - TIER I POP",
+"SBI PENSION FUND SCHEME C - TIER I POP"
+],
+[
+"Scheme wise Value",
+"E=U*N",
+"1.00",
+"1.00"
+],
+[
+"Total Units",
+"U",
+"29.9000",
+"5.9800"
+]
+],
+[
+[
+"Date",
+"Particulars",
+"NPS TRUST- A/C HDFC PENSION FUND\nMANAGEMENT LIMITED SCHEME E - TIER I POP",
+null,
+"SBI PENSION FUND SCHEME C - TIER I POP",
+null
+],
+[
+null,
+null,
+"Amount (Rs)",
+"Units",
+"Amount (Rs)",
+"Units"
+],
+[
+null,
+null,
+"NAV (Rs)",
+null,
+"NAV (Rs)",
+null
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"0.0000",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"450.00",
+"10.0000",
+"90.00",
+"2.0000"
+],
+[
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"900.00",
+"20.0000",
+"180.00",
+"4.0000"
+],
+[
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(4.50)",
+"(0.1000)",
+"(0.90)",
+"(0.0200)"
+],
+[
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"29.9000",
+"",
+"5.9800"
+]
+]
+]
+}
+],
+"nps1": [
+{
+"text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nNPS TRUST- A/C HDFC PENSION FUND\nWithdrawal/ MANAGEMENT LIMITED SCHEME E - TIER I SBI PENSION FUND SCHEME C - TIER I POP\nDate Particulars deduction in units POP\n(Rs) Amount (Rs) Amount (Rs)\nUnits Units\nNAV (Rs) NAV (Rs)\n01-Jun-26 Opening balance 0.0000 0.0000\n450.00 90.00\n08-Jun-26 By Arrear - Arrear Contribution 10.0000 2.0000\n45.0000 45.0000",
+"tables": [
+[
+[
+"Date",
+"Particulars",
+"Withdrawal/\ndeduction in units\n(Rs)",
+"NPS TRUST- A/C HDFC PENSION FUND\nMANAGEMENT LIMITED SCHEME E - TIER I\nPOP",
+null,
+"SBI PENSION FUND SCHEME C - TIER I POP",
+null
+],
+[
+null,
+null,
+null,
+"Amount (Rs)",
+"Units",
+"Amount (Rs)",
+"Units"
+],
+[
+null,
+null,
+null,
+"NAV (Rs)",
+null,
+"NAV (Rs)",
+null
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"",
+"450.00",
+"10.0000",
+"90.00",
+"2.0000"
+],
+[
+null,
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+]
+]
+]
+},
+{
+"text": "900.00 180.00\n08-Jun-26 By Contribution for May,2026 20.0000 4.0000\n45.0000 45.0000\n(4.50) (0.90)\n04-Jul-26 Billing for Q1, 2026-2027 (33.63) (0.1000) (0.0200)\n45.0000 45.0000\n31-Jul-26 Closing Balance 29.9000 5.9800",
+"tables": [
+[
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"",
+"900.00",
+"20.0000",
+"180.00",
+"4.0000"
+],
+[
+null,
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(33.63)",
+"(4.50)",
+"(0.1000)",
+"(0.90)",
+"(0.0200)"
+],
+[
+null,
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"29.9000",
+"",
+"5.9800"
+]
+]
+]
+}
+],
+"nps2": [
+{
+"text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nParticulars Scheme wise Value Total Units ( U ) NAV ( N )\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP 1.00 29.9000 1.0\nSBI PENSION FUND SCHEME C - TIER I POP 1.00 5.9800 1.0\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP\nDate Description Amount NAV Units\n01-Jun-26 Opening balance 0.0000\n08-Jun-26 By Arrear - Arrear Contribution 450.00 45.0000 10.0000\n08-Jun-26 By Contribution for May,2026 900.00 45.0000 20.0000\n04-Jul-26 Billing for Q1, 2026-2027 (4.50) 45.0000 (0.1000)\n31-Jul-26 Closing Balance 29.9000\nSBI PENSION FUND SCHEME C - TIER I POP\nDate Description Amount NAV Units\n01-Jun-26 Opening balance 0.0000\n08-Jun-26 By Arrear - Arrear Contribution 90.00 45.0000 2.0000\n08-Jun-26 By Contribution for May,2026 180.00 45.0000 4.0000\n04-Jul-26 Billing for Q1, 2026-2027 (0.90) 45.0000 (0.0200)\n31-Jul-26 Closing Balance 5.9800",
+"tables": [
+[
+[
+"Particulars",
+"Scheme wise Value",
+"Total Units ( U )",
+"NAV ( N )"
+],
+[
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP",
+"1.00",
+"29.9000",
+"1.0"
+],
+[
+"SBI PENSION FUND SCHEME C - TIER I POP",
+"1.00",
+"5.9800",
+"1.0"
+]
+],
+[
+[
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP",
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Description",
+"Amount",
+"NAV",
+"Units"
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"450.00",
+"45.0000",
+"10.0000"
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"900.00",
+"45.0000",
+"20.0000"
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(4.50)",
+"45.0000",
+"(0.1000)"
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"29.9000"
+]
+],
+[
+[
+"SBI PENSION FUND SCHEME C - TIER I POP",
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Description",
+"Amount",
+"NAV",
+"Units"
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"90.00",
+"45.0000",
+"2.0000"
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"180.00",
+"45.0000",
+"4.0000"
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(0.90)",
+"45.0000",
+"(0.0200)"
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"5.9800"
+]
+]
+]
+}
+],
+"nps3": [
+{
+"text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP\nDate Description Amount NAV Units\n01-Jun-26 Opening balance 0.0000",
+"tables": [
+[
+[
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP",
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Description",
+"Amount",
+"NAV",
+"Units"
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000"
+]
+]
+]
+},
+{
+"text": "08-Jun-26 By Arrear - Arrear Contribution 450.00 45.0000 10.0000\n08-Jun-26 By Contribution for May,2026 900.00 45.0000 20.0000\n04-Jul-26 Billing for Q1, 2026-2027 (4.50) 45.0000 (0.1000)\n31-Jul-26 Closing Balance 29.9000\nSBI PENSION FUND SCHEME C - TIER I POP\nDate Description Amount NAV Units\n01-Jun-26 Opening balance 0.0000",
+"tables": [
+[
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"450.00",
+"45.0000",
+"10.0000"
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"900.00",
+"45.0000",
+"20.0000"
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(4.50)",
+"45.0000",
+"(0.1000)"
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"29.9000"
+]
+],
+[
+[
+"SBI PENSION FUND SCHEME C - TIER I POP",
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Description",
+"Amount",
+"NAV",
+"Units"
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000"
+]
+]
+]
+},
+{
+"text": "08-Jun-26 By Arrear - Arrear Contribution 90.00 45.0000 2.0000\n08-Jun-26 By Contribution for May,2026 180.00 45.0000 4.0000\n04-Jul-26 Billing for Q1, 2026-2027 (0.90) 45.0000 (0.0200)\n31-Jul-26 Closing Balance 5.9800",
+"tables": [
+[
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"90.00",
+"45.0000",
+"2.0000"
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"180.00",
+"45.0000",
+"4.0000"
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(0.90)",
+"45.0000",
+"(0.0200)"
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"5.9800"
+]
+]
+]
+}
+],
+"nps4": [
+{
+"text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nParticulars Scheme wise Value Total Units ( U ) NAV ( N )\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP 1.00 29.9000 1.0\nSBI PENSION FUND SCHEME C - TIER I POP 1.00 5.9800 1.0\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP\nDate Description Amount NAV Units\n01-Jun-26 Opening balance 0.0000\n08-Jun-26 By Arrear - Arrear Contribution 450.00 45.0000 10.0000\n08-Jun-26 By Contribution for May,2026 900.00 45.0000 20.0000\n04-Jul-26 Billing for Q1, 2026-2027 (4.50) 45.0000 (0.1000)\n31-Jul-26 Closing Balance 29.9000",
+"tables": [
+[
+[
+"Particulars",
+"Scheme wise Value",
+"Total Units ( U )",
+"NAV ( N )"
+],
+[
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP",
+"1.00",
+"29.9000",
+"1.0"
+],
+[
+"SBI PENSION FUND SCHEME C - TIER I POP",
+"1.00",
+"5.9800",
+"1.0"
+]
+],
+[
+[
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I POP",
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Description",
+"Amount",
+"NAV",
+"Units"
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"450.00",
+"45.0000",
+"10.0000"
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"900.00",
+"45.0000",
+"20.0000"
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(4.50)",
+"45.0000",
+"(0.1000)"
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"29.9000"
+]
+]
+]
+}
+],
+"nps5": [
+{
+"text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT\nParticulars References SBI PENSION FUND SCHEME C - TIER I POP\nLIMITED SCHEME E - TIER I POP\nScheme wise Value E=U*N 1.00 1.00\nTotal Units U 29.9000 6.9800\nNPS TRUST- A/C HDFC PENSION FUND\nSBI PENSION FUND SCHEME C - TIER I POP\nMANAGEMENT LIMITED SCHEME E - TIER I POP\nDate Particulars\nAmount (Rs) Amount (Rs)\nUnits Units\nNAV (Rs) NAV (Rs)\n01-Jun-26 Opening balance 0.0000 0.0000\n450.00 90.00\n08-Jun-26 By Arrear - Arrear Contribution 10.0000 2.0000\n45.0000 45.0000\n900.00 180.00\n08-Jun-26 By Contribution for May,2026 20.0000 4.0000\n45.0000 45.0000\n(4.50) (0.90)\n04-Jul-26 Billing for Q1, 2026-2027 (0.1000) (0.0200)\n45.0000 45.0000\n31-Jul-26 Closing Balance 29.9000 5.9800",
+"tables": [
+[
+[
+"Particulars",
+"References",
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT\nLIMITED SCHEME E - TIER I POP",
+"SBI PENSION FUND SCHEME C - TIER I POP"
+],
+[
+"Scheme wise Value",
+"E=U*N",
+"1.00",
+"1.00"
+],
+[
+"Total Units",
+"U",
+"29.9000",
+"6.9800"
+]
+],
+[
+[
+"Date",
+"Particulars",
+"NPS TRUST- A/C HDFC PENSION FUND\nMANAGEMENT LIMITED SCHEME E - TIER I POP",
+null,
+"SBI PENSION FUND SCHEME C - TIER I POP",
+null
+],
+[
+null,
+null,
+"Amount (Rs)",
+"Units",
+"Amount (Rs)",
+"Units"
+],
+[
+null,
+null,
+"NAV (Rs)",
+null,
+"NAV (Rs)",
+null
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"0.0000",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"450.00",
+"10.0000",
+"90.00",
+"2.0000"
+],
+[
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"900.00",
+"20.0000",
+"180.00",
+"4.0000"
+],
+[
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(4.50)",
+"(0.1000)",
+"(0.90)",
+"(0.0200)"
+],
+[
+null,
+null,
+"45.0000",
+null,
+"45.0000",
+null
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"29.9000",
+"",
+"5.9800"
+]
+]
+]
+}
+],
+"nps6": [
+{
+"text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER II POP\nDate Description Amount NAV Units\n01-Jun-26 Opening balance 0.0000\n08-Jun-26 By Arrear - Arrear Contribution 450.00 45.0000 10.0000\n08-Jun-26 By Contribution for May,2026 900.00 45.0000 20.0000\n04-Jul-26 Billing for Q1, 2026-2027 (4.50) 45.0000 (0.1000)\n31-Jul-26 Closing Balance 29.9000\nSBI PENSION FUND SCHEME C - TIER II POP\nDate Description Amount NAV Units\n01-Jun-26 Opening balance 0.0000\n08-Jun-26 By Arrear - Arrear Contribution 90.00 45.0000 2.0000\n08-Jun-26 By Contribution for May,2026 180.00 45.0000 4.0000\n04-Jul-26 Billing for Q1, 2026-2027 (0.90) 45.0000 (0.0200)\n31-Jul-26 Closing Balance 5.9800",
+"tables": [
+[
+[
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER II POP",
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Description",
+"Amount",
+"NAV",
+"Units"
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"450.00",
+"45.0000",
+"10.0000"
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"900.00",
+"45.0000",
+"20.0000"
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(4.50)",
+"45.0000",
+"(0.1000)"
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"29.9000"
+]
+],
+[
+[
+"SBI PENSION FUND SCHEME C - TIER II POP",
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Description",
+"Amount",
+"NAV",
+"Units"
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"90.00",
+"45.0000",
+"2.0000"
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"180.00",
+"45.0000",
+"4.0000"
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(0.90)",
+"45.0000",
+"(0.0200)"
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"5.9800"
+]
+]
+]
+}
+],
+"nps7": [
+{
+"text": "NPS TRANSACTION STATEMENT\nNPS Transaction Statement for Tier I Account\nSubscriber Name MS ASHA TESTER\nNominee RAVI\nNPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER II DIRECT\nDate Description Amount NAV Units\n01-Jun-26 Opening balance 0.0000\n08-Jun-26 By Arrear - Arrear Contribution 450.00 45.0000 10.0000\n08-Jun-26 By Contribution for May,2026 900.00 45.0000 20.0000\n04-Jul-26 Billing for Q1, 2026-2027 (4.50) 45.0000 (0.1000)\n31-Jul-26 Closing Balance 29.9000",
+"tables": [
+[
+[
+"NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER II DIRECT",
+null,
+null,
+null,
+null
+],
+[
+"Date",
+"Description",
+"Amount",
+"NAV",
+"Units"
+],
+[
+"01-Jun-26",
+"Opening balance",
+"",
+"",
+"0.0000"
+],
+[
+"08-Jun-26",
+"By Arrear - Arrear Contribution",
+"450.00",
+"45.0000",
+"10.0000"
+],
+[
+"08-Jun-26",
+"By Contribution for May,2026",
+"900.00",
+"45.0000",
+"20.0000"
+],
+[
+"04-Jul-26",
+"Billing for Q1, 2026-2027",
+"(4.50)",
+"45.0000",
+"(0.1000)"
+],
+[
+"31-Jul-26",
+"Closing Balance",
+"",
+"",
+"29.9000"
+]
+]
+]
+}
+],
+"sbi_fd0": [
+{
+"text": "This is not a negotiable document\nSTATE BANK OF INDIA\n( Multi Option Deposit )\ne-Special Term Deposit Advice\nDate : 22-Feb-2025\nName Customer Number\nMiss. RAVI TESTER 80000000001\nDebit Account Number : 00000099999999999 Mode of operation : Single\nScheme : STD-MOD GENPUB IND-1YR- Nominee(s) : ASHA\n<2YRINR TESTER\ne-TDR/e-STDR Tenure Fixed Principal Amt Value/ Maturity Maturity\nAccount No. Rate Renewal Date Value\nInterest Date\n@\n00000012345678901 1 Year(s) 6.8% INR 10/01/2025 08/01/2027 INR\n11 Month(s) 100000.00 114394.00\n29 Day(s)\nTerms and Conditions for e-TDR / e-STDR",
+"tables": []
+}
+],
+"sbi_fd1": [
+{
+"text": "This is not a negotiable document\nSTATE BANK OF INDIA\n( Multi Option Deposit )\ne-Special Term Deposit Advice\nDate : 22-Feb-2025\nName Customer Number\nMiss. RAVI TESTER 80000000001\nDebit Account Number : 00000099999999999 Mode of operation : Single\nScheme : STD-MOD GENPUB IND-1YR- Nominee(s) : ASHA\n<2YRINR TESTER\ne-TDR/e-STDR Tenure Fixed Principal Amt Value/ Maturity Maturity\nAccount No. Rate Renewal Date Value\nInterest Date\n@\n00000012345678901 1 Year(s) 6.8% INR 10/01/2025 08/01/2027 INR\n11 Month(s) 150000.00 171591.00\n29 Day(s)\nTerms and Conditions for e-TDR / e-STDR",
+"tables": []
+}
+],
+"sbi_fd2": [
+{
+"text": "This is not a negotiable document\nSTATE BANK OF INDIA\n( Multi Option Deposit )\ne-Special Term Deposit Advice\nDate : 22-Feb-2025\nName Customer Number\nMiss. RAVI TESTER 80000000001\nDebit Account Number : 00000099999999999 Mode of operation : Single\nScheme : STD-MOD GENPUB IND-1YR- Nominee(s) : ASHA\n<2YRINR TESTER\ne-TDR/e-STDR Tenure Fixed Principal Amt Value/ Maturity Maturity\nAccount No. Rate Renewal Date Value\nInterest Date\n@\n00000012345678901 1 Year(s) 6.8% INR 10/01/2025 08/01/2027 INR\n11 Month(s) 100000.00 124394.00\n29 Day(s)\nTerms and Conditions for e-TDR / e-STDR",
+"tables": []
+}
+],
+"sbi_fd3": [
+{
+"text": "This is not a negotiable document\nSTATE BANK OF INDIA\n( Multi Option Deposit )\ne-Term Deposit Advice\nDate : 22-Feb-2025\nName Customer Number\nMiss. RAVI TESTER 80000000001\nDebit Account Number : 00000099999999999 Mode of operation : Single\nScheme : STD-MOD GENPUB IND-1YR- Nominee(s) : ASHA\n<2YRINR TESTER\ne-TDR/e-STDR Tenure Fixed Principal Amt Value/ Maturity Maturity\nAccount No. Rate Renewal Date Value\nInterest Date\n@\n00000012345678901 1 Year(s) 6.8% INR 10/01/2025 08/01/2027 INR\n11 Month(s) 100000.00 114394.00\n29 Day(s)\nTerms and Conditions for e-TDR / e-STDR",
+"tables": []
+}
+],
+"sbi_fd4": [
+{
+"text": "This is not a negotiable document\nSTATE BANK OF INDIA\n( Multi Option Deposit )\ne-Special Term Deposit Advice\nDate : 22-Feb-2025\nName Customer Number\nMiss. RAVI TESTER 80000000001\nDebit Account Number : 00000099999999999 Mode of operation : Single\nScheme : STD-MOD GENPUB IND-1YR- Nominee(s) : ASHA\n<2YRINR TESTER\ne-TDR/e-STDR Tenure Fixed Principal Amt Value/ Maturity Maturity\nAccount No. Rate Renewal Date Value\nInterest Date\n@\n00000012345678901 1 Year(s) 6.8% INR 10/01/2023 08/01/2025 INR\n11 Month(s) 100000.00 114394.00\n29 Day(s)\nTerms and Conditions for e-TDR / e-STDR",
+"tables": []
+}
+],
+"icici_fd5": [
+{
+"text": "Fixed Deposit Advice\nNon-Transferable and Non-Negotiable\nM/S. ASHA MIDDLE TESTER HUF Primary Customer ID : 500000009\n1, SOME HOUSE Account No. : 500000000001\nSOME ROAD Deposit Type : Cumulative Plan\nTOWN Date of Deposit : 08-03-2026\nTOWN - 400001 Value Date : 08-03-2026\nPrincipal Amount : ` 5,00,000.00 (Rupees Five Lakhs only) Rate of Interest : 6.5 % p.a.\nPeriod : 36 Months 1 Days Maturity Amount* : ` 606,812.00\nAuto Renewal : No Maturity Date : 09-03-2029\nNominee Name : RAVI\nFor T&Cs, visit www.icicibank.com. Sincerely, Team ICICI Bank",
+"tables": []
+}
+],
+"icici_fd6": [
+{
+"text": "Fixed Deposit Advice\nNon-Transferable and Non-Negotiable\nM/S. ASHA MIDDLE TESTER HUF Primary Customer ID : 500000009\n1, SOME HOUSE Account No. : 500000000001\nSOME ROAD Deposit Type : Quarterly Payout\nTOWN Date of Deposit : 08-03-2026\nTOWN - 400001 Value Date : 08-03-2026\nPrincipal Amount : ` 5,00,000.00 (Rupees Five Lakhs only) Rate of Interest : 6.5 % p.a.\nPeriod : 36 Months 1 Days Maturity Amount* : ` 606,812.00\nAuto Renewal : No Maturity Date : 09-03-2029\nNominee Name : RAVI\nFor T&Cs, visit www.icicibank.com. Sincerely, Team ICICI Bank",
+"tables": []
+}
+],
+"icici_fd7": [
+{
+"text": "Fixed Deposit Advice\nNon-Transferable and Non-Negotiable\nM/S. ASHA MIDDLE TESTER HUF Primary Customer ID : 500000009\n1, SOME HOUSE Account No. : 500000000001\nSOME ROAD Deposit Type : Cumulative Plan\nTOWN Date of Deposit : 08-03-2026\nTOWN - 400001 Value Date : 08-03-2026\nPrincipal Amount : ` 5,00,000.00 (Rupees Five Lakhs only) Rate of Interest : 6.5 % p.a.\nPeriod : 36 Months 1 Days Maturity Amount* : ` 400,000.00\nAuto Renewal : No Maturity Date : 09-03-2029\nNominee Name : RAVI\nFor T&Cs, visit www.icicibank.com. Sincerely, Team ICICI Bank",
+"tables": []
+}
+],
+"hdfc_fd8": [
+{
+"text": "DEPOSIT CONFIRMATION/RENEWAL ADVICE\nMS. ASHA MIDDLE TESTER Deposit Account 50300000000001\n1, SOME HOUSE\nCust ID of 1st Applicant 30000001\nDeposit Branch Name TOWN\nDeposit Type REINVEST. DEPOSIT\nJoint 1 :\nNew Deposit\nJoint 2 :\nINITIAL DEPOSIT\nPAN ABCDE1234F\nDeposit Deposit Rate of Interest Maturity Maturity +\nPeriod of Deposit\nAmount Start Date (% p.a.) Date Amount(in Rs.)\n2,50,000.00 09 Dec 2026 24 Month(s)1 Day(s) 6.5500 10 Dec 2028 2,84,746.00\nDeposit Amount (in word) SOME LAKH ONLY\nNominee Ravi Tester\nInterest Payment Frequency ON MATURITY\nHDFC Bank computes interest on the fixed deposit",
+"tables": []
+}
+],
+"hdfc_fd9": [
+{
+"text": "DEPOSIT CONFIRMATION/RENEWAL ADVICE\nMS. ASHA MIDDLE TESTER Deposit Account 50300000000001\n1, SOME HOUSE\nCust ID of 1st Applicant 30000001\nDeposit Branch Name TOWN\nDeposit Type MONTHLY INCOME\nJoint 1 :\nNew Deposit\nJoint 2 :\nINITIAL DEPOSIT\nPAN ABCDE1234F\nDeposit Deposit Rate of Interest Maturity Maturity +\nPeriod of Deposit\nAmount Start Date (% p.a.) Date Amount(in Rs.)\n2,50,000.00 09 Dec 2026 24 Month(s)1 Day(s) 6.5500 10 Dec 2028 2,84,746.00\nDeposit Amount (in word) SOME LAKH ONLY\nNominee Ravi Tester\nInterest Payment Frequency ON MATURITY\nHDFC Bank computes interest on the fixed deposit",
+"tables": []
+}
+],
+"hdfc_fd10": [
+{
+"text": "DEPOSITCONFIRMATION/RENEWALADVICE\nTypeofDeposit Resident\nDepositAccountNumber 50300000000002\nNameandHoldingpattern ASHARAVITESTER\nCurrency INDIANRUPEES\nCurrent*PrincipalAmount DepositStartDate PeriodofDeposit RateofInterest(%p.a.) DepositMaturityDate Current*MaturityAmount\n100000.00 09may2026 18months0days 6.45 09Nov2027 110102.00\nNomination :RAVITESTER",
+"tables": []
+}
+],
+"hdfc_fd11": [
+{
+"text": "DEPOSIT CONFIRMATION/RENEWAL ADVICE\nMS. ASHA MIDDLE TESTER Deposit Account 50300000000001\n1, SOME HOUSE\nCust ID of 1st Applicant 30000001\nDeposit Branch Name TOWN\nDeposit Type REINVEST. DEPOSIT\nJoint 1 :\nNew Deposit\nJoint 2 :\nINITIAL DEPOSIT\nPAN ABCDE1234F\nDeposit Deposit Rate of Interest Maturity Maturity +\nPeriod of Deposit\nAmount Start Date (% p.a.) Date Amount(in Rs.)\n2,50,000.00 09 Dec 2026 24 Month(s)1 Day(s) -450.0 10 Dec 2028 2,84,746.00\nDeposit Amount (in word) SOME LAKH ONLY\nNominee Ravi Tester\nInterest Payment Frequency ON MATURITY\nHDFC Bank computes interest on the fixed deposit",
+"tables": []
+}
+],
+"note0": [
+{
+"text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+"tables": []
+},
+{
+"text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nINE000A01011 ACME 10 100.5000 0.0000 100.5000 1005.00 0 0.0000 0.0000 0.0000 0.00 10 -1005.00\nINE000B01011 BETA 0 0.0000 0.0000 0.0000 0.00 4 250.0000 0.0000 250.0000 1000.00 -4 1000.00\nINF000G01011 GOLDBEES 5 101.2000 0.0000 101.2000 506.00 0 0.0000 0.0000 0.0000 0.00 5 -506.00\nPAN of Trading Member ZZZZZ9999Z",
+"tables": [
+[
+[
+"Security Description",
+"",
+"Buy",
+"",
+"",
+"",
+"",
+"Sell",
+"",
+"",
+"",
+"",
+"Net Obligation for ISIN",
+""
+],
+[
+"ISIN",
+"Security Name / Symbol",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Buy Value after\nBrokerage",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Sell Value after\nBrokerage",
+"Net Quantity",
+"Net Obligation for ISIN"
+],
+[
+"INE000A01011",
+"ACME",
+"10",
+"100.5000",
+"0.0000",
+"100.5000",
+"1005.00",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"10",
+"-1005.00"
+],
+[
+"INE000B01011",
+"BETA",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"4",
+"250.0000",
+"0.0000",
+"250.0000",
+"1000.00",
+"-4",
+"1000.00"
+],
+[
+"INF000G01011",
+"GOLDBEES",
+"5",
+"101.2000",
+"0.0000",
+"101.2000",
+"506.00",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"5",
+"-506.00"
+]
+]
+]
+},
+{
+"text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)\n1100000000000001 11:08:46 2001 11:53:32 ACME-EQ/INE000A01011 B NSE 10 0.0000 100.50 (1005.00)\n1100000000000001 11:08:46 2002 11:53:32 BETA-EQ/INE000B01011 S NSE 4 0.0000 250.00 1000.00\nGOLDBEES-EQ/INF000G010\n1100000000000001 11:08:46 2003 11:53:32 B NSE 5 0.0000 101.20 (506.00)\n11",
+"tables": [
+[
+[
+"Order No.",
+"Order Time",
+"Trade No.",
+"Trade Time",
+"Security / Contract\nDescription",
+"Buy(B) / Sell(S)",
+"Exchange",
+"Quantity",
+"Brokerage",
+"Net Rate per Unit",
+"Closing Rate per Unit (only\nfor Derivatives)",
+"Net Total (Before Levies)",
+"Remarks"
+],
+[
+"1100000000000001",
+"11:08:46",
+"2001",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"10",
+"0.0000",
+"100.50",
+"",
+"(1005.00)",
+""
+],
+[
+"1100000000000001",
+"11:08:46",
+"2002",
+"11:53:32",
+"BETA-EQ/INE000B01011",
+"S",
+"NSE",
+"4",
+"0.0000",
+"250.00",
+"",
+"1000.00",
+""
+],
+[
+"1100000000000001",
+"11:08:46",
+"2003",
+"11:53:32",
+"GOLDBEES-EQ/INF000G010\n11",
+"B",
+"NSE",
+"5",
+"0.0000",
+"101.20",
+"",
+"(506.00)",
+""
+]
+]
+]
+}
+],
+"note1": [
+{
+"text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+"tables": []
+},
+{
+"text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nINE000A01011 ACME 5 102.0000 0.0000 102.0000 510.00 0 0.0000 0.0000 0.0000 0.00 5 -510.00\nPAN of Trading Member ZZZZZ9999Z",
+"tables": [
+[
+[
+"Security Description",
+"",
+"Buy",
+"",
+"",
+"",
+"",
+"Sell",
+"",
+"",
+"",
+"",
+"Net Obligation for ISIN",
+""
+],
+[
+"ISIN",
+"Security Name / Symbol",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Buy Value after\nBrokerage",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Sell Value after\nBrokerage",
+"Net Quantity",
+"Net Obligation for ISIN"
+],
+[
+"INE000A01011",
+"ACME",
+"5",
+"102.0000",
+"0.0000",
+"102.0000",
+"510.00",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"5",
+"-510.00"
+]
+]
+]
+},
+{
+"text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)\n1100000000000001 11:08:46 3000 11:53:32 ACME-EQ/INE000A01011 B NSE 1 0.0000 100.00 (100.00)\n1100000000000001 11:08:46 3001 11:53:32 ACME-EQ/INE000A01011 B NSE 1 0.0000 101.00 (101.00)",
+"tables": [
+[
+[
+"Order No.",
+"Order Time",
+"Trade No.",
+"Trade Time",
+"Security / Contract\nDescription",
+"Buy(B) / Sell(S)",
+"Exchange",
+"Quantity",
+"Brokerage",
+"Net Rate per Unit",
+"Closing Rate per Unit (only\nfor Derivatives)",
+"Net Total (Before Levies)",
+"Remarks"
+],
+[
+"1100000000000001",
+"11:08:46",
+"3000",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"1",
+"0.0000",
+"100.00",
+"",
+"(100.00)",
+""
+],
+[
+"1100000000000001",
+"11:08:46",
+"3001",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"1",
+"0.0000",
+"101.00",
+"",
+"(101.00)",
+""
+]
+]
+]
+},
+{
+"text": "1100000000000001 11:08:46 3002 11:53:32 ACME-EQ/INE000A01011 B NSE 1 0.0000 102.00 (102.00)\n1100000000000001 11:08:46 3003 11:53:32 ACME-EQ/INE000A01011 B NSE 1 0.0000 103.00 (103.00)",
+"tables": [
+[
+[
+"1100000000000001",
+"11:08:46",
+"3002",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"1",
+"0.0000",
+"102.00",
+"",
+"(102.00)",
+""
+],
+[
+"1100000000000001",
+"11:08:46",
+"3003",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"1",
+"0.0000",
+"103.00",
+"",
+"(103.00)",
+""
+]
+]
+]
+},
+{
+"text": "1100000000000001 11:08:46 3004 11:53:32 ACME-EQ/INE000A01011 B NSE 1 0.0000 104.00 (104.00)",
+"tables": [
+[
+[
+"1100000000000001",
+"11:08:46",
+"3004",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"1",
+"0.0000",
+"104.00",
+"",
+"(104.00)",
+""
+]
+]
+]
+}
+],
+"note2": [
+{
+"text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+"tables": []
+},
+{
+"text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nINE000A01011 BAJAJ-AUTO 1 9000.0000 0.0000 9000.0000 9000.00 0 0.0000 0.0000 0.0000 0.00 1 -9000.00\nPAN of Trading Member ZZZZZ9999Z",
+"tables": [
+[
+[
+"Security Description",
+"",
+"Buy",
+"",
+"",
+"",
+"",
+"Sell",
+"",
+"",
+"",
+"",
+"Net Obligation for ISIN",
+""
+],
+[
+"ISIN",
+"Security Name / Symbol",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Buy Value after\nBrokerage",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Sell Value after\nBrokerage",
+"Net Quantity",
+"Net Obligation for ISIN"
+],
+[
+"INE000A01011",
+"BAJAJ-AUTO",
+"1",
+"9000.0000",
+"0.0000",
+"9000.0000",
+"9000.00",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"1",
+"-9000.00"
+]
+]
+]
+},
+{
+"text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)\nBAJAJ-AUTO-EQ/INE000A01\n1100000000000001 11:08:46 1 11:53:32 B NSE 1 0.0000 9000.00 (9000.00)\n011",
+"tables": [
+[
+[
+"Order No.",
+"Order Time",
+"Trade No.",
+"Trade Time",
+"Security / Contract\nDescription",
+"Buy(B) / Sell(S)",
+"Exchange",
+"Quantity",
+"Brokerage",
+"Net Rate per Unit",
+"Closing Rate per Unit (only\nfor Derivatives)",
+"Net Total (Before Levies)",
+"Remarks"
+],
+[
+"1100000000000001",
+"11:08:46",
+"1",
+"11:53:32",
+"BAJAJ-AUTO-EQ/INE000A01\n011",
+"B",
+"NSE",
+"1",
+"0.0000",
+"9000.00",
+"",
+"(9000.00)",
+""
+]
+]
+]
+}
+],
+"note3": [
+{
+"text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+"tables": []
+},
+{
+"text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nINE000A01011 ACME 10 100.5000 0.0000 100.5000 1005.00 0 0.0000 0.0000 0.0000 0.00 10 -1005.00\nPAN of Trading Member ZZZZZ9999Z",
+"tables": [
+[
+[
+"Security Description",
+"",
+"Buy",
+"",
+"",
+"",
+"",
+"Sell",
+"",
+"",
+"",
+"",
+"Net Obligation for ISIN",
+""
+],
+[
+"ISIN",
+"Security Name / Symbol",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Buy Value after\nBrokerage",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Sell Value after\nBrokerage",
+"Net Quantity",
+"Net Obligation for ISIN"
+],
+[
+"INE000A01011",
+"ACME",
+"10",
+"100.5000",
+"0.0000",
+"100.5000",
+"1005.00",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"10",
+"-1005.00"
+]
+]
+]
+},
+{
+"text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)\n1100000000000001 11:08:46 2001 11:53:32 ACME-EQ/INE000A01011 B NSE 10 0.0000 100.50 (1005.00)\n1100000000000001 11:08:46 9 11:53:32 NIFTY26DECFUT B NSE 50 0.0000 24000.00 (1200000.00)",
+"tables": [
+[
+[
+"Order No.",
+"Order Time",
+"Trade No.",
+"Trade Time",
+"Security / Contract\nDescription",
+"Buy(B) / Sell(S)",
+"Exchange",
+"Quantity",
+"Brokerage",
+"Net Rate per Unit",
+"Closing Rate per Unit (only\nfor Derivatives)",
+"Net Total (Before Levies)",
+"Remarks"
+],
+[
+"1100000000000001",
+"11:08:46",
+"2001",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"10",
+"0.0000",
+"100.50",
+"",
+"(1005.00)",
+""
+],
+[
+"1100000000000001",
+"11:08:46",
+"9",
+"11:53:32",
+"NIFTY26DECFUT",
+"B",
+"NSE",
+"50",
+"0.0000",
+"24000.00",
+"",
+"(1200000.00)",
+""
+]
+]
+]
+}
+],
+"note4": [
+{
+"text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+"tables": []
+},
+{
+"text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nINE000A01011 ACME 10 100.5000 0.0000 100.5000 1005.00 10 101.0000 0.0000 101.0000 1010.00 0 5.00\nPAN of Trading Member ZZZZZ9999Z",
+"tables": [
+[
+[
+"Security Description",
+"",
+"Buy",
+"",
+"",
+"",
+"",
+"Sell",
+"",
+"",
+"",
+"",
+"Net Obligation for ISIN",
+""
+],
+[
+"ISIN",
+"Security Name / Symbol",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Buy Value after\nBrokerage",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Sell Value after\nBrokerage",
+"Net Quantity",
+"Net Obligation for ISIN"
+],
+[
+"INE000A01011",
+"ACME",
+"10",
+"100.5000",
+"0.0000",
+"100.5000",
+"1005.00",
+"10",
+"101.0000",
+"0.0000",
+"101.0000",
+"1010.00",
+"0",
+"5.00"
+]
+]
+]
+},
+{
+"text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)\n1100000000000001 11:08:46 2001 11:53:32 ACME-EQ/INE000A01011 B NSE 10 0.0000 100.50 (1005.00)\n1100000000000001 11:08:46 9 11:53:32 ACME-EQ/INE000A01011 S NSE 10 0.0000 101.00 1010.00",
+"tables": [
+[
+[
+"Order No.",
+"Order Time",
+"Trade No.",
+"Trade Time",
+"Security / Contract\nDescription",
+"Buy(B) / Sell(S)",
+"Exchange",
+"Quantity",
+"Brokerage",
+"Net Rate per Unit",
+"Closing Rate per Unit (only\nfor Derivatives)",
+"Net Total (Before Levies)",
+"Remarks"
+],
+[
+"1100000000000001",
+"11:08:46",
+"2001",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"10",
+"0.0000",
+"100.50",
+"",
+"(1005.00)",
+""
+],
+[
+"1100000000000001",
+"11:08:46",
+"9",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"S",
+"NSE",
+"10",
+"0.0000",
+"101.00",
+"",
+"1010.00",
+""
+]
+]
+]
+}
+],
+"note5": [
+{
+"text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+"tables": []
+},
+{
+"text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nINE000A01011 ACME 10 100.5000 0.0000 100.5000 1005.00 0 0.0000 0.0000 0.0000 0.00 10 -1005.00\nINE000B01011 BETA 3 50.0000 0.0000 50.0000 150.00 0 0.0000 0.0000 0.0000 0.00 3 -150.00\nPAN of Trading Member ZZZZZ9999Z",
+"tables": [
+[
+[
+"Security Description",
+"",
+"Buy",
+"",
+"",
+"",
+"",
+"Sell",
+"",
+"",
+"",
+"",
+"Net Obligation for ISIN",
+""
+],
+[
+"ISIN",
+"Security Name / Symbol",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Buy Value after\nBrokerage",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Sell Value after\nBrokerage",
+"Net Quantity",
+"Net Obligation for ISIN"
+],
+[
+"INE000A01011",
+"ACME",
+"10",
+"100.5000",
+"0.0000",
+"100.5000",
+"1005.00",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"10",
+"-1005.00"
+],
+[
+"INE000B01011",
+"BETA",
+"3",
+"50.0000",
+"0.0000",
+"50.0000",
+"150.00",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"3",
+"-150.00"
+]
+]
+]
+},
+{
+"text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)\n1100000000000001 11:08:46 2001 11:53:32 ACME-EQ/INE000A01011 B NSE 10 0.0000 100.50 (1005.00)\nLate order Late order Late\norder Late order Late order\n1100000000000001 11:08:46 8 11:53:32 BETA-EQ/INE000B01011 B NSE 3 1.5000 50.00 (150.00)\nLate order Late order Late\norder Late order Late order",
+"tables": [
+[
+[
+"Order No.",
+"Order Time",
+"Trade No.",
+"Trade Time",
+"Security / Contract\nDescription",
+"Buy(B) / Sell(S)",
+"Exchange",
+"Quantity",
+"Brokerage",
+"Net Rate per Unit",
+"Closing Rate per Unit (only\nfor Derivatives)",
+"Net Total (Before Levies)",
+"Remarks"
+],
+[
+"1100000000000001",
+"11:08:46",
+"2001",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"10",
+"0.0000",
+"100.50",
+"",
+"(1005.00)",
+""
+],
+[
+"1100000000000001",
+"11:08:46",
+"8",
+"11:53:32",
+"BETA-EQ/INE000B01011",
+"B",
+"NSE",
+"3",
+"1.5000",
+"50.00",
+"",
+"(150.00)",
+"Late order Late order Late\norder Late order Late order\nLate order Late order Late\norder Late order Late order"
+]
+]
+]
+}
+],
+"note6": [
+{
+"text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+"tables": []
+},
+{
+"text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nINE000B01011 BETA 0 0.0000 0.0000 0.0000 0.00 4 250.0000 0.0000 250.0000 1000.00 -4 1000.00\nPAN of Trading Member ZZZZZ9999Z",
+"tables": [
+[
+[
+"Security Description",
+"",
+"Buy",
+"",
+"",
+"",
+"",
+"Sell",
+"",
+"",
+"",
+"",
+"Net Obligation for ISIN",
+""
+],
+[
+"ISIN",
+"Security Name / Symbol",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Buy Value after\nBrokerage",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Sell Value after\nBrokerage",
+"Net Quantity",
+"Net Obligation for ISIN"
+],
+[
+"INE000B01011",
+"BETA",
+"0",
+"0.0000",
+"0.0000",
+"0.0000",
+"0.00",
+"4",
+"250.0000",
+"0.0000",
+"250.0000",
+"1000.00",
+"-4",
+"1000.00"
+]
+]
+]
+},
+{
+"text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)\n1100000000000001 11:08:46 2001 11:53:32 ACME-EQ/INE000A01011 B NSE 10 0.0000 100.50 (1005.00)",
+"tables": [
+[
+[
+"Order No.",
+"Order Time",
+"Trade No.",
+"Trade Time",
+"Security / Contract\nDescription",
+"Buy(B) / Sell(S)",
+"Exchange",
+"Quantity",
+"Brokerage",
+"Net Rate per Unit",
+"Closing Rate per Unit (only\nfor Derivatives)",
+"Net Total (Before Levies)",
+"Remarks"
+],
+[
+"1100000000000001",
+"11:08:46",
+"2001",
+"11:53:32",
+"ACME-EQ/INE000A01011",
+"B",
+"NSE",
+"10",
+"0.0000",
+"100.50",
+"",
+"(1005.00)",
+""
+]
+]
+]
+}
+],
+"note7": [
+{
+"text": "CONTRACT NOTE CUM TAX INVOICE\nZerodha Broking Limited\nContract Note No: CNT-26/27-1\nTrade Date: 22/12/2026 Settlement No: 1\nASHA TESTER\nPAN: ABCDE1234F",
+"tables": []
+},
+{
+"text": "Equity\nSecurity Description Buy Sell Net Obligation for ISIN\nWAP (Weighted Average WAP (across exchanges) Total Buy Value after WAP (Weighted Average WAP (across exchanges) Total Sell Value after\nISIN Security Name / Symbol Quantity Brokerage per Share Quantity Brokerage per Share Net Quantity Net Obligation for ISIN\nPrice) (across exchanges)1 after brokerage Brokerage Price) (across exchanges)1 after brokerage Brokerage\nPAN of Trading Member ZZZZZ9999Z",
+"tables": [
+[
+[
+"Security Description",
+"",
+"Buy",
+"",
+"",
+"",
+"",
+"Sell",
+"",
+"",
+"",
+"",
+"Net Obligation for ISIN",
+""
+],
+[
+"ISIN",
+"Security Name / Symbol",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Buy Value after\nBrokerage",
+"Quantity",
+"WAP (Weighted Average\nPrice) (across exchanges)1",
+"Brokerage per Share",
+"WAP (across exchanges)\nafter brokerage",
+"Total Sell Value after\nBrokerage",
+"Net Quantity",
+"Net Obligation for ISIN"
+]
+]
+]
+},
+{
+"text": "Annexure A\nEquity\nSecurity / Contract Closing Rate per Unit (only\nOrder No. Order Time Trade No. Trade Time Buy(B) / Sell(S) Exchange Quantity Brokerage Net Rate per Unit Net Total (Before Levies) Remarks\nDescription for Derivatives)",
+"tables": [
+[
+[
+"Order No.",
+"Order Time",
+"Trade No.",
+"Trade Time",
+"Security / Contract\nDescription",
+"Buy(B) / Sell(S)",
+"Exchange",
+"Quantity",
+"Brokerage",
+"Net Rate per Unit",
+"Closing Rate per Unit (only\nfor Derivatives)",
+"Net Total (Before Levies)",
+"Remarks"
+]
+]
+]
+}
+]
+}

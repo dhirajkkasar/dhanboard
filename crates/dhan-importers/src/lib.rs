@@ -7,7 +7,9 @@
 
 mod cas;
 mod cdsl;
+mod contract_note;
 mod dedup;
+mod fd;
 mod fidelity;
 mod fx;
 mod ibkr;
@@ -15,6 +17,7 @@ mod importer;
 mod mf;
 mod mfcentral;
 mod nps;
+mod nps_pdf;
 mod pipeline;
 mod ppf;
 mod pycsv;
@@ -27,7 +30,12 @@ mod zerodha;
 
 pub use cas::{CAS_LOCKED, CasImporter, parse_cas_text};
 pub use cdsl::{CDSL_ID_PREFIX, CdslImporter, LOCKED_STATEMENT, parse_cdsl_pages};
+pub use contract_note::{
+    ContractNote, ContractNoteImporter, NoteLayout, NoteTotal, NoteTrade, UnknownLayout,
+    ZerodhaNote,
+};
 pub use dedup::{Deduplicator, KnownIds, StoreDeduplicator, StoredTxn, StoredTxns};
+pub use fd::{Bank, FdAdviceImporter};
 pub use fidelity::{
     CLOSED_TXN_PREFIX, FidelityClosedImporter, FidelityOpenImporter, OPEN_TXN_PREFIX,
     SOLD_TXN_PREFIX,
@@ -38,6 +46,7 @@ pub use importer::{ImportOptions, Importer};
 pub use mf::{CAS_ID_PREFIX, face_value_ratio};
 pub use mfcentral::{MFC_ID_PREFIX, MfCentralImporter, parse_mfcentral_pages};
 pub use nps::NpsImporter;
+pub use nps_pdf::{NpsPdfImporter, parse_nps_pages};
 pub use pipeline::{ImportError, MAX_FILE_BYTES, MAX_USER_INPUTS, Pipeline};
 pub use ppf::PpfImporter;
 pub use registry::{Entry, Make, NoImporter, Registry};
