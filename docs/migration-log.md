@@ -518,6 +518,20 @@ figure as Python's `float()` would, or 0, and goes on.
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
 
+**Decided 2026-12-26: the owner asked to fix all five.** Where each fix stands:
+- Item 1 (locked CAS PDF message): fixed when the CAS importer is ported, in phase C.
+- Item 2 (year labels): already stored in the normal form since A3.
+- Item 3 (grandfathering): the rule is s.55(2)(ac), checked on incometaxindia.gov.in (Finance
+  Act 2018): cost is the higher of the actual cost and the lower of the fair market value on
+  31 January 2018 and the sale price; that value is the day's highest price on a recognised
+  exchange (the last earlier trading day's if none), or a fund unit's NAV on that day. The
+  engine's `tax_cost_basis`, the draft and Schedule 112A already apply it when the price is
+  given; phase E fills the price when porting the tax-gains strategies, and lets it be typed
+  where no price is stored.
+- Item 4 (employer NPS): fixed in `deductions::employer_nps`; test `owner_fixes.rs`.
+- Item 5 (challan dates): a date not written YYYY-MM-DD is refused before a file is made, and
+  dates are compared as dates; test `owner_fixes.rs`.
+
 1. `app/importers/cas_importer.py:103`: the "CAS PDF is password-protected" message looks for
    "encrypt" or "password" in the error text, but pdfplumber's error for a locked PDF has empty
    text, so the message never shows and the raw error is raised instead. (Found in A2.)

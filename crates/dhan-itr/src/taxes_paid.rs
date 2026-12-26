@@ -135,10 +135,19 @@ pub fn problems(inp: &ReturnInput) -> Vec<String> {
                 "Challan {i}: the challan number must be up to 5 digits"
             ));
         }
-        if parse_day(&c.date).is_none_or(|paid| paid < april_first(start)) {
-            out.push(format!(
+        match parse_day(&c.date) {
+            Some(paid) if paid < april_first(start) => out.push(format!(
                 "Challan {i}: the date must be on or after 1 April {start}"
-            ));
+            )),
+            None => out.push(format!(
+                "Challan {i}: the date must be on or after 1 April {start}"
+            )),
+            // Python takes 20260315 or 2026-W11-7 too, and writes it as typed, which the
+            // form refuses (fixed, as the owner decided).
+            Some(paid) if paid.to_string() != c.date => {
+                out.push(format!("Challan {i}: enter the date as YYYY-MM-DD"));
+            }
+            Some(_) => {}
         }
     }
     out
@@ -517,8 +526,10 @@ fn challan_rows(inp: &ReturnInput) -> Vec<(Value, String, i64)> {
             // `problems` refuses a serial that is not a number before a file is made.
             let serial = i64::try_from(pytext::py_int(&c.serial).unwrap_or(0)).unwrap_or(0);
             let amount = rupees(c.amount);
-            let row = json!({"BSRCode": upper(&c.bsr_code), "DateDep": c.date, "SrlNoOfChaln": serial, "Amt": amount});
-            (row, c.date.clone(), amount)
+            // The day as the form writes it; `problems` refuses one that cannot be read.
+            let day = parse_day(&c.date).map_or_else(|| c.date.clone(), |d| d.to_string());
+            let row = json!({"BSRCode": upper(&c.bsr_code), "DateDep": day, "SrlNoOfChaln": serial, "Amt": amount});
+            (row, day, amount)
         })
         .collect()
 }

@@ -164,30 +164,35 @@ pub fn limit_claims(
 
 /// The employer's NPS in each salary. It is part of the salary before it is deducted.
 pub fn employer_nps(inp: &ReturnInput) -> Vec<i64> {
-    let left = rupees(
+    let claimed = rupees(
         claims(inp)
             .get("Section80CCDEmployer")
             .copied()
             .unwrap_or(0.0),
     );
+    // Each Form 16 takes its own share, up to what is left of the claim, so the shares never
+    // add up to more than it. (Python capped each at the whole claim, so two employers could
+    // carry it twice; fixed, as the owner decided.)
+    let mut left = claimed;
     let mut out: Vec<i64> = inp
         .salary
         .iter()
         .map(|f| {
-            left.min(rupees(
+            let share = left.min(rupees(
                 f.chapter_via
                     .get("Section80CCDEmployer")
                     .copied()
                     .unwrap_or(0.0),
-            ))
+            ));
+            left -= share;
+            share
         })
         .collect();
-    let total = crate::taxes_paid::total(out.iter().copied());
     if let Some(first) = out.first_mut()
-        && total < left
+        && left > 0
     {
         // Typed on the return, not read from a Form 16.
-        *first += left - total;
+        *first += left;
     }
     out
 }
