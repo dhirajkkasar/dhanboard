@@ -36,3 +36,35 @@ impl CorpActionFeed for NoCorpActions {
         Vec::new()
     }
 }
+
+/// One page asked for from a site the app reads prices or rates from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WebRequest<'a> {
+    pub url: &'a str,
+    pub headers: &'a [(&'a str, &'a str)],
+    pub timeout: std::time::Duration,
+}
+
+/// What a site answered.
+#[derive(Clone, PartialEq, Eq)]
+pub struct WebResponse {
+    pub status: u16,
+    pub body: String,
+}
+
+impl std::fmt::Debug for WebResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebResponse")
+            .field("status", &self.status)
+            .field("bytes", &self.body.len())
+            .finish()
+    }
+}
+
+/// Reads pages from the sites the app knows (prices, NAVs, rates, corporate actions); no
+/// other site is reached. Cookies a site sets are kept for its later pages.
+pub trait Web: Send + Sync {
+    /// # Errors
+    /// Why there is no answer (the site is unknown or did not answer), safe to show.
+    fn get(&self, request: &WebRequest<'_>) -> Result<WebResponse, String>;
+}

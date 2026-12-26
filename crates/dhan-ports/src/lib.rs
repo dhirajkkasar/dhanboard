@@ -10,7 +10,9 @@ mod repos;
 mod store;
 
 pub use error::{RepoError, RepoResult};
-pub use market::{CorpActionFeed, CorpNotice, NoCorpActions, UsdRates};
+pub use market::{
+    CorpActionFeed, CorpNotice, NoCorpActions, UsdRates, Web, WebRequest, WebResponse,
+};
 pub use records::{
     AllocationPlan, AssetFilter, CasSnapshot, Deposit, FamilyCategory, FamilyInfo, Goal,
     GoalAllocation, ImportBatch, InboxFile, ItrReturn, JobRun, LossCarryforward, LossType,

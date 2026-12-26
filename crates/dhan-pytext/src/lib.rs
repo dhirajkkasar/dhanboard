@@ -11,7 +11,9 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
+mod difflib;
 mod format;
+mod html;
 mod json;
 mod pattern;
 mod text;
@@ -19,10 +21,12 @@ mod time;
 #[rustfmt::skip]
 mod tables;
 
+pub use difflib::sequence_ratio;
 pub use format::{
     float_or_error, py_float, py_float_str, py_g, py_repr, py_zfill, round_to_int, thousands,
     thousands_2,
 };
+pub use html::page_text;
 pub use json::{py_json_dumps, py_str, py_value_repr};
 pub use pattern::{
     py_regex, py_regex_cached, py_sub_words, py_sub_words_expand, py_word_view, translate,

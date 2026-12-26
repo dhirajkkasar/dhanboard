@@ -12,3 +12,5 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+dhan-ports.workspace = true
+ureq.workspace = true

@@ -993,6 +993,40 @@ daily job now fails on a notice Python fails on, as there. **Security review:** 
 changes above; matching in CDSL and MF Central statements and trade checks no longer grow with
 the square of a hostile file.
 
+## E5: market data (2026-12-26)
+
+What it covers: fund NAVs (mfapi.in), Indian and US share prices and USD to INR (Yahoo
+Finance), gold ETFs, SGBs (NSE) and gold per gram (GoodReturns, Pune), NPS NAVs and scheme
+codes (npsnav.in), SBI's daily USD rates, NSE corporate action notices and a US share's daily
+history for Schedule FA. Ported from `price_feed.py`, `price_service.py`,
+`foreign_market_data.py` and the NSE fetcher in `corp_actions_service.py`.
+
+Checked against Python:
+- `SequenceMatcher(None, a, b).ratio()` (NPS name matching) on 600 recorded cases, bit for bit.
+- `BeautifulSoup(page, "html.parser").get_text()` (the gold page) on 1,500 made-up pages,
+  exactly: tags, comments, CDATA, scripts, styles, templates, raw text elements, bs4's entity
+  table and numeric references, and whitespace-only strings.
+- Fetchers and the price service with canned answers (tests/market.rs).
+
+Intended differences:
+- Yahoo is read through its chart endpoint, not the yfinance package: a quote is the market
+  price, or the last close; a history has no street address, so a few known US fund houses'
+  addresses are filled in and others are left blank.
+- Prices are looked up outside the database's lock and saved together afterwards. A holding
+  deleted meanwhile gets no price.
+- Only the listed sites are read, over HTTPS, and every redirect is checked against the list.
+  Only NSE keeps cookies. Answers are read up to 8 MiB.
+- NPS scheme codes from npsnav.in are taken only in PFRDA's shape (SM and six digits), names up
+  to 200 characters and the first 5,000 schemes. NSE notices are kept within the days asked
+  for, at most 1,000, with subjects cut at 500 characters.
+- A lookup thread that fails counts its holdings as failed, and marks their prices stale.
+
+Reviews: the bug review found page reading differences (a `</style>` inside a script, template
+text, entities), Python's `or` fallbacks in NSE notices, SGB parsing, the message for an unknown
+US ticker and the scheme list not being read again after a failure. The security review found
+redirects to other hosts, cookies shared between sites and a slow pattern on a hostile page.
+All are fixed and tested.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -1059,3 +1093,6 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
 12. `app/services/imports/orchestrator.py` (`_find_or_create_asset`): a file imported with no
     member is matched against every member's holdings, so its rows can land in another member's
     holding. Rust keeps this until decided. (Found in E4.)
+13. `app/services/price_feed.py`: a NAV or price of zero or below from mfapi.in, npsnav.in or a
+    last close is saved as the holding's price, so the holding shows no value until the next
+    refresh. Rust keeps this until decided. (Found in E5.)

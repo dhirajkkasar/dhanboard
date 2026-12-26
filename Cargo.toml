@@ -47,6 +47,10 @@ serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order"]
 serde_norway = "0.9.42"
 sha2 = "0.10.9"
 thiserror = "2.0.24"
+# HTTPS client for prices and rates. Cookies are kept only for NSE (see dhan-adapters' web.rs).
+# TLS by rustls with aws-lc-rs (rustls' recommended provider, with post-quantum key exchange);
+# roots from webpki-roots.
+ureq = { version = "3.6.0", default-features = false, features = ["rustls", "gzip", "cookies"] }
 # Version 5 UUIDs: the Fidelity importers name a lot as the Python app did. Version 4: a lot
 # typed in by hand gets a random ID, as in Python.
 uuid = { version = "1", default-features = false, features = ["v4", "v5"] }
