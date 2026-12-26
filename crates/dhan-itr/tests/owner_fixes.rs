@@ -10,9 +10,10 @@ use serde_json::json;
 fn inp(extra: serde_json::Value) -> ReturnInput {
     let mut doc =
         json!({"member_id": 1, "fy_label": "2025-26", "ay_label": "2026-27", "pan": "ZZZPZ9999Z"});
-    doc.as_object_mut()
-        .unwrap()
-        .extend(extra.as_object().unwrap().clone());
+    let serde_json::Value::Object(extra) = extra else {
+        panic!("an object")
+    };
+    doc.as_object_mut().unwrap().extend(extra);
     serde_json::from_value(doc).unwrap()
 }
 
