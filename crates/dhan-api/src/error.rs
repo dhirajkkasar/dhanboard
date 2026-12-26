@@ -130,7 +130,6 @@ impl IntoResponse for ApiError {
 ///
 /// # Errors
 /// What the service answers, or an internal error if it panicked.
-#[cfg_attr(not(test), expect(dead_code, reason = "the routes of F2 on use it"))]
 pub(crate) async fn blocking<T: Send + 'static>(
     work: impl FnOnce() -> Result<T, ServiceError> + Send + 'static,
 ) -> Result<T, ApiError> {

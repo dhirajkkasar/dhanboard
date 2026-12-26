@@ -17,7 +17,7 @@ use dhan_services::inbox::summary::SummaryService;
 use dhan_services::inbox::{CheckResponse, Imports, InboxService, StatementCheckService};
 use dhan_services::itr::{ItrArchive, ItrService};
 use dhan_services::market::{Feeds, NseNotices, PriceService, SbiRates};
-use dhan_services::records::RecordsService;
+use dhan_services::records::{EntryRules, RecordsService};
 use dhan_services::scheduler::{Job, Scheduler};
 use dhan_services::{ServiceError, ServiceResult};
 
@@ -80,6 +80,30 @@ impl<S: Store + TrialCopy + 'static> App<S> {
 
     pub fn feeds(&self) -> Feeds {
         Feeds::new(Arc::clone(&self.ports.web))
+    }
+
+    /// What may be typed in: closed where a statement covers it, unless `ALLOW_MANUAL_ENTRY`.
+    /// The mailbox counts as set up once its address and password are in the Keychain.
+    pub fn entry_rules(&self) -> EntryRules {
+        if self.options.allow_manual_entry {
+            // Open: the Keychain is not asked.
+            return EntryRules {
+                mailbox_ready: false,
+                off: true,
+            };
+        }
+        let kept = |name: &str| {
+            self.ports
+                .secrets
+                .get(name)
+                .ok()
+                .flatten()
+                .is_some_and(|v| !v.is_empty())
+        };
+        EntryRules {
+            mailbox_ready: kept(dhan_ports::ADDRESS) && kept(dhan_ports::APP_PASSWORD),
+            off: self.options.allow_manual_entry,
+        }
     }
 
     pub fn records(&self) -> RecordsService<S> {

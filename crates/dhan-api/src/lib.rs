@@ -6,8 +6,10 @@ mod app;
 mod auth;
 mod docs;
 mod error;
+mod extract;
 mod guard;
 mod routes;
+mod views;
 mod web;
 
 use std::sync::Arc;

@@ -2,18 +2,44 @@
 
 use axum::Router;
 use utoipa::OpenApi;
+use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme};
 use utoipa_swagger_ui::SwaggerUi;
+
+use crate::routes::{assets, family, goals, members, meta, snapshots};
 
 #[derive(OpenApi)]
 #[openapi(
-    info(
-        title = "Dhanboard",
-        description = "Personal, local-first portfolio tracker"
+    info(title = "Dhanboard", description = "Personal, local-first portfolio tracker. Every route under /api asks for the token from API_TOKEN, as `Authorization: Bearer <token>` or `X-API-Token`. Errors answer {\"error\": {\"code\", \"message\"}}."),
+    paths(
+        crate::routes::health, meta::meta,
+        members::list, members::create,
+        assets::create, assets::get, assets::update, assets::close,
+        assets::txns, assets::add_txn, assets::change_txn, assets::delete_txn,
+        assets::add_valuation, assets::delete_valuation,
+        goals::list, goals::get, goals::create, goals::update, goals::delete, goals::share_out,
+        family::list, family::create, family::update, family::delete,
+        snapshots::list, snapshots::take,
     ),
-    paths(crate::routes::health, crate::routes::meta::meta),
-    components(schemas(crate::routes::meta::Meta))
+    modifiers(&Token),
+    security(("bearer" = []), ("header" = []))
 )]
 struct ApiDoc;
+
+struct Token;
+
+impl utoipa::Modify for Token {
+    fn modify(&self, api: &mut utoipa::openapi::OpenApi) {
+        let components = api.components.get_or_insert_with(Default::default);
+        components.add_security_scheme(
+            "bearer",
+            SecurityScheme::Http(HttpBuilder::new().scheme(HttpAuthScheme::Bearer).build()),
+        );
+        components.add_security_scheme(
+            "header",
+            SecurityScheme::ApiKey(ApiKey::Header(ApiKeyValue::new("X-API-Token"))),
+        );
+    }
+}
 
 pub(crate) fn router() -> Router {
     Router::new().merge(SwaggerUi::new("/docs").url("/openapi.json", ApiDoc::openapi()))

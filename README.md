@@ -86,8 +86,12 @@ With the server running:
 - `curl http://127.0.0.1:8000/health` answers `{"status":"ok"}`.
 - http://127.0.0.1:8000/docs lists every API route and lets you try them; press Authorize and
   give the token from `.env`.
-- `curl -H "Authorization: Bearer $API_TOKEN" http://127.0.0.1:8000/api/meta` shows the version
-  and the financial years the tax rules cover.
+- `curl -H "Authorization: Bearer $API_TOKEN" http://127.0.0.1:8000/api/meta` shows the version,
+  the financial years the tax rules cover, which holdings may be typed in, and the PPF and EPF
+  rates.
+- `curl -H "Authorization: Bearer $API_TOKEN" http://127.0.0.1:8000/api/members` lists the
+  members; holdings, transactions, goals and family information are under `/api` too (see
+  `/docs`).
 
 To use your own data, point `DHANBOARD_DB` in `.env` at the database `dhan migrate` wrote. The
 settings, all optional:

@@ -18,8 +18,9 @@ fn not_found(what: &str, id: i64) -> ServiceError {
 
 /// A date typed in, within the years the app works with.
 pub(crate) fn day(d: Date) -> ServiceResult<Date> {
-    dhan_domain::check_date(d)
-        .map_err(|_| ServiceError::Invalid(format!("{d} is outside the years the app works with.")))
+    dhan_domain::check_date(d).map_err(|_| {
+        ServiceError::Invalid("A date is outside the years the app works with.".into())
+    })
 }
 
 /// Paise from rupees typed in, as Python's `round(rupees * 100)`.
@@ -308,9 +309,9 @@ pub fn txns_page(
         return Err(ServiceError::Invalid("page counts from 1".into()));
     }
     if !PAGE_SIZES.contains(&size) {
-        return Err(ServiceError::Invalid(format!(
-            "page_size must be one of [10, 25, 50], got {size}"
-        )));
+        return Err(ServiceError::Invalid(
+            "page_size must be one of [10, 25, 50]".into(),
+        ));
     }
     let total = r.count_txns(asset_id)?;
     Ok((r.txns_page(asset_id, page, size)?, total))

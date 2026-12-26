@@ -1206,6 +1206,55 @@ Differences, on purpose:
 - The server stops cleanly on TERM as well as Ctrl-C, and binds its port before the schedule
   starts, so a second copy runs no job.
 
+## F2: the records routes (2026-12-26)
+
+Ported `app/api/members.py`, `assets.py`, `transactions.py`, `valuations.py`, `fd_detail.py`,
+`goals.py`, `important_data.py`, `snapshots.py`, `interest_rates.py` and `entry_rules.py` as 26
+routes under `/api` (`dhan_api::routes`), with request bodies read by `extract::Body`, which
+names a wrong field as Python's `loc` does but never quotes the value. Parity: the made-up
+household's records are entered, changed and deleted through Python's API
+(`tools/parity/python/record_records_api.py`, 80 calls with manual entry on, 9 with the entry
+rules on) and through the Rust API; every answer has Python's status, error code and JSON
+(times aside, since Python's clock is not fixed).
+
+The routes, merged as the plan's list of 55 has them:
+- A deposit's terms go with its holding: `POST /assets` and `PUT /assets/{id}` take a
+  `deposit` object, saved with the holding or not at all, and `GET /assets/{id}` answers the
+  holding with its `deposit` and `valuations` (Python: `/assets/{id}/fd-detail` and
+  `GET /assets/{id}/valuations`). The terms have no ID of their own: one per holding.
+- `/important-data` is `/family-info`, and its list comes with the holdings no card mentions
+  (`gaps`, Python's `/important-data/gaps`). `GET /important-data/{id}` is not kept: the
+  list has every card.
+- A goal's what-if projection is `GET /goals/{id}?monthly=&return_pct=` (`what_if` in the
+  answer); a holding's shares of goals are set with `PUT /goals/allocations` alone (Python
+  also had a route per share).
+- `POST /snapshots/take` is `POST /snapshots`; it answers each member's total as saved, to the
+  paisa (Python: the unrounded sum).
+- The interest rates and the entry rule of each kind of holding are in `GET /api/meta`
+  (Python: `/interest-rates/all`, `/interest-rates?instrument=&date=` and `/entry-rules`). A
+  deposit at a bank whose advice is read, or a gold ETF, is still refused when it is saved.
+- The list of holdings is `GET /holdings` of step F3.
+- A member whose PAN is there already answers 409 `DUPLICATE` without the PAN (Python
+  answered `{"detail": "Member with PAN ... already exists"}`), and a duplicate transaction
+  without its hash.
+- `POST /snapshots` with no members answers `{"date", "total_value_inr"}` as Python did; a
+  failure is an error answer, where Python answered `{}`.
+- Errors name the field of the body that is wrong, as Python's `loc` did, but never a key the
+  client chose (an unknown field, a card's own fields) and never a value: a body that is not
+  JSON is only "not valid JSON". A date out of range and a page size not offered no longer
+  repeat the value. A body with no content type is read as JSON, as FastAPI did; one of
+  another type is refused. `member_ids` takes at most 100 IDs.
+- A what-if with only one of its two numbers is refused (Python's route needed both).
+- `GET /family-info?member_ids=` lists only those members' gaps.
+- With `ALLOW_MANUAL_ENTRY=1` the Keychain is not read for the entry rules.
+
+Reviews: the bug review found new deposit terms checked against the holding's old type when
+`PUT /assets/{id}` changes both (an HDFC deposit could be typed in), Python's 200 for the
+transactions of an unknown holding, the what-if checks, times without microseconds, the
+no-member snapshot answer and the content type; the security review found client keys and
+values in error messages, gaps of every member under a member filter, an unbounded member
+filter and a PAN in a body's Debug. All fixed, except as listed below (item 22).
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -1309,3 +1358,10 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
 21. `app/services/itr_service.py` (`attach_form16`): a Form 16 of another PAN or year is only
     warned about and still added; the other documents are refused. Rust matches Python until
     decided. (Found in E7's security review.)
+22. `app/services/entry_rules.py` (`allow_change`): a change is checked against the holding as
+    stored, so some changes are typed in where the rules would have the statement used: a gold
+    holding given a gold ETF's ISIN as its identifier, a deposit's bank changed to one whose
+    advice is read once it has terms, and transactions, valuations or closing of a deposit
+    at such a bank (its bank is not looked at). Rust matches Python until decided; checking
+    the holding as it will be after the change would close these. (Found in F2's security
+    review.)

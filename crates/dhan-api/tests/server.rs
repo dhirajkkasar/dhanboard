@@ -372,3 +372,198 @@ async fn only_get_reaches_the_web_app() {
     assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
     assert_eq!(json_of(&body)["error"]["code"], "METHOD_NOT_ALLOWED");
 }
+
+fn post_json(path: &str, body: &str) -> Request<Body> {
+    Request::post(path)
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_owned()))
+        .unwrap()
+}
+
+#[tokio::test]
+async fn bodies_that_cannot_be_read_name_the_field_not_the_value() {
+    let r = router(None, &[]);
+    let cases = [
+        ("{not json", "body: not valid JSON"),
+        (r#"{"pan": "ABCPE1234F"}"#, "body.name: Field required"),
+        (
+            r#"{"pan": 1234, "name": "x"}"#,
+            "body.pan: missing or of the wrong type",
+        ),
+    ];
+    for (body, message) in cases {
+        let (status, _, answer) = call(&r, post_json("/api/members", body)).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+        let error = &json_of(&answer)["error"];
+        assert_eq!(error["code"], "VALIDATION_ERROR");
+        assert_eq!(error["message"], message);
+    }
+    let request = Request::post("/api/members")
+        .header(header::CONTENT_TYPE, "text/plain")
+        .body(Body::from("{}"))
+        .unwrap();
+    let (status, _, answer) = call(&r, request).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(
+        json_of(&answer)["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("Content-Type")
+    );
+    // A value sent is never repeated back.
+    let (_, _, answer) = call(
+        &r,
+        post_json(
+            "/api/assets",
+            r#"{"name": "x", "asset_type": "ABCPE1234F"}"#,
+        ),
+    )
+    .await;
+    assert!(!String::from_utf8(answer).unwrap().contains("ABCPE"));
+    let (status, _, answer) = call(&r, get("/api/assets/ABCPE1234F")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(!String::from_utf8(answer).unwrap().contains("ABCPE"));
+}
+
+#[tokio::test]
+async fn a_large_body_reaches_its_route() {
+    let r = router(None, &[]);
+    // Over axum's own 2 MB default, under the server's limit.
+    let notes = "n".repeat(3 << 20);
+    let body = serde_json::json!({"category": "OTHER", "label": "big", "notes": notes}).to_string();
+    let (status, _, _) = call(&r, post_json("/api/family-info", &body)).await;
+    assert_eq!(status, StatusCode::CREATED);
+}
+
+#[tokio::test]
+async fn a_holding_of_an_unknown_member_is_refused() {
+    let r = router(None, &[]);
+    let body = r#"{"name": "x", "member_id": 9, "asset_type": "GOLD", "asset_class": "GOLD"}"#;
+    let (status, _, answer) = call(&r, post_json("/api/assets?confirm=true", body)).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(json_of(&answer)["error"]["code"], "NOT_FOUND");
+}
+
+#[tokio::test]
+async fn a_deposit_whose_terms_fail_is_not_saved_at_all() {
+    let r = router(None, &[]);
+    let (status, _, _) = call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let body = r#"{"name": "FD", "member_id": 1, "asset_type": "FD", "asset_class": "DEBT",
+        "deposit": {"bank": "B", "fd_type": "FD", "principal_amount": 1000, "interest_rate_pct": 7,
+        "compounding": "QUARTERLY", "start_date": "2026-01-01", "maturity_date": "2026-02-30"}}"#;
+    let (status, _, _) = call(&r, post_json("/api/assets?confirm=true", body)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    // Terms whose maturity amount is past the app's limit fail after the holding is made.
+    let huge = body
+        .replace("2026-02-30", "2056-01-01")
+        .replace(
+            "\"principal_amount\": 1000",
+            "\"principal_amount\": 900000000000",
+        )
+        .replace("\"interest_rate_pct\": 7", "\"interest_rate_pct\": 30");
+    let (status, _, answer) = call(&r, post_json("/api/assets?confirm=true", &huge)).await;
+    assert_eq!(
+        status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        String::from_utf8_lossy(&answer)
+    );
+    // Neither holding was kept.
+    assert_eq!(
+        call(&r, get("/api/assets/1")).await.0,
+        StatusCode::NOT_FOUND
+    );
+}
+
+#[tokio::test]
+async fn meta_lists_the_rules_and_rates() {
+    let r = router(None, &[]);
+    let (_, _, body) = call(&r, get("/api/meta")).await;
+    let meta = json_of(&body);
+    assert_eq!(meta["entry_rules"]["GOLD"]["status"], "confirm");
+    assert_eq!(meta["entry_rules"]["STOCK_IN"]["status"], "blocked");
+    assert_ne!(meta["interest_rates"].as_array().unwrap().len(), 0);
+}
+
+#[tokio::test]
+async fn new_terms_meet_the_holdings_new_type() {
+    // Rules on, no mailbox: a deposit at a bank whose advice is read is imported, not typed.
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    let flat = r#"{"name": "Flat", "member_id": 1, "asset_type": "REAL_ESTATE", "asset_class": "REAL_ESTATE"}"#;
+    assert_eq!(
+        call(&r, post_json("/api/assets?confirm=true", flat))
+            .await
+            .0,
+        StatusCode::CREATED
+    );
+    let to_fd = r#"{"asset_type": "FD", "asset_class": "DEBT", "deposit": {"bank": "HDFC Bank",
+        "fd_type": "FD", "principal_amount": 1000, "interest_rate_pct": 7, "compounding": "QUARTERLY",
+        "start_date": "2026-01-01", "maturity_date": "2027-01-01"}}"#;
+    let request = Request::put("/api/assets/1?confirm=true")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(to_fd))
+        .unwrap();
+    let (status, _, answer) = call(&r, request).await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "{}",
+        String::from_utf8_lossy(&answer)
+    );
+    // Nothing of the change was kept.
+    let (_, _, body) = call(&r, get("/api/assets/1")).await;
+    let asset = json_of(&body);
+    assert_eq!(asset["asset_type"], "REAL_ESTATE");
+    assert!(asset["deposit"].is_null());
+}
+
+#[tokio::test]
+async fn keys_the_client_chose_are_not_repeated() {
+    let r = router(None, &[]);
+    for body in [
+        r#"{"name": "x", "ABCPE1234F": tru}"#,
+        r#"{"category": "BANK", "label": "x", "fields": {"ABCPE1234F": nul}}"#,
+        r#"{"category": "BANK", "label": "x", "fields": {"ABCPE1234F": 1}, "member_id": "x"}"#,
+    ] {
+        let (status, _, answer) = call(&r, post_json("/api/family-info", body)).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+        assert!(
+            !String::from_utf8(answer).unwrap().contains("ABCPE"),
+            "{body}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_what_if_needs_both_numbers() {
+    let r = router(None, &[]);
+    let (status, _, _) = call(&r, get("/api/goals/1?monthly=100")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    // Checked before the goal is looked up, as in Python.
+    let (status, _, _) = call(&r, get("/api/goals/1?monthly=100&return_pct=31")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[tokio::test]
+async fn a_body_without_a_type_is_read_as_json() {
+    let r = router(None, &[]);
+    let request = Request::post("/api/members")
+        .body(Body::from(r#"{"pan": "ABCPE1234F", "name": "A"}"#))
+        .unwrap();
+    assert_eq!(call(&r, request).await.0, StatusCode::CREATED);
+    let request = Request::post("/api/members")
+        .header(header::CONTENT_TYPE, "text/plain")
+        .body(Body::from(r#"{"pan": "ABCHE1234F", "name": "B"}"#))
+        .unwrap();
+    assert_eq!(call(&r, request).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+}

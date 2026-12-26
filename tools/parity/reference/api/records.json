@@ -1,0 +1,4763 @@
+{
+ "manual": [
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "no members",
+   "py": [
+    [
+     "GET",
+     "/members",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/members",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a member",
+   "py": [
+    [
+     "POST",
+     "/members",
+     {
+      "name": "Asha Test",
+      "pan": " abcpe1234f "
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "created_at": "2026-12-26T23:16:29.619302",
+      "id": 1,
+      "is_default": false,
+      "name": "Asha Test",
+      "pan": "ABCPE1234F"
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/members",
+    {
+     "name": "Asha Test",
+     "pan": " abcpe1234f "
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "the same PAN again",
+   "py": [
+    [
+     "POST",
+     "/members",
+     {
+      "name": "Again",
+      "pan": "ABCPE1234F"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "detail": "Member with PAN ABCPE1234F already exists"
+     },
+     "status": 409
+    }
+   ],
+   "rust": [
+    "POST",
+    "/members",
+    {
+     "name": "Again",
+     "pan": "ABCPE1234F"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a PAN of the wrong shape",
+   "py": [
+    [
+     "POST",
+     "/members",
+     {
+      "name": "Bad",
+      "pan": "ABC"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.pan: Value error, Invalid PAN format. Expected: ABCDE1234F"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/members",
+    {
+     "name": "Bad",
+     "pan": "ABC"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a body with no name",
+   "py": [
+    [
+     "POST",
+     "/members",
+     {
+      "pan": "ABCHE1234F"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.name: Field required"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/members",
+    {
+     "pan": "ABCHE1234F"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a second member",
+   "py": [
+    [
+     "POST",
+     "/members",
+     {
+      "name": "Ravi Test",
+      "pan": "ABCHE1234F"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "created_at": "2026-12-26T23:16:29.639533",
+      "id": 2,
+      "is_default": false,
+      "name": "Ravi Test",
+      "pan": "ABCHE1234F"
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/members",
+    {
+     "name": "Ravi Test",
+     "pan": "ABCHE1234F"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "both members",
+   "py": [
+    [
+     "GET",
+     "/members",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "created_at": "2026-12-26T23:16:29.619302",
+       "id": 1,
+       "is_default": false,
+       "name": "Asha Test",
+       "pan": "ABCPE1234F"
+      },
+      {
+       "created_at": "2026-12-26T23:16:29.639533",
+       "id": 2,
+       "is_default": false,
+       "name": "Ravi Test",
+       "pan": "ABCHE1234F"
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/members",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a stock",
+   "py": [
+    [
+     "POST",
+     "/assets",
+     {
+      "asset_class": "EQUITY",
+      "asset_type": "STOCK_IN",
+      "identifier": "INE000A01010",
+      "member_id": 1,
+      "name": "Made Up Ltd"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "EQUITY",
+      "asset_type": "STOCK_IN",
+      "created_at": "2026-12-26T23:16:29.656004",
+      "currency": "INR",
+      "goals": [],
+      "id": 1,
+      "identifier": "INE000A01010",
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "Made Up Ltd",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets",
+    {
+     "asset_class": "EQUITY",
+     "asset_type": "STOCK_IN",
+     "identifier": "INE000A01010",
+     "member_id": 1,
+     "name": "Made Up Ltd"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a holding of an unknown type",
+   "py": [
+    [
+     "POST",
+     "/assets",
+     {
+      "asset_class": "GOLD",
+      "asset_type": "COINS",
+      "member_id": 1,
+      "name": "X"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.asset_type: Input should be 'STOCK_IN', 'STOCK_US', 'MF', 'FD', 'RD', 'PPF', 'EPF', 'NPS', 'GOLD', 'SGB', 'REAL_ESTATE' or 'RSU'"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets",
+    {
+     "asset_class": "GOLD",
+     "asset_type": "COINS",
+     "member_id": 1,
+     "name": "X"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    },
+    {
+     "at": "deposit",
+     "extra": false,
+     "ignore": [
+      "id"
+     ],
+     "py": 1
+    }
+   ],
+   "name": "a deposit with its terms",
+   "py": [
+    [
+     "POST",
+     "/assets",
+     {
+      "asset_class": "DEBT",
+      "asset_type": "FD",
+      "member_id": 1,
+      "name": "FD Made Up Bank"
+     }
+    ],
+    [
+     "POST",
+     "/assets/2/fd-detail",
+     {
+      "bank": "Made Up Co-op Bank",
+      "compounding": "QUARTERLY",
+      "fd_type": "FD",
+      "interest_rate_pct": 7.1,
+      "maturity_date": "2027-04-01",
+      "principal_amount": 100000.0,
+      "start_date": "2025-04-01"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "DEBT",
+      "asset_type": "FD",
+      "created_at": "2026-12-26T23:16:29.674584",
+      "currency": "INR",
+      "goals": [],
+      "id": 2,
+      "identifier": null,
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "FD Made Up Bank",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 201
+    },
+    {
+     "body": {
+      "asset_id": 2,
+      "bank": "Made Up Co-op Bank",
+      "compounding": "QUARTERLY",
+      "created_at": "2026-12-26T23:16:29.690202",
+      "fd_type": "FD",
+      "id": 1,
+      "interest_rate_pct": 7.1,
+      "is_matured": false,
+      "maturity_amount": 115114.2,
+      "maturity_date": "2027-04-01",
+      "notes": null,
+      "principal_amount": 100000.0,
+      "start_date": "2025-04-01",
+      "tds_applicable": true
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets",
+    {
+     "asset_class": "DEBT",
+     "asset_type": "FD",
+     "deposit": {
+      "bank": "Made Up Co-op Bank",
+      "compounding": "QUARTERLY",
+      "fd_type": "FD",
+      "interest_rate_pct": 7.1,
+      "maturity_date": "2027-04-01",
+      "principal_amount": 100000.0,
+      "start_date": "2025-04-01"
+     },
+     "member_id": 1,
+     "name": "FD Made Up Bank"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "the stock",
+   "py": [
+    [
+     "GET",
+     "/assets/1",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "EQUITY",
+      "asset_type": "STOCK_IN",
+      "created_at": "2026-12-26T23:16:29.656004",
+      "currency": "INR",
+      "goals": [],
+      "id": 1,
+      "identifier": "INE000A01010",
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "Made Up Ltd",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/assets/1",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    },
+    {
+     "at": "deposit",
+     "extra": false,
+     "ignore": [
+      "id"
+     ],
+     "py": 1
+    }
+   ],
+   "name": "the deposit",
+   "py": [
+    [
+     "GET",
+     "/assets/2",
+     null
+    ],
+    [
+     "GET",
+     "/assets/2/fd-detail",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "DEBT",
+      "asset_type": "FD",
+      "created_at": "2026-12-26T23:16:29.674584",
+      "currency": "INR",
+      "goals": [],
+      "id": 2,
+      "identifier": null,
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "FD Made Up Bank",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 200
+    },
+    {
+     "body": {
+      "asset_id": 2,
+      "bank": "Made Up Co-op Bank",
+      "compounding": "QUARTERLY",
+      "created_at": "2026-12-26T23:16:29.690202",
+      "fd_type": "FD",
+      "id": 1,
+      "interest_rate_pct": 7.1,
+      "is_matured": false,
+      "maturity_amount": 115114.2,
+      "maturity_date": "2027-04-01",
+      "notes": null,
+      "principal_amount": 100000.0,
+      "start_date": "2025-04-01",
+      "tds_applicable": true
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/assets/2",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown holding",
+   "py": [
+    [
+     "GET",
+     "/assets/99",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "Asset 99 not found"
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "GET",
+    "/assets/99",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "renaming the stock",
+   "py": [
+    [
+     "PUT",
+     "/assets/1",
+     {
+      "name": "Made Up Industries",
+      "notes": "n"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "EQUITY",
+      "asset_type": "STOCK_IN",
+      "created_at": "2026-12-26T23:16:29.656004",
+      "currency": "INR",
+      "goals": [],
+      "id": 1,
+      "identifier": "INE000A01010",
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "Made Up Industries",
+      "notes": "n",
+      "scheme_category": null
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/assets/1",
+    {
+     "name": "Made Up Industries",
+     "notes": "n"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "deposit",
+     "extra": false,
+     "ignore": [
+      "id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "changing the deposit's rate",
+   "py": [
+    [
+     "PUT",
+     "/assets/2/fd-detail",
+     {
+      "interest_rate_pct": 7.5,
+      "maturity_amount": null
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_id": 2,
+      "bank": "Made Up Co-op Bank",
+      "compounding": "QUARTERLY",
+      "created_at": "2026-12-26T23:16:29.690202",
+      "fd_type": "FD",
+      "id": 1,
+      "interest_rate_pct": 7.5,
+      "is_matured": false,
+      "maturity_amount": 116022.17,
+      "maturity_date": "2027-04-01",
+      "notes": null,
+      "principal_amount": 100000.0,
+      "start_date": "2025-04-01",
+      "tds_applicable": true
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/assets/2",
+    {
+     "deposit": {
+      "interest_rate_pct": 7.5
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "gold",
+   "py": [
+    [
+     "POST",
+     "/assets",
+     {
+      "asset_class": "GOLD",
+      "asset_type": "GOLD",
+      "member_id": 2,
+      "name": "Gold coins"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "GOLD",
+      "asset_type": "GOLD",
+      "created_at": "2026-12-26T23:16:29.741785",
+      "currency": "INR",
+      "goals": [],
+      "id": 3,
+      "identifier": null,
+      "is_active": true,
+      "member_id": 2,
+      "mfapi_scheme_code": null,
+      "name": "Gold coins",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets",
+    {
+     "asset_class": "GOLD",
+     "asset_type": "GOLD",
+     "member_id": 2,
+     "name": "Gold coins"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "real estate",
+   "py": [
+    [
+     "POST",
+     "/assets",
+     {
+      "asset_class": "REAL_ESTATE",
+      "asset_type": "REAL_ESTATE",
+      "member_id": 1,
+      "name": "Made Up Flat"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "REAL_ESTATE",
+      "asset_type": "REAL_ESTATE",
+      "created_at": "2026-12-26T23:16:29.750279",
+      "currency": "INR",
+      "goals": [],
+      "id": 4,
+      "identifier": null,
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "Made Up Flat",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets",
+    {
+     "asset_class": "REAL_ESTATE",
+     "asset_type": "REAL_ESTATE",
+     "member_id": 1,
+     "name": "Made Up Flat"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "a buy",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-06-02",
+      "price_per_unit": 1500.5,
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.760956",
+      "date": "2025-06-02",
+      "forex_rate": null,
+      "id": 1,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "f9ac984ce7af1b437ab2115d7a501d305125b5f37585b6f9c255926095a1b944",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-06-02",
+     "price_per_unit": 1500.5,
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "the same buy again",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-06-02",
+      "price_per_unit": 1500.5,
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "DUPLICATE",
+       "message": "Transaction with txn_id f9ac984ce7af1b437ab2115d7a501d305125b5f37585b6f9c255926095a1b944 already exists"
+      }
+     },
+     "status": 409
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-06-02",
+     "price_per_unit": 1500.5,
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a buy of an unknown holding",
+   "py": [
+    [
+     "POST",
+     "/assets/99/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-06-02",
+      "price_per_unit": 1500.5,
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "Asset 99 not found"
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/99/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-06-02",
+     "price_per_unit": 1500.5,
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 0",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-01",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-0",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.782008",
+      "date": "2025-07-01",
+      "forex_rate": null,
+      "id": 2,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-0",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-01",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-0",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 1",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-02",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-1",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.789442",
+      "date": "2025-07-02",
+      "forex_rate": null,
+      "id": 3,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-1",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-02",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-1",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 2",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-03",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-2",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.796267",
+      "date": "2025-07-03",
+      "forex_rate": null,
+      "id": 4,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-2",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-03",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-2",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 3",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-04",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-3",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.804965",
+      "date": "2025-07-04",
+      "forex_rate": null,
+      "id": 5,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-3",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-04",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-3",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 4",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-05",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-4",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.813208",
+      "date": "2025-07-05",
+      "forex_rate": null,
+      "id": 6,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-4",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-05",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-4",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 5",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-06",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-5",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.821840",
+      "date": "2025-07-06",
+      "forex_rate": null,
+      "id": 7,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-5",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-06",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-5",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 6",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-07",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-6",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.828849",
+      "date": "2025-07-07",
+      "forex_rate": null,
+      "id": 8,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-6",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-07",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-6",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 7",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-08",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-7",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.836072",
+      "date": "2025-07-08",
+      "forex_rate": null,
+      "id": 9,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-7",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-08",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-7",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 8",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-09",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-8",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.843140",
+      "date": "2025-07-09",
+      "forex_rate": null,
+      "id": 10,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-8",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-09",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-8",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 9",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-10",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-9",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.850453",
+      "date": "2025-07-10",
+      "forex_rate": null,
+      "id": 11,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-9",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-10",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-9",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 10",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-11",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-10",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.858009",
+      "date": "2025-07-11",
+      "forex_rate": null,
+      "id": 12,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-10",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-11",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-10",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "buy 11",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-07-12",
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-11",
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -15005.0,
+      "asset_id": 1,
+      "charges_inr": 20.0,
+      "created_at": "2026-12-26T23:16:29.864410",
+      "date": "2025-07-12",
+      "forex_rate": null,
+      "id": 13,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": 1500.5,
+      "txn_id": "made-up-11",
+      "type": "BUY",
+      "units": 10.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-07-12",
+     "price_per_unit": 1500.5,
+     "txn_id": "made-up-11",
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a sale",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 8000,
+      "date": "2026-01-05",
+      "notes": "partial",
+      "price_per_unit": 1600,
+      "type": "SELL",
+      "units": 5
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": 8000.0,
+      "asset_id": 1,
+      "charges_inr": 0.0,
+      "created_at": "2026-12-26T23:16:29.872215",
+      "date": "2026-01-05",
+      "forex_rate": null,
+      "id": 14,
+      "lot_id": null,
+      "notes": "partial",
+      "price_per_unit": 1600.0,
+      "txn_id": "ebb80887a5be1f8eb63e695ed1cfa422821130fb1cbbc6b43c4b9db7cae0d798",
+      "type": "SELL",
+      "units": 5.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 8000,
+     "date": "2026-01-05",
+     "notes": "partial",
+     "price_per_unit": 1600,
+     "type": "SELL",
+     "units": 5
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "first page",
+   "py": [
+    [
+     "GET",
+     "/assets/1/transactions",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "items": [
+       {
+        "amount_inr": 8000.0,
+        "asset_id": 1,
+        "charges_inr": 0.0,
+        "created_at": "2026-12-26T23:16:29.872215",
+        "date": "2026-01-05",
+        "forex_rate": null,
+        "id": 14,
+        "lot_id": null,
+        "notes": "partial",
+        "price_per_unit": 1600.0,
+        "txn_id": "ebb80887a5be1f8eb63e695ed1cfa422821130fb1cbbc6b43c4b9db7cae0d798",
+        "type": "SELL",
+        "units": 5.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.864410",
+        "date": "2025-07-12",
+        "forex_rate": null,
+        "id": 13,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-11",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.858009",
+        "date": "2025-07-11",
+        "forex_rate": null,
+        "id": 12,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-10",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.850453",
+        "date": "2025-07-10",
+        "forex_rate": null,
+        "id": 11,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-9",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.843140",
+        "date": "2025-07-09",
+        "forex_rate": null,
+        "id": 10,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-8",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.836072",
+        "date": "2025-07-08",
+        "forex_rate": null,
+        "id": 9,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-7",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.828849",
+        "date": "2025-07-07",
+        "forex_rate": null,
+        "id": 8,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-6",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.821840",
+        "date": "2025-07-06",
+        "forex_rate": null,
+        "id": 7,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-5",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.813208",
+        "date": "2025-07-05",
+        "forex_rate": null,
+        "id": 6,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-4",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.804965",
+        "date": "2025-07-04",
+        "forex_rate": null,
+        "id": 5,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-3",
+        "type": "BUY",
+        "units": 10.0
+       }
+      ],
+      "page": 1,
+      "page_size": 10,
+      "total": 14,
+      "total_pages": 2
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/assets/1/transactions",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "second page of 10",
+   "py": [
+    [
+     "GET",
+     "/assets/1/transactions?page=2&page_size=10",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "items": [
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.796267",
+        "date": "2025-07-03",
+        "forex_rate": null,
+        "id": 4,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-2",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.789442",
+        "date": "2025-07-02",
+        "forex_rate": null,
+        "id": 3,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-1",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.782008",
+        "date": "2025-07-01",
+        "forex_rate": null,
+        "id": 2,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "made-up-0",
+        "type": "BUY",
+        "units": 10.0
+       },
+       {
+        "amount_inr": -15005.0,
+        "asset_id": 1,
+        "charges_inr": 20.0,
+        "created_at": "2026-12-26T23:16:29.760956",
+        "date": "2025-06-02",
+        "forex_rate": null,
+        "id": 1,
+        "lot_id": "<random>",
+        "notes": null,
+        "price_per_unit": 1500.5,
+        "txn_id": "f9ac984ce7af1b437ab2115d7a501d305125b5f37585b6f9c255926095a1b944",
+        "type": "BUY",
+        "units": 10.0
+       }
+      ],
+      "page": 2,
+      "page_size": 10,
+      "total": 14,
+      "total_pages": 2
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/assets/1/transactions?page=2&page_size=10",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a page size not offered",
+   "py": [
+    [
+     "GET",
+     "/assets/1/transactions?page_size=7",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "page_size must be one of [10, 25, 50], got 7"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "GET",
+    "/assets/1/transactions?page_size=7",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "changing the sale",
+   "py": [
+    [
+     "PUT",
+     "/assets/1/transactions/14",
+     {
+      "amount_inr": 8100,
+      "notes": "fixed"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": 8100.0,
+      "asset_id": 1,
+      "charges_inr": 0.0,
+      "created_at": "2026-12-26T23:16:29.872215",
+      "date": "2026-01-05",
+      "forex_rate": null,
+      "id": 14,
+      "lot_id": null,
+      "notes": "fixed",
+      "price_per_unit": 1600.0,
+      "txn_id": "ebb80887a5be1f8eb63e695ed1cfa422821130fb1cbbc6b43c4b9db7cae0d798",
+      "type": "SELL",
+      "units": 5.0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/assets/1/transactions/14",
+    {
+     "amount_inr": 8100,
+     "notes": "fixed"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a transaction of another holding",
+   "py": [
+    [
+     "PUT",
+     "/assets/2/transactions/14",
+     {
+      "notes": "x"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "Transaction 14 not found for asset 2"
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/assets/2/transactions/14",
+    {
+     "notes": "x"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "deleting a buy",
+   "py": [
+    [
+     "DELETE",
+     "/assets/1/transactions/3",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": null,
+     "status": 204
+    }
+   ],
+   "rust": [
+    "DELETE",
+    "/assets/1/transactions/3",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "deleting it again",
+   "py": [
+    [
+     "DELETE",
+     "/assets/1/transactions/3",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "Transaction 3 not found for asset 1"
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "DELETE",
+    "/assets/1/transactions/3",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a bad date",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 15005.0,
+      "charges_inr": 20.0,
+      "date": "2025-02-30",
+      "price_per_unit": 1500.5,
+      "type": "BUY",
+      "units": 10
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.date: Input should be a valid date or datetime, day value is outside expected range"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 15005.0,
+     "charges_inr": 20.0,
+     "date": "2025-02-30",
+     "price_per_unit": 1500.5,
+     "type": "BUY",
+     "units": 10
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a valuation",
+   "py": [
+    [
+     "POST",
+     "/assets/4/valuations",
+     {
+      "date": "2026-11-30",
+      "notes": "estimate",
+      "value_inr": 9500000.5
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_id": 4,
+      "created_at": "2026-12-26T23:16:29.938290",
+      "date": "2026-11-30",
+      "id": 1,
+      "notes": "estimate",
+      "source": "manual",
+      "value_inr": 9500000.5
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/4/valuations",
+    {
+     "date": "2026-11-30",
+     "notes": "estimate",
+     "value_inr": 9500000.5
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "another valuation",
+   "py": [
+    [
+     "POST",
+     "/assets/4/valuations",
+     {
+      "date": "2026-12-15",
+      "value_inr": 9600000
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_id": 4,
+      "created_at": "2026-12-26T23:16:29.945583",
+      "date": "2026-12-15",
+      "id": 2,
+      "notes": null,
+      "source": "manual",
+      "value_inr": 9600000.0
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/4/valuations",
+    {
+     "date": "2026-12-15",
+     "value_inr": 9600000
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    },
+    {
+     "at": "valuations",
+     "extra": false,
+     "ignore": [],
+     "py": 1
+    }
+   ],
+   "name": "the flat",
+   "py": [
+    [
+     "GET",
+     "/assets/4",
+     null
+    ],
+    [
+     "GET",
+     "/assets/4/valuations",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "REAL_ESTATE",
+      "asset_type": "REAL_ESTATE",
+      "created_at": "2026-12-26T23:16:29.750279",
+      "currency": "INR",
+      "goals": [],
+      "id": 4,
+      "identifier": null,
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "Made Up Flat",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 200
+    },
+    {
+     "body": [
+      {
+       "asset_id": 4,
+       "created_at": "2026-12-26T23:16:29.945583",
+       "date": "2026-12-15",
+       "id": 2,
+       "notes": null,
+       "source": "manual",
+       "value_inr": 9600000.0
+      },
+      {
+       "asset_id": 4,
+       "created_at": "2026-12-26T23:16:29.938290",
+       "date": "2026-11-30",
+       "id": 1,
+       "notes": "estimate",
+       "source": "manual",
+       "value_inr": 9500000.5
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/assets/4",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "deleting a valuation",
+   "py": [
+    [
+     "DELETE",
+     "/assets/4/valuations/1",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": null,
+     "status": 204
+    }
+   ],
+   "rust": [
+    "DELETE",
+    "/assets/4/valuations/1",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a valuation of another holding",
+   "py": [
+    [
+     "DELETE",
+     "/assets/1/valuations/2",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "Valuation 2 not found"
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "DELETE",
+    "/assets/1/valuations/2",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a goal",
+   "py": [
+    [
+     "POST",
+     "/goals",
+     {
+      "monthly_contribution_inr": 25000,
+      "name": "  Made up house ",
+      "target_amount_inr": 5000000,
+      "target_date": "2032-03-31"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "allocations": [],
+      "assumed_return_pct": 12.0,
+      "created_at": "2026-12-26T23:16:29.981556",
+      "current_value_inr": 0.0,
+      "id": 1,
+      "monthly_contribution_inr": 25000.0,
+      "name": "Made up house",
+      "notes": null,
+      "progress_pct": 0.0,
+      "projection": {
+       "extra_monthly_inr": 33357.61,
+       "projected_inr": 2141965.55,
+       "status": "BEHIND"
+      },
+      "remaining_inr": 5000000.0,
+      "target_amount_inr": 5000000.0,
+      "target_date": "2032-03-31"
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/goals",
+    {
+     "monthly_contribution_inr": 25000,
+     "name": "  Made up house ",
+     "target_amount_inr": 5000000,
+     "target_date": "2032-03-31"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a goal with no target",
+   "py": [
+    [
+     "POST",
+     "/goals",
+     {
+      "name": "x",
+      "target_date": "2030-01-01"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.target_amount_inr: Field required"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/goals",
+    {
+     "name": "x",
+     "target_date": "2030-01-01"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a goal past 2100",
+   "py": [
+    [
+     "POST",
+     "/goals",
+     {
+      "monthly_contribution_inr": 25000,
+      "name": "  Made up house ",
+      "target_amount_inr": 5000000,
+      "target_date": "2101-01-01"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.target_date: Input should be less than or equal to 2100-12-31"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/goals",
+    {
+     "monthly_contribution_inr": 25000,
+     "name": "  Made up house ",
+     "target_amount_inr": 5000000,
+     "target_date": "2101-01-01"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a second goal",
+   "py": [
+    [
+     "POST",
+     "/goals",
+     {
+      "assumed_return_pct": 8,
+      "name": "Made up trip",
+      "target_amount_inr": 300000,
+      "target_date": "2027-06-30"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "allocations": [],
+      "assumed_return_pct": 8.0,
+      "created_at": "2026-12-26T23:16:29.997106",
+      "current_value_inr": 0.0,
+      "id": 2,
+      "monthly_contribution_inr": 0.0,
+      "name": "Made up trip",
+      "notes": null,
+      "progress_pct": 0.0,
+      "projection": {
+       "extra_monthly_inr": 49201.76,
+       "projected_inr": 0.0,
+       "status": "BEHIND"
+      },
+      "remaining_inr": 300000.0,
+      "target_amount_inr": 300000.0,
+      "target_date": "2027-06-30"
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/goals",
+    {
+     "assumed_return_pct": 8,
+     "name": "Made up trip",
+     "target_amount_inr": 300000,
+     "target_date": "2027-06-30"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "sharing holdings out",
+   "py": [
+    [
+     "PUT",
+     "/goals/allocations",
+     {
+      "holdings": [
+       {
+        "asset_id": 1,
+        "shares": {
+         "1": 60,
+         "2": 40
+        }
+       },
+       {
+        "asset_id": 3,
+        "shares": {
+         "2": 100
+        }
+       }
+      ]
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "allocations": [
+        {
+         "allocation_pct": 60,
+         "asset_id": 1,
+         "asset_name": "Made Up Industries",
+         "asset_type": "STOCK_IN",
+         "current_value_inr": 0.0,
+         "goal_id": 1,
+         "id": 1,
+         "value_toward_goal": 0.0
+        }
+       ],
+       "assumed_return_pct": 12.0,
+       "created_at": "2026-12-26T23:16:29.981556",
+       "current_value_inr": 0.0,
+       "id": 1,
+       "monthly_contribution_inr": 25000.0,
+       "name": "Made up house",
+       "notes": null,
+       "progress_pct": 0.0,
+       "projection": {
+        "extra_monthly_inr": 33357.61,
+        "projected_inr": 2141965.55,
+        "status": "BEHIND"
+       },
+       "remaining_inr": 5000000.0,
+       "target_amount_inr": 5000000.0,
+       "target_date": "2032-03-31"
+      },
+      {
+       "allocations": [
+        {
+         "allocation_pct": 40,
+         "asset_id": 1,
+         "asset_name": "Made Up Industries",
+         "asset_type": "STOCK_IN",
+         "current_value_inr": 0.0,
+         "goal_id": 2,
+         "id": 2,
+         "value_toward_goal": 0.0
+        },
+        {
+         "allocation_pct": 100,
+         "asset_id": 3,
+         "asset_name": "Gold coins",
+         "asset_type": "GOLD",
+         "current_value_inr": 0.0,
+         "goal_id": 2,
+         "id": 3,
+         "value_toward_goal": 0.0
+        }
+       ],
+       "assumed_return_pct": 8.0,
+       "created_at": "2026-12-26T23:16:29.997106",
+       "current_value_inr": 0.0,
+       "id": 2,
+       "monthly_contribution_inr": 0.0,
+       "name": "Made up trip",
+       "notes": null,
+       "progress_pct": 0.0,
+       "projection": {
+        "extra_monthly_inr": 49201.76,
+        "projected_inr": 0.0,
+        "status": "BEHIND"
+       },
+       "remaining_inr": 300000.0,
+       "target_amount_inr": 300000.0,
+       "target_date": "2027-06-30"
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/goals/allocations",
+    {
+     "holdings": [
+      {
+       "asset_id": 1,
+       "shares": {
+        "1": 60,
+        "2": 40
+       }
+      },
+      {
+       "asset_id": 3,
+       "shares": {
+        "2": 100
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "shares not adding up",
+   "py": [
+    [
+     "PUT",
+     "/goals/allocations",
+     {
+      "holdings": [
+       {
+        "asset_id": 1,
+        "shares": {
+         "1": 50
+        }
+       }
+      ]
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "Made Up Industries: the shares add up to 50%. They need to add up to 100%, or to nothing."
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/goals/allocations",
+    {
+     "holdings": [
+      {
+       "asset_id": 1,
+       "shares": {
+        "1": 50
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "every goal",
+   "py": [
+    [
+     "GET",
+     "/goals",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "allocations": [
+        {
+         "allocation_pct": 60,
+         "asset_id": 1,
+         "asset_name": "Made Up Industries",
+         "asset_type": "STOCK_IN",
+         "current_value_inr": 0.0,
+         "goal_id": 1,
+         "id": 1,
+         "value_toward_goal": 0.0
+        }
+       ],
+       "assumed_return_pct": 12.0,
+       "created_at": "2026-12-26T23:16:29.981556",
+       "current_value_inr": 0.0,
+       "id": 1,
+       "monthly_contribution_inr": 25000.0,
+       "name": "Made up house",
+       "notes": null,
+       "progress_pct": 0.0,
+       "projection": {
+        "extra_monthly_inr": 33357.61,
+        "projected_inr": 2141965.55,
+        "status": "BEHIND"
+       },
+       "remaining_inr": 5000000.0,
+       "target_amount_inr": 5000000.0,
+       "target_date": "2032-03-31"
+      },
+      {
+       "allocations": [
+        {
+         "allocation_pct": 40,
+         "asset_id": 1,
+         "asset_name": "Made Up Industries",
+         "asset_type": "STOCK_IN",
+         "current_value_inr": 0.0,
+         "goal_id": 2,
+         "id": 2,
+         "value_toward_goal": 0.0
+        },
+        {
+         "allocation_pct": 100,
+         "asset_id": 3,
+         "asset_name": "Gold coins",
+         "asset_type": "GOLD",
+         "current_value_inr": 0.0,
+         "goal_id": 2,
+         "id": 3,
+         "value_toward_goal": 0.0
+        }
+       ],
+       "assumed_return_pct": 8.0,
+       "created_at": "2026-12-26T23:16:29.997106",
+       "current_value_inr": 0.0,
+       "id": 2,
+       "monthly_contribution_inr": 0.0,
+       "name": "Made up trip",
+       "notes": null,
+       "progress_pct": 0.0,
+       "projection": {
+        "extra_monthly_inr": 49201.76,
+        "projected_inr": 0.0,
+        "status": "BEHIND"
+       },
+       "remaining_inr": 300000.0,
+       "target_amount_inr": 300000.0,
+       "target_date": "2027-06-30"
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/goals",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "one goal",
+   "py": [
+    [
+     "GET",
+     "/goals/1",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "allocations": [
+       {
+        "allocation_pct": 60,
+        "asset_id": 1,
+        "asset_name": "Made Up Industries",
+        "asset_type": "STOCK_IN",
+        "current_value_inr": 0.0,
+        "goal_id": 1,
+        "id": 1,
+        "value_toward_goal": 0.0
+       }
+      ],
+      "assumed_return_pct": 12.0,
+      "created_at": "2026-12-26T23:16:29.981556",
+      "current_value_inr": 0.0,
+      "id": 1,
+      "monthly_contribution_inr": 25000.0,
+      "name": "Made up house",
+      "notes": null,
+      "progress_pct": 0.0,
+      "projection": {
+       "extra_monthly_inr": 33357.61,
+       "projected_inr": 2141965.55,
+       "status": "BEHIND"
+      },
+      "remaining_inr": 5000000.0,
+      "target_amount_inr": 5000000.0,
+      "target_date": "2032-03-31"
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/goals/1",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "what_if",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "what if",
+   "py": [
+    [
+     "GET",
+     "/goals/1/projection?monthly=40000&return_pct=10",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "extra_monthly_inr": 21401.38,
+      "projected_inr": 3257255.59,
+      "status": "BEHIND"
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/goals/1?monthly=40000&return_pct=10",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "what if too high",
+   "py": [
+    [
+     "GET",
+     "/goals/1/projection?monthly=40000&return_pct=31",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "query.return_pct: Input should be less than or equal to 30"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "GET",
+    "/goals/1?monthly=40000&return_pct=31",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "changing a goal",
+   "py": [
+    [
+     "PUT",
+     "/goals/2",
+     {
+      "notes": "flights",
+      "target_amount_inr": 350000
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "allocations": [
+       {
+        "allocation_pct": 40,
+        "asset_id": 1,
+        "asset_name": "Made Up Industries",
+        "asset_type": "STOCK_IN",
+        "current_value_inr": 0.0,
+        "goal_id": 2,
+        "id": 2,
+        "value_toward_goal": 0.0
+       },
+       {
+        "allocation_pct": 100,
+        "asset_id": 3,
+        "asset_name": "Gold coins",
+        "asset_type": "GOLD",
+        "current_value_inr": 0.0,
+        "goal_id": 2,
+        "id": 3,
+        "value_toward_goal": 0.0
+       }
+      ],
+      "assumed_return_pct": 8.0,
+      "created_at": "2026-12-26T23:16:29.997106",
+      "current_value_inr": 0.0,
+      "id": 2,
+      "monthly_contribution_inr": 0.0,
+      "name": "Made up trip",
+      "notes": "flights",
+      "progress_pct": 0.0,
+      "projection": {
+       "extra_monthly_inr": 57402.06,
+       "projected_inr": 0.0,
+       "status": "BEHIND"
+      },
+      "remaining_inr": 350000.0,
+      "target_amount_inr": 350000.0,
+      "target_date": "2027-06-30"
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/goals/2",
+    {
+     "notes": "flights",
+     "target_amount_inr": 350000
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "the stock with its goals",
+   "py": [
+    [
+     "GET",
+     "/assets/1",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "EQUITY",
+      "asset_type": "STOCK_IN",
+      "created_at": "2026-12-26T23:16:29.656004",
+      "currency": "INR",
+      "goals": [
+       {
+        "id": 1,
+        "name": "Made up house"
+       },
+       {
+        "id": 2,
+        "name": "Made up trip"
+       }
+      ],
+      "id": 1,
+      "identifier": "INE000A01010",
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "Made Up Industries",
+      "notes": "n",
+      "scheme_category": null
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/assets/1",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "deleting a goal",
+   "py": [
+    [
+     "DELETE",
+     "/goals/2",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "Made Up Industries also counts towards another goal. Assign it in full to the goals that stay (Goals, Assign holdings), then delete this one."
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "DELETE",
+    "/goals/2",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown goal",
+   "py": [
+    [
+     "GET",
+     "/goals/2",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "allocations": [
+       {
+        "allocation_pct": 40,
+        "asset_id": 1,
+        "asset_name": "Made Up Industries",
+        "asset_type": "STOCK_IN",
+        "current_value_inr": 0.0,
+        "goal_id": 2,
+        "id": 2,
+        "value_toward_goal": 0.0
+       },
+       {
+        "allocation_pct": 100,
+        "asset_id": 3,
+        "asset_name": "Gold coins",
+        "asset_type": "GOLD",
+        "current_value_inr": 0.0,
+        "goal_id": 2,
+        "id": 3,
+        "value_toward_goal": 0.0
+       }
+      ],
+      "assumed_return_pct": 8.0,
+      "created_at": "2026-12-26T23:16:29.997106",
+      "current_value_inr": 0.0,
+      "id": 2,
+      "monthly_contribution_inr": 0.0,
+      "name": "Made up trip",
+      "notes": "flights",
+      "progress_pct": 0.0,
+      "projection": {
+       "extra_monthly_inr": 57402.06,
+       "projected_inr": 0.0,
+       "status": "BEHIND"
+      },
+      "remaining_inr": 350000.0,
+      "target_amount_inr": 350000.0,
+      "target_date": "2027-06-30"
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/goals/2",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a card",
+   "py": [
+    [
+     "POST",
+     "/important-data",
+     {
+      "category": "BANK",
+      "fields": {
+       "bank": "Made Up Bank",
+       "branch": "Nowhere"
+      },
+      "label": " Made Up Bank savings ",
+      "member_id": 1,
+      "notes": "joint"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "category": "BANK",
+      "created_at": "2026-12-26T23:16:30.095706",
+      "fields": {
+       "bank": "Made Up Bank",
+       "branch": "Nowhere"
+      },
+      "id": 1,
+      "label": "Made Up Bank savings",
+      "member_id": 1,
+      "notes": "joint"
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/family-info",
+    {
+     "category": "BANK",
+     "fields": {
+      "bank": "Made Up Bank",
+      "branch": "Nowhere"
+     },
+     "label": " Made Up Bank savings ",
+     "member_id": 1,
+     "notes": "joint"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a card with no name",
+   "py": [
+    [
+     "POST",
+     "/important-data",
+     {
+      "category": "BANK",
+      "fields": {
+       "bank": "Made Up Bank",
+       "branch": "Nowhere"
+      },
+      "label": "  ",
+      "member_id": 1,
+      "notes": "joint"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.label: Value error, a card needs a name"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/family-info",
+    {
+     "category": "BANK",
+     "fields": {
+      "bank": "Made Up Bank",
+      "branch": "Nowhere"
+     },
+     "label": "  ",
+     "member_id": 1,
+     "notes": "joint"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a shared card",
+   "py": [
+    [
+     "POST",
+     "/important-data",
+     {
+      "category": "DOCUMENT",
+      "label": "Made up will"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "category": "DOCUMENT",
+      "created_at": "2026-12-26T23:16:30.104229",
+      "fields": null,
+      "id": 2,
+      "label": "Made up will",
+      "member_id": null,
+      "notes": null
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/family-info",
+    {
+     "category": "DOCUMENT",
+     "label": "Made up will"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "cards",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    },
+    {
+     "at": "gaps",
+     "extra": false,
+     "ignore": [],
+     "py": 1
+    }
+   ],
+   "name": "the cards and the gaps",
+   "py": [
+    [
+     "GET",
+     "/important-data",
+     null
+    ],
+    [
+     "GET",
+     "/important-data/gaps",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "category": "BANK",
+       "created_at": "2026-12-26T23:16:30.095706",
+       "fields": {
+        "bank": "Made Up Bank",
+        "branch": "Nowhere"
+       },
+       "id": 1,
+       "label": "Made Up Bank savings",
+       "member_id": 1,
+       "notes": "joint"
+      },
+      {
+       "category": "DOCUMENT",
+       "created_at": "2026-12-26T23:16:30.104229",
+       "fields": null,
+       "id": 2,
+       "label": "Made up will",
+       "member_id": null,
+       "notes": null
+      }
+     ],
+     "status": 200
+    },
+    {
+     "body": [
+      {
+       "category": "ACCOUNT",
+       "holding": "Demat account",
+       "member_id": 1
+      },
+      {
+       "category": "BANK",
+       "holding": "Made Up Co-op",
+       "member_id": 1
+      },
+      {
+       "category": "ACCOUNT",
+       "holding": "Physical gold",
+       "member_id": 2
+      },
+      {
+       "category": "PROPERTY",
+       "holding": "Made Up Flat",
+       "member_id": 1
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/family-info",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "cards",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "one member's bank cards",
+   "py": [
+    [
+     "GET",
+     "/important-data?category=BANK&member_ids=1",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "category": "BANK",
+       "created_at": "2026-12-26T23:16:30.095706",
+       "fields": {
+        "bank": "Made Up Bank",
+        "branch": "Nowhere"
+       },
+       "id": 1,
+       "label": "Made Up Bank savings",
+       "member_id": 1,
+       "notes": "joint"
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/family-info?category=BANK&member_ids=1",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "emptying a card",
+   "py": [
+    [
+     "PUT",
+     "/important-data/1",
+     {
+      "fields": null,
+      "member_id": null
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "category": "BANK",
+      "created_at": "2026-12-26T23:16:30.095706",
+      "fields": null,
+      "id": 1,
+      "label": "Made Up Bank savings",
+      "member_id": null,
+      "notes": "joint"
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/family-info/1",
+    {
+     "fields": null,
+     "member_id": null
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a card with no category",
+   "py": [
+    [
+     "PUT",
+     "/important-data/1",
+     {
+      "category": null
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.category: Value error, a card needs a category"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/family-info/1",
+    {
+     "category": null
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "deleting a card",
+   "py": [
+    [
+     "DELETE",
+     "/important-data/2",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": null,
+     "status": 204
+    }
+   ],
+   "rust": [
+    "DELETE",
+    "/family-info/2",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown card",
+   "py": [
+    [
+     "DELETE",
+     "/important-data/2",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "ImportantData 2 not found"
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "DELETE",
+    "/family-info/2",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "closing the gold",
+   "py": [
+    [
+     "DELETE",
+     "/assets/3",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "GOLD",
+      "asset_type": "GOLD",
+      "created_at": "2026-12-26T23:16:29.741785",
+      "currency": "INR",
+      "goals": [],
+      "id": 3,
+      "identifier": null,
+      "is_active": false,
+      "member_id": 2,
+      "mfapi_scheme_code": null,
+      "name": "Gold coins",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "DELETE",
+    "/assets/3",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "the goals after",
+   "py": [
+    [
+     "GET",
+     "/goals",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "allocations": [
+        {
+         "allocation_pct": 60,
+         "asset_id": 1,
+         "asset_name": "Made Up Industries",
+         "asset_type": "STOCK_IN",
+         "current_value_inr": 0.0,
+         "goal_id": 1,
+         "id": 1,
+         "value_toward_goal": 0.0
+        }
+       ],
+       "assumed_return_pct": 12.0,
+       "created_at": "2026-12-26T23:16:29.981556",
+       "current_value_inr": 0.0,
+       "id": 1,
+       "monthly_contribution_inr": 25000.0,
+       "name": "Made up house",
+       "notes": null,
+       "progress_pct": 0.0,
+       "projection": {
+        "extra_monthly_inr": 33357.61,
+        "projected_inr": 2141965.55,
+        "status": "BEHIND"
+       },
+       "remaining_inr": 5000000.0,
+       "target_amount_inr": 5000000.0,
+       "target_date": "2032-03-31"
+      },
+      {
+       "allocations": [
+        {
+         "allocation_pct": 40,
+         "asset_id": 1,
+         "asset_name": "Made Up Industries",
+         "asset_type": "STOCK_IN",
+         "current_value_inr": 0.0,
+         "goal_id": 2,
+         "id": 2,
+         "value_toward_goal": 0.0
+        }
+       ],
+       "assumed_return_pct": 8.0,
+       "created_at": "2026-12-26T23:16:29.997106",
+       "current_value_inr": 0.0,
+       "id": 2,
+       "monthly_contribution_inr": 0.0,
+       "name": "Made up trip",
+       "notes": "flights",
+       "progress_pct": 0.0,
+       "projection": {
+        "extra_monthly_inr": 57402.06,
+        "projected_inr": 0.0,
+        "status": "BEHIND"
+       },
+       "remaining_inr": 350000.0,
+       "target_amount_inr": 350000.0,
+       "target_date": "2027-06-30"
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/goals",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "total_value_inr"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "today's snapshot",
+   "py": [
+    [
+     "POST",
+     "/snapshots/take",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "snapshots": [
+       {
+        "date": "2026-12-20",
+        "member_id": 1,
+        "member_name": "Asha Test",
+        "total_value_inr": 9713637.826895507
+       },
+       {
+        "date": "2026-12-20",
+        "member_id": 2,
+        "member_name": "Ravi Test",
+        "total_value_inr": 0
+       }
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/snapshots",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "net worth",
+   "py": [
+    [
+     "GET",
+     "/snapshots",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "date": "2026-12-20",
+       "net_put_in_inr": 0,
+       "total_value_inr": 9713637.83
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/snapshots",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "net worth of a member",
+   "py": [
+    [
+     "GET",
+     "/snapshots?member_ids=2&from=2026-01-01",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "date": "2026-12-20",
+       "net_put_in_inr": 0,
+       "total_value_inr": 0.0
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/snapshots?member_ids=2&from=2026-01-01",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "interest_rates",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "the rates",
+   "py": [
+    [
+     "GET",
+     "/interest-rates/all",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "effective_from": "2023-04-01",
+       "effective_to": null,
+       "fy_label": "FY2023-present",
+       "instrument": "EPF",
+       "rate_pct": 8.25,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2022-04-01",
+       "effective_to": "2023-03-31",
+       "fy_label": "FY2022-23",
+       "instrument": "EPF",
+       "rate_pct": 8.15,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2021-04-01",
+       "effective_to": "2022-03-31",
+       "fy_label": "FY2021-22",
+       "instrument": "EPF",
+       "rate_pct": 8.1,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2020-04-01",
+       "effective_to": "2021-03-31",
+       "fy_label": "FY2020-21",
+       "instrument": "EPF",
+       "rate_pct": 8.5,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2019-04-01",
+       "effective_to": "2020-03-31",
+       "fy_label": "FY2019-20",
+       "instrument": "EPF",
+       "rate_pct": 8.5,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2018-04-01",
+       "effective_to": "2019-03-31",
+       "fy_label": "FY2018-19",
+       "instrument": "EPF",
+       "rate_pct": 8.65,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2017-04-01",
+       "effective_to": "2018-03-31",
+       "fy_label": "FY2017-18",
+       "instrument": "EPF",
+       "rate_pct": 8.55,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2016-04-01",
+       "effective_to": "2017-03-31",
+       "fy_label": "FY2016-17",
+       "instrument": "EPF",
+       "rate_pct": 8.65,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2015-04-01",
+       "effective_to": "2016-03-31",
+       "fy_label": "FY2015-16",
+       "instrument": "EPF",
+       "rate_pct": 8.8,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2014-04-01",
+       "effective_to": "2015-03-31",
+       "fy_label": "FY2014-15",
+       "instrument": "EPF",
+       "rate_pct": 8.75,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2013-04-01",
+       "effective_to": "2014-03-31",
+       "fy_label": "FY2013-14",
+       "instrument": "EPF",
+       "rate_pct": 8.75,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2012-04-01",
+       "effective_to": "2013-03-31",
+       "fy_label": "FY2012-13",
+       "instrument": "EPF",
+       "rate_pct": 8.5,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2011-04-01",
+       "effective_to": "2012-03-31",
+       "fy_label": "FY2011-12",
+       "instrument": "EPF",
+       "rate_pct": 8.25,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2010-04-01",
+       "effective_to": "2011-03-31",
+       "fy_label": "FY2010-11",
+       "instrument": "EPF",
+       "rate_pct": 9.5,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2004-04-01",
+       "effective_to": "2010-03-31",
+       "fy_label": "FY2004-10",
+       "instrument": "EPF",
+       "rate_pct": 8.5,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2002-04-01",
+       "effective_to": "2004-03-31",
+       "fy_label": "FY2002-04",
+       "instrument": "EPF",
+       "rate_pct": 9.5,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2001-04-01",
+       "effective_to": "2002-03-31",
+       "fy_label": "FY2001-02",
+       "instrument": "EPF",
+       "rate_pct": 9.5,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2000-04-01",
+       "effective_to": "2001-03-31",
+       "fy_label": "FY2000-01",
+       "instrument": "EPF",
+       "rate_pct": 11.0,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2023-04-01",
+       "effective_to": null,
+       "fy_label": "FY2023-present",
+       "instrument": "PPF",
+       "rate_pct": 7.1,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2021-04-01",
+       "effective_to": "2023-03-31",
+       "fy_label": "FY2021-23",
+       "instrument": "PPF",
+       "rate_pct": 7.1,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2020-04-01",
+       "effective_to": "2021-03-31",
+       "fy_label": "FY2020-21",
+       "instrument": "PPF",
+       "rate_pct": 7.1,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2020-01-01",
+       "effective_to": "2020-03-31",
+       "fy_label": "FY2019-20-Q4",
+       "instrument": "PPF",
+       "rate_pct": 7.9,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2017-04-01",
+       "effective_to": "2019-12-31",
+       "fy_label": "FY2017-19",
+       "instrument": "PPF",
+       "rate_pct": 7.9,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2016-10-01",
+       "effective_to": "2017-03-31",
+       "fy_label": "FY2016-H2",
+       "instrument": "PPF",
+       "rate_pct": 8.0,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2016-04-01",
+       "effective_to": "2016-09-30",
+       "fy_label": "FY2016-H1",
+       "instrument": "PPF",
+       "rate_pct": 8.1,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2013-04-01",
+       "effective_to": "2016-03-31",
+       "fy_label": "FY2013-16",
+       "instrument": "PPF",
+       "rate_pct": 8.7,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2012-04-01",
+       "effective_to": "2013-03-31",
+       "fy_label": "FY2012-13",
+       "instrument": "PPF",
+       "rate_pct": 8.8,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2011-12-01",
+       "effective_to": "2012-03-31",
+       "fy_label": "FY2011-12",
+       "instrument": "PPF",
+       "rate_pct": 8.6,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2003-04-01",
+       "effective_to": "2011-11-30",
+       "fy_label": "FY2003-11",
+       "instrument": "PPF",
+       "rate_pct": 8.0,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2002-04-01",
+       "effective_to": "2003-03-31",
+       "fy_label": "FY2002-03",
+       "instrument": "PPF",
+       "rate_pct": 9.0,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2001-04-01",
+       "effective_to": "2002-03-31",
+       "fy_label": "FY2001-02",
+       "instrument": "PPF",
+       "rate_pct": 9.5,
+       "source": "Ministry of Finance / EPFO"
+      },
+      {
+       "effective_from": "2000-04-01",
+       "effective_to": "2001-03-31",
+       "fy_label": "FY2000-01",
+       "instrument": "PPF",
+       "rate_pct": 11.0,
+       "source": "Ministry of Finance / EPFO"
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/meta",
+    null
+   ]
+  }
+ ],
+ "now": "2026-12-20T06:30:00+00:00",
+ "rules": [
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a member",
+   "py": [
+    [
+     "POST",
+     "/members",
+     {
+      "name": "Asha Test",
+      "pan": "ABCPE1234F"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "created_at": "2026-12-26T23:16:30.227290",
+      "id": 1,
+      "is_default": false,
+      "name": "Asha Test",
+      "pan": "ABCPE1234F"
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/members",
+    {
+     "name": "Asha Test",
+     "pan": "ABCPE1234F"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a stock is imported, not typed",
+   "py": [
+    [
+     "POST",
+     "/assets",
+     {
+      "asset_class": "EQUITY",
+      "asset_type": "STOCK_IN",
+      "member_id": 1,
+      "name": "Made Up Ltd"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_ALLOWED",
+       "message": "This is not typed in, because a statement has it. Import the Zerodha contract note or tradebook instead."
+      }
+     },
+     "status": 403
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets",
+    {
+     "asset_class": "EQUITY",
+     "asset_type": "STOCK_IN",
+     "member_id": 1,
+     "name": "Made Up Ltd"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "gold needs the risk seen",
+   "py": [
+    [
+     "POST",
+     "/assets",
+     {
+      "asset_class": "GOLD",
+      "asset_type": "GOLD",
+      "member_id": 1,
+      "name": "Gold coins"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "CONFIRMATION_NEEDED",
+       "message": "Nothing checks what you type here against a statement: a purchase entered twice, or in the wrong unit, is not noticed."
+      }
+     },
+     "status": 409
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets",
+    {
+     "asset_class": "GOLD",
+     "asset_type": "GOLD",
+     "member_id": 1,
+     "name": "Gold coins"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": true,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "gold with the risk seen",
+   "py": [
+    [
+     "POST",
+     "/assets?confirm=true",
+     {
+      "asset_class": "GOLD",
+      "asset_type": "GOLD",
+      "member_id": 1,
+      "name": "Gold coins"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "GOLD",
+      "asset_type": "GOLD",
+      "created_at": "2026-12-26T23:16:30.245368",
+      "currency": "INR",
+      "goals": [],
+      "id": 1,
+      "identifier": null,
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "Gold coins",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets?confirm=true",
+    {
+     "asset_class": "GOLD",
+     "asset_type": "GOLD",
+     "member_id": 1,
+     "name": "Gold coins"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a gold ETF is imported",
+   "py": [
+    [
+     "POST",
+     "/assets?confirm=true",
+     {
+      "asset_class": "GOLD",
+      "asset_type": "GOLD",
+      "identifier": "INF000A01019",
+      "member_id": 1,
+      "name": "Gold ETF"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_ALLOWED",
+       "message": "This is not typed in, because a statement has it. Import the Zerodha contract note or tradebook instead."
+      }
+     },
+     "status": 403
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets?confirm=true",
+    {
+     "asset_class": "GOLD",
+     "asset_type": "GOLD",
+     "identifier": "INF000A01019",
+     "member_id": 1,
+     "name": "Gold ETF"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 1
+    }
+   ],
+   "name": "a deposit at a bank whose advice is read",
+   "py": [
+    [
+     "POST",
+     "/assets?confirm=true",
+     {
+      "asset_class": "DEBT",
+      "asset_type": "FD",
+      "member_id": 1,
+      "name": "HDFC FD"
+     }
+    ],
+    [
+     "POST",
+     "/assets/2/fd-detail?confirm=true",
+     {
+      "bank": "HDFC Bank",
+      "compounding": "QUARTERLY",
+      "fd_type": "FD",
+      "interest_rate_pct": 7.1,
+      "maturity_date": "2027-04-01",
+      "principal_amount": 100000.0,
+      "start_date": "2025-04-01"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "asset_class": "DEBT",
+      "asset_type": "FD",
+      "created_at": "2026-12-26T23:16:30.257981",
+      "currency": "INR",
+      "goals": [],
+      "id": 2,
+      "identifier": null,
+      "is_active": true,
+      "member_id": 1,
+      "mfapi_scheme_code": null,
+      "name": "HDFC FD",
+      "notes": null,
+      "scheme_category": null
+     },
+     "status": 201
+    },
+    {
+     "body": {
+      "error": {
+       "code": "NOT_ALLOWED",
+       "message": "This is not typed in, because a statement has it. Import the bank's deposit advice instead."
+      }
+     },
+     "status": 403
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets?confirm=true",
+    {
+     "asset_class": "DEBT",
+     "asset_type": "FD",
+     "deposit": {
+      "bank": "HDFC Bank",
+      "compounding": "QUARTERLY",
+      "fd_type": "FD",
+      "interest_rate_pct": 7.1,
+      "maturity_date": "2027-04-01",
+      "principal_amount": 100000.0,
+      "start_date": "2025-04-01"
+     },
+     "member_id": 1,
+     "name": "HDFC FD"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a buy needs the risk seen",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions",
+     {
+      "amount_inr": 100,
+      "date": "2025-06-02",
+      "type": "BUY"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "CONFIRMATION_NEEDED",
+       "message": "Nothing checks what you type here against a statement: a purchase entered twice, or in the wrong unit, is not noticed."
+      }
+     },
+     "status": 409
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions",
+    {
+     "amount_inr": 100,
+     "date": "2025-06-02",
+     "type": "BUY"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "lot_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "a buy with the risk seen",
+   "py": [
+    [
+     "POST",
+     "/assets/1/transactions?confirm=1",
+     {
+      "amount_inr": 100,
+      "date": "2025-06-02",
+      "type": "BUY"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "amount_inr": -100.0,
+      "asset_id": 1,
+      "charges_inr": 0.0,
+      "created_at": "2026-12-26T23:16:30.282226",
+      "date": "2025-06-02",
+      "forex_rate": null,
+      "id": 1,
+      "lot_id": "<random>",
+      "notes": null,
+      "price_per_unit": null,
+      "txn_id": "1f4e1736af0373689fbeb39e38512806bf9ba77f2742d4d5f62a57f9b073a67e",
+      "type": "BUY",
+      "units": null
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/assets/1/transactions?confirm=1",
+    {
+     "amount_inr": 100,
+     "date": "2025-06-02",
+     "type": "BUY"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "at": "entry_rules.GOLD",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "the rules",
+   "py": [
+    [
+     "GET",
+     "/entry-rules?asset_type=GOLD",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "message": "Nothing checks what you type here against a statement: a purchase entered twice, or in the wrong unit, is not noticed.",
+      "status": "confirm"
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/meta",
+    null
+   ]
+  }
+ ]
+}
