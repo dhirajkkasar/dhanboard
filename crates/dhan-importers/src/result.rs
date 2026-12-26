@@ -14,6 +14,7 @@ dhan_domain::string_enum! {
         MfCentral = "mfcentral",
         Nps = "nps",
         Epf = "epf",
+        EpfPdf = "epf_pdf",
         Ppf = "ppf",
         /// What the PPF statement importer (registered as `ppf`) calls its results.
         PpfCsv = "ppf_csv",

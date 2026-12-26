@@ -12,24 +12,13 @@ use jiff::civil::Date;
 use regex::Regex;
 
 use crate::result::{ParsedTransaction, Source};
+use crate::text::clip;
 
 /// The start of every CAS row's ID. IDs from before it hashed the wording too.
 pub const CAS_ID_PREFIX: &str = "cas_v2_";
 
 /// Statements print units to 3 decimals.
 pub(crate) const UNIT_TOLERANCE: f64 = 0.002;
-
-/// The most characters of a scheme name, folio or row description kept: each row copies
-/// them, so a crafted statement could otherwise fill memory. Python kept them whole; real
-/// ones are well under 200.
-pub(crate) const MAX_TEXT: usize = 300;
-
-/// The first [`MAX_TEXT`] characters.
-pub(crate) fn clip(text: &str) -> &str {
-    text.char_indices()
-        .nth(MAX_TEXT)
-        .map_or(text, |(at, _)| &text[..at])
-}
 
 /// One folio and scheme of a statement, with its running unit balance (`_Scheme`).
 #[derive(Clone, Debug, Default)]
@@ -56,7 +45,7 @@ impl Scheme {
         }
     }
 
-    /// Names the scheme, cut to [`MAX_TEXT`] characters.
+    /// Names the scheme, cut to [`crate::text::MAX_TEXT`] characters.
     pub(crate) fn set_name(&mut self, name: &str) {
         clip(name).clone_into(&mut self.name);
         self.segregated = pytext::upper(&self.name).contains("SEGREGATED");

@@ -14,9 +14,9 @@ use regex::Regex;
 
 use crate::cdsl::{LOCKED_STATEMENT, clean, stopped};
 use crate::importer::{ImportOptions, Importer};
-use crate::mf::clip;
 use crate::nps::{Row, UnitTotals, amount, read_scheme};
 use crate::result::{Format, ImportResult, Source};
+use crate::text::clip;
 
 const UNIT_TOLERANCE: f64 = 0.001;
 

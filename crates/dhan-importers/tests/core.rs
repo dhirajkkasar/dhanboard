@@ -103,6 +103,7 @@ fn registry_finds_by_source_and_format_and_names_what_it_has() {
         [
             ("cas", "pdf"),
             ("cdsl", "pdf"),
+            ("epf", "pdf"),
             ("fidelity_closed", "csv"),
             ("fidelity_open", "csv"),
             ("hdfc_fd", "pdf"),
@@ -111,6 +112,8 @@ fn registry_finds_by_source_and_format_and_names_what_it_has() {
             ("mfcentral", "pdf"),
             ("nps", "csv"),
             ("nps", "pdf"),
+            ("paasa", "pdf"),
+            ("paasa_order", "txt"),
             ("ppf", "csv"),
             ("sbi_fd", "pdf"),
             ("zerodha", "csv"),

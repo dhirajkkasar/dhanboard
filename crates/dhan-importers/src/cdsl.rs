@@ -15,9 +15,10 @@ use regex::Regex;
 
 use crate::importer::{ImportOptions, Importer};
 use crate::mf::{
-    Scheme, UNIT_TOLERANCE, build, clip, is_reinvestment, transaction_type, txn_id, without_code,
+    Scheme, UNIT_TOLERANCE, build, is_reinvestment, transaction_type, txn_id, without_code,
 };
 use crate::result::{DematHolding, Format, ImportResult, ParsedFundSnapshot, Source};
+use crate::text::clip;
 use crate::zerodha::civil;
 
 /// The start of every CDSL row's ID.

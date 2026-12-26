@@ -79,6 +79,11 @@ impl IbkrImporter {
         Ok(months.into_iter().collect())
     }
 
+    /// The rates the user typed, as read from JSON.
+    pub(crate) fn rates(&self) -> Option<&Value> {
+        self.rates.as_ref()
+    }
+
     /// The check after parsing, shared with Paasa.
     pub(crate) fn check(&self, result: &ImportResult) -> Validation {
         if !result.errors.is_empty() {

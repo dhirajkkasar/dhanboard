@@ -729,6 +729,39 @@ Python had neither limit. Left as Python has it: a contract note's trade ID hold
 exchange, so two trades with one number and side on one note would be taken as one, and an
 NPS row's ID holds no row count, so two identical rows on one day are one.
 
+## C6, part 2: EPF passbooks and Paasa (2026-12-26)
+
+**Built:** EPFO member passbooks in both layouts, with the check of the rows against the
+printed totals and the shortfall recorded as TDS on interest (`epf.rs`); Paasa's "order
+executed" emails, dated in New York and priced at the month's rate through the IBKR
+importer's rates and check, and its weekly snapshot of holdings (`paasa.rs`). The registry
+now holds the same 17 importers as Python. `dhan-pdf` can read the first page alone
+(`Pdf::first_text`). `clip` moved to `text.rs`, and the parity tests share
+`tests/common/mod.rs` instead of five copies of the same helpers.
+
+**Checked:** 2,577 recorded cases (the Python suite's made-up passbooks, order emails and
+snapshots, their lines varied, and the PDFs read whole). The Python suite's EPF layout tests
+and the importer half of the Paasa tests are in `tests/c6b_importers.rs`. The bug reviewer
+compared about 67,000 more, including every fill time from year 1 to 9999 around New York's
+clock changes and IST midnight.
+
+**Bug review:** a snapshot quantity of commas alone dropped that holding silently, where Python
+stopped: it is now an error. `PaasaOrderImporter::required_months` returns an error where
+Python's raised (a fill day before year 1 in New York), as IBKR's does. Left as is: a fill
+time after 03:30 IST on 31 December 9999 is refused, as the date library ends there.
+
+**Security review:** a 168 KB passbook could make 100,000 rows and 400 MB, more with four-byte
+characters in the member ID and employer name, which every row copies. A passbook of more than
+10,000 rows is now refused, and `clip` cuts to 600 bytes as well as 300 characters. The Paasa
+security name and snapshot names are clipped, and a fill time too long to be one is not split.
+Python had none of these limits. Left as Python has it: a figure of hundreds of digits reads as
+infinite in a Paasa order or an EPF closing balance; phase D must store such values safely or
+refuse them.
+
+**Accepted differences:** a lower-case trade side (`buy VOO`) is refused; Python's case-blind
+pattern let it through as a trade kind that cannot be stored, booked with the sale's sign.
+A member ID or employer name past the clip has a different ID than in Python (none is real).
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

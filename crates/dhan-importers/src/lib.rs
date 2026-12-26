@@ -9,6 +9,7 @@ mod cas;
 mod cdsl;
 mod contract_note;
 mod dedup;
+mod epf;
 mod fd;
 mod fidelity;
 mod fx;
@@ -18,6 +19,7 @@ mod mf;
 mod mfcentral;
 mod nps;
 mod nps_pdf;
+mod paasa;
 mod pipeline;
 mod ppf;
 mod pycsv;
@@ -35,6 +37,7 @@ pub use contract_note::{
     ZerodhaNote,
 };
 pub use dedup::{Deduplicator, KnownIds, StoreDeduplicator, StoredTxn, StoredTxns};
+pub use epf::{EpfImporter, EpfPassbook, parse_epf_text};
 pub use fd::{Bank, FdAdviceImporter};
 pub use fidelity::{
     CLOSED_TXN_PREFIX, FidelityClosedImporter, FidelityOpenImporter, OPEN_TXN_PREFIX,
@@ -47,6 +50,9 @@ pub use mf::{CAS_ID_PREFIX, face_value_ratio};
 pub use mfcentral::{MFC_ID_PREFIX, MfCentralImporter, parse_mfcentral_pages};
 pub use nps::NpsImporter;
 pub use nps_pdf::{NpsPdfImporter, parse_nps_pages};
+pub use paasa::{
+    PAASA_ID_PREFIX, PaasaOrderImporter, PaasaSnapshotImporter, parse_paasa_snapshot_text,
+};
 pub use pipeline::{ImportError, MAX_FILE_BYTES, MAX_USER_INPUTS, Pipeline};
 pub use ppf::PpfImporter;
 pub use registry::{Entry, Make, NoImporter, Registry};

@@ -42,9 +42,10 @@ impl Registry {
     /// Every importer of the app.
     pub fn standard() -> Registry {
         use crate::{
-            CasImporter, CdslImporter, ContractNoteImporter, FdAdviceImporter,
+            CasImporter, CdslImporter, ContractNoteImporter, EpfImporter, FdAdviceImporter,
             FidelityClosedImporter, FidelityOpenImporter, IbkrImporter, MfCentralImporter,
-            NpsImporter, NpsPdfImporter, PpfImporter, ZerodhaImporter,
+            NpsImporter, NpsPdfImporter, PaasaOrderImporter, PaasaSnapshotImporter, PpfImporter,
+            ZerodhaImporter,
         };
         let entry = |source, format, make| Entry {
             source,
@@ -65,6 +66,9 @@ impl Registry {
             entry(Source::SbiFd, Format::Pdf, FdAdviceImporter::make_sbi),
             entry(Source::IciciFd, Format::Pdf, FdAdviceImporter::make_icici),
             entry(Source::HdfcFd, Format::Pdf, FdAdviceImporter::make_hdfc),
+            entry(Source::Epf, Format::Pdf, EpfImporter::make),
+            entry(Source::PaasaOrder, Format::Txt, PaasaOrderImporter::make),
+            entry(Source::Paasa, Format::Pdf, PaasaSnapshotImporter::make),
             entry(Source::Ppf, Format::Csv, PpfImporter::make),
             entry(Source::Nps, Format::Csv, NpsImporter::make),
             entry(

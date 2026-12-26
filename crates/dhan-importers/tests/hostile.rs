@@ -301,3 +301,88 @@ fn many_nps_schemes_side_by_side_are_refused_and_long_cells_cut() {
     });
     assert!(read.warnings.iter().all(|w| w.len() < 2_000));
 }
+
+#[test]
+fn a_long_epf_member_and_employer_over_many_rows_stay_quick_and_small() {
+    // Four-byte characters: cut by bytes as well as characters.
+    let mut text = format!(
+        "Member ID/Name {} / A\nEstablishment ID/Name X / {}\n",
+        "M".repeat(100_000),
+        "\u{20000}".repeat(100_000)
+    );
+    for n in 0..3_000 {
+        let _ = writeln!(
+            text,
+            "Apr-2025 15-05-2025 CR Cont. For Due-Month {:02}{} 1 1 24,000 22,750 1,250",
+            n % 12 + 1,
+            2000 + n / 12
+        );
+    }
+    let book = quick("long epf names", || dhan_importers::parse_epf_text(&text));
+    assert!(book.result.transactions.len() > 3_000);
+    assert!(
+        book.result
+            .transactions
+            .iter()
+            .all(|t| t.asset_name.len() <= 620 && t.asset_identifier.len() <= 600)
+    );
+}
+
+#[test]
+fn many_epf_rows_that_do_not_read_stay_quick() {
+    let mut text = "Member ID/Name X1 / A\n".to_owned();
+    while text.len() < SIZE {
+        text.push_str("Int. Updated upto 31/03/2026 a b c\nClaim: Against PARA 57(1) , ,\n");
+    }
+    quick("bad epf rows", || dhan_importers::parse_epf_text(&text));
+}
+
+#[test]
+fn a_paasa_order_email_of_long_lines_and_spaces_stays_quick() {
+    let mut text = format!("BUY VOO\norder for {}:\n", "N".repeat(SIZE / 4));
+    text.push_str(&" ".repeat(SIZE / 4));
+    text.push_str("\nShares 1\nAverage price $1\nBuy amount $1\nFilled at ");
+    text.push_str(&" ".repeat(SIZE / 4));
+    let options = ImportOptions {
+        filename: String::new(),
+        user_inputs: Some("{}".into()),
+    };
+    let registry = Registry::standard();
+    let read = quick("long paasa order", || {
+        Pipeline::new(&registry, &KnownIds::default()).run(
+            "paasa_order",
+            "txt",
+            text.as_bytes(),
+            &options,
+        )
+    });
+    // The fill time is only spaces: the order says so, in a message of bounded length.
+    let Err(ImportError::Invalid { errors, .. }) = read else {
+        panic!("the order should be refused")
+    };
+    assert_eq!(errors.len(), 1);
+    assert!(errors[0].len() < 1_000, "{}", errors[0].len());
+}
+
+#[test]
+fn a_paasa_snapshot_of_many_holdings_stays_quick() {
+    let mut text = "1 December 2026 - 8 December 2026\n".to_owned();
+    while text.len() < SIZE {
+        text.push_str("Fund $1.000\n1 $1.000 $1.000\nVOO $1.000 avg.\n");
+    }
+    let read = quick("many paasa holdings", || {
+        dhan_importers::parse_paasa_snapshot_text(&text)
+    });
+    assert!(read.account.len() > 10_000);
+}
+
+#[test]
+fn a_passbook_of_more_rows_than_a_real_one_is_refused() {
+    let mut text = "Member ID/Name X1 / A\n".to_owned();
+    while text.len() < SIZE {
+        text.push_str("Cont. For 012020 1 1 1 1 1\n");
+    }
+    let book = quick("many epf rows", || dhan_importers::parse_epf_text(&text));
+    assert_eq!(book.result.transactions.len(), 0);
+    assert_eq!(book.result.errors.len(), 1);
+}

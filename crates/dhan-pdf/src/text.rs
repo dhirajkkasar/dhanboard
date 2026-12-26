@@ -151,18 +151,32 @@ impl Pdf {
     /// Every page's text, as `[page.extract_text() for page in pdf.pages]`. Work on one
     /// document is bounded; pages past the bound come back empty.
     pub fn texts(&self) -> Vec<String> {
-        self.read(false).into_iter().map(|p| p.text).collect()
+        self.read(usize::MAX, false)
+            .into_iter()
+            .map(|p| p.text)
+            .collect()
+    }
+
+    /// The first page's text alone, as `pdf.pages[0].extract_text()`; `""` for none. The
+    /// other pages are not read.
+    pub fn first_text(&self) -> String {
+        self.read(1, false)
+            .into_iter()
+            .next()
+            .map_or_else(String::new, |p| p.text)
     }
 
     /// Every page's text and tables, as `page.extract_text()` and `page.extract_tables()`.
     pub fn pages(&self) -> Vec<Page> {
-        self.read(true)
+        self.read(usize::MAX, true)
     }
 
-    fn read(&self, with_tables: bool) -> Vec<Page> {
+    /// The first `count` pages.
+    fn read(&self, count: usize, with_tables: bool) -> Vec<Page> {
         let mut shared = Shared::default();
         self.pages
             .iter()
+            .take(count)
             .map(|p| {
                 let objects = AssertUnwindSafe(|| self.objects(*p, &mut shared, with_tables));
                 let Ok((chars, shapes)) = catch_unwind(objects) else {
