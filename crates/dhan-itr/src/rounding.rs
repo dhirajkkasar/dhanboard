@@ -20,6 +20,17 @@ pub fn rupees(x: f64) -> i64 {
     }
 }
 
+/// Python's `round(x)` for a float: the nearest whole number, ties to even. A figure that is
+/// not finite counts as 0, and one beyond [`AMOUNT_LIMIT`] is held at it.
+#[allow(clippy::cast_possible_truncation)] // whole and within ±1e15
+pub(crate) fn round_half_even(x: f64) -> i64 {
+    if x.is_finite() {
+        dhan_domain::py_round(x.clamp(-AMOUNT_LIMIT, AMOUNT_LIMIT), 0) as i64
+    } else {
+        0
+    }
+}
+
 /// A rules-file amount in whole rupees.
 pub fn rule_rupees(p: Paise) -> i64 {
     rupees(p.to_rupees_f64())

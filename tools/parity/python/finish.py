@@ -40,7 +40,8 @@ out.mkdir(parents=True)
 for kind in ("pdf", "locked", "itr"):
     if (raw / kind).is_dir():
         shutil.copytree(raw / kind, out / kind)
-for name in ("rules.json", "tax_engine.json", "itr_core.json", "itr_schedules.json", "itr_prefill.json", "itr_draft.json"):
+for name in ("rules.json", "tax_engine.json", "itr_core.json", "itr_schedules.json", "itr_prefill.json", "itr_draft.json",
+             "itr_files.json", "itr_filed.json"):
     if (raw / name).exists():
         shutil.copy(raw / name, out / name)
 lines = []

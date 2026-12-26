@@ -172,24 +172,39 @@ def simple(case):
     case["holdings"] = []
 
 
-out = {"drafts": []}
-for _ in range(500):
+def case():
+    """One generated return, with its year's summary, holdings and portfolio."""
     doc = return_input()
     FY_START[0] = int(doc["fy_label"][:4])
-    case = {"in": doc, "summary": summary(), "holdings": holdings(), "portfolio": portfolio()}
+    c = {"in": doc, "summary": summary(), "holdings": holdings(), "portfolio": portfolio()}
     if rng.random() < 0.4:
-        simple(case)
-    inp = ReturnInput(**case["in"])
-    s = json.loads(json.dumps(case["summary"]))
+        simple(c)
+    return c
+
+
+def draft_of(c):
+    """The Python app's draft for a case, with its summary's dates as dates."""
+    inp = ReturnInput(**c["in"])
+    s = json.loads(json.dumps(c["summary"]))
     for term in ("stcg", "ltcg"):
         for a in s.get(term, {}).get("assets", []):
             if "dated" in a:
                 a["dated"] = [(date.fromisoformat(d), g) for d, g in a["dated"]]
-    try:
-        draft = assemble_draft(inp, s, foreign_holdings=case["holdings"], portfolio=case["portfolio"])
-        case["out"] = {"ok": json.loads(json.dumps(draft.to_json_dict(), default=str))}
-    except ValueError as exc:
-        case["out"] = {"error": str(exc)}
-    out["drafts"].append(case)
+    return inp, assemble_draft(inp, s, foreign_holdings=c["holdings"], portfolio=c["portfolio"])
 
-Path(sys.argv[1]).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+
+def main():
+    out = {"drafts": []}
+    for _ in range(500):
+        c = case()
+        try:
+            _, draft = draft_of(c)
+            c["out"] = {"ok": json.loads(json.dumps(draft.to_json_dict(), default=str))}
+        except ValueError as exc:
+            c["out"] = {"error": str(exc)}
+        out["drafts"].append(c)
+    Path(sys.argv[1]).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

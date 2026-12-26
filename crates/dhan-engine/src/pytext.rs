@@ -23,6 +23,11 @@ pub fn py_knows(c: char) -> bool {
     !in_table(&UNASSIGNED, c)
 }
 
+/// The code points Python 3.13 (Unicode 15.1) does not know, as inclusive ranges in order.
+pub fn unassigned_ranges() -> &'static [(u32, u32)] {
+    &UNASSIGNED
+}
+
 /// Python's `str.isdigit()` for one character: decimal digits, and superscripts and the like
 /// that `int()` still refuses.
 pub fn is_digit(c: char) -> bool {

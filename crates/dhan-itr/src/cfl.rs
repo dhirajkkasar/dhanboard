@@ -16,7 +16,7 @@ use crate::rounding::rupees;
 /// Losses are carried forward for eight assessment years (s.72, 73, 74).
 pub const MAX_CARRY_YEARS: i32 = 8;
 
-const BLOCK_KEYS: [&str; 8] = [
+pub(crate) const BLOCK_KEYS: [&str; 8] = [
     "LossCFFromPrevYrToAY",
     "LossCFFromPrev2ndYearFromAY",
     "LossCFFromPrev3rdYearFromAY",

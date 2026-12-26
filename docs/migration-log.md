@@ -466,6 +466,54 @@ homes, then the sources, whatever order they came in (the tracker sends that ord
 integers beyond 64 bits in typed text read as floats, and year labels beyond `i128` are
 refused, as in part 3.
 
+## B7, part 2: the ITR-1 and ITR-2 files, their checks, and filed returns (2026-12-26)
+
+**Built:** `dhan_itr::forms`, the port of Python's `builders/`: one builder per form, with
+each assessment year a row of dates and versions (ITR-1 for AY 2026-27, ITR-2 for AY 2025-26
+and 2026-27; AY 2025-26 has no bundled schema and refuses to build, as in Python). Both start
+from a skeleton read from the bundled schema and overlay the figures, in Python's key order.
+`dhan_itr::validation`, the port of `schema_validation.py`: a draft-04 schema check written
+to give Python `jsonschema` 4.26's messages and order word for word (fractions read as the
+decimals they print as, as Python reads them), Python's `\d`, `\s`, `\w` and `$` in the
+schema's patterns, and the tie-outs (taxes paid, totals, dividend and gain periods, rule 134,
+rules 234/235, rule 746). `dhan_itr::filed`, the port of `filed_return.py`: identity, bank
+accounts, employers, Schedule AL and the losses left after a filed return.
+
+**Checked:** 93 tests ported from `test_itr1_builder.py`, `test_itr2_builder_ay2026.py`,
+`test_schema_validation.py`, `test_itr_acceptance.py`, `test_itr_utility_checks.py` and
+`test_itr_filed_return_parity.py` with its helper; one skipped (it points Python at an empty
+schema folder, and the Rust schemas are bundled). Parity: 160 made-up returns built as both
+forms and checked (113 ITR-2 files, 38 ITR-1 files, the rest refused with Python's message),
+220 of those files changed in odd ways and checked again, and 400 filed files read, some in
+UTF-16 or with a byte-order mark, some broken. All identical but for the differences below.
+The bug reviewer varied 78 more builds, compared Python's and Rust's `\d`, `\s` and `\w` on
+every code point, and fuzzed the readers 30,000 times without a panic.
+
+**Bug review:** a filed Schedule AL of the wrong shape was read where Python refuses the file;
+a state code of more than 4,300 digits built a file where Python refuses it. Both fixed.
+
+**Security review:** a large upload could make the schema check list millions of problems
+(13 GB for 8 MB): at most 200 are listed now, with a count of the rest. Filed files are
+capped at 2 MiB and read without a copy. Names of unexpected keys in a message are cut like
+any other echo, and a value's echo stops being built once it is long enough. Debug output of
+a problem shows its place only, as the message can quote the file's values. The regex cache
+holds only the schema's own patterns and no longer waits while one matches. For phase E and
+F: refuse to build a file while `identity::missing_facts` finds something, in the one
+service entry that builds for filing, since the builders write placeholders (PAN AAAAA0000A,
+mobile 9999999999, email a@b.co) as Python does; for an uploaded file, show only the places
+that differ from the schema, as Python's `_schema_notes` does; never log a problem's message
+or an `ItrError` built from typed text.
+
+**Deliberate differences from Python:** a filed file whose dates or PAN are not text, or whose
+year is beyond 10^12, is refused as malformed (Python stores a number as a date); filed files
+over 2 MiB are refused; JSON that Python reads but the JSON standard does not (`NaN`,
+`Infinity`, `1e400`, a lone surrogate, nesting deeper than 128) is refused as not valid JSON;
+integers beyond 64 bits read as fractions, and `-0` as -0.0; the missing-schema message names
+no folder; at most 200 schema problems are listed; echoes in messages are cut at 256
+characters; where Python's check fails on an odd value in an uploaded file (a missing
+`PartB-TI`, text where a figure belongs, a multiple of 0.0001 beyond 1e24), Rust reads the
+figure as Python's `float()` would, or 0, and goes on.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

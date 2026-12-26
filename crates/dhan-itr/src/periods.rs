@@ -1,13 +1,13 @@
 //! Figures a return takes from transactions: the advance-tax period of a dividend or a gain,
 //! and holdings at cost. Ported from `itr/portfolio_facts.py`.
 
-use dhan_domain::{Txn, py_max, py_round, py_sum};
+use dhan_domain::{Txn, py_max, py_sum};
 use dhan_engine::{LotError, build_lots_sells, match_lots};
 use indexmap::IndexMap;
 use jiff::civil::Date;
 
 use crate::input::Dict;
-use crate::rounding::AMOUNT_LIMIT;
+use crate::rounding::round_half_even;
 
 /// The form's advance-tax periods: the cell and the last month and day of each.
 pub const PERIODS: [(&str, i8, i8); 5] = [
@@ -25,17 +25,6 @@ pub fn dividend_period(day: Date, fy_start_year: i32) -> Option<&'static str> {
         let year = i16::try_from(fy_start_year.checked_add(i32::from(*month < 4))?).ok()?;
         (day <= Date::new(year, *month, *last).ok()?).then_some(*cell)
     })
-}
-
-/// Python's `round(x)` for a float: the nearest whole number, ties to even. Held within
-/// ±1e15, the most any figure may be, so the sums below cannot overflow.
-#[allow(clippy::cast_possible_truncation)] // whole and within ±1e15
-fn round_half_even(x: f64) -> i64 {
-    if x.is_finite() {
-        py_round(x.clamp(-AMOUNT_LIMIT, AMOUNT_LIMIT), 0) as i64
-    } else {
-        0
-    }
 }
 
 /// The first cell holding the largest figure, as Python's `max(d, key=d.get)`.

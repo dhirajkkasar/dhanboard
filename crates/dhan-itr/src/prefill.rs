@@ -252,7 +252,7 @@ fn lookup<'a, T>(table: &'a [(&str, T)], key: Option<&Value>) -> Read<Option<&'a
 
 /// Python's `json.loads` of bytes: UTF-8, with or without a byte-order mark, or UTF-16 or
 /// UTF-32 as the first bytes show.
-fn decode(raw: &[u8]) -> Option<String> {
+pub(crate) fn decode(raw: &[u8]) -> Option<String> {
     let units = |width: usize, big: bool, skip: usize| -> Option<Vec<u32>> {
         let body = raw.get(skip..)?;
         if body.len() % width != 0 {

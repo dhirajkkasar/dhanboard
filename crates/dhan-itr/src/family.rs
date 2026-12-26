@@ -6,7 +6,7 @@ use std::collections::{HashMap, VecDeque};
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
-use dhan_domain::{py_max, py_min, py_round};
+use dhan_domain::{py_max, py_min};
 use dhan_engine::pytext;
 use indexmap::IndexMap;
 use jiff::civil::Date;
@@ -14,7 +14,7 @@ use regex::Regex;
 use serde_json::Value;
 
 use crate::al::{PropertyFound, truthy};
-use crate::rounding::AMOUNT_LIMIT;
+use crate::rounding::{AMOUNT_LIMIT, round_half_even};
 use crate::text::{py_float, py_g, py_str, thousands};
 
 /// One card of the Family page.
@@ -45,15 +45,6 @@ pub struct FamilyAssets {
     pub sources: IndexMap<String, Vec<String>>,
     /// What a card lacks.
     pub notes: Vec<String>,
-}
-
-#[allow(clippy::cast_possible_truncation)] // whole, held within the figures a return may state
-fn round_half_even(x: f64) -> i64 {
-    if x.is_finite() {
-        py_round(x.clamp(-1e15, 1e15), 0) as i64
-    } else {
-        0
-    }
 }
 
 impl FamilyAssets {

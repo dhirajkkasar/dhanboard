@@ -345,7 +345,7 @@ impl Serialize for ReturnDraft {
 
 // ── income ───────────────────────────────────────────────────────────────────
 
-fn rules_for(fy_label: &str) -> Result<&'static IncomeTax, ItrError> {
+pub(crate) fn rules_for(fy_label: &str) -> Result<&'static IncomeTax, ItrError> {
     let fy = fy_label
         .parse()
         .map_err(|_| ItrError::Refused(format!("Invalid year label {}", quoted(fy_label))))?;
