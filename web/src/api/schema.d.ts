@@ -11,7 +11,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Every holding as stored, closed ones and those whose figures cannot be worked out
+         *     included (the holdings list leaves those out), for the command line to find one by name.
+         */
+        get: operations["list"];
         put?: never;
         post: operations["create"];
         delete?: never;
@@ -1196,6 +1200,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Comma-separated member IDs; every member's when left out. */
+                member_ids: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetView"][];
+                };
+            };
+        };
+    };
     create: {
         parameters: {
             query?: {

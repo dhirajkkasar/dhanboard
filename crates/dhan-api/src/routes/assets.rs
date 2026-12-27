@@ -6,7 +6,7 @@
 )]
 
 use dhan_domain::{AssetClass, AssetType, Compounding, DepositType, TxnType};
-use dhan_ports::{Repos, Store, TrialCopy};
+use dhan_ports::{AssetFilter, Repos, Store, TrialCopy};
 use dhan_services::records::{
     self, AssetChange, DepositChange, EntryRules, NewAsset, NewDeposit, NewTxn, TxnChange,
 };
@@ -17,7 +17,7 @@ use utoipa::{IntoParams, ToSchema};
 
 use super::{Answer, Done, Made, Shared, made, run};
 use crate::App;
-use crate::extract::{Body, Confirm, Ids, Params};
+use crate::extract::{Body, Confirm, Ids, Params, member_ids};
 use crate::views::{
     AssetDetail, AssetView, DepositView, TxnPage, TxnView, ValuationView, price_json, returns_json,
 };
@@ -265,6 +265,40 @@ pub(crate) async fn create<S: Store + TrialCopy + 'static>(
     })
     .await?;
     Ok(made(done))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct ListQuery {
+    /// Comma-separated member IDs; every member's when left out.
+    member_ids: Option<String>,
+}
+
+/// Every holding as stored, closed ones and those whose figures cannot be worked out
+/// included (the holdings list leaves those out), for the command line to find one by name.
+#[utoipa::path(get, path = "/api/assets", tag = "records", params(ListQuery),
+    responses((status = 200, body = Vec<AssetView>)))]
+pub(crate) async fn list<S: Store + TrialCopy + 'static>(
+    app: Shared<S>,
+    Params(q): Params<ListQuery>,
+) -> Answer<Vec<AssetView>> {
+    let members = member_ids(q.member_ids.as_deref())?;
+    let found = run(app.0, move |app| {
+        app.store.read(|r| {
+            let filter = AssetFilter {
+                member_ids: members,
+                ..AssetFilter::default()
+            };
+            records::list_assets(r, &filter)?
+                .iter()
+                .map(|a| {
+                    let (_, goals) = records::asset_with_goals(r, a.id)?;
+                    Ok(AssetView::new(a, &goals))
+                })
+                .collect::<ServiceResult<Vec<_>>>()
+        })
+    })
+    .await?;
+    Ok(axum::Json(found))
 }
 
 #[utoipa::path(get, path = "/api/assets/{asset_id}", tag = "records",

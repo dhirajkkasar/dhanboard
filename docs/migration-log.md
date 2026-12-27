@@ -1655,6 +1655,63 @@ how the old page behaved (readiness after each save) and is quick on the demo da
 Review and holding the file back, a Form 16 upload, starting a return, a return that cannot
 be read, a download with the token in a header, and coming back after leaving).
 
+## G1: the dhan command line (2026-12-27)
+
+**Done:** `dhan` has the `fintrack` commands and flags: imports (PPF, EPF, CAS, NPS, Zerodha,
+Fidelity lots, IBKR), `add` (deposits, property, gold, SGB, RSU, US shares, a month of EPF, a
+goal with its shares, a valuation, a transaction), `add-member`, `list assets`, goal shares
+(`update`, `remove`, `delete goal`), `refresh-prices`, `snapshot`, `fetch-corp-actions`,
+`inbox` (`setup`, `test`, `identify`, `check`, `waiting`, `approve`, `dismiss`) and `itr`
+(`prepare`, `list`, `form16`, `import-filed`, `prefill`, `revise`, `check`, `assemble`,
+`generate`, `download`), plus `migrate`. `quick-start` and `backup` come in G2. Like
+`fintrack`, it calls the running server, with the same lines, questions and messages; holdings
+and goals are found by the closest name with Python's own `difflib` ratio.
+
+**Changed on purpose:**
+- It calls the server rather than opening the database, as `fintrack` did, so the server alone
+  reads PDFs (in its memory-capped workers) and checks the mailbox (one check at a time). The
+  phase F notes about giving `dhan` its own PDF workers and a lock shared with the server no
+  longer apply.
+- `GET /api/assets` is back (56 routes): every holding as stored, for finding one by name.
+  `/holdings` leaves out a holding whose figures cannot be worked out and shows an SGB as gold,
+  as Python's holdings page does; Python's command line read `/assets` too.
+- The address is `DHANBOARD_API` (Python: `PORTFOLIO_API`). `API_TOKEN` is sent when set, but
+  only to this computer or over https; an address with a user name or password is refused, and
+  a proxy from the environment is never used (it would carry the token and passwords).
+- `fintrack` asked the entry rules before sending; `dhan` sends, and when the server holds a
+  change back (409 `CONFIRMATION_NEEDED`) shows its reason and asks for `YES`, once per
+  reason within a command. A kind that may not be typed in at all is refused with the server's
+  reason. `itr generate` without `--confirm` asks at a terminal, and elsewhere says to repeat
+  it with `--confirm`, as Python did.
+- A holding's shares of goals add up to 100% or to nothing (the one share route, F2), so
+  `add goal --asset X:50` is refused for a holding with no other goal, with the server's
+  reason, where Python saved 50%. `update` and `remove` already had this rule in Python.
+- `inbox list` (unread messages and who signed them) is gone with its route; `inbox test` gives
+  the count, and `inbox identify` is `inbox check --dry-run`.
+- New: `itr tax-statement` reads Form 26AS or the AIS, as the web app can.
+- Output: errors are the server's own message (Python: `API error {status}: {detail}`);
+  previews also show the importer's warnings; `snapshot` prints each member's total (Python
+  printed `None — ₹0.00` once there were members); text from the server or an email is printed
+  without control characters.
+- The return file is written to a new file and moved into place, readable by its owner alone
+  (it holds the PAN, Aadhaar and bank details); a link at `--out` is replaced, not followed.
+- Flags must be written in full (`--principal`, not `--princ`), as clap reads them. Negative
+  numbers are taken by every number flag, as argparse took them.
+
+**Review (bugs and security), all fixed:** Fidelity closed lots alone were stopped before the
+importer saw them; holdings left out of `/holdings` could not be found and could be made
+twice; number flags refused negative values; SGB listed as gold; a proxy, an address with
+`user@` or plain http could carry the token or the mailbox passwords off this computer; an
+existing return file kept looser permissions; a second, different risk in one command went
+through on the first `YES`; server text could carry terminal control codes. The EPF IDs match
+Python's command line but not the importer's: item 24 below.
+
+**Checked:** 12 tests run the commands against a real server on an empty database (members,
+an import with and without its questions, closed Fidelity lots alone, deposits and purchases,
+the risk question and a refusal, an EPF month twice, goal shares, a return to its checks,
+prices and the mailbox, the token, and passwords over plain http), and 16 unit tests for the
+flags, names, EPF IDs (against `hashlib.sha256`), rates, addresses and the form.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -1769,3 +1826,9 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
     where the browser is, then writes it in India's time zone; in a browser east of India (say
     Singapore) every day shows as the day before. Dhanboard's web app matches until decided.
     (Found while moving the formatters in W1.)
+24. `cli.py` (`add epf-contribution`): a month typed in is named by the household member and
+    the month (`epf_` + SHA-256 of member, kind, MMYYYY, paise), while the passbook importer
+    and the monthly auto-fill name the same line by the EPF account number. A month typed in
+    and later imported or auto-filled is therefore saved twice. `dhan` names it as Python
+    did until decided; the fix would be to name it by the account, as the importer does.
+    (Found in the G1 review.)

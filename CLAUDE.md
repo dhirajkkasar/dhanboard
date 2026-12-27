@@ -28,7 +28,7 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
 | dhan-adapters | domain, ports |
 | dhan-api | domain, ports, services |
 | dhanboard-server | everything (it is the composition root) |
-| dhan (CLI) | domain, api |
+| dhan (CLI) | domain, pytext, store; api in its tests (it calls the server over HTTP) |
 
 - domain, pytext, rules, engine and itr are pure: no database, network, clock or file access.
 - Services see only traits from dhan-ports. Only `apps/dhanboard-server` names concrete types.

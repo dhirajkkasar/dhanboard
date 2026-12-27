@@ -16,7 +16,7 @@ use crate::routes::{
     paths(
         crate::routes::health, meta::meta,
         members::list, members::create,
-        assets::create, assets::get, assets::update, assets::close,
+        assets::list, assets::create, assets::get, assets::update, assets::close,
         assets::txns, assets::add_txn, assets::change_txn, assets::delete_txn,
         assets::add_valuation, assets::delete_valuation,
         goals::list, goals::get, goals::create, goals::update, goals::delete, goals::share_out,

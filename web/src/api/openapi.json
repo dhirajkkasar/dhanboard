@@ -11,6 +11,41 @@
   },
   "paths": {
     "/api/assets": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "summary": "Every holding as stored, closed ones and those whose figures cannot be worked out\nincluded (the holdings list leaves those out), for the command line to find one by name.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "member_ids",
+            "in": "path",
+            "description": "Comma-separated member IDs; every member's when left out.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssetView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "records"

@@ -138,7 +138,7 @@ fn records<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
             "/members",
             get(members::list::<S>).post(members::create::<S>),
         )
-        .route("/assets", post(assets::create::<S>))
+        .route("/assets", get(assets::list::<S>).post(assets::create::<S>))
         .route(
             "/assets/{asset_id}",
             get(assets::get::<S>)

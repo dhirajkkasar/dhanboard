@@ -6,31 +6,26 @@
 use std::path::Path;
 use std::process::ExitCode;
 
+use clap::Parser;
+use dhan::cli::{Cli, Command};
+use dhan::{Client, Terminal, printable};
 use dhan_store::migrate_from_python;
 
-const USAGE: &str = "\
-usage: dhan <command>
-
-commands:
-  migrate <python-db> <new-db>   copy the Python app's database into a new Dhanboard database
-";
+/// Where the server listens unless `DHANBOARD_API` says otherwise.
+const DEFAULT_API: &str = "http://localhost:8000";
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    match args
-        .iter()
-        .map(String::as_str)
-        .collect::<Vec<_>>()
-        .as_slice()
-    {
-        ["migrate", source, target] => migrate(Path::new(source), Path::new(target)),
-        ["help" | "--help" | "-h"] => {
-            print!("{USAGE}");
-            ExitCode::SUCCESS
-        }
-        _ => {
-            eprint!("{USAGE}");
-            ExitCode::from(2)
+    let cli = Cli::parse();
+    if let Command::Migrate { python_db, new_db } = &cli.command {
+        return migrate(python_db, new_db);
+    }
+    let base = std::env::var("DHANBOARD_API").unwrap_or_else(|_| DEFAULT_API.to_owned());
+    let api = Client::new(&base, std::env::var("API_TOKEN").ok());
+    match dhan::run(cli.command, &api, &mut Terminal) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(stop) => {
+            eprintln!("{}", printable(&stop.to_string()));
+            ExitCode::FAILURE
         }
     }
 }

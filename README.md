@@ -10,9 +10,10 @@ Dhanboard is the Rust rewrite of [financial-tracker](https://github.com/dhirajkk
 
 ## Status
 
-Phases A to F are done: the importers, the tax and ITR rules, the store, `dhan migrate` and the
-API, which answers as the Python app's does (491 recorded calls match). Phase W is moving the
-screens over, one step at a time. Until it ends, the Python app is the one to use.
+Phases A to F and W are done: the importers, the tax and ITR rules, the store, `dhan migrate`,
+the API, which answers as the Python app's does (491 recorded calls match), and every screen of
+the web app. Phase G is moving the command line, Docker and the last checks over. Until it ends,
+the Python app is the one to use.
 
 ## Run it locally
 
@@ -123,6 +124,28 @@ settings, all optional:
 
 The mailbox password and statement passwords are never in `.env`: they stay in the macOS
 Keychain, as in the Python app.
+
+### The command line
+
+`dhan` has every command of the Python app's `fintrack`, with the same flags. Like it, it asks
+the running server, so imports and changes show in the web app at once. Build it once with
+`cargo build --release -p dhan`, then:
+
+```sh
+export DHANBOARD_API=http://127.0.0.1:8000   # the default
+export API_TOKEN=...                         # the server's, when it has one
+./target/release/dhan add-member --pan ABCDE1234F --member-name "Asha"
+./target/release/dhan import cas cas.pdf --pan ABCDE1234F
+./target/release/dhan list assets
+./target/release/dhan itr check --pan ABCDE1234F --fy 2025-26
+./target/release/dhan --help                  # every command; --help after any for its flags
+```
+
+An import shows what it would add and asks before saving (`--yes` answers that question, but
+never a risk). Typing in a kind of holding that statements bring shows the risk and asks for
+`YES`. Passwords for `dhan inbox setup` are typed hidden and sent only to this computer or over
+https. A return file written by `dhan itr generate --out` or `dhan itr download` can be read by
+you alone.
 
 ## Repository layout
 
