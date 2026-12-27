@@ -886,3 +886,14 @@ export interface PortfolioPage {
   allocation: AllocationResponse
   gainers: GainersResponse
 }
+
+/** GET /api/assets/{id}: the holding with its deposit terms, values, returns and price. */
+export interface AssetPage extends Asset {
+  mfapi_scheme_code: string | null
+  deposit: FDDetail | null
+  valuations: Valuation[]
+  /** Null when they cannot be worked out; returns_message says why. */
+  returns: ReturnResult | null
+  returns_message: string | null
+  price: unknown
+}

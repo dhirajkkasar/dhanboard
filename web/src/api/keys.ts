@@ -23,7 +23,8 @@ export function staleAfter(area: string): readonly Area[] {
     case 'portfolio':
       return ['portfolio', 'holdings']
     case 'goals':
-      return ['goals', 'portfolio']
+      // A holding's page names the goals it counts towards.
+      return ['goals', 'portfolio', 'assets']
     case 'tax':
       return ['tax']
     case 'imports':

@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, redirect, type RouterHistor
 import { Layout } from '@/components/layout/Layout'
 import { NotFound, Soon } from '@/pages/Soon'
 import OverviewPage from '@/pages/Overview'
+import AssetDetailPage from '@/pages/AssetDetail'
 import { HoldingsView } from '@/components/domain/HoldingsView'
 import { HOLDING_TYPES, holdingsHref, TYPE_OF_PAGE } from '@/lib/labels'
 import { positiveInt } from '@/lib/params'
@@ -40,7 +41,7 @@ const typePages = Object.entries(TYPE_OF_PAGE).map(([path, type]) =>
 const tree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/', component: OverviewPage }),
   holdings,
-  createRoute({ getParentRoute: () => root, path: '/assets/detail', validateSearch: idSearch, component: () => <Soon title="Holding" /> }),
+  createRoute({ getParentRoute: () => root, path: '/assets/detail', validateSearch: idSearch, component: AssetDetailPage }),
   page('/goals', 'Goals'),
   createRoute({ getParentRoute: () => root, path: '/goals/detail', validateSearch: idSearch, component: () => <Soon title="Goal" /> }),
   page('/tax', 'Tax'),

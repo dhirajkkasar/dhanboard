@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { call, pathWith } from '@/api/client'
 import type {
-  AllocationResponse, AllocationTargets, AssetType, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  AllocationResponse, AllocationTargets, AssetPage, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot,
 } from '@/api/types'
 
@@ -15,6 +15,19 @@ export const api = {
     list: (signal?: Signal) => call<Member[]>('/members', { signal }),
   },
   meta: (signal?: Signal) => call<Meta>('/meta', { signal }),
+  assets: {
+    get: (id: number, signal?: Signal) => call<AssetPage>(pathWith('/assets/{id}', { id }), { signal }),
+    transactions: (id: number, page: number, pageSize: number, signal?: Signal) =>
+      call<PaginatedTransactions>(pathWith('/assets/{id}/transactions', { id }), { query: { page, page_size: pageSize }, signal }),
+    /** Open lots and the sales matched to them, each a page. */
+    lots: (id: number, openPage: number, matchedPage: number, pageSize: number, signal?: Signal) =>
+      call<LotsResponse>(pathWith('/assets/{id}/lots', { id }), { query: { open_page: openPage, matched_page: matchedPage, page_size: pageSize }, signal }),
+  },
+  valuations: {
+    /** With `confirm`, the risk of typing a value in was shown and accepted. */
+    create: (assetId: number, body: { date: string; value_inr: number }, confirm: boolean) =>
+      call<Valuation>(pathWith('/assets/{id}/valuations', { id: assetId }), { method: 'POST', json: body, query: { confirm: confirm || undefined } }),
+  },
   portfolio: {
     /** The overview, breakdown, allocation and best and worst `n` holdings, read together. */
     page: (memberIds: readonly number[] | undefined, n: number, signal?: Signal) =>

@@ -1517,6 +1517,33 @@ list scrolling to the top, and two tests that could pass for the wrong reason; t
 review found amounts in holding and goal names shown in private mode, server sentences not
 masked, and links that could point at another site. All fixed.
 
+## W3: a holding's page (2026-12-27)
+
+**Done:** one holding's page (`/assets/detail?id=`): its value, cost, gain, XIRR, units and
+prices, the goals it counts towards, its warning, the sum of what went in and came out, a
+deposit's term, the EPF pension share, its transactions page by page, its tax lots (still
+held and sold), and a new value for real estate with the risk shown before it is saved. The
+old app's pages of single asset types (`/stocks`, `/deposits`...) were already Holdings with
+one type, and still are (W1). Its data now comes from `GET /api/assets/{id}`, which carries
+the deposit terms and returns that took three Python calls, with the row of `/api/holdings`.
+
+**Checked:** 9 tests on the Rust server's answers for the made-up demo database: a US share
+(value, units, prices, five transactions), its five tax lots, a deposit's term and maturity
+amount, real estate's goals and a new value saved after the risk is accepted, the EPF
+pension note and paging through its 138 entries, a missing or wrong ID, and private mode.
+
+**Differences:**
+- Private mode also hides amounts in the holding's name, its goals' names, its warning,
+  transaction notes and the server's messages, as on the other screens.
+- A deposit whose returns cannot be worked out still shows its maturity amount, and the
+  reason its returns are missing.
+- Opening another holding starts its page afresh (the old page kept an open form).
+- Renaming a goal reloads the holding pages that name it.
+
+Review: found amounts left visible in private mode, a goal change not reloading the holding
+page, the maturity amount lost with the returns, and tests that could pass for the wrong
+reason. All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

@@ -1,6 +1,6 @@
 // The data each screen reads, with the old app's hook names, so screens moved over read alike.
 import { api } from '@/api/endpoints'
-import type { AssetType, PortfolioSnapshot } from '@/api/types'
+import type { AssetType, FDDetail, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, Asset } from '@/api/types'
 import { currentFy } from '@/lib/fy'
 import { useApi, useMemberApi, useMemberApiKeeping } from '@/hooks/useApi'
 
@@ -56,3 +56,34 @@ export function useStatus() {
   const status = data ? { schedule: data.status, waiting: data.files, missing: data.missing } : null
   return { status, error }
 }
+
+export interface AssetDetail {
+  asset: Asset
+  holding: HoldingRow | null      // the same row, and so the same figures, as on the Holdings page
+  returns: ReturnResult | null    // units, prices and the pension share
+  deposit: FDDetail | null
+  /** Why `returns` is null, when it is. */
+  returnsMessage: string | null
+}
+
+/** One holding: its record, its row of Holdings, its returns and deposit terms. */
+export const useAssetDetail = (id: number | null) =>
+  useApi<AssetDetail | null>(['assets', id], async (signal) => {
+    const asset = await api.assets.get(id!, signal)
+    const holdings = await api.portfolio.holdings([asset.asset_type], undefined, signal)
+    return {
+      asset,
+      holding: holdings.holdings.find((h) => h.asset_id === asset.id) ?? null,
+      returns: asset.returns,
+      deposit: asset.deposit,
+      returnsMessage: asset.returns_message,
+    }
+  }, null, id !== null)
+
+export const useTransactions = (assetId: number, page: number, pageSize = 25) =>
+  useApi<PaginatedTransactions | null>(['assets', assetId, 'transactions', page, pageSize],
+    (signal) => api.assets.transactions(assetId, page, pageSize, signal), null)
+
+export const useLots = (assetId: number, openPage = 1, matchedPage = 1, pageSize = 25) =>
+  useApi<LotsResponse | null>(['assets', assetId, 'lots', openPage, matchedPage, pageSize],
+    (signal) => api.assets.lots(assetId, openPage, matchedPage, pageSize, signal), null)

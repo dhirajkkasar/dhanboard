@@ -644,3 +644,21 @@ c82f05c23337c4baa4d78cda11c368674736cc97d7b066eaaadeb1c35730dda4  web/src/test/f
 2fce72baec9d41a86dc36b16aeeffeb52878e57be3b7edc0bc93931337d88717  web/src/test/fixtures/snapshots.json
 47a49fc3b6f2d20d7028340a04eeff80ab517b0137693758d367715a977401e2  web/src/test/fixtures/tax-1.json
 d5a3418cb569636b96a8b0c7fc34b99e0ba6c8a63a69ba3e278dd7743c3826c5  web/src/test/fixtures/tax-2.json
+# More answers of the demo database for the web app's screen tests (W3)
+1947e031ca39eb4e5d97219c296bae4363410909b7c6bc122cb88e0acb42eb09  web/src/test/fixtures/asset-10-transactions.json
+40c72e0a74cd531cb42ae0195bdc977aab6a7accc93ef9e10ca06c1b4009340d  web/src/test/fixtures/asset-10.json
+2697add6975690baa2b724f3b8f9a3ff54c86a31c5e80f71f74f8835fdc4ae8d  web/src/test/fixtures/asset-46-transactions.json
+1e1c028e9d5d2c131bd6770b4a1863d88fa8da0df4104499af5c5d54f13b6ddb  web/src/test/fixtures/asset-46.json
+5271517000dbbfc18211d06ab3816590345afacda506c2cf678c5c31f96c02bb  web/src/test/fixtures/asset-52-transactions.json
+a281142f4b52b780663e33717f9040f195626dfedc27382d10a2d9b728034af1  web/src/test/fixtures/asset-52.json
+336cc20b596b79938812d628214184c2145da22cf31771387017f543f47db69e  web/src/test/fixtures/asset-54-lots.json
+43b5995ea6d4ffefbcdd83f61aa63819ec679d53726d12025882acfb163e6969  web/src/test/fixtures/asset-54-transactions.json
+28419f1f8fd1a004f34dc89dbb46d104ce75089664ab8c894bbc544408db610a  web/src/test/fixtures/asset-54.json
+f540e0775865eb0b3daf4e414fe51821ac528ad83919aff7bace0fe10e0e3605  web/src/test/fixtures/holdings-EPF.json
+7592952e6988536e5e3c518b14ece38c15e69e2f80a62f6ff2026dd42a3b4416  web/src/test/fixtures/holdings-FD.json
+a809029a83b2dcb524bc1a9e0b40caec9af487d7abf9fb5b032005fd4b9e713c  web/src/test/fixtures/holdings-REAL_ESTATE.json
+a0620a0f390d27258b15ff97a4ae352bddd9ebafb098642e1ea51d7d58d907dd  web/src/test/fixtures/holdings-STOCK_US.json
+d7ff5a7ca8e371e01b26869ff76b9b4f5ab445f1feb9385ab6cc81551d76e350  web/src/test/fixtures/asset-46-transactions-2.json
+726d66ceb96db8a41a2b617d8d0ced6f9d8a3031c3a60a13fe68365bed0e8dc5  web/src/test/fixtures/asset-53-transactions.json
+33d7b75179d48c6aa455506f40eeb474bd8548a246480792589f34f277241de9  web/src/test/fixtures/asset-53.json
+d4300e5a838a27def664df0a58897a92d65cf8a0f5fbab54fb6528f9bfece0a7  web/src/test/fixtures/holdings-RD.json

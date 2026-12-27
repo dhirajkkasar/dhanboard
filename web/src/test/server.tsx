@@ -17,8 +17,27 @@ import goals from '@/test/fixtures/goals.json'
 import tax1 from '@/test/fixtures/tax-1.json'
 import tax2 from '@/test/fixtures/tax-2.json'
 import inbox from '@/test/fixtures/inbox-waiting.json'
+import holdingsFd from '@/test/fixtures/holdings-FD.json'
+import holdingsUs from '@/test/fixtures/holdings-STOCK_US.json'
+import holdingsRe from '@/test/fixtures/holdings-REAL_ESTATE.json'
+import holdingsEpf from '@/test/fixtures/holdings-EPF.json'
+import asset52 from '@/test/fixtures/asset-52.json'
+import asset52Txns from '@/test/fixtures/asset-52-transactions.json'
+import asset54 from '@/test/fixtures/asset-54.json'
+import asset54Txns from '@/test/fixtures/asset-54-transactions.json'
+import asset54Lots from '@/test/fixtures/asset-54-lots.json'
+import asset10 from '@/test/fixtures/asset-10.json'
+import asset10Txns from '@/test/fixtures/asset-10-transactions.json'
+import asset46 from '@/test/fixtures/asset-46.json'
+import asset46Txns from '@/test/fixtures/asset-46-transactions.json'
+import asset46Txns2 from '@/test/fixtures/asset-46-transactions-2.json'
+import asset53 from '@/test/fixtures/asset-53.json'
+import asset53Txns from '@/test/fixtures/asset-53-transactions.json'
+import holdingsRd from '@/test/fixtures/holdings-RD.json'
 
-export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox }
+export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46 }
+
+const BY_TYPE: Record<string, unknown> = { MF: holdingsMf, FD: holdingsFd, STOCK_US: holdingsUs, REAL_ESTATE: holdingsRe, EPF: holdingsEpf, RD: holdingsRd }
 
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -31,7 +50,19 @@ export function demoRoutes(): Routes {
   const forMember = (all: unknown, two: unknown) => (q: URLSearchParams) => json(q.get('member_ids') === '2' ? two : all)
   return {
     '/api/members': () => json(members),
-    '/api/holdings': (q) => json(q.get('types') === 'MF' ? holdingsMf : q.get('member_ids') === '2' ? holdings2 : holdings),
+    '/api/holdings': (q) => json(BY_TYPE[q.get('types') ?? ''] ?? (q.get('member_ids') === '2' ? holdings2 : holdings)),
+    '/api/assets/52': () => json(asset52),
+    '/api/assets/52/transactions': () => json(asset52Txns),
+    '/api/assets/54': () => json(asset54),
+    '/api/assets/54/transactions': () => json(asset54Txns),
+    '/api/assets/54/lots': () => json(asset54Lots),
+    '/api/assets/10': () => json(asset10),
+    '/api/assets/10/transactions': () => json(asset10Txns),
+    '/api/assets/46': () => json(asset46),
+    '/api/assets/46/transactions': (q) => json(q.get('page') === '2' ? asset46Txns2 : asset46Txns),
+    '/api/assets/53': () => json(asset53),
+    '/api/assets/53/transactions': () => json(asset53Txns),
+    '/api/assets/999': () => json({ error: { code: 'NOT_FOUND', message: 'Asset 999 not found' } }, 404),
     '/api/portfolio': forMember(portfolio, portfolio2),
     '/api/snapshots': () => json(snapshots),
     '/api/goals': () => json(goals),
