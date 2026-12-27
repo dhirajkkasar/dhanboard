@@ -13,18 +13,24 @@ workspace = true
 
 [dependencies]
 base64.workspace = true
+flate2.workspace = true
 dhan-pdf.workspace = true
 dhan-ports.workspace = true
 jiff.workspace = true
 regex.workspace = true
 rlimit.workspace = true
 rustls.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 tracing.workspace = true
 ureq.workspace = true
+uuid.workspace = true
 webpki-roots.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework.workspace = true
 
 [dev-dependencies]
+axum.workspace = true
+tokio.workspace = true
 mail-parser.workspace = true

@@ -68,7 +68,11 @@ pub(crate) async fn known_origin(
     request: Request,
     next: Next,
 ) -> Response {
-    if let Some(origins) = origins {
+    // Google's sign-in sends the browser back here from its own site; the sign-in's `state`
+    // is what proves the request, so the origin is not asked.
+    let returning = request.method() == axum::http::Method::GET
+        && request.uri().path() == crate::routes::backup::RETURN_PATH;
+    if let Some(origins) = origins.filter(|_| !returning) {
         let headers = request.headers();
         let origin = headers.get(header::ORIGIN).and_then(|v| v.to_str().ok());
         let host = headers.get(header::HOST).and_then(|v| v.to_str().ok());

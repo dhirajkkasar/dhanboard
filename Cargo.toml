@@ -31,6 +31,8 @@ dhan-testkit = { path = "crates/dhan-testkit" }
 clap = { version = "4.6", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "derive"] }
 rpassword = "7.4"
 csv = "1.4.0"
+# gzip for the copy of the database sent to Google Drive.
+flate2 = "1.1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 hex = "0.4.3"
 # Maps that keep insertion order, as Python dicts do (JSON documents, claims by section).

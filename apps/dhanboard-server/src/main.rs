@@ -7,7 +7,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dhan_adapters::{
-    GmailMailbox, GmailSender, HttpWeb, KeychainSecrets, MacNotifier, SystemClock,
+    GmailMailbox, GmailSender, GoogleDrive, HttpWeb, KeychainSecrets, MacNotifier, Snapshot,
+    SystemClock,
 };
 use dhan_api::{App, Ports};
 use dhan_ports::{Clock, Notifier, NullNotifier, SecretStore};
@@ -85,6 +86,16 @@ async fn serve(settings: Settings) -> Result<(), String> {
     } else {
         Arc::new(NullNotifier)
     };
+    let snapshot: Snapshot = {
+        let copies = LocalBackup::new(Some(settings.database.clone()), Arc::clone(&clock));
+        Arc::new(move || copies.snapshot())
+    };
+    let drive = GoogleDrive::new(
+        settings.google.clone(),
+        Arc::clone(&secrets),
+        snapshot,
+        Arc::clone(&clock),
+    );
     let ports = Ports {
         web: Arc::new(HttpWeb::new()),
         mailbox: Arc::new(GmailMailbox::new(Arc::clone(&secrets))),
@@ -97,7 +108,8 @@ async fn serve(settings: Settings) -> Result<(), String> {
         notifier,
         clock,
     };
-    let app = Arc::new(App::new(store, ports, settings.options.clone()));
+    let app =
+        Arc::new(App::new(store, ports, settings.options.clone()).with_offsite(Arc::new(drive)));
     {
         let app = Arc::clone(&app);
         tokio::task::spawn_blocking(move || app.start_up())
@@ -129,8 +141,13 @@ async fn serve(settings: Settings) -> Result<(), String> {
             let _ = stopped_tx.send(true);
         }
     };
-    let serving = axum::serve(listener, dhan_api::router(app, &settings.http))
-        .with_graceful_shutdown(graceful);
+    // The peer's address lets the Google sign-in be started and finished on this computer only.
+    let serving = axum::serve(
+        listener,
+        dhan_api::router(app, &settings.http)
+            .into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(graceful);
     tokio::select! {
         done = serving => done.map_err(|e| e.to_string()),
         // Requests still running after this long are left; whatever they write is one

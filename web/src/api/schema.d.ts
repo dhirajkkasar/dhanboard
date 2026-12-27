@@ -120,6 +120,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status"];
+        put?: never;
+        post: operations["back_up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sign_in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/corp-actions/fetch": {
         parameters: {
             query?: never;
@@ -809,6 +841,18 @@ export interface components {
             name: string;
             notes?: string | null;
             scheme_category?: string | null;
+        };
+        BackupStatus: {
+            /** @description The Google account signed in, when known. */
+            account?: string | null;
+            /** @description The server has Google's client ID and secret. */
+            configured: boolean;
+            /** @description The Drive folder copies go to. */
+            folder: string;
+            /** @description Why not, when either is false. */
+            message?: string | null;
+            /** @description A sign-in is kept, so the schedule makes copies by itself. */
+            signed_in: boolean;
         };
         /** @description A past import. `changes` counts the stored rows it touched; 0 means nothing to undo. */
         BatchView: {
@@ -1549,6 +1593,88 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupStatus"];
+                };
+            };
+        };
+    };
+    back_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Drive folder for this copy; the configured one when left out. */
+                folder: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The copy: `name`, `folder`, `file_id` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SET_UP, SIGN_IN_NEEDED, or one is running */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Google Drive refused it */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sign_in: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Sign in again even though a sign-in is kept, to use another Google account. */
+                again: boolean;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `url`: the address to open in a browser on this computer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description NOT_SET_UP, ALREADY_SIGNED_IN, or not asked on this computer */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

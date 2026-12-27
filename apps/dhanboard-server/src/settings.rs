@@ -4,6 +4,7 @@
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 
+use dhan_adapters::{DEFAULT_FOLDER, GoogleSettings};
 use dhan_api::{HttpConfig, Options};
 
 #[derive(Debug)]
@@ -12,6 +13,9 @@ pub(crate) struct Settings {
     pub listen: SocketAddr,
     pub http: HttpConfig,
     pub options: Options,
+    /// `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_DRIVE_BACKUP_FOLDER`, for the
+    /// Google Drive backup; `None` without the first two.
+    pub google: Option<GoogleSettings>,
 }
 
 /// Python's way of reading a flag: on only when it is `1`.
@@ -68,7 +72,22 @@ impl Settings {
                 );
             }
         }
+        let google =
+            match (get("GOOGLE_CLIENT_ID"), get("GOOGLE_CLIENT_SECRET")) {
+                (Some(id), Some(secret)) => Some(GoogleSettings {
+                    client_id: id.trim().to_owned(),
+                    client_secret: secret.trim().to_owned(),
+                    folder: get("GOOGLE_DRIVE_BACKUP_FOLDER")
+                        .map_or_else(|| DEFAULT_FOLDER.to_owned(), |f| f.trim().to_owned()),
+                }),
+                (None, None) => None,
+                _ => return Err(
+                    "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET go together; set both or neither"
+                        .into(),
+                ),
+            };
         Ok(Settings {
+            google,
             database,
             listen: SocketAddr::new(host, port),
             http,
@@ -97,6 +116,26 @@ mod tests {
                 .find(|(k, _)| k == name)
                 .map(|(_, v)| v.clone())
         })
+    }
+
+    #[test]
+    fn google_drive_needs_both_client_values() {
+        assert!(read(&[]).unwrap().google.is_none());
+        let s = read(&[("GOOGLE_CLIENT_ID", " id "), ("GOOGLE_CLIENT_SECRET", "s")]).unwrap();
+        let g = s.google.unwrap();
+        assert_eq!(
+            (g.client_id.as_str(), g.folder.as_str()),
+            ("id", "financial-tracker-backup")
+        );
+        let e = read(&[("GOOGLE_CLIENT_ID", "id")]).unwrap_err();
+        assert!(e.contains("GOOGLE_CLIENT_SECRET") && !e.contains("id\""));
+        let f = read(&[
+            ("GOOGLE_CLIENT_ID", "i"),
+            ("GOOGLE_CLIENT_SECRET", "s"),
+            ("GOOGLE_DRIVE_BACKUP_FOLDER", "Mine"),
+        ])
+        .unwrap();
+        assert_eq!(f.google.unwrap().folder, "Mine");
     }
 
     #[test]

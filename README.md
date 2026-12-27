@@ -120,10 +120,16 @@ settings, all optional:
 | `EPF_AUTOFILL_ON_STARTUP` | `1` adds the monthly EPF contribution by itself | off |
 | `ITR_ARCHIVE_DIR` | where filed returns and their papers are kept | off |
 | `ALLOW_MANUAL_ENTRY` | `1` lets you type entries the inbox would otherwise bring | off |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | a Google OAuth client of the "Desktop app" kind, for copies of the database in Google Drive (`dhan backup`) | off |
+| `GOOGLE_DRIVE_BACKUP_FOLDER` | the Drive folder for those copies | `financial-tracker-backup` |
 | `RUST_LOG` | how much the server logs | `info` |
 
 The mailbox password and statement passwords are never in `.env`: they stay in the macOS
-Keychain, as in the Python app.
+Keychain, as in the Python app. So does the Google Drive sign-in: run `dhan backup` once,
+sign in to Google in the browser it opens, and the server (with `INBOX_SYNC_ENABLED=1`) then
+copies the database to Drive by itself after each statement check or import. In Google Cloud, publish the OAuth app ("In production"): while it is "Testing", Google ends the
+sign-in after 7 days. The `drive.file` scope needs no review by Google. `dhan backup` says which Google account the copies go to; `dhan backup --sign-in-again`
+moves them to another.
 
 ### The command line
 

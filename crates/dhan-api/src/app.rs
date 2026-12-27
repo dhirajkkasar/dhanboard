@@ -7,8 +7,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use dhan_ports::{
-    Backup, Clock, CorpActionFeed, MailSender, Mailbox, Notifier, SecretStore, Store, TrialCopy,
-    Web,
+    Backup, Clock, CorpActionFeed, MailSender, Mailbox, Notifier, Offsite, OffsiteCopy,
+    OffsiteError, SecretStore, Store, TrialCopy, Web,
 };
 use dhan_services::epf::EpfFillService;
 use dhan_services::imports::us::MonthlyRates;
@@ -75,6 +75,10 @@ pub struct App<S> {
     fetching: std::sync::Mutex<()>,
     /// Event streams open now.
     pub(crate) streams: Arc<tokio::sync::Semaphore>,
+    /// Where copies of the database are kept off this computer, when that is set up.
+    offsite: Option<Arc<dyn Offsite>>,
+    /// A copy to Google Drive under way: a second one waits its turn.
+    backing_up: std::sync::Mutex<()>,
 }
 
 /// The most event streams open at once.
@@ -114,7 +118,76 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             refreshing: std::sync::Mutex::new(()),
             fetching: std::sync::Mutex::new(()),
             streams: Arc::new(tokio::sync::Semaphore::new(MAX_STREAMS)),
+            offsite: None,
+            backing_up: std::sync::Mutex::new(()),
         }
+    }
+
+    /// Copies of the database are also kept in `offsite`: by the schedule once signed in,
+    /// and on request.
+    pub fn with_offsite(mut self, offsite: Arc<dyn Offsite>) -> App<S> {
+        self.offsite = Some(offsite);
+        self
+    }
+
+    pub fn offsite(&self) -> Option<&Arc<dyn Offsite>> {
+        self.offsite.as_ref()
+    }
+
+    /// A copy of the database to Google Drive now, one at a time. Once signed in it counts
+    /// as the schedule's backup, so the schedule does not make another straight after.
+    ///
+    /// # Errors
+    /// When one is running; when the run cannot be recorded.
+    pub fn back_up(
+        self: &Arc<Self>,
+        folder: Option<&str>,
+    ) -> ServiceResult<Result<OffsiteCopy, OffsiteError>> {
+        let Some(offsite) = &self.offsite else {
+            return Ok(Err(OffsiteError::NotSetUp(
+                "Google Drive backup is not part of this server.".into(),
+            )));
+        };
+        let _running = alone(&self.backing_up, "A backup")?;
+        // Only a copy to the usual folder stands in for the schedule's.
+        if folder.is_some() || !offsite.status().signed_in {
+            return Ok(offsite.back_up(folder));
+        }
+        let mut made = None;
+        let recorded = self.scheduler().run_with("backup", || {
+            let copy = offsite.back_up(folder);
+            let counted = copy
+                .as_ref()
+                .map(|_| ())
+                .map_err(|e| ServiceError::Failed(e.to_string()));
+            made = Some(copy);
+            counted
+        });
+        match made {
+            Some(copy) => Ok(copy),
+            None => recorded.map(|()| Err(OffsiteError::Failed("No copy was made.".into()))),
+        }
+    }
+
+    /// The schedule's copy. While one asked for by hand runs, it waits for it and makes no
+    /// second copy straight after.
+    fn scheduled_back_up(&self) -> Result<(), String> {
+        let Some(offsite) = &self.offsite else {
+            return Ok(());
+        };
+        let _running = match self.backing_up.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(p)) => p.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => {
+                drop(
+                    self.backing_up
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner),
+                );
+                return Ok(());
+            }
+        };
+        offsite.back_up(None).map(|_| ()).map_err(|e| e.to_string())
     }
 
     /// The server is stopping: the event streams end.
@@ -372,6 +445,11 @@ impl<S: Store + TrialCopy + 'static> App<S> {
                 done
             }),
         );
+        // As Python: the backup runs by itself once a sign-in is kept.
+        if self.offsite.as_ref().is_some_and(|o| o.status().signed_in) {
+            let app = Arc::clone(self);
+            jobs.insert("backup", Arc::new(move || app.scheduled_back_up()));
+        }
         Scheduler::new(
             Arc::clone(&self.store),
             jobs,

@@ -105,6 +105,7 @@ pub fn router<S: Store + TrialCopy + 'static>(app: Arc<App<S>>, config: &HttpCon
         None
     };
     let hosts: guard::Hosts = config.hosts.clone().map(Into::into);
+    let returned = routes::backup::return_router(Arc::clone(&app));
     let api = routes::api(app).layer(axum::middleware::from_fn_with_state(
         token,
         auth::require_token,
@@ -112,6 +113,7 @@ pub fn router<S: Store + TrialCopy + 'static>(app: Arc<App<S>>, config: &HttpCon
     Router::new()
         .route("/health", axum::routing::get(routes::health))
         .nest("/api", api)
+        .merge(returned)
         .merge(docs::router())
         .fallback(web::serve)
         .layer(axum::middleware::from_fn_with_state(

@@ -543,6 +543,83 @@
         }
       }
     },
+    "/api/backup": {
+      "get": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "back_up",
+        "parameters": [
+          {
+            "name": "folder",
+            "in": "path",
+            "description": "The Drive folder for this copy; the configured one when left out.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The copy: `name`, `folder`, `file_id`"
+          },
+          "409": {
+            "description": "NOT_SET_UP, SIGN_IN_NEEDED, or one is running"
+          },
+          "502": {
+            "description": "Google Drive refused it"
+          }
+        }
+      }
+    },
+    "/api/backup/sign-in": {
+      "post": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "sign_in",
+        "parameters": [
+          {
+            "name": "again",
+            "in": "path",
+            "description": "Sign in again even though a sign-in is kept, to use another Google account.",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`url`: the address to open in a browser on this computer"
+          },
+          "409": {
+            "description": "NOT_SET_UP, ALREADY_SIGNED_IN, or not asked on this computer"
+          }
+        }
+      }
+    },
     "/api/corp-actions/fetch": {
       "post": {
         "tags": [
@@ -2278,6 +2355,42 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "BackupStatus": {
+        "type": "object",
+        "required": [
+          "configured",
+          "signed_in",
+          "folder"
+        ],
+        "properties": {
+          "account": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Google account signed in, when known."
+          },
+          "configured": {
+            "type": "boolean",
+            "description": "The server has Google's client ID and secret."
+          },
+          "folder": {
+            "type": "string",
+            "description": "The Drive folder copies go to."
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why not, when either is false."
+          },
+          "signed_in": {
+            "type": "boolean",
+            "description": "A sign-in is kept, so the schedule makes copies by itself."
           }
         }
       },

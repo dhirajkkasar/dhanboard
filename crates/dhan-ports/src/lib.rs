@@ -6,6 +6,7 @@
 mod error;
 mod inbox;
 mod market;
+mod offsite;
 mod records;
 mod repos;
 mod store;
@@ -18,6 +19,7 @@ pub use inbox::{
 pub use market::{
     CorpActionFeed, CorpNotice, NoCorpActions, UsdRates, Web, WebRequest, WebResponse,
 };
+pub use offsite::{Offsite, OffsiteCopy, OffsiteError, OffsiteStatus};
 pub use records::{
     AllocationPlan, AssetFilter, CasSnapshot, Deposit, FamilyCategory, FamilyInfo, Goal,
     GoalAllocation, ImportBatch, InboxFile, ItrReturn, JobRun, LossCarryforward, LossType,

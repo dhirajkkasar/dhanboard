@@ -1,6 +1,7 @@
 //! The routes under `/api`, by area. Each runs its work off the async threads.
 
 pub(crate) mod assets;
+pub(crate) mod backup;
 pub(crate) mod events;
 pub(crate) mod family;
 pub(crate) mod goals;
@@ -134,6 +135,11 @@ async fn changed<S: Store + TrialCopy + 'static>(
 fn records<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
     Router::new()
         .route("/meta", get(meta::meta::<S>))
+        .route(
+            "/backup",
+            get(backup::status::<S>).post(backup::back_up::<S>),
+        )
+        .route("/backup/sign-in", post(backup::sign_in::<S>))
         .route(
             "/members",
             get(members::list::<S>).post(members::create::<S>),

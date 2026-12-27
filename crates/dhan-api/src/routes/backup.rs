@@ -1,0 +1,307 @@
+//! The copy of the database kept in Google Drive: whether it can be made, a copy now, and the
+//! sign-in, which ends at `/oauth/google` on this computer.
+#![allow(
+    unused_qualifications,
+    reason = "utoipa writes the query parameters' type out in full"
+)]
+
+use std::net::SocketAddr;
+use std::sync::Arc;
+
+use axum::Router;
+use axum::extract::connect_info::MockConnectInfo;
+use axum::extract::{ConnectInfo, Query, Request, State};
+use axum::http::{Extensions, StatusCode, header};
+use axum::response::{Html, IntoResponse, Response};
+use dhan_ports::{OffsiteError, OffsiteStatus, Store, TrialCopy};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use utoipa::{IntoParams, ToSchema};
+
+use super::{Answer, Shared, run};
+use crate::extract::Params;
+use crate::{ApiError, App};
+
+/// Where Google sends the browser back after a sign-in.
+pub(crate) const RETURN_PATH: &str = "/oauth/google";
+/// The longest folder name taken.
+const MOST_FOLDER: usize = 100;
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct BackupStatus {
+    /// The server has Google's client ID and secret.
+    configured: bool,
+    /// A sign-in is kept, so the schedule makes copies by itself.
+    signed_in: bool,
+    /// Why not, when either is false.
+    message: Option<String>,
+    /// The Drive folder copies go to.
+    folder: String,
+    /// The Google account signed in, when known.
+    account: Option<String>,
+}
+
+impl From<OffsiteStatus> for BackupStatus {
+    fn from(s: OffsiteStatus) -> BackupStatus {
+        BackupStatus {
+            configured: s.configured,
+            signed_in: s.signed_in,
+            message: s.message,
+            folder: s.folder,
+            account: s.account,
+        }
+    }
+}
+
+fn refused(e: OffsiteError) -> ApiError {
+    match e {
+        OffsiteError::NotSetUp(m) => ApiError::new(StatusCode::CONFLICT, "NOT_SET_UP", m),
+        OffsiteError::SignInNeeded(m) => ApiError::new(StatusCode::CONFLICT, "SIGN_IN_NEEDED", m),
+        OffsiteError::Failed(m) => ApiError::new(StatusCode::BAD_GATEWAY, "BACKUP_FAILED", m),
+    }
+}
+
+#[utoipa::path(get, path = "/api/backup", tag = "app",
+    responses((status = 200, body = BackupStatus)))]
+pub(crate) async fn status<S: Store + TrialCopy + 'static>(app: Shared<S>) -> Answer<BackupStatus> {
+    let status = run(app.0, |app| {
+        Ok(app.offsite().map_or_else(
+            || OffsiteStatus {
+                message: Some("Google Drive backup is not part of this server.".into()),
+                ..OffsiteStatus::default()
+            },
+            |o| o.status(),
+        ))
+    })
+    .await?;
+    Ok(axum::Json(status.into()))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct Folder {
+    /// The Drive folder for this copy; the configured one when left out.
+    folder: Option<String>,
+}
+
+#[utoipa::path(post, path = "/api/backup", tag = "app", params(Folder),
+    responses((status = 200, description = "The copy: `name`, `folder`, `file_id`"),
+              (status = 409, description = "NOT_SET_UP, SIGN_IN_NEEDED, or one is running"),
+              (status = 502, description = "Google Drive refused it")))]
+pub(crate) async fn back_up<S: Store + TrialCopy + 'static>(
+    app: Shared<S>,
+    Params(f): Params<Folder>,
+) -> Answer<Value> {
+    let folder = f
+        .folder
+        .map(|f| f.trim().to_owned())
+        .filter(|f| !f.is_empty());
+    if folder
+        .as_deref()
+        .is_some_and(|f| f.chars().count() > MOST_FOLDER || f.chars().any(char::is_control))
+    {
+        return Err(ApiError::invalid(
+            "query.folder: at most 100 characters, without control characters",
+        ));
+    }
+    let shared = Arc::clone(&app.0);
+    let copy = run(app.0, move |_| shared.back_up(folder.as_deref()))
+        .await?
+        .map_err(refused)?;
+    Ok(axum::Json(
+        json!({"name": copy.name, "folder": copy.folder, "file_id": copy.file_id}),
+    ))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct Again {
+    /// Sign in again even though a sign-in is kept, to use another Google account.
+    #[serde(default)]
+    again: bool,
+}
+
+#[utoipa::path(post, path = "/api/backup/sign-in", tag = "app", params(Again),
+    responses((status = 200, description = "`url`: the address to open in a browser on this computer"),
+              (status = 409, description = "NOT_SET_UP, ALREADY_SIGNED_IN, or not asked on this computer")))]
+pub(crate) async fn sign_in<S: Store + TrialCopy + 'static>(
+    app: Shared<S>,
+    Params(again): Params<Again>,
+    request: Request,
+) -> Answer<Value> {
+    // Google sends the browser back to this computer only, and only a program on this computer
+    // starts a sign-in.
+    let not_here = || {
+        ApiError::new(
+            StatusCode::CONFLICT,
+            "NOT_ON_THIS_COMPUTER",
+            "Sign in from the computer the server runs on, at http://localhost or 127.0.0.1.",
+        )
+    };
+    if !from_this_computer(request.extensions()) {
+        return Err(not_here());
+    }
+    let host = request
+        .headers()
+        .get(header::HOST)
+        .and_then(|h| h.to_str().ok())
+        .filter(|h| loopback(h))
+        .map(str::to_owned)
+        .ok_or_else(not_here)?;
+    let return_to = format!("http://{host}{RETURN_PATH}");
+    let url = run(app.0, move |app| {
+        let Some(o) = app.offsite() else {
+            return Ok(Err(refused(OffsiteError::NotSetUp(
+                "Google Drive backup is not part of this server.".into(),
+            ))));
+        };
+        let kept = o.status();
+        if kept.signed_in && !again.again {
+            return Ok(Err(ApiError::new(
+                StatusCode::CONFLICT,
+                "ALREADY_SIGNED_IN",
+                format!(
+                    "Already signed in to Google Drive{}. To use another account: dhan backup --sign-in-again",
+                    kept.account.map_or_else(String::new, |a| format!(" as {a}"))
+                ),
+            )));
+        }
+        Ok(o.sign_in_at(&return_to).map_err(refused))
+    })
+    .await??;
+    Ok(axum::Json(json!({ "url": url })))
+}
+
+/// The request came over loopback, whatever its `Host` says. With no peer known, it did not.
+fn from_this_computer(extensions: &Extensions) -> bool {
+    let peer = extensions
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|ConnectInfo(p)| *p)
+        // What a test serves in place of a connection, as axum's own extractor reads it.
+        .or_else(|| extensions.get::<MockConnectInfo<SocketAddr>>().map(|m| m.0));
+    // A dual-stack listener sees 127.0.0.1 as ::ffff:127.0.0.1.
+    peer.is_some_and(|p| p.ip().to_canonical().is_loopback())
+}
+
+/// `localhost`, `127.0.0.1` or `[::1]`, with a port or without.
+fn loopback(host: &str) -> bool {
+    let (name, port) = match host.strip_prefix('[') {
+        Some(rest) => match rest.split_once(']') {
+            Some((name, port)) => (name, port),
+            None => return false,
+        },
+        None => host.find(':').map_or((host, ""), |i| host.split_at(i)),
+    };
+    let port_ok = port.is_empty()
+        || port
+            .strip_prefix(':')
+            .is_some_and(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()));
+    port_ok
+        && matches!(
+            name.to_ascii_lowercase().as_str(),
+            "localhost" | "127.0.0.1" | "::1"
+        )
+}
+
+#[derive(Debug, Deserialize)]
+pub(crate) struct Returned {
+    state: Option<String>,
+    code: Option<String>,
+    error: Option<String>,
+}
+
+/// Google's return: the `state` names a sign-in this server started, so the page needs no
+/// token. It answers a small page saying how it went.
+pub(crate) async fn returned<S: Store + TrialCopy + 'static>(
+    State(app): State<Arc<App<S>>>,
+    Query(q): Query<Returned>,
+    request: Request,
+) -> Response {
+    let outcome = match (q.state, q.code, q.error) {
+        _ if !from_this_computer(request.extensions()) => {
+            Err("Finish the sign-in in a browser on the computer the server runs on.".to_owned())
+        }
+        (_, _, Some(_)) => Err("Google did not give the sign-in.".to_owned()),
+        (Some(state), Some(code), None) if state.len() <= 128 && code.len() <= 2048 => {
+            match tokio::task::spawn_blocking(move || match app.offsite() {
+                Some(o) => o.finish_sign_in(&state, &code).map_err(|e| e.to_string()),
+                None => Err("Google Drive backup is not part of this server.".into()),
+            })
+            .await
+            {
+                Ok(done) => done,
+                Err(_) => Err("The sign-in stopped unexpectedly.".into()),
+            }
+        }
+        _ => Err("This address needs Google's answer.".into()),
+    };
+    let (status, title, text) = match outcome {
+        Ok(account) => (
+            StatusCode::OK,
+            "Signed in to Google Drive",
+            format!(
+                "Dhanboard can now keep copies in Google Drive{}. You can close this tab.",
+                account.map_or_else(String::new, |a| format!(", in the account {a}"))
+            ),
+        ),
+        Err(why) => (StatusCode::BAD_REQUEST, "Not signed in", why),
+    };
+    let page = format!(
+        "<!doctype html><meta charset=\"utf-8\"><title>{title}</title><h1>{title}</h1><p>{}</p>",
+        escape(&text)
+    );
+    (
+        status,
+        [
+            (header::CACHE_CONTROL, "no-store"),
+            (header::REFERRER_POLICY, "no-referrer"),
+        ],
+        Html(page),
+    )
+        .into_response()
+}
+
+fn escape(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+/// The page Google sends the browser back to, outside `/api`.
+pub(crate) fn return_router<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
+    Router::new()
+        .route(RETURN_PATH, axum::routing::get(returned::<S>))
+        .with_state(app)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_this_computer_names_are_loopback() {
+        for ok in [
+            "localhost",
+            "localhost:8000",
+            "127.0.0.1:8000",
+            "[::1]:8000",
+            "LOCALHOST:1",
+        ] {
+            assert!(loopback(ok), "{ok}");
+        }
+        for no in [
+            "evil.test",
+            "localhost.evil.test:8000",
+            "127.0.0.1:80x",
+            "[::1",
+            "127.0.0.2:8000",
+            "localhost:",
+        ] {
+            assert!(!loopback(no), "{no}");
+        }
+    }
+
+    #[test]
+    fn the_page_escapes_what_it_shows() {
+        assert_eq!(escape("<b>&\""), "&lt;b&gt;&amp;&quot;");
+    }
+}

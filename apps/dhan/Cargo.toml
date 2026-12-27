@@ -26,5 +26,6 @@ ureq.workspace = true
 [dev-dependencies]
 axum.workspace = true
 dhan-api.workspace = true
+dhan-ports.workspace = true
 dhan-testkit.workspace = true
 tokio.workspace = true

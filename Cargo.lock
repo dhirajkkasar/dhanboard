@@ -525,6 +525,7 @@ dependencies = [
  "csv",
  "dhan-api",
  "dhan-domain",
+ "dhan-ports",
  "dhan-pytext",
  "dhan-store",
  "dhan-testkit",
@@ -540,17 +541,23 @@ dependencies = [
 name = "dhan-adapters"
 version = "0.1.0"
 dependencies = [
+ "axum",
  "base64",
  "dhan-pdf",
  "dhan-ports",
+ "flate2",
  "jiff",
  "mail-parser",
  "regex",
  "rlimit",
  "rustls",
  "security-framework",
+ "serde_json",
+ "sha2 0.10.9",
+ "tokio",
  "tracing",
  "ureq",
+ "uuid",
  "webpki-roots",
 ]
 

@@ -1672,7 +1672,7 @@ and goals are found by the closest name with Python's own `difflib` ratio.
   reads PDFs (in its memory-capped workers) and checks the mailbox (one check at a time). The
   phase F notes about giving `dhan` its own PDF workers and a lock shared with the server no
   longer apply.
-- `GET /api/assets` is back (56 routes): every holding as stored, for finding one by name.
+- `GET /api/assets` is back (one more route): every holding as stored, for finding one by name.
   `/holdings` leaves out a holding whose figures cannot be worked out and shows an SGB as gold,
   as Python's holdings page does; Python's command line read `/assets` too.
 - The address is `DHANBOARD_API` (Python: `PORTFOLIO_API`). `API_TOKEN` is sent when set, but
@@ -1738,6 +1738,57 @@ the seed, and Dhanboard keeps SQLite only.
 **Checked:** a test walks an empty household through the wizard (a wrong PAN and a wrong
 amount once, a PPF file, an FD, gold), the household with data, and the end of input; another
 makes the demo database and refuses to write over it.
+
+## G2 part 2: the Google Drive backup (2026-12-27)
+
+**Done:** copies of the database in Google Drive, as `backup.py` made them: a consistent
+SQLite copy (with what is still in the -wal file), gzipped, uploaded into the folder
+`GOOGLE_DRIVE_BACKUP_FOLDER` (default `financial-tracker-backup`, Python's), which is made
+when missing. `dhan backup [--folder]` asks the server for a copy; the first time, it signs in
+to Google in a browser on this computer. The schedule's backup job (after a statement check
+or an import, a day later after a failure) runs once a sign-in is kept, as Python's did. New
+routes: `GET`/`POST /api/backup`, `POST /api/backup/sign-in`, and `/oauth/google`, where
+Google sends the browser back (61 under `/api` in all).
+
+**Changed on purpose:**
+- The server signs in and keeps the sign-in, not the command line: `dhan` only calls the
+  server. Google sends the browser back to the server's own address on this computer
+  (`localhost` or `127.0.0.1` only), with PKCE and a one-time `state` that expires after ten
+  minutes; that `state` is what lets the return page in without the API token. A sign-in is
+  started and finished only from this computer (the connection's own address, not the `Host`
+  it names), so another machine on the network cannot sign the server in to its account.
+- The Google account signed in is shown (`dhan backup`, the return page, `GET /api/backup`),
+  so copies going to the wrong account are noticed. A kept sign-in is replaced only on
+  `dhan backup --sign-in-again`; Python's way was deleting `token.json` by hand.
+- A sign-in Google has withdrawn is forgotten, as Python removed `token.json` then, so the
+  next `dhan backup` asks for a new one. Google refusing the app's client ID or secret is
+  reported as a setting to fix, not as a sign-in to redo. An access token Google ends early
+  is renewed once before the copy is given up.
+- A copy made by hand counts as the schedule's backup run, so the schedule does not make
+  another straight after; a scheduled copy waits for one made by hand rather than failing.
+- `dhan` opens the sign-in address only when it is Google's own (`https://accounts.google.com/`),
+  and does not wait for the browser to close.
+- The `drive.file` scope only sees what this Google client made: Python's existing folder is
+  found only when `GOOGLE_CLIENT_ID` is the client Python used; with a new client a new folder
+  of the same name is made.
+- Drive's size for the upload is checked against the copy sent; a copy cut short counts as
+  failed. Copies left behind by a run stopped halfway are removed after an hour.
+- The lasting sign-in (Google's refresh token) is kept in the Keychain, never in a file;
+  Python wrote `~/.financial-tracker/token.json`. Where there is no Keychain (Linux, Docker),
+  the backup says so, as the inbox does. A sign-in kept by the Python app is not read: sign in
+  once more with `dhan backup`.
+- `GOOGLE_CLIENT_SECRET` stays in `.env`, as in Python: Google treats a desktop app's client
+  secret as not confidential. It is kept out of logs and debug output all the same.
+- Copies are named `dhanboard_backup_<local time>.db.gz` (Python: `portfolio_backup_...`), so
+  the two apps' copies in one folder are told apart; a Dhanboard copy is a Dhanboard database.
+- One copy at a time; a second request while one runs is refused.
+
+**Checked:** the sign-in, the kept sign-in, a withdrawn one, the folder found or made, and the
+upload (decompressed back to the database's bytes) against a stand-in Google on this
+computer; the routes and the return page with a stand-in Drive (no token needed there, a
+wrong `state` refused, the page escaping what it shows, the API still behind its token and
+cross-site requests still refused); `dhan backup` signing in the first time and not the
+second; the snapshot leaving no file behind; the settings.
 
 ## Python behaviour to confirm with the owner
 

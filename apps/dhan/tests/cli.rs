@@ -21,6 +21,10 @@ struct Server {
 
 impl Server {
     fn start(options: Options, token: Option<&str>) -> Server {
+        Server::start_with(options, token, None)
+    }
+
+    fn start_with(options: Options, token: Option<&str>, drive: Option<Arc<Stand>>) -> Server {
         let clock = Arc::new(FixedClock("2026-12-20T06:30:00Z".parse().unwrap()));
         let store = Arc::new(SqliteStore::new(
             Database::open_in_memory().unwrap(),
@@ -40,7 +44,11 @@ impl Server {
             token: token.map(str::to_owned),
             ..HttpConfig::default()
         };
-        let router = dhan_api::router(Arc::new(App::new(store, ports, options)), &config);
+        let mut app = App::new(store, ports, options);
+        if let Some(d) = drive {
+            app = app.with_offsite(d);
+        }
+        let router = dhan_api::router(Arc::new(app), &config);
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
@@ -51,7 +59,12 @@ impl Server {
                 .unwrap();
             rt.block_on(async move {
                 let listener = tokio::net::TcpListener::from_std(listener).unwrap();
-                axum::serve(listener, router).await.unwrap();
+                axum::serve(
+                    listener,
+                    router.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+                )
+                .await
+                .unwrap();
             });
         });
         Server { base }
@@ -79,6 +92,9 @@ struct Script {
     asked: Vec<String>,
     said: Vec<String>,
     interactive: bool,
+    /// Where the browser goes back to after a Google sign-in, standing in for the person.
+    browser: Option<String>,
+    opened: Vec<String>,
 }
 
 impl Script {
@@ -108,6 +124,65 @@ impl Term for Script {
     }
     fn secret(&mut self, prompt: &str) -> Option<String> {
         self.ask(prompt)
+    }
+    fn open(&mut self, url: &str) -> bool {
+        self.opened.push(url.to_owned());
+        let Some(base) = &self.browser else {
+            return false;
+        };
+        let state = url.split("state=").nth(1).unwrap_or("");
+        ureq::get(format!("{base}/oauth/google?state={state}&code=made-up"))
+            .call()
+            .is_ok()
+    }
+}
+
+/// Google Drive, as a list of what was asked of it.
+#[derive(Default)]
+struct Stand {
+    signed_in: std::sync::Mutex<bool>,
+    copies: std::sync::Mutex<Vec<Option<String>>>,
+}
+
+impl dhan_ports::Offsite for Stand {
+    fn status(&self) -> dhan_ports::OffsiteStatus {
+        dhan_ports::OffsiteStatus {
+            configured: true,
+            signed_in: *self.signed_in.lock().unwrap(),
+            message: None,
+            folder: "made-up-folder".into(),
+            account: Some("someone@example.com".into()),
+        }
+    }
+    fn sign_in_at(&self, _return_to: &str) -> Result<String, dhan_ports::OffsiteError> {
+        Ok("https://accounts.google.com/auth?client_id=x&state=s1".into())
+    }
+    fn finish_sign_in(
+        &self,
+        state: &str,
+        _code: &str,
+    ) -> Result<Option<String>, dhan_ports::OffsiteError> {
+        if state != "s1" {
+            return Err(dhan_ports::OffsiteError::Failed("unknown".into()));
+        }
+        *self.signed_in.lock().unwrap() = true;
+        Ok(Some("someone@example.com".into()))
+    }
+    fn back_up(
+        &self,
+        folder: Option<&str>,
+    ) -> Result<dhan_ports::OffsiteCopy, dhan_ports::OffsiteError> {
+        if !*self.signed_in.lock().unwrap() {
+            return Err(dhan_ports::OffsiteError::SignInNeeded(
+                "Sign in first.".into(),
+            ));
+        }
+        self.copies.lock().unwrap().push(folder.map(str::to_owned));
+        Ok(dhan_ports::OffsiteCopy {
+            name: "dhanboard_backup_2026-12-20T12-00-00.db.gz".into(),
+            folder: folder.unwrap_or("made-up-folder").into(),
+            file_id: "file-1".into(),
+        })
     }
 }
 
@@ -792,4 +867,65 @@ fn the_demo_household_is_a_new_database() {
     assert!(!second.status.success());
     assert!(String::from_utf8_lossy(&second.stderr).contains("already exists"));
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_backup_signs_in_the_first_time() {
+    let drive = Arc::new(Stand::default());
+    let s = Server::start_with(Options::default(), None, Some(drive.clone()));
+    let api = s.client();
+    let mut term = Script {
+        browser: Some(s.base.clone()),
+        ..Script::default()
+    };
+    dhan(&api, &mut term, "backup").unwrap();
+    let text = term.text();
+    assert!(
+        text.contains("  https://accounts.google.com/auth?client_id=x&state=s1"),
+        "{text}"
+    );
+    assert!(
+        text.contains("  → Signed in as someone@example.com."),
+        "{text}"
+    );
+    assert!(text.ends_with("  → Uploaded dhanboard_backup_2026-12-20T12-00-00.db.gz to made-up-folder\n  → Done. File ID: file-1"), "{text}");
+    // Signed in now: straight to the copy.
+    let again = ok(&api, "backup --folder Other");
+    assert!(!again.contains("sign in"), "{again}");
+    assert!(again.contains(" to Other"), "{again}");
+    assert_eq!(
+        *drive.copies.lock().unwrap(),
+        [None, Some("Other".to_owned())]
+    );
+    // Another account: asked for, and the server keeps the first until the new one comes.
+    let mut term = Script {
+        browser: Some(s.base.clone()),
+        answers: vec![String::new()].into(),
+        interactive: true,
+        ..Script::default()
+    };
+    dhan(&api, &mut term, "backup --sign-in-again").unwrap();
+    assert_eq!(term.opened.len(), 1);
+    assert!(
+        term.text()
+            .contains("  → Signed in as someone@example.com.")
+    );
+    // Not from a script: nobody is there to say when the browser is done.
+    let e = dhan(&api, &mut Script::default(), "backup --sign-in-again").unwrap_err();
+    assert!(e.to_string().contains("in a terminal"), "{e}");
+    // Without the flag, a kept sign-in is not replaced.
+    let e = api.post::<Value>("/backup/sign-in", &[], None).unwrap_err();
+    assert!(
+        e.to_string()
+            .contains("Already signed in to Google Drive as someone@example.com"),
+        "{e}"
+    );
+    // A server without Drive says so.
+    let plain = Server::open();
+    let mut term = Script::default();
+    let e = dhan(&plain.client(), &mut term, "backup").unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        "Google Drive backup is not part of this server."
+    );
 }

@@ -1,6 +1,7 @@
 //! Outside systems: price feeds, SBI rates, NSE, IMAP, SMTP, Keychain, notifications, Google Drive.
 
 mod clock;
+mod drive;
 mod imap;
 mod notify;
 mod pdf;
@@ -12,6 +13,7 @@ mod tls;
 mod web;
 
 pub use clock::SystemClock;
+pub use drive::{DEFAULT_FOLDER, DRIVE_SIGN_IN, Endpoints, GoogleDrive, GoogleSettings, Snapshot};
 pub use imap::GmailMailbox;
 pub use notify::MacNotifier;
 pub use pdf::{

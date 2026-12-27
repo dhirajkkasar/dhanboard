@@ -50,6 +50,15 @@ pub enum Command {
     RefreshPrices,
     /// Take a net worth snapshot now
     Snapshot,
+    /// Copy the database to Google Drive now (signing in the first time)
+    Backup {
+        /// Drive folder for this copy (default: the folder the server is set up with)
+        #[arg(long)]
+        folder: Option<String>,
+        /// Sign in to Google again, to keep the copies in another account
+        #[arg(long)]
+        sign_in_again: bool,
+    },
     /// Fetch and apply NSE corporate actions (bonus, split, dividend)
     FetchCorpActions {
         /// One holding; every Indian stock when left out

@@ -60,31 +60,7 @@ impl LocalBackup {
         ));
         create_private_file(&unfinished)?;
         let guard = Unfinished(&unfinished);
-        // SQLite's own copy includes changes still in the -wal file, which copying the file
-        // would miss.
-        let src = rusqlite::Connection::open_with_flags(
-            &path,
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-        )
-        .map_err(|e| e.to_string())?;
-        let mut dst = rusqlite::Connection::open(&unfinished).map_err(|e| e.to_string())?;
-        {
-            let backup =
-                rusqlite::backup::Backup::new(&src, &mut dst).map_err(|e| e.to_string())?;
-            // All pages in one step; a writer that holds the file a moment is waited for.
-            let mut tries = 0;
-            loop {
-                match backup.step(-1).map_err(|e| e.to_string())? {
-                    rusqlite::backup::StepResult::Done => break,
-                    _ if tries < 50 => {
-                        tries += 1;
-                        std::thread::sleep(std::time::Duration::from_millis(100));
-                    }
-                    _ => return Err("the database is busy; try again".into()),
-                }
-            }
-        }
-        drop(dst);
+        sqlite_copy(&path, &unfinished)?;
         std::fs::rename(&unfinished, &target).map_err(|e| e.to_string())?;
         std::mem::forget(guard);
         let mut old: Vec<PathBuf> = std::fs::read_dir(&folder)
@@ -103,6 +79,80 @@ impl LocalBackup {
             std::fs::remove_file(p).map_err(|e| e.to_string())?;
         }
         Ok(Some(target))
+    }
+}
+
+impl LocalBackup {
+    /// The whole database as one file's bytes, for a copy kept elsewhere; `None` for a
+    /// database in memory. The copy is made beside the database, readable by this user only,
+    /// and removed once read.
+    ///
+    /// # Errors
+    /// Why no copy was made.
+    pub fn snapshot(&self) -> Result<Option<Vec<u8>>, String> {
+        let Some(path) = &self.path else {
+            return Ok(None);
+        };
+        let path = path.canonicalize().map_err(|e| e.to_string())?;
+        let folder = path
+            .parent()
+            .unwrap_or(Path::new("."))
+            .join("inbox-backups");
+        make_private_dir(&folder)?;
+        remove_stale_copies(&folder);
+        let nanos = self.clock.now().subsec_nanosecond();
+        let unfinished = folder.join(format!("offsite.{}-{nanos}.tmp", std::process::id()));
+        create_private_file(&unfinished)?;
+        let _guard = Unfinished(&unfinished);
+        sqlite_copy(&path, &unfinished)?;
+        std::fs::read(&unfinished)
+            .map(Some)
+            .map_err(|e| e.to_string())
+    }
+}
+
+/// Copies left by a run that was stopped halfway: each is the whole database, so none stays.
+/// Only those an hour old, so a copy being made now is left alone.
+fn remove_stale_copies(folder: &Path) {
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        let ours = name.starts_with("offsite.")
+            && (name.ends_with(".tmp") || name.ends_with(".tmp-journal"));
+        let old = entry
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|m| m.elapsed().ok())
+            .is_some_and(|age| age > std::time::Duration::from_secs(3600));
+        if ours && old && entry.file_type().is_ok_and(|t| t.is_file()) {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
+/// SQLite's own copy of `src` into the empty file `dst`: it includes changes still in the
+/// -wal file, which copying the file would miss.
+fn sqlite_copy(src: &Path, dst: &Path) -> Result<(), String> {
+    let src =
+        rusqlite::Connection::open_with_flags(src, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .map_err(|e| e.to_string())?;
+    let mut dst = rusqlite::Connection::open(dst).map_err(|e| e.to_string())?;
+    let backup = rusqlite::backup::Backup::new(&src, &mut dst).map_err(|e| e.to_string())?;
+    // All pages in one step; a writer that holds the file a moment is waited for.
+    let mut tries = 0;
+    loop {
+        match backup.step(-1).map_err(|e| e.to_string())? {
+            rusqlite::backup::StepResult::Done => return Ok(()),
+            _ if tries < 50 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            _ => return Err("the database is busy; try again".into()),
+        }
     }
 }
 
@@ -222,6 +272,28 @@ mod tests {
             .expect("none")
             .is_none()
         );
+        std::fs::remove_dir_all(dir).expect("clean");
+    }
+
+    #[test]
+    fn a_snapshot_is_the_whole_database_and_leaves_nothing_behind() {
+        let dir = std::env::temp_dir().join(format!("dhan-snapshot-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let db = dir.join("tracker.db");
+        let clock: Arc<dyn Clock> = Arc::new(Ticking(std::sync::Mutex::new(Timestamp::UNIX_EPOCH)));
+        drop(SqliteStore::new(
+            Database::open(&db).expect("db"),
+            Arc::clone(&clock),
+        ));
+        let bytes = LocalBackup::new(Some(db), clock)
+            .snapshot()
+            .expect("snapshot")
+            .expect("a file");
+        assert!(bytes.starts_with(b"SQLite format 3\0"));
+        let left: Vec<_> = std::fs::read_dir(dir.join("inbox-backups"))
+            .expect("folder")
+            .collect();
+        assert_eq!(left.len(), 0);
         std::fs::remove_dir_all(dir).expect("clean");
     }
 }

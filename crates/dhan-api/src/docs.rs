@@ -6,7 +6,7 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
 use utoipa_swagger_ui::SwaggerUi;
 
 use crate::routes::{
-    assets, events, family, goals, imports, inbox, itr, market, members, meta, portfolio,
+    assets, backup, events, family, goals, imports, inbox, itr, market, members, meta, portfolio,
     snapshots, tax,
 };
 
@@ -14,7 +14,7 @@ use crate::routes::{
 #[openapi(
     info(title = "Dhanboard", description = "Personal, local-first portfolio tracker. Every route under /api asks for the token from API_TOKEN, as `Authorization: Bearer <token>` or `X-API-Token`. Errors answer {\"error\": {\"code\", \"message\"}}."),
     paths(
-        crate::routes::health, meta::meta,
+        crate::routes::health, meta::meta, backup::status, backup::back_up, backup::sign_in,
         members::list, members::create,
         assets::list, assets::create, assets::get, assets::update, assets::close,
         assets::txns, assets::add_txn, assets::change_txn, assets::delete_txn,

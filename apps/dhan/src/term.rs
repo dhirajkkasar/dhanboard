@@ -12,6 +12,8 @@ pub trait Term {
     fn ask(&mut self, prompt: &str) -> Option<String>;
     /// As [`Term::ask`], without showing what is typed.
     fn secret(&mut self, prompt: &str) -> Option<String>;
+    /// Opens an https address in the browser; whether one was started.
+    fn open(&mut self, url: &str) -> bool;
 }
 
 /// Text with control characters taken out but for tabs and line breaks: a file name from an
@@ -49,5 +51,25 @@ impl Term for Terminal {
 
     fn secret(&mut self, prompt: &str) -> Option<String> {
         rpassword::prompt_password(prompt).ok()
+    }
+
+    fn open(&mut self, url: &str) -> bool {
+        // Only an https address: it cannot be read as an option or name a file.
+        if !url.starts_with("https://") {
+            return false;
+        }
+        let program = if cfg!(target_os = "macos") {
+            "open"
+        } else {
+            "xdg-open"
+        };
+        // Not waited for: without a desktop, xdg-open runs the browser in the foreground.
+        std::process::Command::new(program)
+            .arg(url)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .is_ok()
     }
 }

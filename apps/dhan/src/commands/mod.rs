@@ -1,6 +1,7 @@
 //! What each command does: the calls to the server and the lines it prints.
 
 mod add;
+mod backup;
 mod goals;
 mod imports;
 mod inbox;
@@ -36,6 +37,10 @@ pub fn run(command: Command, api: &Client, term: &mut dyn Term) -> Result<(), St
         Command::QuickStart => quick_start::run(api, term),
         Command::RefreshPrices => market::refresh_prices(api, term),
         Command::Snapshot => market::snapshot(api, term),
+        Command::Backup {
+            folder,
+            sign_in_again,
+        } => backup::run(api, term, folder.as_deref(), sign_in_again),
         Command::FetchCorpActions { asset_id } => market::corp_actions(api, term, asset_id),
         Command::Inbox(i) => inbox::run(i, api, term),
         Command::Itr(i) => itr::run(i, api, term),

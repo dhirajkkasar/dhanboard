@@ -1,0 +1,301 @@
+//! The Google Drive backup's routes and Google's return page, with a stand-in for Drive.
+#![allow(clippy::unwrap_used)] // a test file
+
+use std::sync::{Arc, Mutex};
+
+use std::net::SocketAddr;
+
+use axum::Router;
+use axum::body::Body;
+use axum::extract::connect_info::MockConnectInfo;
+use axum::http::{Request, StatusCode, header};
+use dhan_api::{App, HttpConfig, Options, Ports};
+use dhan_ports::{Offsite, OffsiteCopy, OffsiteError, OffsiteStatus};
+use dhan_store::{Database, SqliteStore};
+use dhan_testkit::fakes::{EmptyMailbox, FixedClock, Kept, NoBackup, NoWeb};
+use http_body_util::BodyExt;
+use serde_json::Value;
+use tower::ServiceExt;
+
+/// Drive as a list of what was asked of it.
+#[derive(Default)]
+struct Stand {
+    signed_in: Mutex<bool>,
+    asked: Mutex<Vec<String>>,
+}
+
+impl Offsite for Stand {
+    fn status(&self) -> OffsiteStatus {
+        OffsiteStatus {
+            configured: true,
+            signed_in: *self.signed_in.lock().unwrap(),
+            message: None,
+            folder: "made-up-folder".into(),
+            account: None,
+        }
+    }
+    fn sign_in_at(&self, return_to: &str) -> Result<String, OffsiteError> {
+        self.asked
+            .lock()
+            .unwrap()
+            .push(format!("sign in, back to {return_to}"));
+        Ok("https://accounts.example.com/auth?state=s1".into())
+    }
+    fn finish_sign_in(&self, state: &str, code: &str) -> Result<Option<String>, OffsiteError> {
+        self.asked
+            .lock()
+            .unwrap()
+            .push(format!("finish {state} {code}"));
+        if state == "s1" {
+            *self.signed_in.lock().unwrap() = true;
+            Ok(Some("someone@example.com".into()))
+        } else {
+            Err(OffsiteError::Failed("Unknown <sign-in>.".into()))
+        }
+    }
+    fn back_up(&self, folder: Option<&str>) -> Result<OffsiteCopy, OffsiteError> {
+        if !*self.signed_in.lock().unwrap() {
+            return Err(OffsiteError::SignInNeeded("Sign in first.".into()));
+        }
+        Ok(OffsiteCopy {
+            name: "dhanboard_backup_x.db.gz".into(),
+            folder: folder.unwrap_or("made-up-folder").into(),
+            file_id: "file-1".into(),
+        })
+    }
+}
+
+fn router(stand: Option<Arc<Stand>>, token: Option<&str>) -> Router {
+    router_from(stand, token, [127, 0, 0, 1])
+}
+
+/// The router, as reached from `peer`.
+fn router_from(
+    stand: Option<Arc<Stand>>,
+    token: Option<&str>,
+    peer: impl Into<std::net::IpAddr>,
+) -> Router {
+    let clock = Arc::new(FixedClock("2026-12-20T06:30:00Z".parse().unwrap()));
+    let store = Arc::new(SqliteStore::new(
+        Database::open_in_memory().unwrap(),
+        clock.clone(),
+    ));
+    let kept = Kept::default();
+    let ports = Ports {
+        clock,
+        web: Arc::new(NoWeb),
+        secrets: kept.secrets.clone(),
+        mailbox: Arc::new(EmptyMailbox),
+        sender: kept.mail.clone(),
+        notifier: kept.notes.clone(),
+        backup: Arc::new(NoBackup),
+    };
+    let mut app = App::new(store, ports, Options::default());
+    if let Some(s) = stand {
+        app = app.with_offsite(s);
+    }
+    let config = HttpConfig {
+        token: token.map(str::to_owned),
+        hosts: None,
+        ..HttpConfig::default()
+    };
+    dhan_api::router(Arc::new(app), &config)
+        .layer(MockConnectInfo(SocketAddr::new(peer.into(), 50_000)))
+}
+
+async fn call(
+    r: &Router,
+    method: &str,
+    uri: &str,
+    host: &str,
+    extra: &[(&str, &str)],
+) -> (StatusCode, String) {
+    let mut req = Request::builder()
+        .method(method)
+        .uri(uri)
+        .header(header::HOST, host);
+    for (k, v) in extra {
+        req = req.header(*k, *v);
+    }
+    let res = r
+        .clone()
+        .oneshot(req.body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status = res.status();
+    let body = res.into_body().collect().await.unwrap().to_bytes();
+    (status, String::from_utf8_lossy(&body).into_owned())
+}
+
+fn json(text: &str) -> Value {
+    serde_json::from_str(text).unwrap()
+}
+
+#[tokio::test]
+async fn a_server_without_drive_says_so() {
+    let r = router(None, None);
+    let (s, body) = call(&r, "GET", "/api/backup", "localhost:8000", &[]).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(json(&body)["configured"], false);
+    let (s, body) = call(&r, "POST", "/api/backup", "localhost:8000", &[]).await;
+    assert_eq!(s, StatusCode::CONFLICT);
+    assert_eq!(json(&body)["error"]["code"], "NOT_SET_UP");
+}
+
+#[tokio::test]
+async fn sign_in_then_back_up() {
+    let stand = Arc::new(Stand::default());
+    let r = router(Some(stand.clone()), None);
+    let (s, body) = call(&r, "POST", "/api/backup", "localhost:8000", &[]).await;
+    assert_eq!(
+        (s, json(&body)["error"]["code"].clone()),
+        (StatusCode::CONFLICT, "SIGN_IN_NEEDED".into())
+    );
+    // The browser comes back to the address the request came to, on this computer only.
+    let (s, body) = call(&r, "POST", "/api/backup/sign-in", "127.0.0.1:8123", &[]).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(
+        json(&body)["url"],
+        "https://accounts.example.com/auth?state=s1"
+    );
+    assert_eq!(
+        stand.asked.lock().unwrap()[0],
+        "sign in, back to http://127.0.0.1:8123/oauth/google"
+    );
+    let (s, body) = call(&r, "POST", "/api/backup/sign-in", "dhan.example.com", &[]).await;
+    assert_eq!(
+        (s, json(&body)["error"]["code"].clone()),
+        (StatusCode::CONFLICT, "NOT_ON_THIS_COMPUTER".into())
+    );
+    // Google's return comes from its own site, with no Origin: the state proves it.
+    let from_google = [("sec-fetch-site", "cross-site")];
+    let (s, page) = call(
+        &r,
+        "GET",
+        "/oauth/google?state=bad&code=c",
+        "127.0.0.1:8123",
+        &from_google,
+    )
+    .await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
+    assert!(page.contains("Unknown &lt;sign-in&gt;."), "{page}");
+    let (s, page) = call(
+        &r,
+        "GET",
+        "/oauth/google?error=access_denied",
+        "127.0.0.1:8123",
+        &from_google,
+    )
+    .await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
+    assert!(page.contains("Google did not give the sign-in."), "{page}");
+    let (s, page) = call(
+        &r,
+        "GET",
+        "/oauth/google?state=s1&code=made-up",
+        "127.0.0.1:8123",
+        &from_google,
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{page}");
+    assert!(page.contains("Signed in to Google Drive"));
+    assert!(
+        page.contains("in the account someone@example.com"),
+        "{page}"
+    );
+    // Signed in: another sign-in only when asked for.
+    let (s, body) = call(&r, "POST", "/api/backup/sign-in", "127.0.0.1:8123", &[]).await;
+    assert_eq!(
+        (s, json(&body)["error"]["code"].clone()),
+        (StatusCode::CONFLICT, "ALREADY_SIGNED_IN".into())
+    );
+    let (s, _) = call(
+        &r,
+        "POST",
+        "/api/backup/sign-in?again=true",
+        "127.0.0.1:8123",
+        &[],
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK);
+    let (s, body) = call(&r, "GET", "/api/backup", "localhost:8000", &[]).await;
+    assert_eq!(
+        (s, json(&body)["signed_in"].clone()),
+        (StatusCode::OK, true.into())
+    );
+    let (s, body) = call(
+        &r,
+        "POST",
+        "/api/backup?folder=Other",
+        "localhost:8000",
+        &[],
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{body}");
+    assert_eq!(json(&body)["folder"], "Other");
+    assert_eq!(json(&body)["file_id"], "file-1");
+    let (s, _) = call(
+        &r,
+        "POST",
+        "/api/backup?folder=a%0Ab",
+        "localhost:8000",
+        &[],
+    )
+    .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    // Other cross-site requests are still refused.
+    let (s, _) = call(&r, "GET", "/api/backup", "localhost:8000", &from_google).await;
+    assert_eq!(s, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn the_return_page_needs_no_token_but_the_api_does() {
+    let stand = Arc::new(Stand::default());
+    let r = router(Some(stand), Some("a-long-made-up-token-for-the-tests"));
+    let (s, _) = call(&r, "POST", "/api/backup/sign-in", "localhost:8000", &[]).await;
+    assert_eq!(s, StatusCode::UNAUTHORIZED);
+    let (s, page) = call(
+        &r,
+        "GET",
+        "/oauth/google?state=s1&code=c",
+        "localhost:8000",
+        &[],
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{page}");
+}
+
+#[tokio::test]
+async fn another_computer_cannot_sign_in_whatever_its_host_says() {
+    let stand = Arc::new(Stand::default());
+    let r = router_from(Some(stand.clone()), None, [192, 168, 1, 20]);
+    let (s, body) = call(&r, "POST", "/api/backup/sign-in", "localhost:8000", &[]).await;
+    assert_eq!(
+        (s, json(&body)["error"]["code"].clone()),
+        (StatusCode::CONFLICT, "NOT_ON_THIS_COMPUTER".into())
+    );
+    let (s, page) = call(
+        &r,
+        "GET",
+        "/oauth/google?state=s1&code=c",
+        "localhost:8000",
+        &[],
+    )
+    .await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
+    assert!(
+        page.contains("on the computer the server runs on"),
+        "{page}"
+    );
+    assert!(stand.asked.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn this_computer_over_ipv6_is_this_computer() {
+    let mapped: std::net::Ipv6Addr = "::ffff:127.0.0.1".parse().unwrap();
+    for peer in [mapped, std::net::Ipv6Addr::LOCALHOST] {
+        let r = router_from(Some(Arc::new(Stand::default())), None, peer);
+        let (s, _) = call(&r, "POST", "/api/backup/sign-in", "localhost:8000", &[]).await;
+        assert_eq!(s, StatusCode::OK, "{peer}");
+    }
+}
