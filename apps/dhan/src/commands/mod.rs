@@ -6,6 +6,7 @@ mod imports;
 mod inbox;
 mod itr;
 mod market;
+mod quick_start;
 
 use std::path::Path;
 
@@ -32,12 +33,15 @@ pub fn run(command: Command, api: &Client, term: &mut dyn Term) -> Result<(), St
         Command::Update(u) => goals::update(u, api, term),
         Command::Remove(r) => goals::remove(r, api, term),
         Command::Delete(d) => goals::delete(d, api, term),
+        Command::QuickStart => quick_start::run(api, term),
         Command::RefreshPrices => market::refresh_prices(api, term),
         Command::Snapshot => market::snapshot(api, term),
         Command::FetchCorpActions { asset_id } => market::corp_actions(api, term, asset_id),
         Command::Inbox(i) => inbox::run(i, api, term),
         Command::Itr(i) => itr::run(i, api, term),
-        Command::Migrate { .. } => Err(Stop::say("migrate works on files, not the server.")),
+        Command::Migrate { .. } | Command::Demo { .. } => Err(Stop::say(
+            "This command works on database files, not the server.",
+        )),
     }
 }
 

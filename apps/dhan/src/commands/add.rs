@@ -23,20 +23,20 @@ pub(super) fn run(kind: Add, api: &Client, term: &mut dyn Term) -> Result<(), St
     match kind {
         Add::Fd {
             terms,
+            whose,
             principal,
             matured,
-        } => fd(api, term, c, &terms, principal, matured),
-        Add::Rd { terms, installment } => {
-            let made = deposit(api, term, c, &terms, "RD", installment, None)?;
-            term.say(&format!(
-                "✓ RD created: {} (id={}) — ₹{}/month @ {}% until {}",
-                terms.name,
-                made.id,
-                thousands(installment),
-                py_float_str(terms.rate),
-                terms.maturity
-            ));
-            Ok(())
+        } => {
+            let member = member_of(api, term, &whose)?;
+            fd(api, term, c, member, &terms, principal, matured)
+        }
+        Add::Rd {
+            terms,
+            whose,
+            installment,
+        } => {
+            let member = member_of(api, term, &whose)?;
+            rd(api, term, c, member, &terms, installment)
         }
         Add::RealEstate {
             name,
@@ -46,23 +46,18 @@ pub(super) fn run(kind: Add, api: &Client, term: &mut dyn Term) -> Result<(), St
             value_date,
             whose,
         } => {
+            let member = member_of(api, term, &whose)?;
             let bought = (purchase_date.as_str(), purchase_amount);
             let valued = (value_date.as_str(), current_value);
-            real_estate(api, term, c, &name, &whose, bought, valued)
+            real_estate(api, term, c, member, &name, bought, valued)
         }
-        Add::Gold(p) => {
-            buy(api, term, c, &p, "GOLD", Some("Gold22k"))?;
-            term.say(&format!(
-                "✓ Gold BUY: {}g × ₹{} = ₹{} on {}",
-                py_float_str(p.units),
-                thousands_2(p.price),
-                thousands_2(p.units * p.price),
-                p.date
-            ));
-            Ok(())
+        Add::Gold { purchase, whose } => {
+            let member = member_of(api, term, &whose)?;
+            gold(api, term, c, member, &purchase)
         }
-        Add::Sgb(p) => {
-            buy(api, term, c, &p, "SGB", None)?;
+        Add::Sgb { purchase: p, whose } => {
+            let member = member_of(api, term, &whose)?;
+            buy(api, term, c, member, &p, "SGB", None)?;
             term.say(&format!(
                 "✓ SGB BUY: {} units × ₹{} = ₹{} on {}",
                 py_float_str(p.units),
@@ -72,13 +67,15 @@ pub(super) fn run(kind: Add, api: &Client, term: &mut dyn Term) -> Result<(), St
             ));
             Ok(())
         }
-        Add::Rsu { vest, notes } => {
-            let amount = us_shares(api, term, c, &vest, "VEST", notes.as_deref())?;
+        Add::Rsu { vest, whose, notes } => {
+            let member = member_of(api, term, &whose)?;
+            let amount = us_shares(api, term, c, member, &vest, "VEST", notes.as_deref())?;
             say_us(term, "RSU VEST", &vest, amount);
             Ok(())
         }
-        Add::UsStock(p) => {
-            let amount = us_shares(api, term, c, &p, "BUY", None)?;
+        Add::UsStock { purchase: p, whose } => {
+            let member = member_of(api, term, &whose)?;
+            let amount = us_shares(api, term, c, member, &p, "BUY", None)?;
             say_us(term, "US Stock BUY", &p, amount);
             Ok(())
         }
@@ -174,17 +171,27 @@ fn txn(api: &Client, term: &mut dyn Term, consent: &mut Consent, t: &TxnArgs) ->
     Ok(())
 }
 
-fn fd(
+pub(super) fn fd(
     api: &Client,
     term: &mut dyn Term,
     consent: &mut Consent,
+    member: i64,
     terms: &Deposit,
     principal: f64,
     matured: bool,
 ) -> Result<(), Stop> {
     // ISO dates compare as text; a date that is not one is refused by the server.
     let matured = matured || terms.maturity.as_str() < today().to_string().as_str();
-    let made = deposit(api, term, consent, terms, "FD", principal, Some(matured))?;
+    let made = deposit(
+        api,
+        term,
+        consent,
+        member,
+        terms,
+        "FD",
+        principal,
+        Some(matured),
+    )?;
     term.say(&format!(
         "✓ FD created: {} (id={}) — ₹{} @ {}% until {} [{}]",
         terms.name,
@@ -197,17 +204,54 @@ fn fd(
     Ok(())
 }
 
-/// A property: what was paid (day, amount) and what it is worth now (day, value).
-fn real_estate(
+pub(super) fn rd(
     api: &Client,
     term: &mut dyn Term,
     consent: &mut Consent,
+    member: i64,
+    terms: &Deposit,
+    installment: f64,
+) -> Result<(), Stop> {
+    let made = deposit(api, term, consent, member, terms, "RD", installment, None)?;
+    term.say(&format!(
+        "✓ RD created: {} (id={}) — ₹{}/month @ {}% until {}",
+        terms.name,
+        made.id,
+        thousands(installment),
+        py_float_str(terms.rate),
+        terms.maturity
+    ));
+    Ok(())
+}
+
+pub(super) fn gold(
+    api: &Client,
+    term: &mut dyn Term,
+    consent: &mut Consent,
+    member: i64,
+    p: &Purchase,
+) -> Result<(), Stop> {
+    buy(api, term, consent, member, p, "GOLD", Some("Gold22k"))?;
+    term.say(&format!(
+        "✓ Gold BUY: {}g × ₹{} = ₹{} on {}",
+        py_float_str(p.units),
+        thousands_2(p.price),
+        thousands_2(p.units * p.price),
+        p.date
+    ));
+    Ok(())
+}
+
+/// A property: what was paid (day, amount) and what it is worth now (day, value).
+pub(super) fn real_estate(
+    api: &Client,
+    term: &mut dyn Term,
+    consent: &mut Consent,
+    member: i64,
     name: &str,
-    whose: &Whose,
     bought: (&str, f64),
     valued: (&str, f64),
 ) -> Result<(), Stop> {
-    let member = member_of(api, term, whose)?;
     let made: Made = consent.send(term, |yes| {
         api.post(
             "/assets",
@@ -278,16 +322,17 @@ fn contribution(date: &str, amount: f64) -> Value {
 }
 
 /// A fixed or recurring deposit: the holding with its terms, then the money put in.
+#[allow(clippy::too_many_arguments)]
 fn deposit(
     api: &Client,
     term: &mut dyn Term,
     consent: &mut Consent,
+    member: i64,
     terms: &Deposit,
     kind: &str,
     amount: f64,
     matured: Option<bool>,
 ) -> Result<Made, Stop> {
-    let member = member_of(api, term, &terms.whose)?;
     let mut details = json!({
         "bank": terms.bank, "fd_type": kind, "principal_amount": amount,
         "interest_rate_pct": terms.rate, "compounding": terms.compounding.as_str(),
@@ -358,11 +403,11 @@ fn buy(
     api: &Client,
     term: &mut dyn Term,
     consent: &mut Consent,
+    member: i64,
     p: &Purchase,
     kind: &str,
     identifier: Option<&str>,
 ) -> Result<(), Stop> {
-    let member = member_of(api, term, &p.whose)?;
     let id = holding(
         api,
         term,
@@ -390,11 +435,11 @@ fn us_shares(
     api: &Client,
     term: &mut dyn Term,
     consent: &mut Consent,
+    member: i64,
     p: &UsPurchase,
     kind: &str,
     notes: Option<&str>,
 ) -> Result<f64, Stop> {
-    let member = member_of(api, term, &p.whose)?;
     let id = holding(
         api,
         term,

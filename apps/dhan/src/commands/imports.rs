@@ -62,19 +62,56 @@ struct Source<'a> {
     content_type: &'a str,
 }
 
+/// A statement the server reads alone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Statement {
+    Ppf,
+    Epf,
+    Cas,
+    Nps,
+    Zerodha,
+}
+
+impl Statement {
+    fn label(self) -> &'static str {
+        match self {
+            Statement::Ppf => "PPF",
+            Statement::Epf => "EPF",
+            Statement::Cas => "CAS",
+            Statement::Nps => "NPS",
+            Statement::Zerodha => "Zerodha",
+        }
+    }
+
+    /// The file endings it comes in.
+    fn kinds(self) -> &'static [&'static str] {
+        match self {
+            Statement::Ppf | Statement::Zerodha => &[".csv"],
+            Statement::Epf | Statement::Cas => &[".pdf"],
+            Statement::Nps => &[".csv", ".pdf"],
+        }
+    }
+
+    /// What the server reads it as, by the file's ending.
+    fn source(self, ext: &str) -> Source<'static> {
+        let name = match self {
+            Statement::Ppf => "ppf",
+            Statement::Epf => "epf",
+            Statement::Cas => "cas",
+            Statement::Nps => "nps",
+            Statement::Zerodha => "zerodha",
+        };
+        if ext == ".pdf" { pdf(name) } else { csv(name) }
+    }
+}
+
 pub(super) fn run(import: Import, api: &Client, term: &mut dyn Term) -> Result<(), Stop> {
-    match import {
-        Import::Ppf(f) => plain(api, term, &f, "PPF", &[".csv"], |_| csv("ppf")),
-        Import::Epf(f) => plain(api, term, &f, "EPF", &[".pdf"], |_| pdf("epf")),
-        Import::Cas(f) => plain(api, term, &f, "CAS", &[".pdf"], |_| pdf("cas")),
-        Import::Nps(f) => plain(api, term, &f, "NPS", &[".csv", ".pdf"], |ext| {
-            if ext == ".pdf" {
-                pdf("nps")
-            } else {
-                csv("nps")
-            }
-        }),
-        Import::Zerodha(f) => plain(api, term, &f, "Zerodha", &[".csv"], |_| csv("zerodha")),
+    let (kind, f) = match import {
+        Import::Ppf(f) => (Statement::Ppf, f),
+        Import::Epf(f) => (Statement::Epf, f),
+        Import::Cas(f) => (Statement::Cas, f),
+        Import::Nps(f) => (Statement::Nps, f),
+        Import::Zerodha(f) => (Statement::Zerodha, f),
         Import::FidelityLots {
             open,
             closed,
@@ -83,9 +120,10 @@ pub(super) fn run(import: Import, api: &Client, term: &mut dyn Term) -> Result<(
             whose,
             yes,
         } => {
+            // As Python: the member first, then the rates.
             let member = lookup::member(api, term, &whose.pan, whose.member_name.as_deref())?;
             let rates = exchange_rates.as_deref().map(parse_rates).transpose()?;
-            fidelity(api, term, member, &open, &closed, ticker, rates, yes)
+            return fidelity(api, term, member, &open, &closed, ticker, rates, yes);
         }
         Import::Ibkr {
             file,
@@ -93,11 +131,15 @@ pub(super) fn run(import: Import, api: &Client, term: &mut dyn Term) -> Result<(
             whose,
             yes,
         } => {
+            // As Python: the member first, then the rates.
             let member = lookup::member(api, term, &whose.pan, whose.member_name.as_deref())?;
             let rates = exchange_rates.as_deref().map(parse_rates).transpose()?;
-            ibkr(api, term, member, &file, rates, yes)
+            return ibkr(api, term, member, &file, rates, yes);
         }
-    }
+    };
+    let FileImport { file, whose, yes } = f;
+    let member = lookup::member(api, term, &whose.pan, whose.member_name.as_deref())?;
+    statement(api, term, member, kind, &file, yes)
 }
 
 fn csv(name: &str) -> Source<'_> {
@@ -116,26 +158,25 @@ fn pdf(name: &str) -> Source<'_> {
     }
 }
 
-/// A file the server reads alone: preview, ask, save. NPS prices are fetched after.
-fn plain<'a>(
+/// A statement the server reads alone: preview, ask, save. NPS prices are fetched after.
+pub(super) fn statement(
     api: &Client,
     term: &mut dyn Term,
-    f: &FileImport,
-    label: &str,
-    kinds: &[&str],
-    source: impl Fn(&str) -> Source<'a>,
+    member: i64,
+    kind: Statement,
+    file: &Path,
+    yes: bool,
 ) -> Result<(), Stop> {
-    let member = lookup::member(api, term, &f.whose.pan, f.whose.member_name.as_deref())?;
-    let bytes = read_file(&f.file, kinds)?;
-    let ext = super::extension(&f.file);
-    let preview = preview(api, &source(&ext), member, &f.file, &bytes, None)?;
+    let bytes = read_file(file, kind.kinds())?;
+    let source = kind.source(&super::extension(file));
+    let preview = preview(api, &source, member, file, &bytes, None)?;
     let risks = show(term, &preview, "Preview");
-    confirm(term, &risks, f.yes)?;
+    confirm(term, &risks, yes)?;
     let done = commit(api, &preview, !risks.is_empty())?;
-    if label == "NPS" {
+    if kind == Statement::Nps {
         super::market::refresh_prices(api, term)?;
     }
-    summary(term, label, &done);
+    summary(term, kind.label(), &done);
     Ok(())
 }
 
@@ -285,7 +326,7 @@ fn parse_rates(raw: &str) -> Result<BTreeMap<String, f64>, Stop> {
 /// Fidelity's two exports: the open lots first (what is still held), then the closed ones,
 /// whose share sources come from the open file by acquisition date.
 #[allow(clippy::too_many_arguments)]
-fn fidelity(
+pub(super) fn fidelity(
     api: &Client,
     term: &mut dyn Term,
     member: i64,
@@ -348,7 +389,7 @@ fn fidelity(
     super::market::refresh_prices(api, term)
 }
 
-fn ibkr(
+pub(super) fn ibkr(
     api: &Client,
     term: &mut dyn Term,
     member: i64,

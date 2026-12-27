@@ -639,3 +639,157 @@ fn passwords_are_not_sent_over_plain_http_to_another_computer() {
     );
     assert_eq!(term.asked.len(), 0);
 }
+
+#[test]
+fn quick_start_walks_an_empty_household_through() {
+    let s = Server::open();
+    let api = s.client();
+    let ppf = reference("csv/ppf_statement.csv");
+    let answers = [
+        "BAD",
+        "ABCPE1234F",
+        "Ravi Tester", // a PAN wrong once, then the member
+        "y",
+        &ppf,
+        "y",
+        "n", // PPF: one file, saved
+        "n",
+        "n",
+        "n",
+        "n",
+        "n",
+        "n", // EPF, CAS, NPS, Zerodha, Fidelity, IBKR
+        "y",
+        "Made-up FD",
+        "Made-up Bank",
+        "500000",
+        "7.1",
+        "2024-01-15",
+        "2030-01-15",
+        "",
+        "n", // one FD
+        "n", // RD
+        "y",
+        "Coins",
+        "2024-06-01",
+        "-1",
+        "10",
+        "5800",
+        "n", // gold, a wrong amount once
+        "n", // real estate
+    ];
+    let mut term = Script::answering(&answers);
+    dhan(&api, &mut term, "quick-start").unwrap();
+    let text = term.text();
+    assert!(
+        text.contains("  Invalid input. Please try again."),
+        "{text}"
+    );
+    assert!(
+        text.contains("  → created member: Ravi Tester (PAN: ABCPE1234F)"),
+        "{text}"
+    );
+    assert!(text.contains("✓ PPF: "), "{text}");
+    assert!(
+        text.contains(
+            "✓ FD created: Made-up FD (id=2) — ₹500,000 @ 7.1% until 2030-01-15 [active]"
+        ),
+        "{text}"
+    );
+    assert!(text.contains("✓ Gold BUY: 10.0g × ₹5,800.00"), "{text}");
+    assert!(
+        text.ends_with("  dhan snapshot         # save a portfolio snapshot"),
+        "{text}"
+    );
+    assert_eq!(holdings(&api).len(), 3);
+    // With holdings saved, it only points to the commands.
+    let again = ok(&api, "quick-start");
+    assert!(
+        again.contains("Your database already has existing data."),
+        "{again}"
+    );
+}
+
+#[test]
+fn quick_start_ends_only_at_the_end_of_input() {
+    // The end of input stops it, wherever it comes.
+    for answers in [
+        &["ABCPE1234F"][..],
+        &["ABCPE1234F", "Ravi", "y"],
+        &[
+            "ABCPE1234F",
+            "Ravi",
+            "n",
+            "n",
+            "n",
+            "n",
+            "n",
+            "n",
+            "n",
+            "y",
+            "x",
+        ],
+    ] {
+        let s = Server::open();
+        let mut term = Script::answering(answers);
+        let e = dhan(&s.client(), &mut term, "quick-start").unwrap_err();
+        assert!(e.to_string().contains("Quick-start stopped"), "{e}");
+    }
+    // Three wrong answers end that entry, not the wizard.
+    let s = Server::open();
+    let answers = [
+        "ABCPE1234F",
+        "Ravi",
+        "n",
+        "n",
+        "n",
+        "n",
+        "n",
+        "n",
+        "n",
+        "y",
+        "FD",
+        "Bank",
+        "x",
+        "x",
+        "x",
+        "n",
+        "n",
+        "n",
+        "n",
+    ];
+    let mut term = Script::answering(&answers);
+    dhan(&s.client(), &mut term, "quick-start").unwrap();
+    assert!(
+        term.text()
+            .contains("  Add failed: Too many invalid attempts. Aborting."),
+        "{}",
+        term.text()
+    );
+    assert!(term.text().contains("Quick-start complete!"));
+}
+
+#[test]
+fn the_demo_household_is_a_new_database() {
+    let dir = std::env::temp_dir().join(format!("dhan-demo-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let db = dir.join("demo.db");
+    let run = || {
+        std::process::Command::new(env!("CARGO_BIN_EXE_dhan"))
+            .arg("demo")
+            .arg(&db)
+            .output()
+            .unwrap()
+    };
+    let first = run();
+    assert!(first.status.success(), "{first:?}");
+    let said = String::from_utf8_lossy(&first.stdout);
+    assert!(said.contains("made-up household"), "{said}");
+    assert!(said.contains("  members: 2 rows"), "{said}");
+    assert!(std::fs::metadata(&db).unwrap().len() > 100_000);
+    // Never over an existing file.
+    let second = run();
+    assert!(!second.status.success());
+    assert!(String::from_utf8_lossy(&second.stderr).contains("already exists"));
+    std::fs::remove_dir_all(dir).unwrap();
+}

@@ -1712,6 +1712,33 @@ the risk question and a refusal, an EPF month twice, goal shares, a return to it
 prices and the mailbox, the token, and passwords over plain http), and 16 unit tests for the
 flags, names, EPF IDs (against `hashlib.sha256`), rates, addresses and the form.
 
+## G2 part 1: quick-start and the demo database (2026-12-27)
+
+**Done:** `dhan quick-start`, the first-time wizard, asks as `fintrack quick-start` did: the
+member (made when there is none), then each kind of file (PPF, EPF, CAS, NPS, Zerodha,
+Fidelity lots, IBKR) and each kind typed in (FD, RD, gold, real estate), with the same
+questions, three tries at a wrong answer, and the same closing lines. With holdings already
+saved it only lists the commands. `dhan demo NEW-DB` writes a new database holding the
+made-up demo household (the one `tools/parity/reference/store/demo.sqlite` holds, which the
+Python app's demo seed wrote), built into the program.
+
+**Changed on purpose:** the end of input stops the wizard with a message (Python stopped with
+an error); `~/` in a path is read as the home folder, as Python's `expanduser` did. The
+compounding answer is checked like the other answers (Python sent whatever was typed and the
+server refused a wrong one), and a date typed without leading zeros is sent with them. The demo
+database is written into a new private folder, removed afterwards.
+
+**Review:** three wrong answers ended the whole wizard (Python says "Add failed" and goes on),
+the PAN question lost Python's own message, amounts were read more strictly than Python's
+`float()`, the Fidelity and IBKR imports checked the rates before the member, and the demo's
+temporary file had a guessable name in the shared temporary folder; all fixed. The
+Python seed scripts and `migrate_sqlite_to_postgres.py` are not ported: the demo household is
+the seed, and Dhanboard keeps SQLite only.
+
+**Checked:** a test walks an empty household through the wizard (a wrong PAN and a wrong
+amount once, a PPF file, an FD, gold), the household with data, and the end of input; another
+makes the demo database and refuses to write over it.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

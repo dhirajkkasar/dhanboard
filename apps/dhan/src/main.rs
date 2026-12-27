@@ -16,8 +16,17 @@ const DEFAULT_API: &str = "http://localhost:8000";
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    if let Command::Migrate { python_db, new_db } = &cli.command {
-        return migrate(python_db, new_db);
+    match &cli.command {
+        Command::Migrate { python_db, new_db } => {
+            return copy_in(
+                python_db,
+                new_db,
+                "migrate",
+                "The Python database was only read; it is unchanged.",
+            );
+        }
+        Command::Demo { new_db } => return demo(new_db),
+        _ => {}
     }
     let base = std::env::var("DHANBOARD_API").unwrap_or_else(|_| DEFAULT_API.to_owned());
     let api = Client::new(&base, std::env::var("API_TOKEN").ok());
@@ -30,8 +39,43 @@ fn main() -> ExitCode {
     }
 }
 
-/// `dhan migrate`: one table per line, what was read and what it became.
-fn migrate(source: &Path, target: &Path) -> ExitCode {
+/// The made-up household the Python app's demo seed wrote, as its database.
+const DEMO: &[u8] = include_bytes!("../../../tools/parity/reference/store/demo.sqlite");
+
+/// `dhan demo`: the demo household, copied as `migrate` copies a Python database. The built-in
+/// file is written into a new folder of this user's alone, which is removed afterwards.
+fn demo(target: &Path) -> ExitCode {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let folder = std::env::temp_dir().join(format!("dhan-demo-{}-{stamp}", std::process::id()));
+    let mut maker = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut maker, 0o700);
+    if let Err(e) = maker.create(&folder) {
+        eprintln!("dhan demo: {e}");
+        return ExitCode::FAILURE;
+    }
+    let source = folder.join("demo.sqlite");
+    let code = match std::fs::write(&source, DEMO) {
+        Ok(()) => copy_in(
+            &source,
+            target,
+            "demo",
+            "Point DHANBOARD_DB at it to try the app on the made-up household.",
+        ),
+        Err(e) => {
+            eprintln!("dhan demo: {e}");
+            ExitCode::FAILURE
+        }
+    };
+    let _ = std::fs::remove_dir_all(&folder);
+    code
+}
+
+/// A Python database copied into a new Dhanboard one: one table per line, what was read and
+/// what it became.
+fn copy_in(source: &Path, target: &Path, command: &str, closing: &str) -> ExitCode {
     match migrate_from_python(source, target) {
         Ok(report) => {
             println!("Copied into {}:", target.display());
@@ -48,11 +92,11 @@ fn migrate(source: &Path, target: &Path) -> ExitCode {
             for note in &report.notes {
                 println!("Note: {note}");
             }
-            println!("The Python database was only read; it is unchanged.");
+            println!("{closing}");
             ExitCode::SUCCESS
         }
         Err(e) => {
-            eprintln!("dhan migrate: {e}");
+            eprintln!("dhan {command}: {e}");
             ExitCode::FAILURE
         }
     }

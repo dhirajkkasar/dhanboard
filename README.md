@@ -141,6 +141,10 @@ export API_TOKEN=...                         # the server's, when it has one
 ./target/release/dhan --help                  # every command; --help after any for its flags
 ```
 
+`dhan quick-start` walks a new household through every kind of investment, one question at a
+time. `dhan demo /tmp/demo.db` writes a database holding a made-up household, to try the app
+on without your own data (point `DHANBOARD_DB` at it).
+
 An import shows what it would add and asks before saving (`--yes` answers that question, but
 never a risk). Typing in a kind of holding that statements bring shows the risk and asks for
 `YES`. Passwords for `dhan inbox setup` are typed hidden and sent only to this computer or over

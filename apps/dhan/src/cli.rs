@@ -44,6 +44,8 @@ pub enum Command {
     /// Delete a goal
     #[command(subcommand)]
     Delete(Delete),
+    /// First-time setup: import every kind of investment, one question at a time
+    QuickStart,
     /// Fetch prices for every holding now
     RefreshPrices,
     /// Take a net worth snapshot now
@@ -60,6 +62,11 @@ pub enum Command {
     /// Income tax returns (per PAN, per financial year)
     #[command(subcommand)]
     Itr(Itr),
+    /// Make a new database holding the made-up demo household, to try the app on
+    Demo {
+        /// The new database; must not exist yet
+        new_db: PathBuf,
+    },
     /// Copy the Python app's database into a new Dhanboard database
     Migrate {
         /// The Python app's SQLite file; only read
@@ -177,8 +184,6 @@ pub struct Deposit {
     pub maturity: String,
     #[arg(long, value_enum, default_value = "QUARTERLY")]
     pub compounding: Compounding,
-    #[command(flatten)]
-    pub whose: Whose,
 }
 
 /// A purchase of a holding that is bought by the unit.
@@ -195,8 +200,6 @@ pub struct Purchase {
     /// Price per unit in INR
     #[arg(long, allow_negative_numbers = true)]
     pub price: f64,
-    #[command(flatten)]
-    pub whose: Whose,
 }
 
 /// A purchase or vest of US shares.
@@ -218,8 +221,6 @@ pub struct UsPurchase {
     /// USD/INR rate on the day
     #[arg(long, allow_negative_numbers = true)]
     pub forex: f64,
-    #[command(flatten)]
-    pub whose: Whose,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -264,6 +265,8 @@ pub enum Add {
     Fd {
         #[command(flatten)]
         terms: Deposit,
+        #[command(flatten)]
+        whose: Whose,
         /// Principal amount in INR
         #[arg(long, allow_negative_numbers = true)]
         principal: f64,
@@ -275,6 +278,8 @@ pub enum Add {
     Rd {
         #[command(flatten)]
         terms: Deposit,
+        #[command(flatten)]
+        whose: Whose,
         /// Monthly instalment in INR
         #[arg(long, allow_negative_numbers = true)]
         installment: f64,
@@ -299,19 +304,36 @@ pub enum Add {
         whose: Whose,
     },
     /// Add a gold purchase (grams, price per gram)
-    Gold(Purchase),
+    Gold {
+        #[command(flatten)]
+        purchase: Purchase,
+        #[command(flatten)]
+        whose: Whose,
+    },
     /// Add a Sovereign Gold Bond purchase
-    Sgb(Purchase),
+    Sgb {
+        #[command(flatten)]
+        purchase: Purchase,
+        #[command(flatten)]
+        whose: Whose,
+    },
     /// Add an RSU vest
     Rsu {
         #[command(flatten)]
         vest: UsPurchase,
+        #[command(flatten)]
+        whose: Whose,
         /// e.g. 'Perquisite tax: ₹1,23,000'
         #[arg(long)]
         notes: Option<String>,
     },
     /// Add a US stock purchase
-    UsStock(UsPurchase),
+    UsStock {
+        #[command(flatten)]
+        purchase: UsPurchase,
+        #[command(flatten)]
+        whose: Whose,
+    },
     /// Add a month's EPF contribution (after the first passbook import)
     EpfContribution(EpfMonth),
     /// Create a goal and, optionally, give it shares of holdings
