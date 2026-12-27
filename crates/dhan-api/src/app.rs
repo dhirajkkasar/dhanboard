@@ -11,8 +11,8 @@ use dhan_ports::{
     Web,
 };
 use dhan_services::epf::EpfFillService;
-use dhan_services::imports::ImportService;
 use dhan_services::imports::us::MonthlyRates;
+use dhan_services::imports::{ImportService, PreviewStore};
 use dhan_services::inbox::summary::SummaryService;
 use dhan_services::inbox::{CheckResponse, Imports, InboxService, StatementCheckService};
 use dhan_services::itr::{ItrArchive, ItrService};
@@ -50,6 +50,8 @@ pub struct Options {
     pub itr_archive: Option<PathBuf>,
     /// `ALLOW_MANUAL_ENTRY=1`: entries the inbox would bring may be typed in.
     pub allow_manual_entry: bool,
+    /// `INBOX_SYNC_ENABLED=1`: this server runs the scheduled jobs by itself.
+    pub scheduled: bool,
 }
 
 /// What changed, for screens to load again: `assets`, `prices`, `inbox` and so on.
@@ -64,6 +66,8 @@ pub struct App<S> {
     pub ports: Ports,
     pub options: Options,
     events: tokio::sync::broadcast::Sender<Event>,
+    /// Files previewed and not yet saved.
+    previews: Arc<PreviewStore>,
     /// Set when the server stops, so the open event streams end and it can.
     stopping: tokio::sync::watch::Sender<bool>,
     /// A price refresh or a corporate actions fetch under way: a second one waits its turn.
@@ -105,6 +109,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             ports,
             options,
             events: tokio::sync::broadcast::channel(64).0,
+            previews: Arc::new(PreviewStore::default()),
             stopping: tokio::sync::watch::channel(false).0,
             refreshing: std::sync::Mutex::new(()),
             fetching: std::sync::Mutex::new(()),
@@ -197,8 +202,10 @@ impl<S: Store + TrialCopy + 'static> App<S> {
         )
     }
 
+    /// Imports into the store, keeping previews from one request to the next.
     pub fn imports(&self) -> ImportService<S> {
         self.imports_on(Arc::clone(&self.store))
+            .keeping(Arc::clone(&self.previews))
     }
 
     pub fn inbox(&self) -> InboxService<S> {
@@ -277,6 +284,17 @@ impl<S: Store + TrialCopy + 'static> App<S> {
         let result = self.statement_check().check(false)?;
         self.summary().report(&result, self.ports.notifier.as_ref());
         Ok(result)
+    }
+
+    /// Check now: the statement check and the summary email, counted as the statement job's
+    /// run, as Python's route runs it.
+    ///
+    /// # Errors
+    /// What the check answers; when the run cannot be recorded.
+    pub fn check_now(self: &Arc<Self>) -> ServiceResult<CheckResponse> {
+        let app = Arc::clone(self);
+        self.scheduler()
+            .run_with("statements", move || app.check_and_report())
     }
 
     /// Every price looked up, then today's snapshot, as Python's refresh-all route; one

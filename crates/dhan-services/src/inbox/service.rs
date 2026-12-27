@@ -60,9 +60,7 @@ impl std::fmt::Debug for SettingsUpdate {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ConnectionTest {
     pub ok: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub unprocessed: Option<usize>,
 }
 

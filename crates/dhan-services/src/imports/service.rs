@@ -36,7 +36,7 @@ pub struct ImportService<S> {
     clock: Arc<dyn Clock>,
     registry: Registry,
     schemes: &'static SchemeList,
-    previews: PreviewStore,
+    previews: Arc<PreviewStore>,
     rates: Option<MonthlyRates>,
     feed: Arc<dyn CorpActionFeed>,
     backup: Arc<dyn Backup>,
@@ -65,11 +65,19 @@ impl<S: Store + TrialCopy> ImportService<S> {
             clock,
             registry: Registry::standard(),
             schemes: SchemeList::bundled(),
-            previews: PreviewStore::default(),
+            previews: Arc::new(PreviewStore::default()),
             rates,
             feed,
             backup,
         }
+    }
+
+    /// Keeps previews in `previews`, which outlives this service: a server makes one service
+    /// a request, and a file previewed in one is saved in the next.
+    #[must_use]
+    pub fn keeping(mut self, previews: Arc<PreviewStore>) -> ImportService<S> {
+        self.previews = previews;
+        self
     }
 
     /// Reads a file and matches it against what is stored; nothing is kept.
@@ -249,21 +257,27 @@ impl<S: Store + TrialCopy> ImportService<S> {
     /// `NeedsConfirmation` for risks not accepted; `Failed` when the backup fails, and
     /// nothing is then saved.
     pub fn commit(&self, preview_id: &str, accept_risks: bool) -> ServiceResult<Option<Committed>> {
-        let Some(staged) = self.previews.get(preview_id) else {
+        // Taken out while it is saved, so a second commit of it at the same time finds
+        // nothing; put back when nothing was saved.
+        let Some((staged, kept_at)) = self.previews.take(preview_id) else {
             return Ok(None);
         };
+        let put_back = |e: ServiceError| {
+            self.previews
+                .put_back(preview_id, Arc::clone(&staged), kept_at);
+            e
+        };
         if !staged.result.risks.is_empty() && !accept_risks {
-            return Err(ServiceError::NeedsConfirmation(
+            return Err(put_back(ServiceError::NeedsConfirmation(
                 staged.result.risks.join(" "),
-            ));
+            )));
         }
         self.backup.take().map_err(|_| {
-            ServiceError::BackupFailed(
+            put_back(ServiceError::BackupFailed(
                 "The backup before saving failed, so nothing was saved.".into(),
-            )
+            ))
         })?;
-        let done = self.commit_staged(&staged)?;
-        self.previews.delete(preview_id);
+        let done = self.commit_staged(&staged).map_err(put_back)?;
         Ok(Some(done))
     }
 

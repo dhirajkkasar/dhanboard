@@ -42,12 +42,47 @@ pub fn router(store: SqliteStore, manual_entry: bool) -> Router {
     )
 }
 
+/// A form with a file from `tools/parity/reference`, as `{"multipart": {"file": PATH,
+/// "user_inputs": ...}}` names it.
+fn multipart(form: &Value) -> (String, Vec<u8>) {
+    let boundary = "dhanboard-parity-boundary";
+    let path = form["file"].as_str().unwrap();
+    let file = std::fs::read(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tools/parity/reference")
+            .join(path),
+    )
+    .unwrap();
+    let name = path.rsplit('/').next().unwrap();
+    let mut body = format!(
+        "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n\
+         Content-Type: application/octet-stream\r\n\r\n"
+    )
+    .into_bytes();
+    body.extend(file);
+    body.extend(b"\r\n");
+    if let Some(inputs) = form["user_inputs"].as_str() {
+        body.extend(
+            format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"user_inputs\"\r\n\r\n{inputs}\r\n"
+            )
+            .into_bytes(),
+        );
+    }
+    body.extend(format!("--{boundary}--\r\n").into_bytes());
+    (format!("multipart/form-data; boundary={boundary}"), body)
+}
+
 async fn call(router: &Router, request: &Value) -> (u16, Value) {
     let method = request[0].as_str().unwrap();
     let path = format!("/api{}", request[1].as_str().unwrap());
     let mut r = Request::builder().method(method).uri(path);
     let body = if request[2].is_null() {
         Body::empty()
+    } else if let Some(form) = request[2].get("multipart") {
+        let (kind, bytes) = multipart(form);
+        r = r.header(header::CONTENT_TYPE, kind);
+        Body::from(bytes)
     } else {
         r = r.header(header::CONTENT_TYPE, "application/json");
         Body::from(request[2].to_string())
@@ -105,9 +140,21 @@ fn shaped(ours: &Value, theirs: &Value) -> Value {
 /// Every difference between the recorded answers and the Rust API's.
 pub async fn replay(router: &Router, name: &str, steps: &Value) -> Vec<String> {
     let mut problems = Vec::new();
+    // `{preview_id}` in a route is the last preview's.
+    let mut preview_id = String::from("none");
     for step in steps.as_array().unwrap() {
         let label = format!("{name} / {}", step["name"].as_str().unwrap());
-        let (status, rust) = call(router, &step["rust"]).await;
+        let mut asked = step["rust"].clone();
+        asked[1] = Value::from(
+            asked[1]
+                .as_str()
+                .unwrap()
+                .replace("{preview_id}", &preview_id),
+        );
+        let (status, rust) = call(router, &asked).await;
+        if let Some(id) = rust["preview_id"].as_str() {
+            id.clone_into(&mut preview_id);
+        }
         // A difference kept on purpose: the step says why, and what Rust answers instead.
         if let Some(expected) = step["rust_status"].as_u64() {
             if u64::from(status) != expected || rust["error"]["code"] != step["rust_code"] {

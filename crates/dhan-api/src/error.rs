@@ -54,7 +54,13 @@ impl From<ServiceError> for ApiError {
         use StatusCode as S;
         match e {
             ServiceError::NotFound(m) => ApiError::new(S::NOT_FOUND, "NOT_FOUND", m),
-            ServiceError::Invalid(m) | ServiceError::UnknownImporter(m) => ApiError::invalid(m),
+            ServiceError::Invalid(m) => ApiError::invalid(m),
+            // As Python: 400. Its message names what was sent, so a fixed one.
+            ServiceError::UnknownImporter(_) => ApiError::new(
+                S::BAD_REQUEST,
+                "UNKNOWN_IMPORTER",
+                "There is no importer for that source and format.",
+            ),
             ServiceError::Duplicate(m) => ApiError::new(S::CONFLICT, "DUPLICATE", m),
             ServiceError::Conflict(m) => ApiError::new(S::CONFLICT, "CONFLICT", m),
             ServiceError::Forbidden(m) => ApiError::new(S::FORBIDDEN, "NOT_ALLOWED", m),

@@ -1,0 +1,2856 @@
+{
+ "steps": [
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "created_at"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "a member",
+   "py": [
+    [
+     "POST",
+     "/members",
+     {
+      "name": "Asha",
+      "pan": "ABCDE1234F"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "created_at": "2026-12-27T00:09:58.105932",
+      "id": 1,
+      "is_default": false,
+      "name": "Asha",
+      "pan": "ABCDE1234F"
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/members",
+    {
+     "name": "Asha",
+     "pan": "ABCDE1234F"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "another member",
+   "py": [
+    [
+     "POST",
+     "/members",
+     {
+      "name": "Ravi",
+      "pan": "ABCPB0002B"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "created_at": "2026-12-27T00:09:58.115513",
+      "id": 2,
+      "is_default": false,
+      "name": "Ravi",
+      "pan": "ABCPB0002B"
+     },
+     "status": 201
+    }
+   ],
+   "rust": [
+    "POST",
+    "/members",
+    {
+     "name": "Ravi",
+     "pan": "ABCPB0002B"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "preview_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "a preview with risks",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=nps&format=csv&member_id=1",
+     {
+      "multipart": {
+       "file": "csv/nps_tier1.csv",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "duplicate_count": 0,
+      "new_count": 7,
+      "notes": [],
+      "preview_id": "6767678c-9bb6-4fc4-acb8-95aa02b09253",
+      "risks": [
+       "SBI PENSION FUND SCHEME C - TIER I: the rows do not add up to the closing units, so some may be missing.",
+       "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I: the rows do not add up to the closing units, so some may be missing.",
+       "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I: the rows do not add up to the closing units, so some may be missing.",
+       "SBI PENSION FUND SCHEME C - TIER I: on 19 Mar 2026 the tracker would have 149.8838 units, the statement 3300.0000",
+       "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I: on 19 Mar 2026 the tracker would have 650.5102 units, the statement 15000.0000",
+       "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I: on 19 Mar 2026 the tracker would have 153.5714 units, the statement 3500.0000"
+      ],
+      "transactions": [
+       {
+        "amount_inr": -5.0,
+        "asset_name": "SBI PENSION FUND SCHEME C - TIER I",
+        "asset_type": "NPS",
+        "date": "2025-04-05",
+        "is_duplicate": false,
+        "notes": "Tier I | Q4 2024-2025",
+        "txn_id": "nps_83261ca599b8d5dba2dd435e38c70a6d3671a820d77ec67223ba1f7ccedbd32e",
+        "txn_type": "BILLING",
+        "units": 0.1162
+       },
+       {
+        "amount_inr": -2700.0,
+        "asset_name": "SBI PENSION FUND SCHEME C - TIER I",
+        "asset_type": "NPS",
+        "date": "2025-04-11",
+        "is_duplicate": false,
+        "notes": "Tier I | Mar 2025",
+        "txn_id": "nps_eaf47064763e8776f49a8d9b2ac9ba9ff190d7ea2f33c846f25063b70ec5bf32",
+        "txn_type": "CONTRIBUTION",
+        "units": 62.7907
+       },
+       {
+        "amount_inr": -3750.0,
+        "asset_name": "SBI PENSION FUND SCHEME C - TIER I",
+        "asset_type": "NPS",
+        "date": "2025-05-07",
+        "is_duplicate": false,
+        "notes": "Tier I | Apr 2025",
+        "txn_id": "nps_13b7d65e4f9d39b4ba6eaa14b4be0261c8f84923801ab00c0b740366b05b607e",
+        "txn_type": "CONTRIBUTION",
+        "units": 87.2093
+       },
+       {
+        "amount_inr": -13500.0,
+        "asset_name": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I",
+        "asset_type": "NPS",
+        "date": "2025-04-11",
+        "is_duplicate": false,
+        "notes": "Tier I | Mar 2025",
+        "txn_id": "nps_a8e314d8c63b3c6c16ff7e62006e98029d7efbaeddcca129039fb1e7f05869d1",
+        "txn_type": "CONTRIBUTION",
+        "units": 275.5102
+       },
+       {
+        "amount_inr": -18750.0,
+        "asset_name": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I",
+        "asset_type": "NPS",
+        "date": "2025-05-07",
+        "is_duplicate": false,
+        "notes": "Tier I | Apr 2025",
+        "txn_id": "nps_e4478ccf05dc6dbc89bd75c344b3f1f6d70ec6428cf7b13e5d73ac84f67ee960",
+        "txn_type": "CONTRIBUTION",
+        "units": 375.0
+       },
+       {
+        "amount_inr": -1800.0,
+        "asset_name": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I",
+        "asset_type": "NPS",
+        "date": "2025-04-11",
+        "is_duplicate": false,
+        "notes": "Tier I | Mar 2025",
+        "txn_id": "nps_16554598c92bb459d5978045ad0dca2f0261b57da7311d5abfd8701f070c5798",
+        "txn_type": "CONTRIBUTION",
+        "units": 64.2857
+       },
+       {
+        "amount_inr": -2500.0,
+        "asset_name": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I",
+        "asset_type": "NPS",
+        "date": "2025-05-07",
+        "is_duplicate": false,
+        "notes": "Tier I | Apr 2025",
+        "txn_id": "nps_25033bd1e4b9f242de487f8bea017f13d88682c4c746dfd2c7d1536b065611cc",
+        "txn_type": "CONTRIBUTION",
+        "units": 89.2857
+       }
+      ],
+      "warnings": [
+       "SBI PENSION FUND SCHEME C - TIER I: the rows do not add up to the closing units, so some may be missing.",
+       "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I: the rows do not add up to the closing units, so some may be missing.",
+       "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I: the rows do not add up to the closing units, so some may be missing."
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=nps&format=csv&member_id=1",
+    {
+     "multipart": {
+      "file": "csv/nps_tier1.csv",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "saved without accepting them",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/{preview_id}",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "CONFIRMATION_NEEDED",
+       "message": "SBI PENSION FUND SCHEME C - TIER I: the rows do not add up to the closing units, so some may be missing. NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I: the rows do not add up to the closing units, so some may be missing. NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I: the rows do not add up to the closing units, so some may be missing. SBI PENSION FUND SCHEME C - TIER I: on 19 Mar 2026 the tracker would have 149.8838 units, the statement 3300.0000 NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I: on 19 Mar 2026 the tracker would have 650.5102 units, the statement 15000.0000 NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME G - TIER I: on 19 Mar 2026 the tracker would have 153.5714 units, the statement 3500.0000"
+      }
+     },
+     "status": 409
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/{preview_id}/commit",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "saved accepting them",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/{preview_id}?accept_risks=true",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "batch_id": 1,
+      "errors": [],
+      "inserted": 7,
+      "pruned": 0,
+      "skipped": 0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/{preview_id}/commit?accept_risks=true",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "saved twice",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/{preview_id}?accept_risks=true",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "detail": "Preview not found or expired"
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/{preview_id}/commit?accept_risks=true",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "preview_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "preview csv/ppf_statement.csv",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=ppf&format=csv&member_id=1",
+     {
+      "multipart": {
+       "file": "csv/ppf_statement.csv",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "duplicate_count": 0,
+      "new_count": 3,
+      "notes": [],
+      "preview_id": "f1bc404a-eb58-473c-af24-7a291e81c607",
+      "risks": [],
+      "transactions": [
+       {
+        "amount_inr": 543.0,
+        "asset_name": "PPF - SBI",
+        "asset_type": "PPF",
+        "date": "2013-03-31",
+        "is_duplicate": false,
+        "notes": null,
+        "txn_id": "ppf_csv_c037c070c60382e2bb38447dd880b178f100004c3dab7e272289f393d053a7e6",
+        "txn_type": "INTEREST",
+        "units": null
+       },
+       {
+        "amount_inr": -10000.0,
+        "asset_name": "PPF - SBI",
+        "asset_type": "PPF",
+        "date": "2012-10-09",
+        "is_duplicate": false,
+        "notes": null,
+        "txn_id": "ppf_csv_6b2a96e571591e5bcd4ce30115749d56498ac646825f508d018dcf75b0387542",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -2000.0,
+        "asset_name": "PPF - SBI",
+        "asset_type": "PPF",
+        "date": "2012-03-29",
+        "is_duplicate": false,
+        "notes": null,
+        "txn_id": "ppf_csv_0dce344766a7c561c0f8c22785f8ef19fd6dad58d5c506ce086ffd25790d2d3b",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       }
+      ],
+      "warnings": []
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=ppf&format=csv&member_id=1",
+    {
+     "multipart": {
+      "file": "csv/ppf_statement.csv",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "save csv/ppf_statement.csv",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/{preview_id}?accept_risks=true",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "batch_id": 2,
+      "errors": [],
+      "inserted": 3,
+      "pruned": 0,
+      "skipped": 0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/{preview_id}/commit?accept_risks=true",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "preview_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "preview c6b/epf0.pdf",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=epf&format=pdf&member_id=1",
+     {
+      "multipart": {
+       "file": "c6b/epf0.pdf",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "duplicate_count": 0,
+      "new_count": 39,
+      "notes": [],
+      "preview_id": "01babd1e-cf88-4553-8624-bd8b3eee52d3",
+      "risks": [
+       "EPF: on 31 Mar 2026 the tracker would have Rs 578,000, the passbook Rs 768,000",
+       "EPF pension: on 31 Mar 2026 the tracker would have Rs 15,000, the passbook Rs 20,000",
+       "If an earlier year is missing, forward the passbooks of the earlier years too."
+      ],
+      "transactions": [
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-04-30",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_e9e07d5484ef76976a16a512bfdc2fb2ff56602c1033756c87908add8e81b26e",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-04-30",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_66d5bb65df847fb50352050606283884f96fec6a2f55c1a58c5d28df853abfda",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-04-30",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_4076ab527e63dbb2af16e9503332f29ba5217dad5370bb5cd5eed972fe2a6e8d",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-05-31",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_9c36c9618f05d62dd2c8279e8fb4c3d5dcc983684b51f063602180e2a817e953",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-05-31",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_00ac0ea341567e3c214cca1a39eb5e1867ce320f505632c80436d07898e0f84f",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-05-31",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_341d407bc8d4ce35164e213569853b77e9e4f5aee18fda32a4a17eeefd304755",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-06-30",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_3557e0bca2805a126b12575a55d2d56ab0601de99fe33d131b810846ffcf757d",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-06-30",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_5d50b72075181bf0536859e001f7fac3b6d38fd464b62744eb12f0560ce257e2",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-06-30",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_0f60a0d8342d97cc715bc829cf208270bb0b98e1fb6f934a33b3942b923d71e1",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-07-31",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_3f228c69c5349b1e89c654f62ef5e6ad8f850789bbfae1f8e5bb18527538c8b8",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-07-31",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_2d2468cfb938737281d82cd3dbb8b500fc6acccb011dd8c073761146b596d08b",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-07-31",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_3e83dc05b53bef1ca49dc02f8a7dbb75ae4b7b259d4571f965d18e7aa4eea5c5",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-08-31",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_83e3795792fce63271143bf93d605631ba9a6ec3206c132a4ddf84c15201616d",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-08-31",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_cdd8ab01dc71a7c50a13bb54104ac66b7bf5653740f7a1e537c71eabfb9319a8",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-08-31",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_a7ef502b556192507bb2f133c180b742c5b1b5cc0d47dcf4f685e19958f19f1b",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-09-30",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_9c75216aafd78cf4eb59afe171ee3a169c683a1263c314d57e0a89488c49c191",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-09-30",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_59965304d13ca79e228e653c41f464a292d5da351e77338c6ca83fc99909596b",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-09-30",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_05befb8b003cfd83c4ad50905e2c57926921915ea6a9f54180af53cf57844f81",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-10-31",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_bf071a37726817d001598f8e578576cfa68dba996275c5aa6790e8a09f227e76",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-10-31",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_fefa9771891fe6a25b73770d60369702963dc4dd0e86e880eff29a563f94b680",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-10-31",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_d6912699ab28b915701d4f61dc5807214d0e69ceb340708840f0f2c32ed0c7a0",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-11-30",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_aea9d6d2d4a79c56ef3ebd015a28538775bbdecd8141b0e6c7d1814f88f85e8f",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-11-30",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_7628b4a4442500cc1909e197a2c5b7c8ec040e7561d910bced3f75754f362e92",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-11-30",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_ca70518936f8043b17a92a84f78581f1126b1cbda0f657679cf2ab74ae657234",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-12-31",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_a16fd5d071f3c674d84388624773a0c0691d12c817a3df545a7834d8d7fabf09",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-12-31",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_beeb44d7c9eb0e83920464e726d9a12cb65511bf85a35a792e899245e95b0c75",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2025-12-31",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_20b557fe23084f6cc0ac74559438e0e5f96f83adfda6267a25f2bfd51dbafe9a",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-01-31",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_e4d0ac5fa85dabd195f52edc50dde171fd3288dcb524ecd5c87af4634ec9a65d",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-01-31",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_b98e22506f83edec00e17b500f2bb84982d3a10604a4658c1a38185a55955d68",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-01-31",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_3df791c9d2553f662bd0568dd476442be0bc3608fa7ccba3ea2ea72d1d584f74",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-02-28",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_20f5489d8b44ffc2fc18ea3e7b64911d9d4dbf9f9adc2eca20902dc64670f9a5",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-02-28",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_412371061f2dd8d8eb1aa8e0bc66aa74858a248193bd5bee0b50a0a3270e60e4",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-02-28",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_536ee2e22c98da309d3b81fad7933bf1e32c77d172a12e53d2317240a8b82f9a",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -24000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-03-31",
+        "is_duplicate": false,
+        "notes": "Employee Share",
+        "txn_id": "epf_da085c2d5d62292a7816626eb70b9df58854b53e21c835f30a1e39948d7fe621",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -22750.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-03-31",
+        "is_duplicate": false,
+        "notes": "Employer Share",
+        "txn_id": "epf_e81dfc4e9653d4efe894c904439339cba1777b1089025f68fc60ac14a4b71165",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": -1250.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-03-31",
+        "is_duplicate": false,
+        "notes": "Pension Contribution (EPS)",
+        "txn_id": "epf_eff034c3448fe316c8517b0008e07825f481c2c3316a2e8f31d164902b27f9d7",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       },
+       {
+        "amount_inr": 9000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-03-31",
+        "is_duplicate": false,
+        "notes": "Employee Interest",
+        "txn_id": "epf_2c8a256671eef016c05daf90cfb65e60fe8f91f19d4e245e9da1636d25828279",
+        "txn_type": "INTEREST",
+        "units": null
+       },
+       {
+        "amount_inr": 8000.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-03-31",
+        "is_duplicate": false,
+        "notes": "Employer Interest",
+        "txn_id": "epf_b20e014e323ec0a90b899dd4d2c2abd85f484c1759b354e34181eaba63c26dcc",
+        "txn_type": "INTEREST",
+        "units": null
+       },
+       {
+        "amount_inr": 0.0,
+        "asset_name": "EPF \u2014 ACME TEST (INDIA) PRIVATE LIMITED",
+        "asset_type": "EPF",
+        "date": "2026-03-31",
+        "is_duplicate": false,
+        "notes": "EPS Interest",
+        "txn_id": "epf_bf129e3ad8deeb240e91e2342d3bffa26e09a60d1b0a214bffaee10f0c75eefa",
+        "txn_type": "INTEREST",
+        "units": null
+       }
+      ],
+      "warnings": []
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=epf&format=pdf&member_id=1",
+    {
+     "multipart": {
+      "file": "c6b/epf0.pdf",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "save c6b/epf0.pdf",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/{preview_id}?accept_risks=true",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "batch_id": 3,
+      "errors": [],
+      "inserted": 39,
+      "pruned": 0,
+      "skipped": 0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/{preview_id}/commit?accept_risks=true",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "preview_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "preview c6/sbi_fd0.pdf",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=sbi_fd&format=pdf&member_id=1",
+     {
+      "multipart": {
+       "file": "c6/sbi_fd0.pdf",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "duplicate_count": 0,
+      "new_count": 1,
+      "notes": [],
+      "preview_id": "1fa04523-ac6c-4271-be37-982fd5751374",
+      "risks": [],
+      "transactions": [
+       {
+        "amount_inr": -100000.0,
+        "asset_name": "SBI FD 8901 (10 Jan 2025)",
+        "asset_type": "FD",
+        "date": "2025-01-10",
+        "is_duplicate": false,
+        "notes": null,
+        "txn_id": "fd_c36187ca755c298849b0409ae816d3c1409f561e66905223500aba6575ad9767",
+        "txn_type": "CONTRIBUTION",
+        "units": null
+       }
+      ],
+      "warnings": []
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=sbi_fd&format=pdf&member_id=1",
+    {
+     "multipart": {
+      "file": "c6/sbi_fd0.pdf",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "save c6/sbi_fd0.pdf",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/{preview_id}?accept_risks=true",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "batch_id": 4,
+      "errors": [],
+      "inserted": 1,
+      "pruned": 0,
+      "skipped": 0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/{preview_id}/commit?accept_risks=true",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "preview_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "preview mf/cas0.pdf",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=cas&format=pdf&member_id=1",
+     {
+      "multipart": {
+       "file": "mf/cas0.pdf",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "duplicate_count": 0,
+      "new_count": 2,
+      "notes": [],
+      "preview_id": "c0d135fe-a73c-4cee-811f-38c4c135c89e",
+      "risks": [],
+      "transactions": [
+       {
+        "amount_inr": -25000.0,
+        "asset_name": "Alpha Growth Fund - Direct Plan",
+        "asset_type": "MF",
+        "date": "2018-06-12",
+        "is_duplicate": false,
+        "notes": "Purchase",
+        "txn_id": "cas_v2_6c7373601d585388fffcfd66f65790e2dbcceea2f45b742330057de740a03442",
+        "txn_type": "BUY",
+        "units": 1000.0
+       },
+       {
+        "amount_inr": 15000.0,
+        "asset_name": "Alpha Growth Fund - Direct Plan",
+        "asset_type": "MF",
+        "date": "2021-02-12",
+        "is_duplicate": false,
+        "notes": "Payment - Units Extinguished",
+        "txn_id": "cas_v2_f9e38c401134a63c557d7ae65853c878084d1b4172a0b856b3727c58dbb7f3ca",
+        "txn_type": "REDEMPTION",
+        "units": 500.0
+       }
+      ],
+      "warnings": []
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=cas&format=pdf&member_id=1",
+    {
+     "multipart": {
+      "file": "mf/cas0.pdf",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "save mf/cas0.pdf",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/{preview_id}?accept_risks=true",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "batch_id": 5,
+      "errors": [],
+      "inserted": 2,
+      "pruned": 0,
+      "skipped": 0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/{preview_id}/commit?accept_risks=true",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "preview_id"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "preview csv/ppf_statement.csv",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=ppf&format=csv&member_id=1",
+     {
+      "multipart": {
+       "file": "csv/ppf_statement.csv",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "duplicate_count": 3,
+      "new_count": 0,
+      "notes": [],
+      "preview_id": "f5ba2523-468d-4ec3-8680-fcc8a56fe4eb",
+      "risks": [],
+      "transactions": [],
+      "warnings": [
+       "3 duplicate transaction(s) skipped"
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=ppf&format=csv&member_id=1",
+    {
+     "multipart": {
+      "file": "csv/ppf_statement.csv",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "save csv/ppf_statement.csv",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/{preview_id}?accept_risks=true",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "batch_id": 6,
+      "errors": [],
+      "inserted": 0,
+      "pruned": 0,
+      "skipped": 3
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/{preview_id}/commit?accept_risks=true",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a source the app does not know",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=nope&format=csv&member_id=1",
+     {
+      "multipart": {
+       "file": "csv/ppf_statement.csv",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "detail": "No importer for source='nope' format='csv'. Registered: [('cas', 'pdf'), ('cdsl', 'pdf'), ('epf', 'pdf'), ('fidelity_closed', 'csv'), ('fidelity_open', 'csv'), ('hdfc_fd', 'pdf'), ('ibkr', 'csv'), ('icici_fd', 'pdf'), ('mfcentral', 'pdf'), ('nps', 'csv'), ('nps', 'pdf'), ('paasa', 'pdf'), ('paasa_order', 'txt'), ('ppf', 'csv'), ('sbi_fd', 'pdf'), ('zerodha', 'csv'), ('zerodha', 'pdf')]"
+     },
+     "status": 400
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=nope&format=csv&member_id=1",
+    {
+     "multipart": {
+      "file": "csv/ppf_statement.csv",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a format the source does not take",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=ppf&format=xlsx&member_id=1",
+     {
+      "multipart": {
+       "file": "csv/ppf_statement.csv",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "detail": "No importer for source='ppf' format='xlsx'. Registered: [('cas', 'pdf'), ('cdsl', 'pdf'), ('epf', 'pdf'), ('fidelity_closed', 'csv'), ('fidelity_open', 'csv'), ('hdfc_fd', 'pdf'), ('ibkr', 'csv'), ('icici_fd', 'pdf'), ('mfcentral', 'pdf'), ('nps', 'csv'), ('nps', 'pdf'), ('paasa', 'pdf'), ('paasa_order', 'txt'), ('ppf', 'csv'), ('sbi_fd', 'pdf'), ('zerodha', 'csv'), ('zerodha', 'pdf')]"
+     },
+     "status": 400
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=ppf&format=xlsx&member_id=1",
+    {
+     "multipart": {
+      "file": "csv/ppf_statement.csv",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a file that is not a PDF",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=cas&format=pdf&member_id=1",
+     {
+      "multipart": {
+       "file": "csv/ppf_statement.csv",
+       "user_inputs": null
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "Failed to parse CAS PDF: No /Root object! - Is this really a PDF?"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=cas&format=pdf&member_id=1",
+    {
+     "multipart": {
+      "file": "csv/ppf_statement.csv",
+      "user_inputs": null
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "no file",
+   "py": [
+    [
+     "POST",
+     "/import/preview-file?source=ppf&format=csv",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.file: Field required"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/preview?source=ppf&format=csv",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown preview saved",
+   "py": [
+    [
+     "POST",
+     "/import/commit-file/not-a-preview",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "detail": "Preview not found or expired"
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/not-a-preview/commit",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "undone_at"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "past imports",
+   "py": [
+    [
+     "GET",
+     "/import/batches",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "changes": 0,
+       "created_at": "2026-12-27T00:09:58.615983Z",
+       "filename": "ppf_statement.csv",
+       "id": 6,
+       "inserted": 0,
+       "member_id": 1,
+       "period_end": "2013-03-31",
+       "period_start": "2012-03-29",
+       "pruned": 0,
+       "skipped": 3,
+       "source": "ppf_csv",
+       "undone_at": null
+      },
+      {
+       "changes": 4,
+       "created_at": "2026-12-27T00:09:58.595192Z",
+       "filename": "cas0.pdf",
+       "id": 5,
+       "inserted": 2,
+       "member_id": 1,
+       "period_end": "2021-02-12",
+       "period_start": "2018-06-12",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "cas",
+       "undone_at": null
+      },
+      {
+       "changes": 3,
+       "created_at": "2026-12-27T00:09:58.488069Z",
+       "filename": "sbi_fd0.pdf",
+       "id": 4,
+       "inserted": 1,
+       "member_id": 1,
+       "period_end": "2025-01-10",
+       "period_start": "2025-01-10",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "sbi_fd",
+       "undone_at": null
+      },
+      {
+       "changes": 40,
+       "created_at": "2026-12-27T00:09:58.433736Z",
+       "filename": "epf0.pdf",
+       "id": 3,
+       "inserted": 39,
+       "member_id": 1,
+       "period_end": "2026-03-31",
+       "period_start": "2025-04-30",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "epf_pdf",
+       "undone_at": null
+      },
+      {
+       "changes": 5,
+       "created_at": "2026-12-27T00:09:58.240052Z",
+       "filename": "ppf_statement.csv",
+       "id": 2,
+       "inserted": 3,
+       "member_id": 1,
+       "period_end": "2013-03-31",
+       "period_start": "2012-03-29",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "ppf_csv",
+       "undone_at": null
+      },
+      {
+       "changes": 10,
+       "created_at": "2026-12-27T00:09:58.192116Z",
+       "filename": "nps_tier1.csv",
+       "id": 1,
+       "inserted": 7,
+       "member_id": 1,
+       "period_end": "2025-05-07",
+       "period_start": "2025-04-05",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "nps",
+       "undone_at": null
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/imports/batches",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "undone_at"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "one member's imports",
+   "py": [
+    [
+     "GET",
+     "/import/batches?member_ids=1",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "changes": 0,
+       "created_at": "2026-12-27T00:09:58.615983Z",
+       "filename": "ppf_statement.csv",
+       "id": 6,
+       "inserted": 0,
+       "member_id": 1,
+       "period_end": "2013-03-31",
+       "period_start": "2012-03-29",
+       "pruned": 0,
+       "skipped": 3,
+       "source": "ppf_csv",
+       "undone_at": null
+      },
+      {
+       "changes": 4,
+       "created_at": "2026-12-27T00:09:58.595192Z",
+       "filename": "cas0.pdf",
+       "id": 5,
+       "inserted": 2,
+       "member_id": 1,
+       "period_end": "2021-02-12",
+       "period_start": "2018-06-12",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "cas",
+       "undone_at": null
+      },
+      {
+       "changes": 3,
+       "created_at": "2026-12-27T00:09:58.488069Z",
+       "filename": "sbi_fd0.pdf",
+       "id": 4,
+       "inserted": 1,
+       "member_id": 1,
+       "period_end": "2025-01-10",
+       "period_start": "2025-01-10",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "sbi_fd",
+       "undone_at": null
+      },
+      {
+       "changes": 40,
+       "created_at": "2026-12-27T00:09:58.433736Z",
+       "filename": "epf0.pdf",
+       "id": 3,
+       "inserted": 39,
+       "member_id": 1,
+       "period_end": "2026-03-31",
+       "period_start": "2025-04-30",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "epf_pdf",
+       "undone_at": null
+      },
+      {
+       "changes": 5,
+       "created_at": "2026-12-27T00:09:58.240052Z",
+       "filename": "ppf_statement.csv",
+       "id": 2,
+       "inserted": 3,
+       "member_id": 1,
+       "period_end": "2013-03-31",
+       "period_start": "2012-03-29",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "ppf_csv",
+       "undone_at": null
+      },
+      {
+       "changes": 10,
+       "created_at": "2026-12-27T00:09:58.192116Z",
+       "filename": "nps_tier1.csv",
+       "id": 1,
+       "inserted": 7,
+       "member_id": 1,
+       "period_end": "2025-05-07",
+       "period_start": "2025-04-05",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "nps",
+       "undone_at": null
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/imports/batches?member_ids=1",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "undone_at"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "another member's imports",
+   "py": [
+    [
+     "GET",
+     "/import/batches?member_ids=2",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/imports/batches?member_ids=2",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "undone_at"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "an import undone",
+   "py": [
+    [
+     "POST",
+     "/import/batches/1/undo",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "changes": 10,
+      "created_at": "2026-12-27T00:09:58.192116Z",
+      "filename": "nps_tier1.csv",
+      "id": 1,
+      "inserted": 7,
+      "member_id": 1,
+      "period_end": "2025-05-07",
+      "period_start": "2025-04-05",
+      "pruned": 0,
+      "skipped": 0,
+      "source": "nps",
+      "undone_at": "2026-12-27T00:09:58.677253Z"
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/batches/1/undo",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "undone twice",
+   "py": [
+    [
+     "POST",
+     "/import/batches/1/undo",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "CONFLICT",
+       "message": "Import #1 has already been undone."
+      }
+     },
+     "status": 409
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/batches/1/undo",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown import undone",
+   "py": [
+    [
+     "POST",
+     "/import/batches/99/undo",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "Import #99 not found"
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "POST",
+    "/imports/batches/99/undo",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [
+      "undone_at"
+     ],
+     "py": 0
+    }
+   ],
+   "name": "past imports after the undo",
+   "py": [
+    [
+     "GET",
+     "/import/batches",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [
+      {
+       "changes": 0,
+       "created_at": "2026-12-27T00:09:58.615983Z",
+       "filename": "ppf_statement.csv",
+       "id": 6,
+       "inserted": 0,
+       "member_id": 1,
+       "period_end": "2013-03-31",
+       "period_start": "2012-03-29",
+       "pruned": 0,
+       "skipped": 3,
+       "source": "ppf_csv",
+       "undone_at": null
+      },
+      {
+       "changes": 4,
+       "created_at": "2026-12-27T00:09:58.595192Z",
+       "filename": "cas0.pdf",
+       "id": 5,
+       "inserted": 2,
+       "member_id": 1,
+       "period_end": "2021-02-12",
+       "period_start": "2018-06-12",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "cas",
+       "undone_at": null
+      },
+      {
+       "changes": 3,
+       "created_at": "2026-12-27T00:09:58.488069Z",
+       "filename": "sbi_fd0.pdf",
+       "id": 4,
+       "inserted": 1,
+       "member_id": 1,
+       "period_end": "2025-01-10",
+       "period_start": "2025-01-10",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "sbi_fd",
+       "undone_at": null
+      },
+      {
+       "changes": 40,
+       "created_at": "2026-12-27T00:09:58.433736Z",
+       "filename": "epf0.pdf",
+       "id": 3,
+       "inserted": 39,
+       "member_id": 1,
+       "period_end": "2026-03-31",
+       "period_start": "2025-04-30",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "epf_pdf",
+       "undone_at": null
+      },
+      {
+       "changes": 5,
+       "created_at": "2026-12-27T00:09:58.240052Z",
+       "filename": "ppf_statement.csv",
+       "id": 2,
+       "inserted": 3,
+       "member_id": 1,
+       "period_end": "2013-03-31",
+       "period_start": "2012-03-29",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "ppf_csv",
+       "undone_at": null
+      },
+      {
+       "changes": 10,
+       "created_at": "2026-12-27T00:09:58.192116Z",
+       "filename": "nps_tier1.csv",
+       "id": 1,
+       "inserted": 7,
+       "member_id": 1,
+       "period_end": "2025-05-07",
+       "period_start": "2025-04-05",
+       "pruned": 0,
+       "skipped": 0,
+       "source": "nps",
+       "undone_at": "2026-12-27T00:09:58.677253Z"
+      }
+     ],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/imports/batches",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "settings",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    },
+    {
+     "absent": false,
+     "at": "status",
+     "extra": false,
+     "ignore": [
+      "last_ok",
+      "next"
+     ],
+     "py": 1
+    },
+    {
+     "absent": false,
+     "at": "files",
+     "extra": false,
+     "ignore": [],
+     "py": 2
+    },
+    {
+     "absent": false,
+     "at": "missing",
+     "extra": false,
+     "ignore": [],
+     "py": 3
+    }
+   ],
+   "name": "the inbox page",
+   "py": [
+    [
+     "GET",
+     "/inbox/settings",
+     null
+    ],
+    [
+     "GET",
+     "/inbox/status",
+     null
+    ],
+    [
+     "GET",
+     "/inbox/files",
+     null
+    ],
+    [
+     "GET",
+     "/inbox/missing",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "address": null,
+      "app_password_set": false,
+      "cams_password_set": false,
+      "member_addresses": {},
+      "members_with_birth_date": []
+     },
+     "status": 200
+    },
+    {
+     "body": {
+      "backup": {
+       "last_error": null,
+       "last_ok": null
+      },
+      "enabled": false,
+      "prices": {
+       "last_error": null,
+       "last_ok": null
+      },
+      "statements": {
+       "last_error": null,
+       "last_ok": null,
+       "next": "2026-12-27T00:09:58.711285"
+      }
+     },
+     "status": 200
+    },
+    {
+     "body": [],
+     "status": 200
+    },
+    {
+     "body": [],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/inbox",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "settings saved",
+   "py": [
+    [
+     "PUT",
+     "/inbox/settings",
+     {
+      "address": "asha@example.com",
+      "app_password": "fake fake fake fake",
+      "birth_dates": {
+       "1": "1990-01-01"
+      },
+      "cams_password": "dummy-cams",
+      "member_addresses": {
+       "1": [
+        "asha.statements@example.com"
+       ]
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "address": "asha@example.com",
+      "app_password_set": true,
+      "cams_password_set": true,
+      "member_addresses": {
+       "1": [
+        "asha.statements@example.com"
+       ]
+      },
+      "members_with_birth_date": [
+       1
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/inbox/settings",
+    {
+     "address": "asha@example.com",
+     "app_password": "fake fake fake fake",
+     "birth_dates": {
+      "1": "1990-01-01"
+     },
+     "cams_password": "dummy-cams",
+     "member_addresses": {
+      "1": [
+       "asha.statements@example.com"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "settings kept",
+   "py": [
+    [
+     "PUT",
+     "/inbox/settings",
+     {}
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "address": "asha@example.com",
+      "app_password_set": true,
+      "cams_password_set": true,
+      "member_addresses": {
+       "1": [
+        "asha.statements@example.com"
+       ]
+      },
+      "members_with_birth_date": [
+       1
+      ]
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/inbox/settings",
+    {}
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an address that is not one",
+   "py": [
+    [
+     "PUT",
+     "/inbox/settings",
+     {
+      "address": "not an address"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.address: Value error, this is not an email address"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/inbox/settings",
+    {
+     "address": "not an address"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an app password that is not one",
+   "py": [
+    [
+     "PUT",
+     "/inbox/settings",
+     {
+      "app_password": "dummy-not-16-letters"
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "body.app_password: Value error, a Google app password is 16 letters; do not enter your normal password"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/inbox/settings",
+    {
+     "app_password": "dummy-not-16-letters"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown member's address",
+   "py": [
+    [
+     "PUT",
+     "/inbox/settings",
+     {
+      "member_addresses": {
+       "9": [
+        "x@example.com"
+       ]
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "There is no member with ID 9."
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/inbox/settings",
+    {
+     "member_addresses": {
+      "9": [
+       "x@example.com"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "one address for two members",
+   "py": [
+    [
+     "PUT",
+     "/inbox/settings",
+     {
+      "member_addresses": {
+       "2": [
+        "asha.statements@example.com"
+       ]
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "An email address can belong to only one member, and one of these already does."
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/inbox/settings",
+    {
+     "member_addresses": {
+      "2": [
+       "asha.statements@example.com"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown member's birth date",
+   "py": [
+    [
+     "PUT",
+     "/inbox/settings",
+     {
+      "birth_dates": {
+       "9": "1990-01-01"
+      }
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "There is no member with ID 9."
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "PUT",
+    "/inbox/settings",
+    {
+     "birth_dates": {
+      "9": "1990-01-01"
+     }
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "the connection",
+   "py": [
+    [
+     "POST",
+     "/inbox/test",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "ok": true,
+      "reason": null,
+      "unprocessed": 0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/inbox/test",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a dry run",
+   "py": [
+    [
+     "POST",
+     "/inbox/check?dry_run=true",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "dry_run": true,
+      "files": [],
+      "ignored": 0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/inbox/check?dry_run=true",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a check",
+   "py": [
+    [
+     "POST",
+     "/inbox/check",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "dry_run": false,
+      "files": [],
+      "ignored": 0
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/inbox/check",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "settings",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    },
+    {
+     "absent": false,
+     "at": "status",
+     "extra": false,
+     "ignore": [
+      "last_ok",
+      "next"
+     ],
+     "py": 1
+    },
+    {
+     "absent": false,
+     "at": "files",
+     "extra": false,
+     "ignore": [],
+     "py": 2
+    },
+    {
+     "absent": false,
+     "at": "missing",
+     "extra": false,
+     "ignore": [],
+     "py": 3
+    }
+   ],
+   "name": "the inbox page after it",
+   "py": [
+    [
+     "GET",
+     "/inbox/settings",
+     null
+    ],
+    [
+     "GET",
+     "/inbox/status",
+     null
+    ],
+    [
+     "GET",
+     "/inbox/files",
+     null
+    ],
+    [
+     "GET",
+     "/inbox/missing",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "address": "asha@example.com",
+      "app_password_set": true,
+      "cams_password_set": true,
+      "member_addresses": {
+       "1": [
+        "asha.statements@example.com"
+       ]
+      },
+      "members_with_birth_date": [
+       1
+      ]
+     },
+     "status": 200
+    },
+    {
+     "body": {
+      "backup": {
+       "last_error": null,
+       "last_ok": null
+      },
+      "enabled": false,
+      "prices": {
+       "last_error": null,
+       "last_ok": null
+      },
+      "statements": {
+       "last_error": null,
+       "last_ok": "2026-12-27T00:09:58.798035",
+       "next": "2027-01-20T00:00:00"
+      }
+     },
+     "status": 200
+    },
+    {
+     "body": [],
+     "status": 200
+    },
+    {
+     "body": [],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/inbox",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "files",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a waiting file only",
+   "py": [
+    [
+     "GET",
+     "/inbox/files?status=waiting",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": [],
+     "status": 200
+    }
+   ],
+   "rust": [
+    "GET",
+    "/inbox?status=waiting",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a status that is not one",
+   "py": [
+    [
+     "GET",
+     "/inbox/files?status=lost",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "query.status: Input should be 'waiting', 'saved', 'matched', 'dismissed' or 'duplicate'"
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "GET",
+    "/inbox?status=lost",
+    null
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "a missing statement put off",
+   "py": [
+    [
+     "POST",
+     "/inbox/missing/later",
+     {
+      "kind": "cdsl",
+      "member_id": 1
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "hidden_until": "2027-01-20"
+     },
+     "status": 200
+    }
+   ],
+   "rust": [
+    "POST",
+    "/inbox/missing/later",
+    {
+     "kind": "cdsl",
+     "member_id": 1
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown kind put off",
+   "py": [
+    [
+     "POST",
+     "/inbox/missing/later",
+     {
+      "kind": "LETTER",
+      "member_id": 1
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "VALIDATION_ERROR",
+       "message": "LETTER is not a monthly statement, so there is no reminder for it."
+      }
+     },
+     "status": 422
+    }
+   ],
+   "rust": [
+    "POST",
+    "/inbox/missing/later",
+    {
+     "kind": "LETTER",
+     "member_id": 1
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown member's statement put off",
+   "py": [
+    [
+     "POST",
+     "/inbox/missing/later",
+     {
+      "kind": "cdsl",
+      "member_id": 9
+     }
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "There is no member with ID 9."
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "POST",
+    "/inbox/missing/later",
+    {
+     "kind": "cdsl",
+     "member_id": 9
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown file saved",
+   "py": [
+    [
+     "POST",
+     "/inbox/files/99/approve",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "There is no inbox file 99."
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "POST",
+    "/inbox/files/99",
+    {
+     "action": "approve"
+    }
+   ]
+  },
+  {
+   "compare": [
+    {
+     "absent": false,
+     "at": "",
+     "extra": false,
+     "ignore": [],
+     "py": 0
+    }
+   ],
+   "name": "an unknown file dismissed",
+   "py": [
+    [
+     "POST",
+     "/inbox/files/99/dismiss",
+     null
+    ]
+   ],
+   "py_answers": [
+    {
+     "body": {
+      "error": {
+       "code": "NOT_FOUND",
+       "message": "There is no inbox file 99."
+      }
+     },
+     "status": 404
+    }
+   ],
+   "rust": [
+    "POST",
+    "/inbox/files/99",
+    {
+     "action": "dismiss"
+    }
+   ]
+  }
+ ],
+ "today": "2026-12-20"
+}

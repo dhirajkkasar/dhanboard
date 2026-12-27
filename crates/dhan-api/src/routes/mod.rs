@@ -4,6 +4,8 @@ pub(crate) mod assets;
 pub(crate) mod events;
 pub(crate) mod family;
 pub(crate) mod goals;
+pub(crate) mod imports;
+pub(crate) mod inbox;
 pub(crate) mod market;
 pub(crate) mod members;
 pub(crate) mod meta;
@@ -17,7 +19,7 @@ use axum::Json;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::http::StatusCode;
-use axum::routing::{get, put};
+use axum::routing::{delete, get, post, put};
 use dhan_ports::{Store, TrialCopy};
 use dhan_services::ServiceResult;
 use serde_json::{Value, json};
@@ -60,8 +62,47 @@ pub(crate) async fn health() -> Json<Value> {
     Json(json!({"status": "ok"}))
 }
 
-/// After a change that worked, tells the screens listening which area changed: the first
-/// part of the route (`assets`, `goals`, `family-info` and so on).
+/// The areas a write changes: the first part of its route (`assets`, `goals`,
+/// `family-info` and so on), with the holdings for writes that change them; none for the
+/// POSTs that only read.
+fn areas(path: &str, query: &str) -> Vec<&'static str> {
+    let path = path.trim_start_matches('/').trim_start_matches("api/");
+    let first = path.split('/').next().unwrap_or_default();
+    let read_only = path == "imports/preview"
+        || path == "inbox/test"
+        || (path == "inbox/check"
+            && query
+                .split('&')
+                .any(|p| matches!(p, "dry_run=true" | "dry_run=1")));
+    if read_only {
+        return Vec::new();
+    }
+    match first {
+        // Fetched corporate actions change the holdings.
+        "corp-actions" => vec!["assets"],
+        // Saving or undoing an import, or a mailed file saved, changes the holdings too.
+        "imports" => vec!["imports", "assets"],
+        "inbox" => vec!["inbox", "assets"],
+        "" => Vec::new(),
+        _ => AREAS.iter().copied().filter(|a| *a == first).collect(),
+    }
+}
+
+/// Every area a route can change.
+const AREAS: [&str; 10] = [
+    "members",
+    "assets",
+    "goals",
+    "family-info",
+    "snapshots",
+    "portfolio",
+    "prices",
+    "tax",
+    "imports",
+    "inbox",
+];
+
+/// After a change that worked, tells the screens listening which areas changed.
 async fn changed<S: Store + TrialCopy + 'static>(
     axum::extract::State(app): axum::extract::State<Arc<App<S>>>,
     request: axum::extract::Request,
@@ -69,36 +110,28 @@ async fn changed<S: Store + TrialCopy + 'static>(
 ) -> axum::response::Response {
     let writes =
         request.method() != axum::http::Method::GET && request.method() != axum::http::Method::HEAD;
-    let area = request
-        .uri()
-        .path()
-        .trim_start_matches('/')
-        .trim_start_matches("api/")
-        .split('/')
-        .next()
-        .unwrap_or_default();
-    // Fetched corporate actions change the holdings.
-    let area = if area == "corp-actions" {
-        "assets"
-    } else {
-        area
-    }
-    .to_owned();
+    let areas = areas(
+        request.uri().path(),
+        request.uri().query().unwrap_or_default(),
+    );
     let response = next.run(request).await;
-    if writes && response.status().is_success() && !area.is_empty() {
-        app.changed(&area);
+    if writes && response.status().is_success() {
+        for area in areas {
+            app.changed(area);
+        }
     }
     response
 }
 
-pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
+/// The app's records: members, holdings, goals, family information, snapshots.
+fn records<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
     Router::new()
         .route("/meta", get(meta::meta::<S>))
         .route(
             "/members",
             get(members::list::<S>).post(members::create::<S>),
         )
-        .route("/assets", axum::routing::post(assets::create::<S>))
+        .route("/assets", post(assets::create::<S>))
         .route(
             "/assets/{asset_id}",
             get(assets::get::<S>)
@@ -115,11 +148,11 @@ pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
         )
         .route(
             "/assets/{asset_id}/valuations",
-            axum::routing::post(assets::add_valuation::<S>),
+            post(assets::add_valuation::<S>),
         )
         .route(
             "/assets/{asset_id}/valuations/{valuation_id}",
-            axum::routing::delete(assets::delete_valuation::<S>),
+            delete(assets::delete_valuation::<S>),
         )
         .route("/goals", get(goals::list::<S>).post(goals::create::<S>))
         .route("/goals/allocations", put(goals::share_out::<S>))
@@ -141,16 +174,23 @@ pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
             "/snapshots",
             get(snapshots::list::<S>).post(snapshots::take::<S>),
         )
+}
+
+/// What the holdings are worth and earn, prices, and live updates.
+fn portfolio<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
+    Router::new()
         .route("/portfolio", get(portfolio::page::<S>))
         .route("/portfolio/targets", put(portfolio::targets::<S>))
         .route("/holdings", get(portfolio::holdings::<S>))
         .route("/assets/{asset_id}/lots", get(portfolio::lots::<S>))
-        .route("/prices/refresh", axum::routing::post(market::refresh::<S>))
-        .route(
-            "/corp-actions/fetch",
-            axum::routing::post(market::corp_actions::<S>),
-        )
+        .route("/prices/refresh", post(market::refresh::<S>))
+        .route("/corp-actions/fetch", post(market::corp_actions::<S>))
         .route("/events", get(events::events::<S>))
+}
+
+/// Tax, imports and the statements mailbox.
+fn tax_and_imports<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
+    Router::new()
         .route("/tax/{member}/{fy}", get(tax::page::<S>))
         .route(
             "/tax/{member}/{fy}/income",
@@ -158,15 +198,66 @@ pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
         )
         .route(
             "/tax/{member}/{fy}/payments",
-            axum::routing::post(tax::add_payment::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),
+            post(tax::add_payment::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),
         )
         .route(
             "/tax/payments/{payment_id}",
-            axum::routing::delete(tax::delete_payment::<S>),
+            delete(tax::delete_payment::<S>),
         )
+        .route(
+            "/imports/preview",
+            post(imports::preview::<S>).layer(DefaultBodyLimit::max(imports::MOST_FORM)),
+        )
+        .route("/imports/{preview_id}/commit", post(imports::commit::<S>))
+        .route("/imports/batches", get(imports::batches::<S>))
+        .route("/imports/batches/{batch_id}/undo", post(imports::undo::<S>))
+        .route("/inbox", get(inbox::page::<S>))
+        .route(
+            "/inbox/settings",
+            put(inbox::settings::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),
+        )
+        .route("/inbox/test", post(inbox::test::<S>))
+        .route("/inbox/check", post(inbox::check::<S>))
+        .route(
+            "/inbox/files/{file_id}",
+            post(inbox::file::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),
+        )
+        .route(
+            "/inbox/missing/later",
+            post(inbox::later::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),
+        )
+}
+
+pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
+    Router::new()
+        .merge(records::<S>())
+        .merge(portfolio::<S>())
+        .merge(tax_and_imports::<S>())
         .layer(axum::middleware::from_fn_with_state(
             Arc::clone(&app),
             changed::<S>,
         ))
         .with_state(app)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::areas;
+
+    const NONE: [&str; 0] = [];
+
+    #[test]
+    fn each_write_names_what_it_changes() {
+        assert_eq!(areas("/api/goals/3", ""), ["goals"]);
+        assert_eq!(areas("/api/corp-actions/fetch", ""), ["assets"]);
+        assert_eq!(
+            areas("/api/imports/abc/commit", "accept_risks=true"),
+            ["imports", "assets"]
+        );
+        assert_eq!(areas("/api/imports/preview", "source=ppf"), NONE);
+        assert_eq!(areas("/api/inbox/check", "dry_run=true"), NONE);
+        assert_eq!(areas("/api/inbox/check", ""), ["inbox", "assets"]);
+        assert_eq!(areas("/api/inbox/test", ""), NONE);
+        assert_eq!(areas("/api/whatever", ""), NONE);
+    }
 }

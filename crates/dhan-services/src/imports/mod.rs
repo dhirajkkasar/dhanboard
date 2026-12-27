@@ -9,4 +9,6 @@ pub mod statements;
 pub mod trial;
 pub mod us;
 
+pub use commit::{Committed, Preview, PreviewStore};
+pub use dhan_importers::{ImportOptions, MAX_FILE_BYTES, MAX_USER_INPUTS};
 pub use service::{FileToRead, ImportService};

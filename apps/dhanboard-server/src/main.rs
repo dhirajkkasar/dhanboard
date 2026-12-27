@@ -80,7 +80,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
     let store = Arc::new(SqliteStore::new(db, Arc::clone(&clock)));
     let secrets: Arc<dyn SecretStore> = Arc::new(KeychainSecrets);
     // Notifications only from the server that runs the schedule, as in Python.
-    let notifier: Arc<dyn Notifier> = if settings.schedule {
+    let notifier: Arc<dyn Notifier> = if settings.options.scheduled {
         Arc::new(MacNotifier)
     } else {
         Arc::new(NullNotifier)
@@ -115,7 +115,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
     {
         tracing::warn!("API_TOKEN is short; a random value of 32 characters or more is safer");
     }
-    if settings.schedule {
+    if settings.options.scheduled {
         tokio::spawn(hourly(Arc::clone(&app)));
     }
     tracing::info!("Dhanboard is at http://{}", settings.listen);

@@ -12,8 +12,6 @@ pub(crate) struct Settings {
     pub listen: SocketAddr,
     pub http: HttpConfig,
     pub options: Options,
-    /// `INBOX_SYNC_ENABLED=1`: the hourly schedule runs and notifications are shown.
-    pub schedule: bool,
 }
 
 /// Python's way of reading a flag: on only when it is `1`.
@@ -78,8 +76,8 @@ impl Settings {
                 epf_autofill: flag(get("EPF_AUTOFILL_ON_STARTUP").as_deref()),
                 itr_archive: get("ITR_ARCHIVE_DIR").map(|d| PathBuf::from(d.trim())),
                 allow_manual_entry: flag(get("ALLOW_MANUAL_ENTRY").as_deref()),
+                scheduled: flag(get("INBOX_SYNC_ENABLED").as_deref()),
             },
-            schedule: flag(get("INBOX_SYNC_ENABLED").as_deref()),
         })
     }
 }
@@ -108,7 +106,7 @@ mod tests {
         assert_eq!(s.listen, "127.0.0.1:8000".parse().unwrap());
         assert_eq!(s.http.cors_origins, ["http://localhost:3000"]);
         assert!(s.http.token.is_none());
-        assert!(!s.schedule && !s.options.epf_autofill && !s.options.allow_manual_entry);
+        assert!(!s.options.scheduled && !s.options.epf_autofill && !s.options.allow_manual_entry);
         assert_eq!(s.http.hosts, Some(HttpConfig::loopback_hosts()));
     }
 
@@ -143,7 +141,7 @@ mod tests {
         assert_eq!(s.database, PathBuf::from("./portfolio.db"));
         assert_eq!(s.http.token.as_deref(), Some("t0ken"));
         assert_eq!(s.http.cors_origins, ["http://a.test", "http://b.test"]);
-        assert!(s.schedule);
+        assert!(s.options.scheduled);
         // As Python: only "1" turns a flag on.
         assert!(!s.options.epf_autofill);
         assert_eq!(s.options.itr_archive, Some(PathBuf::from("~/itr")));

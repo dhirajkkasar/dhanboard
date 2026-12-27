@@ -826,3 +826,66 @@ fn put_json(path: &str, body: &str) -> Request<Body> {
         .body(Body::from(body.to_owned()))
         .unwrap()
 }
+
+#[tokio::test]
+async fn imports_and_the_inbox_quote_nothing_back() {
+    let r = router(None, &[]);
+    let form = |source: &str| {
+        let boundary = "b0undary";
+        let body = format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"x.csv\"\r\n\r\nnot,a,statement\r\n--{boundary}--\r\n"
+        );
+        Request::post(format!("/api/imports/preview?source={source}&format=csv"))
+            .header(
+                header::CONTENT_TYPE,
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .body(Body::from(body))
+            .unwrap()
+    };
+    let (status, _, body) = call(&r, form("made-up-source")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let text = String::from_utf8_lossy(&body);
+    assert!(
+        text.contains("UNKNOWN_IMPORTER") && !text.contains("made-up-source"),
+        "{text}"
+    );
+    let (status, _, body) = call(&r, get("/api/inbox?status=lost-and-found")).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(!String::from_utf8_lossy(&body).contains("lost-and-found"));
+    let unknown = r#"{"action": "shred"}"#;
+    assert_eq!(
+        call(&r, post_json("/api/inbox/files/1", unknown)).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let (status, _, body) = call(&r, get("/api/inbox")).await;
+    assert_eq!(status, StatusCode::OK);
+    let page = json_of(&body);
+    assert_eq!(page["status"]["enabled"], false);
+    assert!(page["files"].is_array() && page["missing"].is_array());
+    assert!(page["settings"].get("app_password").is_none());
+}
+
+#[tokio::test]
+async fn a_form_part_without_a_file_name_is_not_a_file() {
+    let r = router(None, &[]);
+    let boundary = "b0undary";
+    let body = format!(
+        "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"\r\n\r\nabc\r\n--{boundary}--\r\n"
+    );
+    let request = Request::post("/api/imports/preview?source=ppf&format=csv")
+        .header(
+            header::CONTENT_TYPE,
+            format!("multipart/form-data; boundary={boundary}"),
+        )
+        .body(Body::from(body))
+        .unwrap();
+    assert_eq!(call(&r, request).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let long = format!(r#"{{"cams_password": "{}"}}"#, "x".repeat(129));
+    let (status, _, body) = call(&r, put_json("/api/inbox/settings", &long)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(!String::from_utf8_lossy(&body).contains("xxxx"));
+    let echo = r#"{"member_id": 1, "kind": "made-up-kind"}"#;
+    let (_, _, body) = call(&r, post_json("/api/inbox/missing/later", echo)).await;
+    assert!(!String::from_utf8_lossy(&body).contains("made-up-kind"));
+}

@@ -102,20 +102,21 @@ impl PreviewStore {
         Some(Arc::clone(staged))
     }
 
-    /// Takes it out, so that no second commit can use it.
-    pub fn take(&self, id: &str) -> Option<Arc<Staged>> {
+    /// Takes it out, with the time it was kept, so that no second commit can use it.
+    pub fn take(&self, id: &str) -> Option<(Arc<Staged>, Instant)> {
         let (staged, at) = self
             .entries
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .remove(id)?;
-        (at.elapsed() <= self.ttl).then_some(staged)
+        (at.elapsed() <= self.ttl).then_some((staged, at))
     }
 
-    /// Puts back what was taken out, with its old time.
-    pub fn put_back(&self, id: &str, staged: Arc<Staged>) {
+    /// Puts back what was taken out, with its old time, so it still expires when it would
+    /// have.
+    pub fn put_back(&self, id: &str, staged: Arc<Staged>, at: Instant) {
         let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
-        entries.insert(id.to_owned(), (staged, Instant::now()));
+        entries.insert(id.to_owned(), (staged, at));
     }
 
     /// Replaces what is kept under an ID, keeping its time.

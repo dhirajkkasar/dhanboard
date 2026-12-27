@@ -35,6 +35,7 @@ pub struct CheckedFile {
     pub filename: String,
     pub sender: String,
     pub subject: String,
+    #[serde(serialize_with = "crate::pytime::local_time_opt")]
     pub received_at: Option<Timestamp>,
     pub kind: Option<String>,
     pub member_id: Option<i64>,
@@ -519,8 +520,12 @@ impl<S: Store + TrialCopy> StatementCheckService<S> {
     /// `Invalid` for a kind that is not monthly; `NotFound` for an unknown member.
     pub fn remind_later(&self, member_id: i64, kind: &str, today: Date) -> ServiceResult<Date> {
         if !MONTHLY.contains(&kind) {
+            // Never the kind sent: a fixed message that names the monthly ones.
+            let mut kinds: Vec<&str> = MONTHLY.to_vec();
+            kinds.sort_unstable();
             return Err(ServiceError::Invalid(format!(
-                "{kind} is not a monthly statement, so there is no reminder for it."
+                "That is not a monthly statement, so there is no reminder for it; these are: {}.",
+                kinds.join(", ")
             )));
         }
         let until = one_month_after(today);

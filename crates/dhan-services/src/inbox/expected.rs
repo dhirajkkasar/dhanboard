@@ -20,6 +20,7 @@ const LATE_AFTER: SignedDuration = SignedDuration::from_hours(35 * 24);
 pub struct Missing {
     pub member_id: i64,
     pub kind: String,
+    #[serde(serialize_with = "crate::pytime::local_time")]
     pub last_received: Timestamp,
 }
 

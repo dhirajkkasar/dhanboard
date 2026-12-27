@@ -1361,6 +1361,49 @@ write a core file holding a statement; worker failures were not logged; each que
 its own run; the queue had no deadline; files over 16 MiB were sent before being refused;
 the worker's page count was trusted; a failed thread left a worker running. All fixed.
 
+## F5, part 2: the import and inbox routes (2026-12-27)
+
+**Done:** `POST /api/imports/preview?source&format&member_id` (a form with `file` and, for
+Fidelity lots, `user_inputs`), `POST /api/imports/{preview_id}/commit?accept_risks`,
+`GET /api/imports/batches?member_ids`, `POST /api/imports/batches/{id}/undo` (Python's
+`/import/preview-file`, `/import/commit-file/{id}`, `/import/batches`). `GET /api/inbox?status`
+answers `{settings, status, files, missing}` (Python's four GET routes);
+`PUT /api/inbox/settings`, `POST /api/inbox/test`, `POST /api/inbox/check?dry_run`,
+`POST /api/inbox/files/{id}` with `{"action": "approve" | "dismiss", "member_id"}` (Python's
+two routes, the member in the query), `POST /api/inbox/missing/later`. A real check counts as
+the statement job's run and sends the summary email, as Python's route did. Python's
+`/inbox/messages` and `/inbox/identify` are not offered: a dry run says what each waiting
+file is and what would become of it.
+
+**Checked:** `tools/parity/python/record_imports_api.py` calls Python's API from an empty
+database (47 calls: made-up PPF, NPS, EPF, SBI deposit and CAS files previewed and saved, a
+preview with risks saved without and with accepting them, unknown sources, formats and
+previews, imports listed, undone and undone twice, the inbox page before and after settings
+and a check, every settings check, put-off reminders, unknown files); the Rust API gives the
+same statuses, error codes and JSON.
+
+**Differences:**
+- An unknown source or format answers 400 `UNKNOWN_IMPORTER` with a fixed message (Python
+  named what was sent); a kind that is not monthly is refused without naming it.
+- Previews are kept from one request to the next and taken out while they are saved, so a
+  double click on Save saves once; one that was not saved (risks not accepted, a failed
+  backup) is put back with its old expiry.
+- Mailed files' times and the jobs' times are written as Python wrote them: local time, no
+  zone, six digits of microseconds.
+- Size limits: the form 33 MiB (the file 32 MiB, read piece by piece), JSON bodies of the
+  inbox 16 KiB, the CAMS password 128 characters, 100 members and 20 addresses each.
+- A write tells the screens about the holdings too when it can change them (a commit, an
+  undo, a check, a mailed file saved); the POSTs that only read tell nothing.
+- The check lock is per process, as in Python; the `dhan` command must share it with the
+  server in phase G.
+
+Reviews: the bug review found one preview could be saved twice at once (and the put-back
+time reset), times in another format, a form part without a file name taken as a file, the
+read-only POSTs announcing changes and holdings changes announced under other names, and a
+panicking check left unrecorded; the security review found a kind echoed back, inbox bodies
+and passwords without limits, form fields read whole before their limits were checked, and
+the same double save. All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

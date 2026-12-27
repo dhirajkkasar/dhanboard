@@ -124,9 +124,13 @@ pub type Job = Arc<dyn Fn() -> Result<(), String> + Send + Sync>;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct JobStatus {
+    #[serde(serialize_with = "crate::pytime::naive_opt")]
     pub last_ok: Option<DateTime>,
     pub last_error: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::pytime::naive_opt"
+    )]
     pub next: Option<DateTime>,
 }
 
@@ -227,19 +231,40 @@ impl<S: Store> Scheduler<S> {
         let started_at = self.now();
         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work()))
             .unwrap_or_else(|_| Err("it stopped unexpectedly".into()));
+        self.record(job, started_at, outcome.as_ref().err().map(String::as_str))?;
+        Ok(outcome)
+    }
+
+    /// Runs `work` as one of `job`'s runs, as Check now does for the statement check, and
+    /// records how it went.
+    ///
+    /// # Errors
+    /// What `work` answers; when the run cannot be recorded.
+    pub fn run_with<T>(
+        &self,
+        job: &'static str,
+        work: impl FnOnce() -> ServiceResult<T>,
+    ) -> ServiceResult<T> {
+        let started_at = self.now();
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work))
+            .unwrap_or_else(|_| Err(ServiceError::Failed("it stopped unexpectedly".into())));
+        let why = outcome.as_ref().err().map(ToString::to_string);
+        self.record(job, started_at, why.as_deref())?;
+        outcome
+    }
+
+    fn record(&self, job: &str, started_at: DateTime, failed: Option<&str>) -> ServiceResult<()> {
         let run = JobRun {
             started_at,
             finished_at: self.now(),
-            ok: outcome.is_ok(),
+            ok: failed.is_none(),
             // As Python keeps it: at most 2,000 characters, and none when empty.
-            detail: outcome
-                .as_ref()
-                .err()
+            detail: failed
                 .filter(|d| !d.is_empty())
                 .map(|d| d.chars().take(2000).collect()),
         };
         self.store.write(|r| r.record_job_run(job, &run))?;
-        Ok(outcome)
+        Ok(())
     }
 
     /// Each job's last success and last error, and when the statement check runs next.
