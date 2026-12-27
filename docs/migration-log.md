@@ -1627,6 +1627,34 @@ Review: found the header not reloaded after a failed check, the stale question a
 amounts after a file changed, "Save anyway" offered for files that cannot be saved, and the
 misleading "no imports yet". All fixed.
 
+## W7: income tax return (2026-12-27)
+
+**Done:** the ITR page: the year's return in five steps (documents, income, deductions,
+review, download), Form 16, tax statement and prefill uploads, the comparison of the
+uploaded figures with Dhanboard's, revising a filed return, reading a filed return in for
+the next year, and the return file itself. Every screen except the overview and holdings now
+loads when first opened, which takes the first download from 490 kB to 384 kB.
+
+**Changed from the old pages:**
+- Files are fetched with the token in a header and saved by the browser, since a plain link
+  cannot send the token (`components/ui/Download.tsx`). The file name comes from the
+  server's Content-Disposition, made safe, and a broken header falls back to a plain name.
+- A stored return the server cannot read shows the server's reason, not empty steps.
+- The steps open on the return as the server has it now. The cached copy is never shown
+  again after leaving, because the steps copy it into a form, and an old copy would save
+  over the edits made before leaving (found in review). A later reload does not reach or
+  close open steps.
+- Private mode now hides amounts typed into the steps and the amounts in server notes,
+  warnings, checks and the comparison table (the old pages showed them).
+- The Aadhaar box tells the browser not to offer to save it as a password.
+
+**Known:** each save still reloads the return's checks, which also build the draft; this is
+how the old page behaved (readiness after each save) and is quick on the demo data.
+
+**Checked:** 113 web tests (7 for the return: the steps, working the return out before
+Review and holding the file back, a Form 16 upload, starting a return, a return that cannot
+be read, a download with the token in a header, and coming back after leaving).
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

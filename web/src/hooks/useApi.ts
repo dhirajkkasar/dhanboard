@@ -14,12 +14,17 @@ export interface Loaded<T> {
   reload: () => void
 }
 
-export function useApi<T>(key: QueryKey, load: (signal: AbortSignal) => Promise<T>, initial: T, enabled = true): Loaded<T> {
-  const q = useQuery({ queryKey: key, queryFn: ({ signal }) => load(signal), enabled })
+/**
+ * With `fresh`, nothing kept from an earlier visit is shown: the answer is read again each
+ * time the screen opens (a form that copies it must start from what the server has now).
+ */
+export function useApi<T>(key: QueryKey, load: (signal: AbortSignal) => Promise<T>, initial: T, enabled = true, fresh = false): Loaded<T> {
+  const q = useQuery({ queryKey: key, queryFn: ({ signal }) => load(signal), enabled, ...(fresh ? { staleTime: 0, gcTime: 0 } : {}) })
+  const old = fresh && !q.isFetchedAfterMount
   return {
     // A failed load leaves no figures behind, as the old app had it.
-    data: q.isError ? initial : q.data ?? initial,
-    loading: q.isPending,
+    data: q.isError || old ? initial : q.data ?? initial,
+    loading: q.isPending || old,
     refreshing: q.isFetching,
     error: q.error ? q.error.message : null,
     // A reload asked for while one is under way joins it rather than starting again.

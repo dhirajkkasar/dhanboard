@@ -41,8 +41,13 @@ import tax1Last from '@/test/fixtures/tax-1-2025-26.json'
 import meta from '@/test/fixtures/meta.json'
 import inboxAll from '@/test/fixtures/inbox-all.json'
 import importBatches from '@/test/fixtures/import-batches.json'
+import itrReturns1 from '@/test/fixtures/itr-returns-1.json'
+import itrReturns2 from '@/test/fixtures/itr-returns-2.json'
+import itrReturn3 from '@/test/fixtures/itr-return-3.json'
+import itrReturn3Checks from '@/test/fixtures/itr-return-3-checks.json'
+import itrAssemble3 from '@/test/fixtures/itr-assemble-3.json'
 
-export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46, familyInfo, goal1, tax1, tax1Last, inboxAll, importBatches }
+export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46, familyInfo, goal1, tax1, tax1Last, inboxAll, importBatches, itrReturns1, itrReturns2, itrReturn3, itrReturn3Checks, itrAssemble3 }
 
 const BY_TYPE: Record<string, unknown> = { MF: holdingsMf, FD: holdingsFd, STOCK_US: holdingsUs, REAL_ESTATE: holdingsRe, EPF: holdingsEpf, RD: holdingsRd }
 
@@ -81,6 +86,11 @@ export function demoRoutes(): Routes {
     '/api/meta': () => json(meta),
     '/api/inbox': (q) => json(q.get('status') === 'waiting' ? inbox : inboxAll),
     '/api/imports/batches': () => json(importBatches),
+    '/api/itr/returns': (q) => json(q.get('member_id') === '2' ? itrReturns2 : itrReturns1),
+    '/api/itr/returns/2': () => json({ ...itrReturns1.returns[1], input: null, input_message: 'The stored return cannot be read (line 1, column 12)', draft: null }),
+    '/api/itr/returns/3': (q) => json(q.get('checks') === 'true' ? itrReturn3Checks : itrReturn3),
+    '/api/itr/returns/3/input': () => json(itrReturn3),
+    '/api/itr/returns/3/assemble': () => json(itrAssemble3),
     '/api/events': () => json({ error: { code: 'TOO_MANY_STREAMS', message: 'busy' } }, 503),
   }
 }

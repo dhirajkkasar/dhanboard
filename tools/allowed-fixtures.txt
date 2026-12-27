@@ -672,3 +672,9 @@ f17e63dcd8e7ffc3244ee87c090734af9625912359c47f019de08e7481623eb6  web/src/test/f
 # Earlier versions of fixtures still in the history (made up, W2)
 47a49fc3b6f2d20d7028340a04eeff80ab517b0137693758d367715a977401e2  web/src/test/fixtures/tax-1.json
 d5a3418cb569636b96a8b0c7fc34b99e0ba6c8a63a69ba3e278dd7743c3826c5  web/src/test/fixtures/tax-2.json
+# Income tax return pages, from the made-up demo database (W7)
+329bfde055f8bc8cbeb2dd7b31ee96ca418bce8cad47d09a1737bccb300f7230  web/src/test/fixtures/itr-assemble-3.json
+04ecf0f50ddb91b5758ed929fd3dd30facdc96f398721ccd4e5d7ff3b14b1a70  web/src/test/fixtures/itr-return-3-checks.json
+da116bb35870456783ed4ffad0846385835b9063da830ecc3ea15c059809b319  web/src/test/fixtures/itr-return-3.json
+41917502642c43aca158c8f081ef5d12f8fb554580e4ee29d9b90abd08419191  web/src/test/fixtures/itr-returns-1.json
+d85a106b4c26d2e6a013afb517f4fa04630e266ae6d30d267fd661352c06c412  web/src/test/fixtures/itr-returns-2.json

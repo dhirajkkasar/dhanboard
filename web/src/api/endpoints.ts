@@ -1,11 +1,22 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
-import { call, pathWith } from '@/api/client'
+import { ApiError, call, pathWith } from '@/api/client'
 import type {
-  AllocationResponse, AllocationTargets, AssetPage, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  AllocationResponse, AllocationTargets, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot,
 } from '@/api/types'
 
 type Signal = AbortSignal | undefined
+
+/** A form with one file, as the API takes a statement or a return. */
+const withFile = (file: File) => {
+  const form = new FormData()
+  form.append('file', file, file.name)
+  return form
+}
+
+/** One of a return's papers: Form 16, a tax statement (26AS or AIS), or the prefill. */
+const paper = (id: number, kind: 'form16' | 'tax-statement' | 'prefill', file: File) =>
+  call<ItrForm16Upload>(pathWith('/itr/returns/{id}/documents', { id }), { method: 'POST', query: { kind }, form: withFile(file), timeoutMs: 120_000 })
 
 /** Member IDs as the API reads them; none means everyone. */
 const who = (memberIds?: readonly number[]) => (memberIds && memberIds.length > 0 ? memberIds : undefined)
@@ -77,6 +88,43 @@ export const api = {
       const page = await call<{ harvest: HarvestResponse | null }>(pathWith('/tax/{member}/{fy}', { member: memberId, fy }), { signal })
       return page.harvest
     },
+  },
+  itr: {
+    list: (memberId: number, signal?: Signal) => call<{ returns: ItrReturnSummary[] }>('/itr/returns', { query: { member_id: memberId }, signal }),
+    prepare: (memberId: number, fy: string) => call<ItrReturnSummary>('/itr/returns', { method: 'POST', json: { member_id: memberId, fy } }),
+    get: (id: number, signal?: Signal) => call<ItrReturnPage>(pathWith('/itr/returns/{id}', { id }), { signal }),
+    /** The return, which must be readable: refused with the server's reason when it is not. */
+    getReadable: async (id: number, signal?: Signal): Promise<ItrReturnDetail> => {
+      const page = await call<ItrReturnPage>(pathWith('/itr/returns/{id}', { id }), { signal })
+      if (page.input === null) throw new ApiError(page.input_message ?? 'This return cannot be read.', 422)
+      return { ...page, input: page.input }
+    },
+    updateInput: (id: number, body: Partial<ItrInput>) =>
+      call<ItrReturnDetail>(pathWith('/itr/returns/{id}/input', { id }), { method: 'PUT', json: body }),
+    uploadForm16: (id: number, file: File) => paper(id, 'form16', file),
+    uploadTaxStatement: (id: number, file: File) => paper(id, 'tax-statement', file),
+    uploadPrefill: (id: number, file: File) => paper(id, 'prefill', file),
+    settle: (id: number, key: string, body: ItrDecision) =>
+      call<ItrReturnDetail>(pathWith('/itr/returns/{id}/differences/{key}', { id, key }), { method: 'POST', json: body }),
+    revise: (id: number) => call<ItrReturnSummary>(pathWith('/itr/returns/{id}/revise', { id }), { method: 'POST' }),
+    /** Asks price feeds for each foreign holding's values: slow. */
+    fillForeignValues: (id: number) =>
+      call<ItrForm16Upload>(pathWith('/itr/returns/{id}/foreign-values', { id }), { method: 'POST', timeoutMs: 180_000 }),
+    importFiled: (memberId: number, file: File) =>
+      call<ItrFiledImport>('/itr/returns', { method: 'POST', query: { member_id: memberId }, form: withFile(file), timeoutMs: 120_000 }),
+    /** What is still missing; null when it cannot be worked out. */
+    readiness: async (id: number, signal?: Signal) =>
+      (await call<{ readiness: ItrReadiness | null }>(pathWith('/itr/returns/{id}', { id }), { query: { checks: true }, signal })).readiness,
+    assemble: (id: number) => call<ItrDraft>(pathWith('/itr/returns/{id}/assemble', { id }), { method: 'POST', timeoutMs: 120_000 }),
+    /** The check of the return's file against the official form; refused with the reason when it cannot be made. */
+    validate: async (id: number) => {
+      const page = await call<{ validation: ItrValidation | null; validation_message: string | null }>(pathWith('/itr/returns/{id}', { id }), { query: { checks: true }, timeoutMs: 120_000 })
+      if (!page.validation) throw new ApiError(page.validation_message ?? 'The return could not be checked.', 422)
+      return page.validation
+    },
+    /** Undecided differences from the department's figures are a CONFIRMATION_NEEDED error until `confirm` is sent. */
+    generate: (id: number, confirm = false) =>
+      call<ItrReturnSummary>(pathWith('/itr/returns/{id}/generate', { id }), { method: 'POST', query: { confirm: confirm || undefined }, timeoutMs: 120_000 }),
   },
   imports: {
     batches: (signal?: Signal) => call<ImportBatch[]>('/imports/batches', { signal }),

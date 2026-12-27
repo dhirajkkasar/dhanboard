@@ -1,22 +1,14 @@
-import { createRootRoute, createRoute, createRouter, redirect, type RouterHistory } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, redirect, type RouterHistory } from '@tanstack/react-router'
+// Screens other than the overview and holdings load when first opened.
 import { Layout } from '@/components/layout/Layout'
-import { NotFound, Soon } from '@/pages/Soon'
+import { NotFound } from '@/pages/NotFound'
 import OverviewPage from '@/pages/Overview'
-import AssetDetailPage from '@/pages/AssetDetail'
-import GoalsPage from '@/pages/Goals'
-import GoalDetailPage from '@/pages/GoalDetail'
-import FamilyInfoPage from '@/pages/FamilyInfo'
-import TaxPage from '@/pages/Tax'
-import ImportsPage from '@/pages/Imports'
 import { HoldingsView } from '@/components/domain/HoldingsView'
 import { HOLDING_TYPES, holdingsHref, TYPE_OF_PAGE } from '@/lib/labels'
 import { positiveInt } from '@/lib/params'
 import type { AssetType } from '@/api/types'
 
 const root = createRootRoute({ component: Layout, notFoundComponent: NotFound })
-
-const page = <P extends string>(path: P, title: string) =>
-  createRoute({ getParentRoute: () => root, path, component: () => <Soon title={title} /> })
 
 /** ?type= of Holdings: one of its headings, or none. */
 export const holdingsSearch = (search: Record<string, unknown>): { type?: AssetType } => {
@@ -46,13 +38,13 @@ const typePages = Object.entries(TYPE_OF_PAGE).map(([path, type]) =>
 const tree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/', component: OverviewPage }),
   holdings,
-  createRoute({ getParentRoute: () => root, path: '/assets/detail', validateSearch: idSearch, component: AssetDetailPage }),
-  createRoute({ getParentRoute: () => root, path: '/goals', component: GoalsPage }),
-  createRoute({ getParentRoute: () => root, path: '/goals/detail', validateSearch: idSearch, component: GoalDetailPage }),
-  createRoute({ getParentRoute: () => root, path: '/tax', component: TaxPage }),
-  page('/itr', 'Income tax return'),
-  createRoute({ getParentRoute: () => root, path: '/personal-info', component: FamilyInfoPage }),
-  createRoute({ getParentRoute: () => root, path: '/imports', component: ImportsPage }),
+  createRoute({ getParentRoute: () => root, path: '/assets/detail', validateSearch: idSearch, component: lazyRouteComponent(() => import('@/pages/AssetDetail')) }),
+  createRoute({ getParentRoute: () => root, path: '/goals', component: lazyRouteComponent(() => import('@/pages/Goals')) }),
+  createRoute({ getParentRoute: () => root, path: '/goals/detail', validateSearch: idSearch, component: lazyRouteComponent(() => import('@/pages/GoalDetail')) }),
+  createRoute({ getParentRoute: () => root, path: '/tax', component: lazyRouteComponent(() => import('@/pages/Tax')) }),
+  createRoute({ getParentRoute: () => root, path: '/itr', component: lazyRouteComponent(() => import('@/pages/Itr')) }),
+  createRoute({ getParentRoute: () => root, path: '/personal-info', component: lazyRouteComponent(() => import('@/pages/FamilyInfo')) }),
+  createRoute({ getParentRoute: () => root, path: '/imports', component: lazyRouteComponent(() => import('@/pages/Imports')) }),
   ...typePages,
 ])
 

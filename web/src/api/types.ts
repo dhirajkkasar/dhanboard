@@ -745,7 +745,13 @@ export interface ItrInput {
 
 export interface ItrReturnDetail extends ItrReturnSummary {
   input: ItrInput
+  /** Why `input` is null: the stored return cannot be read. */
+  input_message?: string | null
+  draft?: ItrDraft | null
 }
+
+/** A return as GET /api/itr/returns/{id} answers it: `input` is null when it cannot be read. */
+export type ItrReturnPage = Omit<ItrReturnDetail, 'input'> & { input: ItrInput | null }
 
 export interface ItrRegimeTax {
   regime: string
