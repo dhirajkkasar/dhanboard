@@ -22,7 +22,8 @@ export function useApi<T>(key: QueryKey, load: (signal: AbortSignal) => Promise<
     loading: q.isPending,
     refreshing: q.isFetching,
     error: q.error ? q.error.message : null,
-    reload: () => void q.refetch(),
+    // A reload asked for while one is under way joins it rather than starting again.
+    reload: () => void q.refetch({ cancelRefetch: false }),
   }
 }
 
@@ -44,7 +45,7 @@ export function useMemberApi<T>(key: QueryKey, load: (memberIds: number[], signa
     loading: q.isPending,
     refreshing: q.isFetching,
     error: q.error ? q.error.message : null,
-    reload: () => void q.refetch(),
+    reload: () => void q.refetch({ cancelRefetch: false }),
   }
 }
 
@@ -65,6 +66,6 @@ export function useMemberApiKeeping<T>(key: QueryKey, load: (memberIds: number[]
     loading: q.isPending || q.isPlaceholderData,
     refreshing: q.isFetching,
     error: q.error ? q.error.message : null,
-    reload: () => void q.refetch(),
+    reload: () => void q.refetch({ cancelRefetch: false }),
   }
 }

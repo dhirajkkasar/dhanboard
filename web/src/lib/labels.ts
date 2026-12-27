@@ -110,3 +110,6 @@ export const TYPE_OF_PAGE: Record<string, AssetType> = {
   '/mutual-funds': 'MF', '/stocks': 'STOCK_IN', '/us-stocks': 'STOCK_US', '/deposits': 'FD', '/ppf': 'PPF', '/epf': 'EPF',
   '/nps': 'NPS', '/gold': 'GOLD', '/real-estate': 'REAL_ESTATE',
 }
+
+/** Members, as the old app's constants named them. */
+export type { Member } from '@/api/types'

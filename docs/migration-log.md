@@ -1573,6 +1573,35 @@ Review: found amounts and numbers on family cards shown in private mode, the goa
 showing a deleted goal until the server's event, typed amounts visible, and a double delete.
 All fixed.
 
+## W5: tax (2026-12-27)
+
+**Done:** the tax page for one person at a time (`?member=`): this year's tax still to pay or
+an ended year's estimate, what is taxed and by which holdings, total income and the income
+typed in, payments made and taken, and the Save tax tab (losses that can be used, gains that
+can still be taken tax-free). One read of `GET /api/tax/{member}/{fy}` gives the year's
+figures and, for the year under way, the chances to save (Python: `/tax/summary` and
+`/tax/harvest-opportunities`); the years come from `GET /api/meta`.
+
+**Checked:** 10 tests on the demo database's answers: this year's ₹28,098 still to pay and its
+next advance-tax date, the interest by holding, an ended year with its link to the return,
+another person chosen through the address, a payment added and a payment removed, income
+changed, the losses that can be used, the reason given when there is nothing to sell, and
+private mode on both tabs.
+
+**Differences:**
+- The Save tax tab says why there is nothing to sell (the server's reason) instead of
+  showing nothing.
+- A payment sends only the field the form shows for its kind (a challan number typed and then
+  hidden by changing the kind is left out).
+- A reload asked for while one is under way joins it.
+
+Kept as the old app has it, worth a look: the income form writes 0 for a box left empty.
+The page for the year under way also fails as a whole if the gains not yet booked cannot be
+read (only a store error does that).
+
+Review: found the Save tax tab blank with no reason, hidden fields sent with a payment, two
+reloads after each change, and gaps in the private-mode test. All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

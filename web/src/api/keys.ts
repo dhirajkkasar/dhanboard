@@ -45,7 +45,8 @@ export function staleAfter(area: string): readonly Area[] {
       // A holding's page names the goals it counts towards.
       return ['goals', 'portfolio', 'assets']
     case 'tax':
-      return ['tax']
+      // Payments and income typed in feed the return.
+      return ['tax', 'itr']
     case 'imports':
       return ['imports', 'inbox']
     case 'inbox':

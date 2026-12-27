@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { call, pathWith } from '@/api/client'
 import type {
-  AllocationResponse, AllocationTargets, AssetPage, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  AllocationResponse, AllocationTargets, AssetPage, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot,
 } from '@/api/types'
 
@@ -62,6 +62,16 @@ export const api = {
     delete: (id: number) => call<undefined>(pathWith('/family-info/{id}', { id }), { method: 'DELETE' }),
   },
   tax: {
+    /** The year's tax page: the summary, and for the year under way the gains not yet booked and the chances to save. */
+    page: (memberId: number, fy: string, signal?: Signal) =>
+      call<{ summary: TaxSummaryResponse; unrealised: UnrealisedResponse | null; harvest: HarvestResponse | null; harvest_message: string | null }>(
+        pathWith('/tax/{member}/{fy}', { member: memberId, fy }), { signal }),
+    /** Replaces what was typed for the year; an empty object clears it. */
+    setOtherIncome: (fy: string, memberId: number, amounts: Partial<Record<IncomeKind, number>>) =>
+      call<unknown>(pathWith('/tax/{member}/{fy}/income', { member: memberId, fy }), { method: 'PUT', json: { other_income: amounts } }),
+    addPayment: (fy: string, memberId: number, data: TaxPaymentInput) =>
+      call<TaxPayment>(pathWith('/tax/{member}/{fy}/payments', { member: memberId, fy }), { method: 'POST', json: data }),
+    deletePayment: (id: number) => call<undefined>(pathWith('/tax/payments/{id}', { id }), { method: 'DELETE' }),
     /** This year's chances to book gains or losses; null when the year's page has none. */
     harvest: async (memberId: number, fy: string, signal?: Signal) => {
       const page = await call<{ harvest: HarvestResponse | null }>(pathWith('/tax/{member}/{fy}', { member: memberId, fy }), { signal })

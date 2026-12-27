@@ -1,10 +1,13 @@
 // The data each screen reads, with the old app's hook names, so screens moved over read alike.
 import { api } from '@/api/endpoints'
-import type { FamilyCardInput, GoalProjection, AssetType, FDDetail, Goal, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, Asset } from '@/api/types'
+import type { HarvestResponse, TaxSummaryResponse, FamilyCardInput, GoalProjection, AssetType, FDDetail, Goal, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, Asset } from '@/api/types'
 import { currentFy } from '@/lib/fy'
 import { useCallback, useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApi, useMemberApi, useMemberApiKeeping } from '@/hooks/useApi'
+import { useMembers } from '@/state/members'
+import { usePathname, useRouter, useSearchParams } from '@/lib/nav'
+import { positiveInt } from '@/lib/params'
 
 /** Every holding of the chosen members, open and closed, with the totals by type, class and owner. */
 export const useHoldings = (types?: readonly AssetType[]) =>
@@ -131,4 +134,40 @@ export function useFamilyInfo() {
   }, [refresh])
 
   return { cards: data?.cards ?? [], gaps: data?.gaps ?? [], loading, error, reload, save, remove }
+}
+
+/** The years the tax rules cover. */
+export function useTaxYears() {
+  const { data, ...rest } = useApi(['meta'], (signal) => api.meta(signal), null)
+  return { ...rest, data: data?.fiscal_years ?? [] }
+}
+
+/** One member's year of tax, read once for the year's figures and the chances to save. */
+const useTaxPage = (memberId: number, fy: string) => useApi(['tax', memberId, fy], (signal) => api.tax.page(memberId, fy, signal), null)
+
+export function useTaxSummary(fy: string, memberId: number) {
+  const { data, ...rest } = useTaxPage(memberId, fy)
+  return { ...rest, data: (data?.summary ?? null) as TaxSummaryResponse | null }
+}
+
+/** This year's chances to save tax; null outside the year under way. */
+export function useHarvest(memberId: number) {
+  const { data, ...rest } = useTaxPage(memberId, currentFy())
+  return { ...rest, data: (data?.harvest ?? null) as HarvestResponse | null, message: data ? data.harvest_message : null, answered: data !== null }
+}
+
+/** The one person the tax pages are about. Kept in the address, so the tabs, a reload and links agree on it. */
+export function useTaxPerson() {
+  const { members } = useMembers()
+  const params = useSearchParams()
+  const pathname = usePathname()
+  const router = useRouter()
+  const asked = positiveInt(params.get('member'))
+  const person = members.find((m) => m.id === asked) ?? members[0] ?? null
+  const setPerson = (id: number) => {
+    const next = new URLSearchParams(params)
+    next.set('member', String(id))
+    router.replace(`${pathname}?${next}`)
+  }
+  return { members, person, setPerson }
 }

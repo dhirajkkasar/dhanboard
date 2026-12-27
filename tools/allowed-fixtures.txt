@@ -642,8 +642,6 @@ fb8416c77182d377b65a1ab7aed00547efe8535f6a1b9e88ce1c8ab7ad6b4775  web/src/test/f
 c82f05c23337c4baa4d78cda11c368674736cc97d7b066eaaadeb1c35730dda4  web/src/test/fixtures/portfolio-2.json
 44a6c307f4871ba1603e8899a8bcef3e1e1caef9061a65f748af1438190d74a7  web/src/test/fixtures/portfolio.json
 2fce72baec9d41a86dc36b16aeeffeb52878e57be3b7edc0bc93931337d88717  web/src/test/fixtures/snapshots.json
-47a49fc3b6f2d20d7028340a04eeff80ab517b0137693758d367715a977401e2  web/src/test/fixtures/tax-1.json
-d5a3418cb569636b96a8b0c7fc34b99e0ba6c8a63a69ba3e278dd7743c3826c5  web/src/test/fixtures/tax-2.json
 # More answers of the demo database for the web app's screen tests (W3)
 1947e031ca39eb4e5d97219c296bae4363410909b7c6bc122cb88e0acb42eb09  web/src/test/fixtures/asset-10-transactions.json
 40c72e0a74cd531cb42ae0195bdc977aab6a7accc93ef9e10ca06c1b4009340d  web/src/test/fixtures/asset-10.json
@@ -665,3 +663,7 @@ d4300e5a838a27def664df0a58897a92d65cf8a0f5fbab54fb6528f9bfece0a7  web/src/test/f
 0db3879d7e448334f7e9cec850f7c6f90992ea3ad0a5f4016d8df97e8afbd8a3  web/src/test/fixtures/family-info.json
 29f0b21eec871869bff17121080eb4705e278b0ff62fd0dcd12ca4336939ee1b  web/src/test/fixtures/goal-1-what-if.json
 01e95029ee3817c282d4ad4ae7d1cd7fa031096b179d820069f9e85fdbe096e1  web/src/test/fixtures/goal-1.json
+97bcdbd04a113bed4163ae735e3de02cb76446d1ff626c1cd57cc7077b1c1153  web/src/test/fixtures/meta.json
+3390d2b160b17d7b2d23d4e509abcd09dc13f20df097ef2e71d1a1bc4b0ab367  web/src/test/fixtures/tax-1-2025-26.json
+e0def166f91e5cdae4874b5c7c8312b355a260a9352fe1572f518e0b316751d6  web/src/test/fixtures/tax-1.json
+3b883823e7a13e88f74cbee42f6e03fff379eb8142dd9b8f18aa7e39c5e55d3e  web/src/test/fixtures/tax-2.json
