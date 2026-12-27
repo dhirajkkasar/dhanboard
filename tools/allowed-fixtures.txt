@@ -669,3 +669,6 @@ e0def166f91e5cdae4874b5c7c8312b355a260a9352fe1572f518e0b316751d6  web/src/test/f
 3b883823e7a13e88f74cbee42f6e03fff379eb8142dd9b8f18aa7e39c5e55d3e  web/src/test/fixtures/tax-2.json
 cba0f0992c35722a5ab0eb6a7df43f040dfe36f5b130ea1bcffe9dc2d820d2bd  web/src/test/fixtures/import-batches.json
 f17e63dcd8e7ffc3244ee87c090734af9625912359c47f019de08e7481623eb6  web/src/test/fixtures/inbox-all.json
+# Earlier versions of fixtures still in the history (made up, W2)
+47a49fc3b6f2d20d7028340a04eeff80ab517b0137693758d367715a977401e2  web/src/test/fixtures/tax-1.json
+d5a3418cb569636b96a8b0c7fc34b99e0ba6c8a63a69ba3e278dd7743c3826c5  web/src/test/fixtures/tax-2.json
