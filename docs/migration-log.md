@@ -1544,6 +1544,35 @@ Review: found amounts left visible in private mode, a goal change not reloading 
 page, the maturity amount lost with the returns, and tests that could pass for the wrong
 reason. All fixed.
 
+## W4: goals and family info (2026-12-27)
+
+**Done:** Goals (progress of each goal and of all together, a new goal, the holdings in no
+goal, and sharing holdings out between goals), a goal's page (its figures, its holdings, the
+monthly amount and growth tried before they are saved, editing and deleting), and Family info
+(cards by section, search, the holdings no card mentions, numbers hidden until asked, print,
+adding, editing and deleting cards). A goal's what-if is `GET /api/goals/{id}?monthly&return_pct`
+(Python: `/projection`); the cards and the gaps come together from `GET /api/family-info`
+(Python: `/important-data` and `/important-data/gaps`).
+
+**Checked:** 11 tests on the demo database's answers: the goals and their states, a new goal
+sent with 12% growth, a holding shared out, a goal's figures, a what-if asked while typing and
+saved only on Save, a goal deleted after a second press and the list reloaded, the family
+cards and gaps, numbers shown only when asked, private mode on a card (closed and open), and
+a new card.
+
+**Differences:**
+- In private mode a family card hides every digit (amounts, dates, policy numbers), in its
+  name, details and notes, on screen and on paper, and is not searched by them; the old app
+  hid only account-like numbers. Copy buttons are hidden then too.
+- Amounts typed into a field show as dots in private mode.
+- Any change made here reloads what it touched at once (a deleted goal leaves the list),
+  besides the server's own event.
+- Deleting a goal cannot be pressed twice.
+
+Review: found amounts and numbers on family cards shown in private mode, the goals list
+showing a deleted goal until the server's event, typed amounts visible, and a double delete.
+All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

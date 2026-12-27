@@ -96,6 +96,8 @@
     background: var(--color-card); color: var(--color-primary); font-size: 16px;
   }
   textarea.input { height: auto; padding-block: 10px; }
+  /* An amount typed in: shown as dots while amounts are hidden (private mode). */
+  html.private .input.amount { -webkit-text-security: disc; }
   .seg { display: inline-flex; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; background: var(--color-card); }
   .seg button { height: 40px; padding: 0 14px; color: var(--color-secondary); white-space: nowrap; }
   .seg button:focus-visible { outline-offset: -2px; }

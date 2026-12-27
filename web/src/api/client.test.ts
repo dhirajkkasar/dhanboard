@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, NEEDS_TOKEN, call, pathWith, queryString, token } from '@/api/client'
 import { listen, parseEvents } from '@/api/events'
-import { staleAfter } from '@/api/keys'
+import { areasOfChange, staleAfter } from '@/api/keys'
 import { shouldRetry } from '@/queryClient'
 
 const answer = (status: number, body: unknown) =>
@@ -144,5 +144,17 @@ describe('listening', () => {
     expect(fetch.mock.calls[0][0]).toBe('/api/events')
     expect((fetch.mock.calls[0][1]?.headers as Record<string, string>).Authorization).toBe('Bearer made-up-token')
     await vi.waitFor(() => expect(cancelled).toBe(true))
+  })
+})
+
+describe('what a change touches', () => {
+  it('names the areas as the server does', () => {
+    expect(areasOfChange('/goals/allocations')).toEqual(['goals'])
+    expect(areasOfChange('/portfolio/targets')).toEqual(['portfolio'])
+    expect(areasOfChange('/imports/3/commit')).toEqual(['imports', 'assets'])
+    expect(areasOfChange('/itr/returns/2/generate?confirm=true')).toEqual(['itr', 'tax'])
+    expect(areasOfChange('/imports/preview?source=cas')).toEqual([])
+    expect(areasOfChange('/inbox/check?dry_run=true')).toEqual([])
+    expect(areasOfChange('/inbox/check')).toEqual(['inbox', 'assets'])
   })
 })

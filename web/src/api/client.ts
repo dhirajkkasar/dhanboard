@@ -19,6 +19,8 @@ export class ApiError extends Error {
 }
 
 const BASE = '/api'
+/** Sent on the window, with the call's path, when a call that changes data has worked. */
+export const CHANGED = 'dhanboard:changed'
 /** Sent on the window when the server refuses a call for want of its token. */
 export const NEEDS_TOKEN = 'dhanboard:needs-token'
 const TOKEN_KEY = 'dhanboard.apiToken'
@@ -136,6 +138,8 @@ export async function send(path: string, opts: CallOptions = {}): Promise<Respon
     if (res.status === 401) window.dispatchEvent(new Event(NEEDS_TOKEN))
     throw await errorOf(res)
   }
+  // The screens reload what this changed at once, not only when the server's event comes.
+  if ((opts.method ?? 'GET') !== 'GET') window.dispatchEvent(new CustomEvent(CHANGED, { detail: `${path}${queryString(opts.query)}` }))
   return res
 }
 

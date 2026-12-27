@@ -9,6 +9,25 @@ export type Area =
 const ALL: readonly Area[] = ['members', 'meta', 'portfolio', 'holdings', 'assets', 'goals', 'family-info', 'snapshots', 'tax', 'imports', 'inbox', 'itr']
 const FIGURES: readonly Area[] = ['portfolio', 'holdings', 'assets', 'goals', 'snapshots', 'tax']
 
+/**
+ * The areas a call that changes data touches, from its path, as the server names them in its
+ * events (crates/dhan-api/src/routes/mod.rs, `areas`). Calls that only read name none.
+ */
+export function areasOfChange(path: string): string[] {
+  const [route, query = ''] = path.replace(/^\/api\//, '').replace(/^\//, '').split('?')
+  const first = route.split('/')[0]
+  const dryRun = query.split('&').some((p) => p === 'dry_run=true' || p === 'dry_run=1')
+  if (route === 'imports/preview' || route === 'inbox/test' || (route === 'inbox/check' && dryRun)) return []
+  switch (first) {
+    case 'corp-actions': return ['assets']
+    case 'imports': return ['imports', 'assets']
+    case 'inbox': return ['inbox', 'assets']
+    case 'itr': return ['itr', 'tax']
+    case '': return []
+    default: return [first]
+  }
+}
+
 /** The query areas to load again after the server says `area` changed. */
 export function staleAfter(area: string): readonly Area[] {
   switch (area) {

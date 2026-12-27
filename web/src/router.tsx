@@ -3,6 +3,9 @@ import { Layout } from '@/components/layout/Layout'
 import { NotFound, Soon } from '@/pages/Soon'
 import OverviewPage from '@/pages/Overview'
 import AssetDetailPage from '@/pages/AssetDetail'
+import GoalsPage from '@/pages/Goals'
+import GoalDetailPage from '@/pages/GoalDetail'
+import FamilyInfoPage from '@/pages/FamilyInfo'
 import { HoldingsView } from '@/components/domain/HoldingsView'
 import { HOLDING_TYPES, holdingsHref, TYPE_OF_PAGE } from '@/lib/labels'
 import { positiveInt } from '@/lib/params'
@@ -42,11 +45,11 @@ const tree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/', component: OverviewPage }),
   holdings,
   createRoute({ getParentRoute: () => root, path: '/assets/detail', validateSearch: idSearch, component: AssetDetailPage }),
-  page('/goals', 'Goals'),
-  createRoute({ getParentRoute: () => root, path: '/goals/detail', validateSearch: idSearch, component: () => <Soon title="Goal" /> }),
+  createRoute({ getParentRoute: () => root, path: '/goals', component: GoalsPage }),
+  createRoute({ getParentRoute: () => root, path: '/goals/detail', validateSearch: idSearch, component: GoalDetailPage }),
   page('/tax', 'Tax'),
   page('/itr', 'Income tax return'),
-  page('/personal-info', 'Family'),
+  createRoute({ getParentRoute: () => root, path: '/personal-info', component: FamilyInfoPage }),
   page('/imports', 'Imports'),
   ...typePages,
 ])

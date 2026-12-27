@@ -1,7 +1,9 @@
 // The data each screen reads, with the old app's hook names, so screens moved over read alike.
 import { api } from '@/api/endpoints'
-import type { AssetType, FDDetail, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, Asset } from '@/api/types'
+import type { FamilyCardInput, GoalProjection, AssetType, FDDetail, Goal, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, Asset } from '@/api/types'
 import { currentFy } from '@/lib/fy'
+import { useCallback, useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useApi, useMemberApi, useMemberApiKeeping } from '@/hooks/useApi'
 
 /** Every holding of the chosen members, open and closed, with the totals by type, class and owner. */
@@ -87,3 +89,46 @@ export const useTransactions = (assetId: number, page: number, pageSize = 25) =>
 export const useLots = (assetId: number, openPage = 1, matchedPage = 1, pageSize = 25) =>
   useApi<LotsResponse | null>(['assets', assetId, 'lots', openPage, matchedPage, pageSize],
     (signal) => api.assets.lots(assetId, openPage, matchedPage, pageSize, signal), null)
+
+export const useGoal = (id: number | null) =>
+  useApi<Goal | null>(['goals', id], (signal) => api.goals.get(id!, signal), null, id !== null)
+
+/** Where a goal ends up with other numbers, asked shortly after the typing stops. Null until then or when they make no sense. */
+export function useTriedProjection(goalId: number, monthly: string, returnPct: string, isSaved: boolean) {
+  const [result, setResult] = useState<{ key: string; projection: GoalProjection } | null>(null)
+  const m = Number(monthly), r = Number(returnPct)
+  const valid = monthly !== '' && returnPct !== '' && m >= 0 && r >= 0 && r <= 30
+  const key = `${goalId}|${m}|${r}`
+  useEffect(() => {
+    if (!valid || isSaved) return
+    const stop = new AbortController()
+    const timer = setTimeout(() => {
+      api.goals.tryProjection(goalId, m, r, stop.signal).then((projection) => setResult({ key, projection })).catch(() => {})
+    }, 250)
+    return () => {
+      stop.abort()
+      clearTimeout(timer)
+    }
+  }, [goalId, m, r, valid, isSaved, key])
+  return { valid, projection: result?.key === key ? result.projection : null }
+}
+
+/** The family's cards and the holdings none of them mention, loaded again after each change. */
+export function useFamilyInfo() {
+  const client = useQueryClient()
+  const { data, loading, error, reload } = useApi(['family-info'], (signal) => api.familyInfo.list(signal), null)
+  const refresh = useCallback(() => client.invalidateQueries({ queryKey: ['family-info'] }), [client])
+
+  const save = useCallback(async (input: FamilyCardInput, id?: number) => {
+    if (id === undefined) await api.familyInfo.create(input)
+    else await api.familyInfo.update(id, input)
+    await refresh()
+  }, [refresh])
+
+  const remove = useCallback(async (id: number) => {
+    await api.familyInfo.delete(id)
+    await refresh()
+  }, [refresh])
+
+  return { cards: data?.cards ?? [], gaps: data?.gaps ?? [], loading, error, reload, save, remove }
+}

@@ -34,7 +34,7 @@ export function ValuationForm({ assetId, onSaved, onCancel }: { assetId: number;
     <form onSubmit={save} className="mt-6 max-w-xl rounded-xl border border-border bg-card p-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Value, ₹">
-          <input className="input" type="number" min="1" step="any" required value={value} onChange={(e) => { setValue(e.target.value); setRisk(null) }} />
+          <input className="input amount" type="number" min="1" step="any" required value={value} onChange={(e) => { setValue(e.target.value); setRisk(null) }} />
         </Field>
         <Field label="Valued on">
           <input className="input" type="date" required max={today} value={date} onChange={(e) => { setDate(e.target.value); setRisk(null) }} />

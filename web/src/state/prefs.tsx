@@ -1,5 +1,5 @@
 // Two choices kept in this browser: dark colours, and hiding amounts (private mode).
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { moneyFormatters, type Money } from '@/lib/private'
 
 const DARK_KEY = 'darkMode'
@@ -33,6 +33,10 @@ const PrefsContext = createContext<Prefs | null>(null)
 export function PrefsProvider({ children, confirm = (q: string) => window.confirm(q) }: { children: ReactNode; confirm?: (q: string) => boolean }) {
   const [isDark, setDark] = useState(() => read(DARK_KEY))
   const [isPrivate, setPrivate] = useState(() => read(PRIVATE_KEY))
+  // Amounts typed into fields are dotted by the page's styles (styles.css, .input.amount).
+  useEffect(() => {
+    document.documentElement.classList.toggle('private', isPrivate)
+  }, [isPrivate])
 
   const toggleDark = useCallback(() => {
     setDark((was) => {

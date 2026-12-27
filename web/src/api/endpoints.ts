@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { call, pathWith } from '@/api/client'
 import type {
-  AllocationResponse, AllocationTargets, AssetPage, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  AllocationResponse, AllocationTargets, AssetPage, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot,
 } from '@/api/types'
 
@@ -43,6 +43,23 @@ export const api = {
   },
   goals: {
     list: (signal?: Signal) => call<Goal[]>('/goals', { signal }),
+    get: (id: number, signal?: Signal) => call<Goal>(pathWith('/goals/{id}', { id }), { signal }),
+    create: (data: GoalInput) => call<Goal>('/goals', { method: 'POST', json: data }),
+    update: (id: number, data: Partial<GoalInput>) => call<Goal>(pathWith('/goals/{id}', { id }), { method: 'PUT', json: data }),
+    delete: (id: number) => call<undefined>(pathWith('/goals/{id}', { id }), { method: 'DELETE' }),
+    /** Where the goal ends up with other numbers. Saves nothing. */
+    tryProjection: async (id: number, monthly: number, returnPct: number, signal?: Signal) => {
+      const goal = await call<{ what_if: GoalProjection }>(pathWith('/goals/{id}', { id }), { query: { monthly, return_pct: returnPct }, signal })
+      return goal.what_if
+    },
+    shareOut: (holdings: HoldingShares[]) => call<Goal[]>('/goals/allocations', { method: 'PUT', json: { holdings } }),
+  },
+  familyInfo: {
+    /** The cards, and the holdings no card of their member mentions. */
+    list: (signal?: Signal) => call<{ cards: FamilyCard[]; gaps: MissingFamilyCard[] }>('/family-info', { signal }),
+    create: (data: FamilyCardInput) => call<FamilyCard>('/family-info', { method: 'POST', json: data }),
+    update: (id: number, data: FamilyCardInput) => call<FamilyCard>(pathWith('/family-info/{id}', { id }), { method: 'PUT', json: data }),
+    delete: (id: number) => call<undefined>(pathWith('/family-info/{id}', { id }), { method: 'DELETE' }),
   },
   tax: {
     /** This year's chances to book gains or losses; null when the year's page has none. */

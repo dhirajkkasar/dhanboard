@@ -2,12 +2,18 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { listen } from '@/api/events'
-import { staleAfter } from '@/api/keys'
+import { CHANGED } from '@/api/client'
+import { areasOfChange, staleAfter } from '@/api/keys'
 
 export function useLiveUpdates() {
   const client = useQueryClient()
   useEffect(() => {
     const stop = new AbortController()
+    const changed = (e: Event) => {
+      for (const area of areasOfChange(String((e as CustomEvent<string>).detail)))
+        for (const key of staleAfter(area)) void client.invalidateQueries({ queryKey: [key] })
+    }
+    window.addEventListener(CHANGED, changed, { signal: stop.signal })
     let opened = 0
     void listen(
       ({ area }) => {

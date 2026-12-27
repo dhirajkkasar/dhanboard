@@ -34,8 +34,11 @@ import asset46Txns2 from '@/test/fixtures/asset-46-transactions-2.json'
 import asset53 from '@/test/fixtures/asset-53.json'
 import asset53Txns from '@/test/fixtures/asset-53-transactions.json'
 import holdingsRd from '@/test/fixtures/holdings-RD.json'
+import familyInfo from '@/test/fixtures/family-info.json'
+import goal1 from '@/test/fixtures/goal-1.json'
+import goal1WhatIf from '@/test/fixtures/goal-1-what-if.json'
 
-export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46 }
+export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46, familyInfo, goal1 }
 
 const BY_TYPE: Record<string, unknown> = { MF: holdingsMf, FD: holdingsFd, STOCK_US: holdingsUs, REAL_ESTATE: holdingsRe, EPF: holdingsEpf, RD: holdingsRd }
 
@@ -62,6 +65,8 @@ export function demoRoutes(): Routes {
     '/api/assets/46/transactions': (q) => json(q.get('page') === '2' ? asset46Txns2 : asset46Txns),
     '/api/assets/53': () => json(asset53),
     '/api/assets/53/transactions': () => json(asset53Txns),
+    '/api/goals/1': (q) => json(q.has('monthly') ? goal1WhatIf : goal1),
+    '/api/family-info': () => json(familyInfo),
     '/api/assets/999': () => json({ error: { code: 'NOT_FOUND', message: 'Asset 999 not found' } }, 404),
     '/api/portfolio': forMember(portfolio, portfolio2),
     '/api/snapshots': () => json(snapshots),
