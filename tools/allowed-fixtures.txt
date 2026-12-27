@@ -632,3 +632,15 @@ f99c2042530acb1c6367fbe585fd711e3cde1dddc0b4b32ff3ad5c3528a3d3b1  tools/parity/r
 8ad0e60fb050e6d17a8452ddb248d5f7ae05a3c32e277881829b8c7706804b85  tools/parity/reference/api/tax.json
 e3802df24c65f5b713f28bd8da7a36ca417b21517f0ac5c241e0b12664ffbdb3  tools/parity/reference/api/imports.json
 afce30eec12e0ce3cb4e63a86057b7bbc78c742affe6337505e7a162aca713c7  tools/parity/reference/api/itr.json
+# Answers of the Rust server on the made-up demo database, for the web app's screen tests (W2)
+d428a075f2a0dc25e23feaf992f5b171f50eac4d2fd580e10c66b2171289e2c9  web/src/test/fixtures/goals.json
+beeb6a235ae81270967198bbea266966301f9e0ce518a276a429a4505f2a6947  web/src/test/fixtures/holdings-2.json
+fb8416c77182d377b65a1ab7aed00547efe8535f6a1b9e88ce1c8ab7ad6b4775  web/src/test/fixtures/holdings-mf.json
+8c6eba71c539bf78a80a987884a032fb27ff3437be982668ca94e74e94c24a8e  web/src/test/fixtures/holdings.json
+1d76153cccbdf4c13f081e2d401313dbec35bf3eb8cf1043a4d743e94cb1b332  web/src/test/fixtures/inbox-waiting.json
+1fcb302ff441ca7eff5c06094f4edfb592ec5f5893f3ccf723428d0a91291459  web/src/test/fixtures/members.json
+c82f05c23337c4baa4d78cda11c368674736cc97d7b066eaaadeb1c35730dda4  web/src/test/fixtures/portfolio-2.json
+44a6c307f4871ba1603e8899a8bcef3e1e1caef9061a65f748af1438190d74a7  web/src/test/fixtures/portfolio.json
+2fce72baec9d41a86dc36b16aeeffeb52878e57be3b7edc0bc93931337d88717  web/src/test/fixtures/snapshots.json
+47a49fc3b6f2d20d7028340a04eeff80ab517b0137693758d367715a977401e2  web/src/test/fixtures/tax-1.json
+d5a3418cb569636b96a8b0c7fc34b99e0ba6c8a63a69ba3e278dd7743c3826c5  web/src/test/fixtures/tax-2.json

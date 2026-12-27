@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MASK, maskAmounts, moneyFormatters } from '@/lib/private'
 import { positiveInt } from '@/lib/params'
+import { isAppPath } from '@/lib/nav'
 
 describe('private mode', () => {
   it('hides every amount', () => {
@@ -29,5 +30,12 @@ describe('IDs from the address', () => {
   it('takes a whole number above zero only', () => {
     expect(positiveInt('12')).toBe(12)
     for (const bad of [null, undefined, '', '0', '-1', '1.5', '01', '1e3', '99999999999999999']) expect(positiveInt(bad)).toBeNull()
+  })
+})
+
+describe('addresses of the app', () => {
+  it('are paths from its root, never another site', () => {
+    for (const ok of ['/', '/holdings?type=MF', '/assets/detail?id=3']) expect(isAppPath(ok)).toBe(true)
+    for (const bad of ['//elsewhere.example', '/\\elsewhere.example', 'https://elsewhere.example', 'javascript:alert(1)', 'holdings']) expect(isAppPath(bad)).toBe(false)
   })
 })

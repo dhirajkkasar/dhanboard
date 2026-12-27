@@ -1,0 +1,42 @@
+{
+ "harvest": {
+  "fy": "2026-27",
+  "opportunities": [
+   {
+    "asset_id": 54,
+    "asset_name": "AMZN",
+    "asset_type": "STOCK_US",
+    "asset_class": "EQUITY",
+    "units_to_sell": 134.0,
+    "sale_value": 2549339.28,
+    "unrealised_loss": 91349.72,
+    "st_loss": 91349.72,
+    "lt_loss": 0.0,
+    "tax_saved": 0.0
+   },
+   {
+    "asset_id": 55,
+    "asset_name": "GOLDBEES",
+    "asset_type": "STOCK_IN",
+    "asset_class": "GOLD",
+    "units_to_sell": 500.0,
+    "sale_value": 45000.0,
+    "unrealised_loss": 10575.0,
+    "st_loss": 10575.0,
+    "lt_loss": 0.0,
+    "tax_saved": 0.0
+   }
+  ],
+  "loss_totals": {
+   "loss": 101924.72,
+   "tax_saved": 0.0
+  },
+  "profit": {
+   "exemption_limit": 125000.0,
+   "exemption_used": 0.0,
+   "exemption_remaining": 125000.0,
+   "opportunities": []
+  }
+ },
+ "harvest_message": null
+}

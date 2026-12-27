@@ -1,59 +1,35 @@
 // The shell against a made-up server: what a person sees and can do on every screen.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryHistory } from '@tanstack/react-router'
-import { App } from '@/App'
-import { makeRouter } from '@/router'
-import { makeQueryClient } from '@/queryClient'
-import type { InboxPage, Member } from '@/api/types'
+import { fixtures, json, openApp as open, serve, type Served } from '@/test/server'
+import type { InboxPage } from '@/api/types'
 
-const people: Member[] = [
-  { id: 1, pan: 'ABCPE1234F', name: 'Asha Tester', is_default: true, created_at: '2026-12-20T09:30:00' },
-  { id: 2, pan: 'ABCPB0002B', name: 'Ravi Tester', is_default: false, created_at: '2026-12-20T09:30:00' },
-]
+let served: Served
 
+// One statement waiting, for Ravi, with an amount in its reason.
 const inbox: InboxPage = {
   settings: null,
   settings_message: 'The statements inbox needs the macOS Keychain, which this machine lacks.',
-  status: { enabled: false, prices: { last_ok: '2026-12-26T18:00:00', last_error: null }, statements: { last_ok: null, last_error: null, next: '2027-01-20T09:00:00' } },
+  status: { enabled: false, prices: { last_ok: '2026-12-26T18:00:00', last_error: null }, statements: { last_ok: null, last_error: null, next: '2027-01-20T09:00:00' }, backup: { last_ok: null, last_error: null } },
   files: [{ id: 4, filename: 'cas.pdf', sender: 'a@example.com', subject: 'Statement', received_at: null, kind: 'cas', member_id: 2, status: 'waiting', reasons: ['Rs. 1,500 does not match the holdings.'], added: 0, matched: 0, batch_id: null }],
   missing: [],
 }
 
-type Routes = Record<string, (init: RequestInit) => Response>
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
-
-let routes: Routes
-let calls: { path: string; init: RequestInit }[]
-
 beforeEach(() => {
-  routes = {
-    '/api/members': () => json(people),
-    '/api/inbox': () => json(inbox),
-    '/api/events': () => json({ error: { code: 'TOO_MANY_STREAMS', message: 'busy' } }, 503),
-  }
-  calls = []
-  vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
-    const path = url.split('?')[0]
-    calls.push({ path: url, init })
-    const route = routes[path]
-    return route ? route(init) : json({ error: { code: 'NOT_FOUND', message: 'Not Found' } }, 404)
-  })
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-27T10:00:00'))
+  served = serve()
+  served.routes['/api/inbox'] = () => json(inbox)
   document.documentElement.classList.remove('dark')
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   sessionStorage.clear()
 })
-
-function open(path = '/') {
-  const router = makeRouter(createMemoryHistory({ initialEntries: [path] }))
-  render(<App client={makeQueryClient()} router={router} />)
-  return router
-}
 
 describe('the shell', () => {
   it('shows the tabs, whose holdings and the status, with no errors', async () => {
@@ -64,7 +40,7 @@ describe('the shell', () => {
     expect(within(nav).getByRole('link', { name: 'Holdings' })).not.toHaveAttribute('aria-current')
     expect(await screen.findByRole('button', { name: 'Whose holdings: Everyone' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: /Updated .*, 1 waiting/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Net worth' })).toBeInTheDocument()
     expect(errors).not.toHaveBeenCalled()
   })
 
@@ -87,7 +63,8 @@ describe('the shell', () => {
     expect(localStorage.getItem('privateMode')).toBe('true')
     // The status panel hides the amount in the server's sentence too.
     await user.click(await screen.findByRole('button', { name: /1 waiting/ }))
-    expect(screen.getByText(/does not match/)).toHaveTextContent('Rs. ••••• does not match')
+    // Here and under Needs attention.
+    for (const line of screen.getAllByText(/does not match/)) expect(line).toHaveTextContent('Rs. ••••• does not match')
     await user.click(eye)
     expect(window.confirm).toHaveBeenCalled()
     expect(eye).toHaveAttribute('aria-pressed', 'true')
@@ -115,7 +92,7 @@ describe('the shell', () => {
   })
 
   it('says why the inbox is off when the server refuses it', async () => {
-    routes['/api/inbox'] = () => json({ error: { code: 'SECRET_STORE_UNAVAILABLE', message: 'No Keychain here.' } }, 503)
+    served.routes['/api/inbox'] = () => json({ error: { code: 'SECRET_STORE_UNAVAILABLE', message: 'No Keychain here.' } }, 503)
     const user = userEvent.setup()
     open('/')
     const button = await screen.findByRole('button', { name: 'Inbox off' }, { timeout: 4000 })
@@ -144,9 +121,9 @@ describe('the shell', () => {
 
   it('asks for the token when the server wants it, then sends it', async () => {
     let given: string | null = null
-    routes['/api/members'] = (init) => {
+    served.routes['/api/members'] = (_q, init) => {
       given = (init.headers as Record<string, string>).Authorization ?? null
-      return given === 'Bearer made-up-token' ? json(people) : json({ error: { code: 'UNAUTHORIZED', message: 'Give the token.' } }, 401)
+      return given === 'Bearer made-up-token' ? json(fixtures.members) : json({ error: { code: 'UNAUTHORIZED', message: 'Give the token.' } }, 401)
     }
     const user = userEvent.setup()
     open('/')
@@ -155,6 +132,6 @@ describe('the shell', () => {
     await user.click(screen.getByRole('button', { name: 'Open' }))
     expect(await screen.findByRole('button', { name: 'Whose holdings: Everyone' })).toBeInTheDocument()
     expect(given).toBe('Bearer made-up-token')
-    expect(calls.every((c) => !c.path.includes('made-up-token'))).toBe(true)
+    expect(served.calls.every((c) => !c.url.includes('made-up-token'))).toBe(true)
   })
 })

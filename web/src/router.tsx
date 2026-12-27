@@ -1,6 +1,8 @@
 import { createRootRoute, createRoute, createRouter, redirect, type RouterHistory } from '@tanstack/react-router'
 import { Layout } from '@/components/layout/Layout'
 import { NotFound, Soon } from '@/pages/Soon'
+import OverviewPage from '@/pages/Overview'
+import { HoldingsView } from '@/components/domain/HoldingsView'
 import { HOLDING_TYPES, holdingsHref, TYPE_OF_PAGE } from '@/lib/labels'
 import { positiveInt } from '@/lib/params'
 import type { AssetType } from '@/api/types'
@@ -22,7 +24,7 @@ export const idSearch = (search: Record<string, unknown>): { id?: number } => {
   return id === null ? {} : { id }
 }
 
-const holdings = createRoute({ getParentRoute: () => root, path: '/holdings', validateSearch: holdingsSearch, component: () => <Soon title="Holdings" /> })
+const holdings = createRoute({ getParentRoute: () => root, path: '/holdings', validateSearch: holdingsSearch, component: HoldingsView })
 
 // The addresses of single asset types open Holdings with that type, as they did before.
 const typePages = Object.entries(TYPE_OF_PAGE).map(([path, type]) =>
@@ -36,7 +38,7 @@ const typePages = Object.entries(TYPE_OF_PAGE).map(([path, type]) =>
 )
 
 const tree = root.addChildren([
-  page('/', 'Overview'),
+  createRoute({ getParentRoute: () => root, path: '/', component: OverviewPage }),
   holdings,
   createRoute({ getParentRoute: () => root, path: '/assets/detail', validateSearch: idSearch, component: () => <Soon title="Holding" /> }),
   page('/goals', 'Goals'),

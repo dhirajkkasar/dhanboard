@@ -1484,6 +1484,39 @@ that closes at once. The security review found the fonts inlined as `data:` addr
 the policy refused), headers missing on the docs page and the API, private mode missing
 negative amounts and units, and CI running install scripts. All fixed.
 
+## W2: the overview and holdings (2026-12-27)
+
+**Done:** the Overview (net worth and its figures, the chart of net worth against money put in,
+goals together, what needs attention, the allocation against its targets with the targets
+form, each type's share and result, the best and worst holdings) and Holdings (current and
+closed, grouped by type, class or owner, sorted, searched, filtered by type from the address
+or the list). The old screens' components were moved over with only their imports changed;
+their data now comes from the Rust routes: `/api/holdings`, `/api/portfolio?n=3` (in place of
+three Python routes), `PUT /api/portfolio/targets`, `/api/snapshots`, `/api/goals`, the tax
+page's `harvest` for the gains that can still be booked tax-free, and `/api/inbox`. The chart
+is drawn with ECharts in place of Recharts, and loads after the figures.
+
+**Checked:** 17 tests render the screens on the Rust server's own answers for the made-up demo
+database (`web/src/test/fixtures`, captured with curl): the figures as the server worked them
+out (net worth ₹2.11 Cr, gain on what is held +₹23.4 L, +12.4%, XIRR +4.0%), what needs
+attention, the order of the types, the best and worst, the targets saved and the figures
+loaded again, one member's figures alone, the holdings' groups, totals, closed holdings,
+search, sorting and type filter, and private mode hiding every amount.
+
+**Differences:**
+- Private mode also hides an amount written in a holding's or goal's name ("Monthly ₹5k") and
+  in a holding's warning.
+- A screen reloads by itself when the server says its data changed; a reload that fails
+  leaves no figures behind, as a first load did.
+- One member's tax page failing no longer hides the other members' tax-free gains.
+- Changing the type list keeps the page where it is.
+
+Reviews: the bug review found the chart redrawn from nothing on every reload, old figures
+kept beside a failed reload, one member's failing tax page hiding everyone's item, the type
+list scrolling to the top, and two tests that could pass for the wrong reason; the security
+review found amounts in holding and goal names shown in private mode, server sentences not
+masked, and links that could point at another site. All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

@@ -1,0 +1,30 @@
+{
+ "harvest": {
+  "fy": "2026-27",
+  "opportunities": [
+   {
+    "asset_id": 8,
+    "asset_name": "Digital Gold (Augmont)",
+    "asset_type": "GOLD",
+    "asset_class": "GOLD",
+    "units_to_sell": 10.0,
+    "sale_value": 92000.0,
+    "unrealised_loss": 490000.0,
+    "st_loss": 0.0,
+    "lt_loss": 490000.0,
+    "tax_saved": 0.0
+   }
+  ],
+  "loss_totals": {
+   "loss": 490000.0,
+   "tax_saved": 0.0
+  },
+  "profit": {
+   "exemption_limit": 125000.0,
+   "exemption_used": 0.0,
+   "exemption_remaining": 125000.0,
+   "opportunities": []
+  }
+ },
+ "harvest_message": null
+}

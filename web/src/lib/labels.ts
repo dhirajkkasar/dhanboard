@@ -38,7 +38,7 @@ export const HOLDING_TYPES: readonly HoldingType[] = [
 export const holdingTypeOf = (type: AssetType): HoldingType =>
   HOLDING_TYPES.find((t) => t.types.includes(type)) ?? { key: type, types: [type], label: ASSET_TYPE_LABELS[type] }
 
-export const holdingsHref = (type?: AssetType) => (type ? `/holdings?type=${holdingTypeOf(type).key}` : '/holdings')
+export const holdingsHref = (type?: AssetType) => (type ? `/holdings?type=${encodeURIComponent(holdingTypeOf(type).key)}` : '/holdings')
 export const assetHref = (id: number) => `/assets/detail?id=${id}`
 
 export interface NavTab { label: string; href: string; pages: readonly string[] }
