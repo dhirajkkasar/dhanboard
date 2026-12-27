@@ -15,8 +15,8 @@ whether it does the same, how fast it does it, and what to do to switch over. Me
 - **Smaller.** 61 API routes (Python: 93) and 19 tables (25). One 33 MB server binary with the
   web app built in, or a 98 MB Docker image, in place of a Python environment of 441 MB and a
   separate Next.js app.
-- **Still open.** 19 behaviours of the Python app that look like bugs wait for the owner's
-  decision (migration log, "Python behaviour to confirm with the owner", items 6 to 24); until
+- **Still open.** 18 behaviours of the Python app that look like bugs wait for the owner's
+  decision (migration log, "Python behaviour to confirm with the owner", items 7 to 24); until
   then Dhanboard does what Python does. The switch-over checklist below is for the owner to run
   on the real data, which never leaves his computer.
 
@@ -74,7 +74,7 @@ real data.
 For the owner, on his Mac. Nothing here sends data anywhere; the Python app and its database
 stay as they are until the last step, so going back is always possible.
 
-1. **Decide the open items.** Read items 6 to 24 under "Python behaviour to confirm with the
+1. **Decide the open items.** Read items 7 to 24 under "Python behaviour to confirm with the
    owner" in `docs/migration-log.md`, and say for each whether Dhanboard should fix it or keep
    Python's behaviour.
 2. **Get Dhanboard.** Follow README "Run it locally": prerequisites, `git clone`, the web app,
