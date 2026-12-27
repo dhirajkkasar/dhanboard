@@ -1338,6 +1338,29 @@ route docs naming the member a number; the security review found a large income 
 to use much memory, the bodies' Debug output showing amounts and challan numbers, and a
 panic's message reaching the log. All fixed.
 
+## F5, part 1: PDFs read in worker processes (2026-12-27)
+
+**Done:** as C1's security review asked, the server reads every PDF (uploads and mail
+attachments) in a worker process: the program runs itself with `pdf-worker`, the worker caps
+its heap at 1 GiB through the program's allocator (on every system, macOS included), its
+address space at 2 GiB on Linux and its processor time at 60 seconds, writes no core file,
+and is stopped after 60 seconds. At most two run at once; a request that waits two minutes
+for a place gives up. A file the worker cannot finish is read as a file that cannot be
+opened, and the reason is logged (never the file or its password). Opening a file reads its
+text in the same run, or its text and tables for the importers that use tables, so most
+files take one run. Without workers (tests, tools) files are read in the process, as before.
+The `dhan` command must set up the same workers in phase G.
+
+**Checked:** answers in a worker equal those in the process on the PDF cases and a locked
+file (open, open with any of several passwords, text, tables, the file unlocked); a file
+that takes gigabytes once loaded stops only its worker; a worker that hangs is stopped and
+one that fails gives no answer; a request of another version is refused.
+
+Review: on macOS nothing capped memory (now the allocator does); a stopped worker could
+write a core file holding a statement; worker failures were not logged; each question took
+its own run; the queue had no deadline; files over 16 MiB were sent before being refused;
+the worker's page count was trusted; a failed thread left a worker running. All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

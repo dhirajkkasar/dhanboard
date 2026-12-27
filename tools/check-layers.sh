@@ -19,7 +19,7 @@ allowed() {
     dhan-importers)   echo "dhan-domain dhan-pytext dhan-rules dhan-pdf" ;;
     dhan-store)       echo "dhan-domain dhan-pytext dhan-ports" ;;
     dhan-services)    echo "dhan-domain dhan-pytext dhan-rules dhan-engine dhan-itr dhan-ports dhan-importers" ;;
-    dhan-adapters)    echo "dhan-domain dhan-pytext dhan-ports" ;;
+    dhan-adapters)    echo "dhan-domain dhan-pytext dhan-ports dhan-pdf" ;;
     dhan-api)         echo "dhan-domain dhan-pytext dhan-ports dhan-services" ;;
     dhan-testkit|dhanboard-server)
       echo "dhan-domain dhan-pytext dhan-rules dhan-engine dhan-itr dhan-ports dhan-pdf dhan-importers dhan-store dhan-services dhan-adapters dhan-api" ;;

@@ -14,6 +14,11 @@ use dhan_ports::{Clock, Notifier, NullNotifier, SecretStore};
 use dhan_store::{Database, LocalBackup, SqliteStore};
 use settings::Settings;
 
+/// The program's allocator: unlimited, but a PDF worker caps it (see `main`), so a file
+/// that would take too much memory stops the worker and nothing else.
+#[global_allocator]
+static HEAP: cap::Cap<std::alloc::System> = cap::Cap::new(std::alloc::System, usize::MAX);
+
 /// How often the schedule looks at what is due: what is due comes from stored runs, so a
 /// sleeping computer only delays the jobs.
 const TICK: Duration = Duration::from_secs(3600);
@@ -22,6 +27,13 @@ const TICK: Duration = Duration::from_secs(3600);
 const STOP_WAIT: Duration = Duration::from_secs(10);
 
 fn main() -> ExitCode {
+    // Started to read one PDF for the server: nothing else, no settings, no log.
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == dhan_adapters::PDF_WORKER)
+    {
+        return dhan_adapters::pdf_work(|bytes| HEAP.set_limit(bytes).is_ok());
+    }
     // A missing .env is fine; the environment is used as it is.
     let env_file = dotenvy::dotenv();
     tracing_subscriber::fmt()
@@ -40,6 +52,11 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    // PDFs, from uploads and the mailbox, are read in workers with capped memory and time.
+    if let Err(e) = dhan_adapters::read_pdfs_in_workers() {
+        tracing::error!(error = %e, "PDFs cannot be read in workers");
+        return ExitCode::FAILURE;
+    }
     let runtime = match tokio::runtime::Runtime::new() {
         Ok(r) => r,
         Err(e) => {

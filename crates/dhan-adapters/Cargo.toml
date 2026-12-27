@@ -13,10 +13,13 @@ workspace = true
 
 [dependencies]
 base64.workspace = true
+dhan-pdf.workspace = true
 dhan-ports.workspace = true
 jiff.workspace = true
 regex.workspace = true
+rlimit.workspace = true
 rustls.workspace = true
+tracing.workspace = true
 ureq.workspace = true
 webpki-roots.workspace = true
 

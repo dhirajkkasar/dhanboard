@@ -260,6 +260,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
+name = "cap"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6f125eb85b84a24c36b02ed1d22c9dd8632f53b3cde6e4d23512f94021030003"
+
+[[package]]
 name = "cbc"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -476,12 +482,15 @@ name = "dhan-adapters"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "dhan-pdf",
  "dhan-ports",
  "jiff",
  "mail-parser",
  "regex",
+ "rlimit",
  "rustls",
  "security-framework",
+ "tracing",
  "ureq",
  "webpki-roots",
 ]
@@ -590,6 +599,7 @@ name = "dhan-pdf"
 version = "0.1.0"
 dependencies = [
  "lopdf",
+ "serde",
  "serde_json",
 ]
 
@@ -680,8 +690,10 @@ name = "dhanboard-server"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "cap",
  "dhan-adapters",
  "dhan-api",
+ "dhan-pdf",
  "dhan-ports",
  "dhan-store",
  "dotenvy",
@@ -1714,6 +1726,15 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "rlimit"
+version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7043b63bd0cd1aaa628e476b80e6d4023a3b50eb32789f2728908107bd0c793a"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

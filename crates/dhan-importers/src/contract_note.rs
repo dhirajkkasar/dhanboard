@@ -364,7 +364,7 @@ impl<L: NoteLayout> Importer for ContractNoteImporter<L> {
     }
 
     fn parse(&self, file: &[u8]) -> ImportResult {
-        let pages = Pdf::open(file, None).ok().map(|pdf| pdf.pages());
+        let pages = Pdf::open_for_tables(file, None).ok().map(|pdf| pdf.pages());
         self.parse_pages(pages.as_deref())
     }
 }

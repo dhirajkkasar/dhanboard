@@ -17,7 +17,7 @@ use crate::plumber::{PlumberChar, extract_text};
 use crate::table::{Boxed, PlumberShape, extract_tables};
 
 /// Why a file could not be opened.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum PdfError {
     /// Not a PDF, or one too damaged to read (pdfminer's `PDFSyntaxError`).
     NotPdf,
@@ -47,7 +47,7 @@ pub const MAX_PDF_BYTES: usize = 16 << 20;
 const LOAD_STREAM: usize = 4 << 20;
 
 /// The most pages read.
-const MAX_PAGES: usize = 10_000;
+pub(crate) const MAX_PAGES: usize = 10_000;
 
 /// The four attributes a page takes from the page tree above it when it lacks its own.
 const INHERITABLE: [&[u8]; 4] = [b"Resources", b"MediaBox", b"CropBox", b"Rotate"];
@@ -62,21 +62,21 @@ struct PageRef {
 
 /// One page's text and tables. A table is its rows; a row is its cells; a cell is `None`
 /// where the table has no cell (pdfplumber's `None`).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Page {
     pub text: String,
     pub tables: Vec<Vec<Vec<Option<String>>>>,
 }
 
-/// An open PDF.
-pub struct Pdf {
+/// A PDF opened in this process.
+pub(crate) struct Local {
     doc: Document,
     pages: Vec<PageRef>,
 }
 
-impl fmt::Debug for Pdf {
+impl fmt::Debug for Local {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Pdf")
+        f.debug_struct("Local")
             .field("pages", &self.pages.len())
             .finish_non_exhaustive()
     }
@@ -118,16 +118,16 @@ fn load(bytes: &[u8], password: Option<String>) -> Result<Document, PdfError> {
     })
 }
 
-impl Pdf {
+impl Local {
     /// Opens a file, with its password when it is locked (pdfplumber passes `""` when none).
-    pub fn open(bytes: &[u8], password: Option<&str>) -> Result<Pdf, PdfError> {
+    pub(crate) fn open(bytes: &[u8], password: Option<&str>) -> Result<Local, PdfError> {
         let doc = load(bytes, Some(password.unwrap_or("").to_owned()))?;
         if doc.is_encrypted() {
             return Err(PdfError::WrongPassword);
         }
         let pages =
             catch_unwind(AssertUnwindSafe(|| page_tree(&doc))).map_err(|_| PdfError::NotPdf)?;
-        Ok(Pdf { doc, pages })
+        Ok(Local { doc, pages })
     }
 
     /// Opens a file with no password, or else with the first of `passwords` that opens it,
@@ -136,11 +136,11 @@ impl Pdf {
     ///
     /// # Errors
     /// [`PdfError::WrongPassword`] when none opens it, and why else it could not be read.
-    pub fn open_with_any(
+    pub(crate) fn open_with_any(
         bytes: &[u8],
         passwords: &[&str],
-    ) -> Result<(Pdf, Option<usize>), PdfError> {
-        match Pdf::open(bytes, None) {
+    ) -> Result<(Local, Option<usize>), PdfError> {
+        match Local::open(bytes, None) {
             Err(PdfError::WrongPassword) => {}
             other => return other.map(|pdf| (pdf, None)),
         }
@@ -155,7 +155,7 @@ impl Pdf {
             })
             .ok_or(PdfError::WrongPassword)?;
         drop(locked);
-        Ok((Pdf::open(bytes, Some(passwords[found]))?, Some(found)))
+        Ok((Local::open(bytes, Some(passwords[found]))?, Some(found)))
     }
 
     /// The file without its password, as pdfium saves it with `FPDF_REMOVE_SECURITY`: the
@@ -163,7 +163,7 @@ impl Pdf {
     ///
     /// # Errors
     /// When the document cannot be written out again.
-    pub fn unlocked(self) -> Result<Vec<u8>, PdfError> {
+    pub(crate) fn unlocked(self) -> Result<Vec<u8>, PdfError> {
         let mut doc = self.doc;
         doc.trailer.remove(b"Encrypt");
         doc.encryption_state = None;
@@ -174,13 +174,13 @@ impl Pdf {
         Ok(out)
     }
 
-    pub fn page_count(&self) -> usize {
+    pub(crate) fn page_count(&self) -> usize {
         self.pages.len()
     }
 
     /// The `CreationDate` of the file's information dictionary, as pdfplumber decodes it,
     /// or `""` when there is none.
-    pub fn creation_date(&self) -> String {
+    pub(crate) fn creation_date(&self) -> String {
         catch_unwind(AssertUnwindSafe(|| {
             let doc = &self.doc;
             let info = doc
@@ -200,7 +200,7 @@ impl Pdf {
 
     /// Every page's text, as `[page.extract_text() for page in pdf.pages]`. Work on one
     /// document is bounded; pages past the bound come back empty.
-    pub fn texts(&self) -> Vec<String> {
+    pub(crate) fn texts(&self) -> Vec<String> {
         self.read(usize::MAX, false)
             .into_iter()
             .map(|p| p.text)
@@ -209,7 +209,7 @@ impl Pdf {
 
     /// The first page's text alone, as `pdf.pages[0].extract_text()`; `""` for none. The
     /// other pages are not read.
-    pub fn first_text(&self) -> String {
+    pub(crate) fn first_text(&self) -> String {
         self.read(1, false)
             .into_iter()
             .next()
@@ -217,7 +217,7 @@ impl Pdf {
     }
 
     /// Every page's text and tables, as `page.extract_text()` and `page.extract_tables()`.
-    pub fn pages(&self) -> Vec<Page> {
+    pub(crate) fn pages(&self) -> Vec<Page> {
         self.read(usize::MAX, true)
     }
 
@@ -488,7 +488,7 @@ fn reference(o: &Object) -> Option<ObjectId> {
 
 #[cfg(test)]
 mod locked {
-    use super::{Pdf, PdfError};
+    use crate::{Pdf, PdfError};
 
     #[test]
     fn a_locked_file_opens_with_its_password_and_saves_without_it() {

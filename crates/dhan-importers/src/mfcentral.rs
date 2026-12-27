@@ -72,7 +72,7 @@ impl Importer for MfCentralImporter {
     }
 
     fn parse(&self, file: &[u8]) -> ImportResult {
-        let Ok(pdf) = Pdf::open(file, None) else {
+        let Ok(pdf) = Pdf::open_for_tables(file, None) else {
             let mut result = ImportResult::new(Source::MfCentral);
             result.errors.push(LOCKED_STATEMENT.to_owned());
             return result;

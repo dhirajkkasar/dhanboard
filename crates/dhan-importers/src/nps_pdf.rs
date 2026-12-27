@@ -217,7 +217,7 @@ impl Importer for NpsPdfImporter {
     }
 
     fn parse(&self, file: &[u8]) -> ImportResult {
-        let Ok(pdf) = Pdf::open(file, None) else {
+        let Ok(pdf) = Pdf::open_for_tables(file, None) else {
             let mut result = ImportResult::new(Source::Nps);
             result.errors.push(LOCKED_STATEMENT.to_owned());
             return result;
