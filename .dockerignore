@@ -1,0 +1,27 @@
+# Only what the build needs is sent to Docker, named one by one, so nothing private in a
+# checkout (a database, .env, statements, returns, backups) can reach the image or its cache.
+*
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!clippy.toml
+!rustfmt.toml
+!apps/
+!crates/
+!web/
+!tools/parity/reference/
+# Even inside those folders, never these:
+**/.env
+**/.env.*
+**/*.env
+**/*.db
+**/*.db-*
+**/*.sqlite-*
+**/*.sqlite3*
+**/*.log
+**/*.pem
+**/*.key
+**/node_modules/
+**/inbox-backups/
+**/itr-archive/
+web/dist/

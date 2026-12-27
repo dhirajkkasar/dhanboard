@@ -13,7 +13,7 @@ notifications stay macOS features; page loads and imports are the speed targets.
 **Built:** Cargo workspace with 12 library crates and 2 programs (empty, layered), pinned Rust 1.100.1,
 workspace lints (clippy pedantic, `unsafe_code` forbidden), `cargo deny` policy, CI on Linux and
 macOS, crate-layer check, personal-data scanner with a pre-commit hook, README with "Run it locally",
-CLAUDE.md with the architecture rules, and the old Next.js app in `legacy-frontend/` (read-only).
+CLAUDE.md with the architecture rules, and the old Next.js app in `legacy-frontend/` (read-only, removed in G3).
 
 **Checked:** fmt, clippy `-D warnings`, tests, layer check (also against planted violations),
 `cargo deny check`, the scanner against planted PANs (any case, in file names, in binary files,
@@ -1789,6 +1789,35 @@ computer; the routes and the return page with a stand-in Drive (no token needed 
 wrong `state` refused, the page escaping what it shows, the API still behind its token and
 cross-site requests still refused); `dhan backup` signing in the first time and not the
 second; the snapshot leaving no file behind; the settings.
+
+## G3: Docker image, login agent and docs (2026-12-27)
+
+**Done:** a `Dockerfile` for one container (the web app built into the server, plus `dhan`, on
+distroless as a user without rights, the database in the `/data` volume) and a CI job that
+builds it and checks it starts, refuses to start without a token, serves the app and runs
+`dhan`. `tools/login_agent.sh` starts the server at login on a Mac, as Python's
+`scripts/login_agent.sh`. New docs: `docs/architecture.md`, `docs/glossary.md` (from Python's
+`CONTEXT.md`) and `docs/tax-rules.md` (from `docs/taxation_rules.md`, with the Rust paths). The
+README covers Docker and the agent, and the old Next.js app (`legacy-frontend/`) and its CI
+job are gone.
+
+**Changed on purpose:**
+- Python's image ran as root on Cloud Run with any token; this one runs without rights, sends
+  only the source it needs to Docker (an allowlist, so no database, `.env` or statement in a
+  checkout reaches the image or its cache), and keeps the port to this computer in the README.
+- With `HOST` other than this computer (as in Docker), the server now refuses an `API_TOKEN`
+  shorter than 32 characters; Python took any token. On this computer a short one still only
+  gets a warning.
+- The login agent runs the release binary rather than `uv run uvicorn`, and logs to
+  `~/Library/Logs/dhanboard.log`. As in Python, its `INBOX_SYNC_ENABLED=1` and
+  `EPF_AUTOFILL_ON_STARTUP=1` win over `.env`.
+- Log lines have colours only on a terminal.
+
+**Checked:** the image built here and run as CI runs it (refused without a token and with a
+short one; health, the token, the web app, `dhan list assets` in the container, the demo
+database in a new volume); the agent with `shellcheck`; the docs' claims against the code and
+the tax-rate files. One security review; its points (the ignore list, the token file kept out
+of the repository, the example command, short tokens, the CI check, a glossary line) are fixed.
 
 ## Python behaviour to confirm with the owner
 

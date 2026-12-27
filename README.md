@@ -10,10 +10,11 @@ Dhanboard is the Rust rewrite of [financial-tracker](https://github.com/dhirajkk
 
 ## Status
 
-Phases A to F and W are done: the importers, the tax and ITR rules, the store, `dhan migrate`,
-the API, which answers as the Python app's does (491 recorded calls match), and every screen of
-the web app. Phase G is moving the command line, Docker and the last checks over. Until it ends,
-the Python app is the one to use.
+Everything the Python app does is here: the importers, the tax and ITR rules, the store and
+`dhan migrate`, the API, which answers as the Python app's does (491 recorded calls match), every
+screen of the web app, the `dhan` command line, the Google Drive backup, Docker and the login
+agent. The last step compares the two apps in full and measures their speed; until that report
+and its switch-over checklist are done, keep using the Python app for your own data.
 
 ## Run it locally
 
@@ -28,7 +29,7 @@ the Python app is the one to use.
    ```
    The exact Rust version is pinned in `rust-toolchain.toml` and installed by itself on the first
    build. Inside the repo, `rustc --version` should print `1.100.1`.
-3. Node.js 22 or newer (for the web app, and the legacy frontend check):
+3. Node.js 22 or newer (for the web app):
    `brew install node`
 4. `jq` and `cargo-deny`, used by the checks: `brew install jq cargo-deny`
 
@@ -55,7 +56,6 @@ python3 -I tools/check_no_personal_data.py             # no PAN, Aadhaar, phone,
 python3 -I tools/check_no_personal_data.py --history   # ... nor in any earlier commit
 cargo deny check                            # licences and known vulnerabilities
 (cd web && npm ci && npm run lint && npm test && npm run build)   # the web app
-(cd legacy-frontend && npm ci && npm run build)   # the old frontend still builds
 ```
 
 ### Copy your Python app database (once)
@@ -85,9 +85,6 @@ cargo run --release -p dhanboard-server    # serves http://127.0.0.1:8000
 ```
 
 Open http://127.0.0.1:8000. With `API_TOKEN` set, the page asks for the token once per tab.
-The screens are moving over one step at a time in phase W: the header (whose holdings, the
-status of prices and statements, private mode, dark colours) works now, and a screen not moved
-yet says so. Until then the Python app shows those screens.
 
 To work on the screens, run the server as above and, in another terminal,
 `cd web && npm run dev`: http://localhost:5173 then shows each change as you save it. Its
@@ -130,6 +127,54 @@ sign in to Google in the browser it opens, and the server (with `INBOX_SYNC_ENAB
 copies the database to Drive by itself after each statement check or import. In Google Cloud, publish the OAuth app ("In production"): while it is "Testing", Google ends the
 sign-in after 7 days. The `drive.file` scope needs no review by Google. `dhan backup` says which Google account the copies go to; `dhan backup --sign-in-again`
 moves them to another.
+
+### Start it when you log in (macOS)
+
+As the Python app's `scripts/login_agent.sh`, so the schedule runs without a terminal open:
+
+```bash
+cargo build --release -p dhanboard-server
+tools/login_agent.sh install    # runs now and at each login; log in ~/Library/Logs/dhanboard.log
+tools/login_agent.sh stop       # before running another server on the same port
+tools/login_agent.sh start
+tools/login_agent.sh remove
+```
+
+The agent turns on the schedule and the EPF months (`INBOX_SYNC_ENABLED=1`,
+`EPF_AUTOFILL_ON_STARTUP=1`) and reads the rest from `.env`. After `git pull`, build again and
+run `tools/login_agent.sh stop` then `start`.
+
+### Docker
+
+One container holds the server, with the web app built in, and `dhan`. Docker builds everything,
+so no Rust or Node is needed on the machine:
+
+```bash
+docker build -t dhanboard .
+docker volume create dhanboard-data
+mkdir -p ~/.config/dhanboard     # outside the repository, readable by you only
+(umask 077 && echo "API_TOKEN=$(openssl rand -hex 32)" > ~/.config/dhanboard/docker.env)
+docker run -d --name dhanboard -p 127.0.0.1:8080:8080 -v dhanboard-data:/data \
+  --env-file ~/.config/dhanboard/docker.env dhanboard
+docker logs dhanboard            # "Dhanboard is at http://0.0.0.0:8080"
+```
+
+Open http://127.0.0.1:8080 and give the token from that file. The container listens on all its
+addresses, so it refuses to start without an `API_TOKEN` of 32 characters or more; the
+`127.0.0.1:` in `-p` keeps it to this computer. The database is `/data/dhanboard.db` in the
+volume, never in the image. Other settings go in the same file. `dhan` works inside:
+
+```bash
+docker exec -it dhanboard dhan list assets
+docker run --rm -v dhanboard-data:/data -v /path/to/python:/in --entrypoint dhan dhanboard \
+  migrate /in/portfolio.db /data/dhanboard.db    # once, before the first start
+```
+
+The macOS Keychain and notifications are not in a container, so the statements inbox and the
+Google Drive backup say they are not available there; everything else works. On Linux the
+container's user (65532) must be able to read the Python database for `migrate`. A folder on the
+machine (`-v "$PWD/data:/data"`) works too if the container's user can write it: add
+`--user "$(id -u):$(id -g)"`.
 
 ### The command line
 
@@ -177,12 +222,15 @@ crates/
 apps/
   dhanboard-server the server
   dhan             the command line
-legacy-frontend/   the old Next.js app, read-only, for side-by-side checks until step G3
-tools/             repository checks; .githooks/ runs the personal-data check before each commit
-docs/              the migration log (architecture rules are in CLAUDE.md)
+web/               the web app (React, TypeScript, Vite), built into the server
+tools/             repository checks and the login agent; .githooks/ runs the personal-data check
+docs/              architecture, glossary, tax rules and the migration log
+Dockerfile         one container: the server and dhan
 ```
 
-The rules behind this layout are in [CLAUDE.md](CLAUDE.md).
+How the pieces fit is in [docs/architecture.md](docs/architecture.md); the rules behind them
+are in [CLAUDE.md](CLAUDE.md); the words are in [docs/glossary.md](docs/glossary.md) and the tax
+rates in [docs/tax-rules.md](docs/tax-rules.md).
 
 ## Licence
 

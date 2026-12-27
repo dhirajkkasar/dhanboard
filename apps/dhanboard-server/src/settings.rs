@@ -18,6 +18,9 @@ pub(crate) struct Settings {
     pub google: Option<GoogleSettings>,
 }
 
+/// The shortest token taken when other computers can reach the server.
+const MIN_OPEN_TOKEN: usize = 32;
+
 /// Python's way of reading a flag: on only when it is `1`.
 fn flag(value: Option<&str>) -> bool {
     value.is_some_and(|v| v.trim() == "1")
@@ -71,6 +74,16 @@ impl Settings {
                     "CORS_ORIGINS=* lets any website read the data; set API_TOKEN first".into(),
                 );
             }
+        } else if !host.is_loopback()
+            && http
+                .real_token()
+                .is_some_and(|t| t.chars().count() < MIN_OPEN_TOKEN)
+        {
+            // Other computers can try tokens; a short one can be guessed.
+            return Err(
+                "HOST makes the server reachable from other computers; API_TOKEN must then be 32 characters or more (openssl rand -hex 32)"
+                    .into(),
+            );
         }
         let google =
             match (get("GOOGLE_CLIENT_ID"), get("GOOGLE_CLIENT_SECRET")) {
@@ -160,7 +173,9 @@ mod tests {
                 .unwrap_err()
                 .contains("API_TOKEN")
         );
-        let open = read(&[("HOST", "0.0.0.0"), ("API_TOKEN", "a-long-random-value")]).unwrap();
+        let e = read(&[("HOST", "0.0.0.0"), ("API_TOKEN", "a-long-random-value")]).unwrap_err();
+        assert!(e.contains("32 characters"), "{e}");
+        let open = read(&[("HOST", "0.0.0.0"), ("API_TOKEN", &"x".repeat(32))]).unwrap();
         assert_eq!(open.http.hosts, None);
         assert!(read(&[("CORS_ORIGINS", "*"), ("API_TOKEN", "a-long-random-value")]).is_ok());
     }

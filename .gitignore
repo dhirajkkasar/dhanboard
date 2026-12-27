@@ -47,6 +47,7 @@
 # Secrets and credentials
 .env
 .env.*
+*.env
 !.env.example
 .envrc
 .netrc
@@ -69,7 +70,6 @@ service-account*.json
 
 # Node
 node_modules/
-/legacy-frontend/.next/
 /web/dist/
 
 # Scratch space and editors
