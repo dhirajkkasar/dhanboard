@@ -10,9 +10,9 @@ Dhanboard is the Rust rewrite of [financial-tracker](https://github.com/dhirajkk
 
 ## Status
 
-Step A1 of the migration: the workspace, CI and checks are in place. There is no app to run yet.
-The server arrives in step F1 and the web app's screens in phase W. Until then, the Python app is
-the one to use.
+Phases A to F are done: the importers, the tax and ITR rules, the store, `dhan migrate` and the
+API, which answers as the Python app's does (491 recorded calls match). Phase W is moving the
+screens over, one step at a time. Until it ends, the Python app is the one to use.
 
 ## Run it locally
 
@@ -27,7 +27,7 @@ the one to use.
    ```
    The exact Rust version is pinned in `rust-toolchain.toml` and installed by itself on the first
    build. Inside the repo, `rustc --version` should print `1.100.1`.
-3. Node.js 22 or newer (for the legacy frontend check, and for the web app from phase W):
+3. Node.js 22 or newer (for the web app, and the legacy frontend check):
    `brew install node`
 4. `jq` and `cargo-deny`, used by the checks: `brew install jq cargo-deny`
 
@@ -53,6 +53,7 @@ tools/check-layers.sh                       # crates only use the layers below t
 python3 -I tools/check_no_personal_data.py             # no PAN, Aadhaar, phone, personal email or secret in the files
 python3 -I tools/check_no_personal_data.py --history   # ... nor in any earlier commit
 cargo deny check                            # licences and known vulnerabilities
+(cd web && npm ci && npm run lint && npm test && npm run build)   # the web app
 (cd legacy-frontend && npm ci && npm run build)   # the old frontend still builds
 ```
 
@@ -73,13 +74,25 @@ if a row cannot be copied as it is. Try it first on the made-up demo database:
 
 ### Run the app
 
-The server keeps everything in one SQLite file and listens on this computer only. The web app
-arrives in phase W; until then the server answers with a short page that points to the API.
+The server keeps everything in one SQLite file and listens on this computer only. It serves the
+web app too, built into it from `web/dist`, so build the web app first:
 
 ```bash
+(cd web && npm ci && npm run build)        # writes web/dist
 cp .env.example .env                       # then set API_TOKEN: openssl rand -hex 32
 cargo run --release -p dhanboard-server    # serves http://127.0.0.1:8000
 ```
+
+Open http://127.0.0.1:8000. With `API_TOKEN` set, the page asks for the token once per tab.
+The screens are moving over one step at a time in phase W: the header (whose holdings, the
+status of prices and statements, private mode, dark colours) works now, and a screen not moved
+yet says so. Until then the Python app shows those screens.
+
+To work on the screens, run the server as above and, in another terminal,
+`cd web && npm run dev`: http://localhost:5173 then shows each change as you save it. Its
+checks are `npm run lint`, `npm test` and `npm run build`. After changing an API route, run
+`UPDATE_OPENAPI=1 cargo test -p dhan-api --test openapi` and then `npm run api:types` in `web/`,
+so the web app's types follow.
 
 With the server running:
 

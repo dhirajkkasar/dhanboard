@@ -39,7 +39,9 @@ pub(crate) struct Filter {
 /// The inbox page.
 #[derive(Serialize)]
 pub(crate) struct InboxPage {
-    settings: InboxSettings,
+    /// `None` when the Keychain cannot be read here; `settings_message` says why.
+    settings: Option<InboxSettings>,
+    settings_message: Option<String>,
     /// Whether this server runs the jobs by itself, and each job's last run.
     status: Value,
     files: Vec<CheckedFile>,
@@ -47,7 +49,7 @@ pub(crate) struct InboxPage {
 }
 
 #[utoipa::path(get, path = "/api/inbox", tag = "inbox", params(Filter),
-    responses((status = 200, description = "`settings` (never a secret), `status` of the jobs, the `files` read, the `missing` statements")))]
+    responses((status = 200, description = "`settings` (never a secret; null with `settings_message` where the Keychain cannot be read), `status` of the jobs, the `files` read, the `missing` statements")))]
 pub(crate) async fn page<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Params(filter): Params<Filter>,
@@ -68,8 +70,15 @@ pub(crate) async fn page<S: Store + TrialCopy + 'static>(
         let jobs: BTreeMap<&str, JobStatus> = app.scheduler().status()?;
         let mut status = json!(jobs);
         status["enabled"] = json!(app.options.scheduled);
+        // Without the Keychain (any machine but a Mac) the rest of the page still shows.
+        let (settings, settings_message) = match app.inbox().settings() {
+            Ok(settings) => (Some(settings), None),
+            Err(ServiceError::SecretStoreUnavailable(why)) => (None, Some(why)),
+            Err(e) => return Err(e),
+        };
         Ok(InboxPage {
-            settings: app.inbox().settings()?,
+            settings,
+            settings_message,
             status,
             files: check.files(filter.status.as_deref())?,
             missing: check.missing(app.clock().now())?,

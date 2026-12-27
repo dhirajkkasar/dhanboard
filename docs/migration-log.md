@@ -1446,6 +1446,44 @@ JSON prepare, and the replayer taking any Python error as "absent"; the security
 a small input could make an error of many megabytes, several messages quoting what was sent,
 and a holding's name sent to Yahoo. All fixed.
 
+## W1: the web app's shell (2026-12-27)
+
+**Done:** `web/`, a Vite, React, TypeScript, Tailwind, TanStack Query and Router app that the
+server builds in from `web/dist`. The header (tabs, whose holdings, the status of prices and
+statements, private mode, dark colours), the formatters (copied unchanged from the old
+`lib/formatters.ts`), financial-year helpers, and the old addresses of single asset types,
+which open Holdings with that type. Screens not moved yet say so. The API's request types are
+generated from the server's OpenAPI document (`web/src/api/openapi.json`, kept equal to the
+server's by a test); answers the server describes only in words are typed by hand. Screens
+load again when `/api/events` says their data changed; the stream is read with `fetch`, so the
+token goes in a header and never in an address.
+
+**Checked:** 55 Vitest tests: the formatters (rupees, lakhs, crores, signs, percentages,
+dates in India's time zone), the year helpers, private mode, the API client, the event stream,
+and the shell rendered against a made-up server (tabs, whose holdings, private and dark
+modes, the status panel, the token field, the redirects, an unknown address). A browser could
+not be downloaded here, so the screens were not opened in one; the owner can see them locally
+(README, "Run the app").
+
+**Differences:**
+- With `API_TOKEN` set, the page asks for the token once per tab and keeps it for that tab
+  (the old app had it built into its JavaScript).
+- `GET /api/inbox` answers without the Keychain (any machine but a Mac): `settings` is null
+  with `settings_message`, and the rest of the page shows. Before, the whole page failed.
+- Web pages carry a Content-Security-Policy that refuses inline script; every answer carries
+  `X-Frame-Options: DENY`, `nosniff` and `Referrer-Policy: no-referrer`.
+- Private mode also hides a negative amount, an amount's sign, and its unit (L, Cr).
+- The status button says "Inbox off" with the server's reason when the server refuses the
+  inbox, rather than "No connection".
+
+Reviews: the bug review found the status not refreshed after a price update, a silent event
+stream never reopened (a laptop that slept), a broken stream keeping its connection, a CRLF
+split between two pieces losing an event, a token that cannot go in a header locking the tab
+out, the guards' own refusals missing the new headers, and a reconnect storm against a server
+that closes at once. The security review found the fonts inlined as `data:` addresses (which
+the policy refused), headers missing on the docs page and the API, private mode missing
+negative amounts and units, and CI running install scripts. All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
@@ -1556,3 +1594,7 @@ Possible bugs in the Python app, found while porting. Rust matches Python until 
     at such a bank (its bank is not looked at). Rust matches Python until decided; checking
     the holding as it will be after the change would close these. (Found in F2's security
     review.)
+23. The old frontend's `formatDate` (`lib/formatters.ts`) reads a day from the API as midnight
+    where the browser is, then writes it in India's time zone; in a browser east of India (say
+    Singapore) every day shows as the day before. Dhanboard's web app matches until decided.
+    (Found while moving the formatters in W1.)

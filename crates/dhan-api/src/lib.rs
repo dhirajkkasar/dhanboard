@@ -5,6 +5,7 @@
 mod app;
 mod auth;
 mod docs;
+pub use docs::openapi_json;
 mod error;
 mod extract;
 mod guard;
@@ -134,4 +135,6 @@ pub fn router<S: Store + TrialCopy + 'static>(app: Arc<App<S>>, config: &HttpCon
             hosts,
             guard::known_host,
         ))
+        // Outermost, so the guards' own refusals carry these headers too.
+        .layer(axum::middleware::map_response(web::never_framed))
 }

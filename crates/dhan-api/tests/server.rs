@@ -170,6 +170,10 @@ async fn the_web_app_answers_every_other_path() {
                 .starts_with("text/html")
         );
         assert!(String::from_utf8(body).unwrap().contains("Dhanboard"));
+        let policy = header(&headers, "content-security-policy").unwrap();
+        assert!(policy.contains("script-src 'self';") && policy.contains("frame-ancestors 'none'"));
+        assert_eq!(header(&headers, "x-content-type-options"), Some("nosniff"));
+        assert_eq!(header(&headers, "x-frame-options"), Some("DENY"));
     }
 }
 
@@ -183,6 +187,8 @@ async fn the_docs_describe_the_api() {
     assert!(doc["paths"]["/health"]["get"].is_object());
     let (status, headers, _) = call(&r, get("/docs/")).await;
     assert_eq!(status, StatusCode::OK);
+    assert_eq!(header(&headers, "x-frame-options"), Some("DENY"));
+    assert_eq!(header(&headers, "x-content-type-options"), Some("nosniff"));
     assert!(
         header(&headers, "content-type")
             .unwrap()
@@ -1002,4 +1008,56 @@ async fn a_return_page_shows_what_it_can() {
     )
     .await;
     assert!(!String::from_utf8_lossy(&body).contains("made-up-key"));
+}
+
+/// A Keychain that this machine lacks.
+struct NoKeychain;
+
+impl dhan_ports::SecretStore for NoKeychain {
+    fn get(&self, _: &str) -> Result<Option<String>, dhan_ports::SecretError> {
+        Err(dhan_ports::SecretError("No Keychain here.".into()))
+    }
+    fn set(&self, _: &str, _: &str) -> Result<(), dhan_ports::SecretError> {
+        Err(dhan_ports::SecretError("No Keychain here.".into()))
+    }
+}
+
+#[tokio::test]
+async fn refusals_carry_the_security_headers() {
+    let r = router(None, &[]);
+    let request = Request::get("/api/members")
+        .header(header::ORIGIN, "http://elsewhere.example")
+        .header(header::HOST, "127.0.0.1:8000")
+        .body(Body::empty())
+        .unwrap();
+    let (status, headers, _) = call(&r, request).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(header(&headers, "x-frame-options"), Some("DENY"));
+    assert_eq!(header(&headers, "x-content-type-options"), Some("nosniff"));
+}
+
+#[tokio::test]
+async fn the_inbox_page_shows_without_a_keychain() {
+    let (app, _) = app(Options::default());
+    let mut ports = app.ports.clone();
+    ports.secrets = Arc::new(NoKeychain);
+    let app = Arc::new(App::new(Arc::clone(&app.store), ports, Options::default()));
+    let config = HttpConfig {
+        token: None,
+        cors_origins: Vec::new(),
+        hosts: None,
+    };
+    let r = dhan_api::router(app, &config);
+    let (status, _, body) = call(&r, get("/api/inbox?status=waiting")).await;
+    assert_eq!(status, StatusCode::OK);
+    let page = json_of(&body);
+    assert!(page["settings"].is_null());
+    assert_eq!(page["settings_message"], "No Keychain here.");
+    assert!(page["files"].is_array() && page["status"]["prices"].is_object());
+    let (status, _, _) = call(
+        &r,
+        put_json("/api/inbox/settings", r#"{"address": "a@example.com"}"#),
+    )
+    .await;
+    assert_ne!(status, StatusCode::OK);
 }

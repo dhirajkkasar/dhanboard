@@ -48,7 +48,9 @@ STATEMENT_FILE = re.compile(r"\.(pdf|xlsx?|csv|tsv|jsonl|ndjson|json|db|sqlite3?
                             r"(db|sqlite3?)-(wal|shm|journal))$",
                             re.IGNORECASE)
 NOT_STATEMENTS = re.compile(r"(^|/)(package(-lock)?\.json|tsconfig[^/]*\.json|components\.json|"
-                            r"\.eslintrc\.json|manifest\.json)$")
+                            r"\.eslintrc\.json|manifest\.json)$"
+                            # The server's API description, generated from its code (its text is still checked).
+                            r"|^web/src/api/openapi\.json$")
 # Generated files full of hashes: numbers and addresses in them are not people's.
 NUMBERS_EXEMPT = re.compile(r"(^|/)(package-lock\.json|Cargo\.lock|allowed-fixtures\.txt)$")
 FAKE_PAN = re.compile(r"^(AAA|ABC|BBB|XYZ|ZZZ)[A-Z]{2}[0-9]{4}[A-Z]$")

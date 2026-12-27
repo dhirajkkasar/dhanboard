@@ -10,9 +10,42 @@ use rust_embed::Embed;
 #[allow_missing = true]
 struct WebApp;
 
+/// What the web app's pages may load: only their own files, and calls to this server.
+/// Inline script never runs, so text that slipped into a page cannot act as code.
+const POLICY: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+/// The web app's policy on its own files. The docs page keeps without it: Swagger UI runs
+/// inline script.
+fn guarded(mut response: Response) -> Response {
+    response.headers_mut().insert(
+        header::CONTENT_SECURITY_POLICY,
+        header::HeaderValue::from_static(POLICY),
+    );
+    response
+}
+
+/// On every answer of the server: no other site may frame a page of it (a framed docs page
+/// could be clicked into sending a call), no file is read as another type, and no address
+/// leaves in a Referer.
+pub(crate) async fn never_framed(mut response: Response) -> Response {
+    let headers = response.headers_mut();
+    for (name, value) in [
+        (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        (header::X_FRAME_OPTIONS, "DENY"),
+        (header::REFERRER_POLICY, "no-referrer"),
+    ] {
+        headers.insert(name, header::HeaderValue::from_static(value));
+    }
+    response
+}
+
 const NOT_BUILT: &str = "<!doctype html><title>Dhanboard</title><p>The web app is not built into this server yet. The API is at <a href=\"/docs\">/docs</a>.</p>";
 
 pub(crate) async fn serve(method: Method, uri: Uri) -> Response {
+    guarded(file(&method, &uri))
+}
+
+fn file(method: &Method, uri: &Uri) -> Response {
     let path = uri.path().trim_start_matches('/');
     if path.starts_with("api/") || path == "api" {
         return crate::ApiError::not_found("Not Found").into_response();

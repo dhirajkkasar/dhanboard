@@ -54,3 +54,16 @@ impl utoipa::Modify for Token {
 pub(crate) fn router() -> Router {
     Router::new().merge(SwaggerUi::new("/docs").url("/openapi.json", ApiDoc::openapi()))
 }
+
+/// The `OpenAPI` document, as the web app's types are generated from it.
+///
+/// # Panics
+/// Never: the document is built from types that always serialize.
+#[must_use]
+pub fn openapi_json() -> String {
+    let mut text = ApiDoc::openapi()
+        .to_pretty_json()
+        .expect("the API description serializes");
+    text.push('\n');
+    text
+}

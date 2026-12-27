@@ -1,0 +1,3447 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Dhanboard",
+    "description": "Personal, local-first portfolio tracker. Every route under /api asks for the token from API_TOKEN, as `Authorization: Bearer <token>` or `X-API-Token`. Errors answer {\"error\": {\"code\", \"message\"}}.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/assets": {
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "confirm",
+            "in": "query",
+            "description": "The risk of typing this in was shown and accepted",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A statement has it: import it instead"
+          },
+          "409": {
+            "description": "CONFIRMATION_NEEDED: show the risk, then send again with confirm"
+          }
+        }
+      }
+    },
+    "/api/assets/{asset_id}": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      },
+      "put": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      },
+      "delete": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "close",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Closed: kept with its history, shown as inactive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assets/{asset_id}/lots": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "lots",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "open_page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "matched_page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "path",
+            "description": "10, 25 or 50.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Open lots and matched sales, each a page"
+          },
+          "404": {}
+        }
+      }
+    },
+    "/api/assets/{asset_id}/transactions": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "txns",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TxnPage"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "add_txn",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TxnBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TxnView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "DUPLICATE or CONFIRMATION_NEEDED"
+          }
+        }
+      }
+    },
+    "/api/assets/{asset_id}/transactions/{txn_id}": {
+      "put": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "change_txn",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "txn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TxnPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TxnView"
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      },
+      "delete": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "delete_txn",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "txn_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/assets/{asset_id}/valuations": {
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "add_valuation",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValuationBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValuationView"
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      }
+    },
+    "/api/assets/{asset_id}/valuations/{valuation_id}": {
+      "delete": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "delete_valuation",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "valuation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/corp-actions/fetch": {
+      "post": {
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "corp_actions",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "description": "One holding; left out, every one.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was found and applied: splits, bonuses, dividends"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/events": {
+      "get": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "events",
+        "responses": {
+          "200": {
+            "description": "A stream of `change` events, each `{\"area\": ...}`",
+            "content": {
+              "text/event-stream": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/family-info": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "member_ids",
+            "in": "path",
+            "description": "Comma-separated member IDs.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyInfo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The card made"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/family-info/{card_id}": {
+      "put": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Only what is sent changes: null empties the notes and fields, and makes the card shared",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {},
+          "404": {},
+          "422": {}
+        }
+      },
+      "delete": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/goals": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "Every goal with its progress, projection and shares"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The goal made, with its progress"
+          },
+          "422": {}
+        }
+      }
+    },
+    "/api/goals/allocations": {
+      "put": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "share_out",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareOut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Every goal, after the change"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/goals/{goal_id}": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "monthly",
+            "in": "path",
+            "description": "Monthly amount, rupees.",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "return_pct",
+            "in": "path",
+            "description": "Assumed yearly return, 0 to 30%.",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The goal; with both what-if numbers, `what_if` holds its projection with them"
+          },
+          "404": {}
+        }
+      },
+      "put": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {},
+          "404": {},
+          "422": {}
+        }
+      },
+      "delete": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/holdings": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "holdings",
+        "parameters": [
+          {
+            "name": "member_ids",
+            "in": "path",
+            "description": "Comma-separated member IDs.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "types",
+            "in": "path",
+            "description": "Comma-separated asset types.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Each holding with its figures, grouped by class and type, and the totals"
+          }
+        }
+      }
+    },
+    "/api/imports/batches": {
+      "get": {
+        "tags": [
+          "imports"
+        ],
+        "operationId": "batches",
+        "parameters": [
+          {
+            "name": "member_ids",
+            "in": "path",
+            "description": "Comma-separated member IDs.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Past imports, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BatchView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/batches/{batch_id}/undo": {
+      "post": {
+        "tags": [
+          "imports"
+        ],
+        "operationId": "undo",
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchView"
+                }
+              }
+            }
+          },
+          "404": {},
+          "409": {
+            "description": "Undone already, or later changes depend on it"
+          }
+        }
+      }
+    },
+    "/api/imports/preview": {
+      "post": {
+        "tags": [
+          "imports"
+        ],
+        "operationId": "preview",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "description": "`zerodha`, `cas`, `nps`, `ppf`, `epf`, `fidelity_open`, `fidelity_closed`, `ibkr` and\nthe others the app reads.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "description": "`csv` or `pdf`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "member_id",
+            "in": "path",
+            "description": "Whose holdings it adds to.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "`file`, and `user_inputs` (JSON) for Fidelity lots",
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What it would add, and the risks to accept before saving"
+          },
+          "400": {
+            "description": "No importer for the source and format"
+          },
+          "422": {}
+        }
+      }
+    },
+    "/api/imports/{preview_id}/commit": {
+      "post": {
+        "tags": [
+          "imports"
+        ],
+        "operationId": "commit",
+        "parameters": [
+          {
+            "name": "preview_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept_risks",
+            "in": "path",
+            "description": "Save although the preview listed risks.",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was saved"
+          },
+          "404": {
+            "description": "Unknown or expired"
+          },
+          "409": {
+            "description": "Risks not accepted"
+          }
+        }
+      }
+    },
+    "/api/inbox": {
+      "get": {
+        "tags": [
+          "inbox"
+        ],
+        "operationId": "page",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "path",
+            "description": "`waiting`, `saved`, `matched`, `dismissed` or `duplicate`; all when left out.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`settings` (never a secret; null with `settings_message` where the Keychain cannot be read), `status` of the jobs, the `files` read, the `missing` statements"
+          }
+        }
+      }
+    },
+    "/api/inbox/check": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "operationId": "check",
+        "parameters": [
+          {
+            "name": "dry_run",
+            "in": "path",
+            "description": "Say what would happen, and save nothing.",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What became of each file; only files that raise no doubt are saved"
+          },
+          "409": {
+            "description": "A check is already running"
+          }
+        }
+      }
+    },
+    "/api/inbox/files/{file_id}": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "operationId": "file",
+        "parameters": [
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileAction"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The file"
+          },
+          "404": {},
+          "409": {
+            "description": "Its reasons are no longer the ones shown"
+          }
+        }
+      }
+    },
+    "/api/inbox/missing/later": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "operationId": "later",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Later"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "`hidden_until`: not mentioned, here or in the monthly email, till then"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/inbox/settings": {
+      "put": {
+        "tags": [
+          "inbox"
+        ],
+        "operationId": "settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What is set; says that a secret exists, never what it is"
+          },
+          "422": {}
+        }
+      }
+    },
+    "/api/inbox/test": {
+      "post": {
+        "tags": [
+          "inbox"
+        ],
+        "operationId": "test",
+        "responses": {
+          "200": {
+            "description": "Whether the mailbox can be read, and how many emails wait"
+          }
+        }
+      }
+    },
+    "/api/itr/returns": {
+      "get": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "description": "Returns are per PAN: one member's.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`returns`: the member's, each without what it holds"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "description": "For a filed return sent as a file: the member it belongs to.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "JSON to prepare a new return; or a form with `file`, a filed return's JSON, to import it (`member_id` in the query)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Prepare"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The filed return imported, with `warnings`"
+          },
+          "201": {
+            "description": "The return prepared"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}": {
+      "get": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "checks",
+            "in": "path",
+            "description": "Also what is missing (`readiness`) and the check of its file (`validation`): both\nbuild the draft again, so ask only where they are shown.",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The return with its `input` and stored `draft`; with `checks`, its `readiness` and the `validation` of its file. A part that cannot be made is null with `{part}_message`"
+          },
+          "404": {}
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}/assemble": {
+      "post": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "assemble",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The draft: gains, income, tax and schedules, kept on the return"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}/differences/{key}": {
+      "post": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "settle",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The return, as GET answers it; assemble it again"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}/documents": {
+      "post": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "document",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "description": "`form16` (a Form 16 PDF), `tax-statement` (Form 26AS, AIS or a challan receipt) or\n`prefill` (the department's pre-filled JSON).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "`file`",
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`input`: what the return holds now, and `warnings`"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}/foreign-values": {
+      "post": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "foreign_values",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Schedule FA's peak and closing values filled from share prices and SBI's rates: `input` and `warnings`"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}/generate": {
+      "post": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "generate",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "path",
+            "description": "Make the file although figures differ from the department's.",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file made, checked and kept",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnView"
+                }
+              }
+            }
+          },
+          "404": {},
+          "409": {
+            "description": "Figures differ from the department's"
+          },
+          "422": {
+            "description": "Not ready, or the file fails its checks"
+          }
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}/input": {
+      "put": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "input",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "What to change: merged into what the return holds",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The return, as GET answers it"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}/json": {
+      "get": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "file",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The generated file, to import into the Common Offline Utility"
+          },
+          "404": {}
+        }
+      }
+    },
+    "/api/itr/returns/{return_id}/revise": {
+      "post": {
+        "tags": [
+          "itr"
+        ],
+        "operationId": "revise",
+        "parameters": [
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "A copy of the filed return to correct and file again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnView"
+                }
+              }
+            }
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/members": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewMember"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberView"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The PAN is there already"
+          }
+        }
+      }
+    },
+    "/api/meta": {
+      "get": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "meta",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/portfolio": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "page",
+        "parameters": [
+          {
+            "name": "member_ids",
+            "in": "path",
+            "description": "Comma-separated member IDs.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "types",
+            "in": "path",
+            "description": "Comma-separated asset types; narrows the overview's totals.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "n",
+            "in": "path",
+            "description": "How many best and worst holdings, 1 to 20.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`overview`, `breakdown`, `allocation` and `gainers` (with `losers`), as the overview screen shows them"
+          }
+        }
+      }
+    },
+    "/api/portfolio/targets": {
+      "put": {
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "targets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Targets"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The household's allocation with the new targets"
+          },
+          "422": {}
+        }
+      }
+    },
+    "/api/prices/refresh": {
+      "post": {
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "refresh",
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "description": "One holding; left out, every one.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One holding's new price, or how many were looked up and today's snapshot taken"
+          },
+          "404": {}
+        }
+      }
+    },
+    "/api/snapshots": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "member_ids",
+            "in": "path",
+            "description": "Comma-separated member IDs.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Day"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "take",
+        "responses": {
+          "200": {
+            "description": "Today's totals, of each member, saved over any taken earlier today"
+          }
+        }
+      }
+    },
+    "/api/tax/payments/{payment_id}": {
+      "delete": {
+        "tags": [
+          "tax"
+        ],
+        "operationId": "delete_payment",
+        "parameters": [
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {}
+        }
+      }
+    },
+    "/api/tax/{member}/{fy}": {
+      "get": {
+        "tags": [
+          "tax"
+        ],
+        "operationId": "page",
+        "parameters": [
+          {
+            "name": "member",
+            "in": "path",
+            "description": "A member's ID, or `all`",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fy",
+            "in": "path",
+            "description": "The year, as 2025-26",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`summary` (the year's page); for the year under way, `unrealised` and `harvest` too"
+          },
+          "422": {
+            "description": "Not a year, or a year without tax rules"
+          }
+        }
+      }
+    },
+    "/api/tax/{member}/{fy}/income": {
+      "put": {
+        "tags": [
+          "tax"
+        ],
+        "operationId": "income",
+        "parameters": [
+          {
+            "name": "member",
+            "in": "path",
+            "description": "A member's ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fy",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Income"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What was saved, the year as the app writes it"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/api/tax/{member}/{fy}/payments": {
+      "post": {
+        "tags": [
+          "tax"
+        ],
+        "operationId": "add_payment",
+        "parameters": [
+          {
+            "name": "member",
+            "in": "path",
+            "description": "A member's ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fy",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Payment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The payment"
+          },
+          "404": {},
+          "422": {}
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "crate::routes"
+        ],
+        "summary": "Whether the server answers.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "The server answers"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Action": {
+        "type": "string",
+        "description": "What to do with a waiting file.",
+        "enum": [
+          "approve",
+          "dismiss"
+        ]
+      },
+      "AssetBody": {
+        "type": "object",
+        "description": "A holding as typed in, with a deposit's terms for a deposit.",
+        "required": [
+          "name",
+          "asset_type",
+          "asset_class"
+        ],
+        "properties": {
+          "asset_class": {
+            "type": "string"
+          },
+          "asset_type": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "deposit": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DepositBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "member_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "mfapi_scheme_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AssetDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AssetView"
+          },
+          {
+            "type": "object",
+            "required": [
+              "valuations"
+            ],
+            "properties": {
+              "deposit": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DepositView"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "price": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "The last price looked up, if any."
+              },
+              "returns": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "Its returns, as `GET /assets/{id}/returns` gave them in Python; null when they cannot\nbe worked out, with the reason in `returns_message`."
+              },
+              "returns_message": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "valuations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ValuationView"
+                }
+              }
+            }
+          }
+        ],
+        "description": "A holding with what is kept beside it."
+      },
+      "AssetPatch": {
+        "type": "object",
+        "description": "What changes in a holding: only what is sent.",
+        "properties": {
+          "asset_class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "asset_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deposit": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DepositPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "mfapi_scheme_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AssetView": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "asset_type",
+          "asset_class",
+          "currency",
+          "is_active",
+          "created_at",
+          "goals"
+        ],
+        "properties": {
+          "asset_class": {
+            "type": "string"
+          },
+          "asset_type": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalRefView"
+            }
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "member_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "mfapi_scheme_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scheme_category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "BatchView": {
+        "type": "object",
+        "description": "A past import. `changes` counts the stored rows it touched; 0 means nothing to undo.",
+        "required": [
+          "id",
+          "source",
+          "inserted",
+          "skipped",
+          "pruned",
+          "changes",
+          "created_at"
+        ],
+        "properties": {
+          "changes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "UTC, with its `Z`."
+          },
+          "filename": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "inserted": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "member_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "period_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "period_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "pruned": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "source": {
+            "type": "string"
+          },
+          "undone_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CardBody": {
+        "type": "object",
+        "required": [
+          "category",
+          "label"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "fields": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "member_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "None: shared by the household."
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Day": {
+        "type": "object",
+        "required": [
+          "date",
+          "total_value_inr"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "net_put_in_inr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "None while older holdings were still being entered."
+          },
+          "total_value_inr": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "DepositBody": {
+        "type": "object",
+        "description": "A deposit's terms as typed in.",
+        "required": [
+          "bank",
+          "fd_type",
+          "principal_amount",
+          "interest_rate_pct",
+          "compounding",
+          "start_date",
+          "maturity_date"
+        ],
+        "properties": {
+          "bank": {
+            "type": "string"
+          },
+          "compounding": {
+            "type": "string"
+          },
+          "fd_type": {
+            "type": "string"
+          },
+          "interest_rate_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "is_matured": {
+            "type": "boolean"
+          },
+          "maturity_amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Worked out when left out."
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "principal_amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "tds_applicable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DepositPatch": {
+        "type": "object",
+        "description": "What changes in a deposit's terms: only what is sent. A holding with no terms yet needs\nall of them.",
+        "properties": {
+          "bank": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "compounding": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fd_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "interest_rate_pct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "is_matured": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "maturity_amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "maturity_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "principal_amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "tds_applicable": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "DepositView": {
+        "type": "object",
+        "description": "A deposit's terms: Python's FD detail, which is one row per holding (so no ID of its own).",
+        "required": [
+          "asset_id",
+          "bank",
+          "fd_type",
+          "principal_amount",
+          "interest_rate_pct",
+          "compounding",
+          "start_date",
+          "maturity_date",
+          "is_matured",
+          "tds_applicable",
+          "created_at"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bank": {
+            "type": "string"
+          },
+          "compounding": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "fd_type": {
+            "type": "string"
+          },
+          "interest_rate_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "is_matured": {
+            "type": "boolean"
+          },
+          "maturity_amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "maturity_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "principal_amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "tds_applicable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FamilyInfo": {
+        "type": "object",
+        "description": "The cards, and the holdings no card of their member mentions.",
+        "required": [
+          "cards",
+          "gaps"
+        ],
+        "properties": {
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "FileAction": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/Action"
+          },
+          "member_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Whose file it is, when the app could not tell (approve only)."
+          }
+        }
+      },
+      "GoalBody": {
+        "type": "object",
+        "properties": {
+          "assumed_return_pct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "monthly_contribution_inr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_amount_inr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "target_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "GoalRefView": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "HoldingSharesBody": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "shares"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "shares": {
+            "type": "object",
+            "description": "Goal ID to percent: together 100, or none at all.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "Income": {
+        "type": "object",
+        "description": "The year's income from outside the tracker: by kind (an empty set clears it), or one\ntotal that includes everything.",
+        "properties": {
+          "other_income": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Rupees by kind: `SALARY`, `RENT`, `OTHER`.",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "total_income_inr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "Later": {
+        "type": "object",
+        "required": [
+          "member_id",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "A monthly statement: `cdsl`, `mfcentral`, `nps`, `ibkr`, `fidelity_open`, `paasa`."
+          },
+          "member_id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "MemberView": {
+        "type": "object",
+        "required": [
+          "id",
+          "pan",
+          "name",
+          "is_default",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pan": {
+            "type": "string"
+          }
+        }
+      },
+      "Meta": {
+        "type": "object",
+        "description": "The app's version and its rules.",
+        "required": [
+          "version",
+          "fiscal_years",
+          "entry_rules",
+          "interest_rates"
+        ],
+        "properties": {
+          "entry_rules": {
+            "type": "object",
+            "description": "Whether each kind of holding may be typed in, by type. A deposit at a bank whose\nadvice the app reads, or a gold ETF, is decided when it is saved.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "fiscal_years": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "interest_rates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rate"
+            },
+            "description": "EPF then PPF, each latest first."
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "NewMember": {
+        "type": "object",
+        "required": [
+          "pan",
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "pan": {
+            "type": "string"
+          }
+        }
+      },
+      "Payment": {
+        "type": "object",
+        "description": "Tax deducted by others or paid by the member.",
+        "required": [
+          "kind",
+          "amount_inr"
+        ],
+        "properties": {
+          "amount_inr": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "description": "`TDS`, `TCS`, `ADVANCE` or `SELF_ASSESSMENT`."
+          },
+          "paid_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The challan number."
+          }
+        }
+      },
+      "Prepare": {
+        "type": "object",
+        "required": [
+          "member_id",
+          "fy"
+        ],
+        "properties": {
+          "fy": {
+            "type": "string",
+            "description": "The financial year, as 2025-26."
+          },
+          "member_id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Rate": {
+        "type": "object",
+        "required": [
+          "instrument",
+          "rate_pct",
+          "effective_from",
+          "fy_label",
+          "source"
+        ],
+        "properties": {
+          "effective_from": {
+            "type": "string"
+          },
+          "effective_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fy_label": {
+            "type": "string"
+          },
+          "instrument": {
+            "type": "string"
+          },
+          "rate_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "ReturnView": {
+        "type": "object",
+        "description": "A return, without what it holds.",
+        "required": [
+          "id",
+          "member_id",
+          "fy_label",
+          "ay_label",
+          "revision",
+          "form_type",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "ay_label": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "form_type": {
+            "type": "string"
+          },
+          "fy_label": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "member_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Above 0: a copy that revises a filed return."
+          },
+          "schema_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "`draft`, `generated` or `filed`."
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "Rule": {
+        "type": "object",
+        "required": [
+          "status",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "`open`, `confirm` or `blocked`."
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "description": "Anything left out keeps its saved value. Secrets go to the Keychain and are never sent\nback.",
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "app_password": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The Google app password: 16 letters."
+          },
+          "birth_dates": {
+            "type": "object",
+            "description": "Member ID to birth date, for statement passwords.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "cams_password": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The password of CAMS statements."
+          },
+          "member_addresses": {
+            "type": "object",
+            "description": "Member ID to the addresses statements come to; replaces each member's list given.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "Settle": {
+        "type": "object",
+        "description": "What to use for a figure that differs from the department's.",
+        "required": [
+          "use"
+        ],
+        "properties": {
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "With `typed`."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "use": {
+            "$ref": "#/components/schemas/Using",
+            "description": "`ours`, `theirs` or `typed`."
+          }
+        }
+      },
+      "ShareOut": {
+        "type": "object",
+        "required": [
+          "holdings"
+        ],
+        "properties": {
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingSharesBody"
+            },
+            "description": "A holding left out keeps its shares."
+          }
+        }
+      },
+      "Targets": {
+        "type": "object",
+        "required": [
+          "targets"
+        ],
+        "properties": {
+          "band": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How far off, in points, is worth mentioning: 1 to 20."
+          },
+          "targets": {
+            "type": "object",
+            "description": "Percent by class (`EQUITY`, `DEBT`, `GOLD`); a class left out has no target."
+          }
+        }
+      },
+      "TxnBody": {
+        "type": "object",
+        "required": [
+          "type",
+          "date",
+          "amount_inr"
+        ],
+        "properties": {
+          "amount_inr": {
+            "type": "number",
+            "format": "double"
+          },
+          "charges_inr": {
+            "type": "number",
+            "format": "double"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "forex_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "lot_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price_per_unit": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "txn_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "units": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "TxnPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "total_pages"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TxnView"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "page_size": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_pages": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TxnPatch": {
+        "type": "object",
+        "properties": {
+          "amount_inr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "charges_inr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "forex_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price_per_unit": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "units": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "TxnView": {
+        "type": "object",
+        "required": [
+          "id",
+          "txn_id",
+          "asset_id",
+          "type",
+          "date",
+          "amount_inr",
+          "charges_inr",
+          "created_at"
+        ],
+        "properties": {
+          "amount_inr": {
+            "type": "number",
+            "format": "double"
+          },
+          "asset_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "charges_inr": {
+            "type": "number",
+            "format": "double"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "forex_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lot_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price_per_unit": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "txn_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "units": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "Using": {
+        "type": "string",
+        "enum": [
+          "ours",
+          "theirs",
+          "typed"
+        ]
+      },
+      "ValuationBody": {
+        "type": "object",
+        "required": [
+          "date",
+          "value_inr"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "value_inr": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ValuationView": {
+        "type": "object",
+        "required": [
+          "id",
+          "asset_id",
+          "date",
+          "value_inr",
+          "source",
+          "created_at"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "value_inr": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "header": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Token"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    },
+    {
+      "header": []
+    }
+  ]
+}
