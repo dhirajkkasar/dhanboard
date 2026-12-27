@@ -13,8 +13,9 @@ Dhanboard is the Rust rewrite of [financial-tracker](https://github.com/dhirajkk
 Everything the Python app does is here: the importers, the tax and ITR rules, the store and
 `dhan migrate`, the API, which answers as the Python app's does (491 recorded calls match), every
 screen of the web app, the `dhan` command line, the Google Drive backup, Docker and the login
-agent. The last step compares the two apps in full and measures their speed; until that report
-and its switch-over checklist are done, keep using the Python app for your own data.
+agent. [docs/parity-and-performance.md](docs/parity-and-performance.md) compares the two apps
+and their speed, and ends with the checklist for switching your own data over; until you have
+been through it, keep using the Python app.
 
 ## Run it locally
 
@@ -224,7 +225,7 @@ apps/
   dhan             the command line
 web/               the web app (React, TypeScript, Vite), built into the server
 tools/             repository checks and the login agent; .githooks/ runs the personal-data check
-docs/              architecture, glossary, tax rules and the migration log
+docs/              architecture, glossary, tax rules, the parity and speed report, the migration log
 Dockerfile         one container: the server and dhan
 ```
 

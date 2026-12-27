@@ -1819,6 +1819,23 @@ database in a new volume); the agent with `shellcheck`; the docs' claims against
 the tax-rate files. One security review; its points (the ignore list, the token file kept out
 of the repository, the example command, short tokens, the CI check, a glossary line) are fixed.
 
+## G4: parity and performance report (2026-12-27)
+
+**Done:** `docs/parity-and-performance.md`: what was checked against the Python app and how,
+the timings of both apps on the same made-up demo database, and the switch-over checklist for
+the owner's own data. `tools/bench/run.sh` starts both apps side by side and
+`tools/bench/compare.py` times the reads the parity recordings pair up and the previews of the
+made-up statements; `--reads-only` changes nothing, for timing both apps on real data at home.
+
+**Measured:** all 233 read steps 2.7 times faster, the overview 29 times (one call in place of
+five), statement previews 3 to 8 times, start 40 times, memory a sixth. The numbers are in the
+report; the run's step-by-step file stays in `target/`, outside the repository.
+
+**Checked:** the bench run twice with the same results; the report's figures against the run and
+the code (routes, tables, test counts, the Keychain entries both apps share, the settings
+names). The review agents could not run for this step (a usage limit); the report changes no
+code the app runs.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
