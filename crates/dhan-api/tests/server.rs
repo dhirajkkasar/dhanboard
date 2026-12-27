@@ -889,3 +889,117 @@ async fn a_form_part_without_a_file_name_is_not_a_file() {
     let (_, _, body) = call(&r, post_json("/api/inbox/missing/later", echo)).await;
     assert!(!String::from_utf8_lossy(&body).contains("made-up-kind"));
 }
+
+#[tokio::test]
+async fn returns_take_a_form_or_json_at_one_route() {
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    let boundary = "b0undary";
+    let form = |path: &str| {
+        let body = format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"r.json\"\r\n\r\n{{}}\r\n--{boundary}--\r\n"
+        );
+        Request::post(path)
+            .header(
+                header::CONTENT_TYPE,
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .body(Body::from(body))
+            .unwrap()
+    };
+    // A filed return needs its member.
+    assert_eq!(
+        call(&r, form("/api/itr/returns")).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        call(&r, form("/api/itr/returns?member_id=1")).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let (status, _, body) = call(
+        &r,
+        post_json("/api/itr/returns", r#"{"member_id": 1, "fy": "2025-26"}"#),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::CREATED,
+        "{}",
+        String::from_utf8_lossy(&body)
+    );
+    let id = json_of(&body)["id"].as_i64().unwrap();
+    let (status, _, body) = call(&r, get(&format!("/api/itr/returns/{id}?checks=true"))).await;
+    assert_eq!(status, StatusCode::OK);
+    let page = json_of(&body);
+    assert!(
+        page["input"].is_object() && page["readiness"].is_object(),
+        "{page}"
+    );
+    assert!(page["validation"].is_null() && page["validation_message"].is_string());
+    assert_eq!(
+        call(
+            &r,
+            form(&format!("/api/itr/returns/{id}/documents?kind=letter"))
+        )
+        .await
+        .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let (status, _, _) = call(&r, get(&format!("/api/itr/returns/{id}/json"))).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_return_page_shows_what_it_can() {
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    // A year without tax rules: the return is still shown, with why its checks are missing.
+    let (status, _, body) = call(
+        &r,
+        post_json("/api/itr/returns", r#"{"member_id": 1, "fy": "2030-31"}"#),
+    )
+    .await;
+    if status != StatusCode::CREATED {
+        return; // the app may refuse the year outright, which is fine too
+    }
+    let id = json_of(&body)["id"].as_i64().unwrap();
+    let (status, _, body) = call(&r, get(&format!("/api/itr/returns/{id}?checks=true"))).await;
+    assert_eq!(status, StatusCode::OK, "{}", String::from_utf8_lossy(&body));
+    let page = json_of(&body);
+    assert!(
+        page["readiness"].is_null() && page["readiness_message"].is_string(),
+        "{page}"
+    );
+    // An input nested past what a return needs is refused before it is read.
+    let mut deep = String::from("1");
+    for _ in 0..12 {
+        deep = format!(r#"{{"k": {deep}}}"#);
+    }
+    let (status, _, _) = call(
+        &r,
+        put_json(
+            &format!("/api/itr/returns/{id}/input"),
+            &format!(r#"{{"foreign": {deep}}}"#),
+        ),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    // A figure name sent is not quoted back.
+    let (_, _, body) = call(
+        &r,
+        post_json(
+            &format!("/api/itr/returns/{id}/differences/made-up-key"),
+            r#"{"use": "ours"}"#,
+        ),
+    )
+    .await;
+    assert!(!String::from_utf8_lossy(&body).contains("made-up-key"));
+}

@@ -33,10 +33,10 @@ pub(crate) struct FileKind {
 }
 
 /// The parts of the form: `file`, and `user_inputs` (JSON) where the source asks for it.
-struct Upload {
-    file: Vec<u8>,
-    filename: String,
-    user_inputs: Option<String>,
+pub(crate) struct Upload {
+    pub file: Vec<u8>,
+    pub filename: String,
+    pub user_inputs: Option<String>,
 }
 
 /// The most a form may carry: the file and a little more.
@@ -63,7 +63,7 @@ async fn read_field(
 }
 
 /// Reads the form, refusing what is too large; values are never quoted back.
-async fn upload(mut form: Multipart) -> Result<Upload, ApiError> {
+pub(crate) async fn upload(mut form: Multipart) -> Result<Upload, ApiError> {
     let unreadable = || ApiError::invalid("body: send the file as multipart/form-data");
     let mut file = None;
     let mut user_inputs = None;

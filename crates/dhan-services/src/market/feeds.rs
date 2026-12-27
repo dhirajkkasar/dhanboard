@@ -516,3 +516,25 @@ pub fn fresh_for(t: AssetType) -> Option<jiff::SignedDuration> {
 pub fn price_paise(q: &Quote) -> Option<Paise> {
     Paise::from_rupees_f64(q.price_inr).ok()
 }
+
+/// Prices and dividends of US shares from Yahoo, and SBI's USD rates, for Schedule FA.
+pub struct ForeignFeeds {
+    pub feeds: Feeds,
+    pub clock: Arc<dyn dhan_ports::Clock>,
+}
+
+impl std::fmt::Debug for ForeignFeeds {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ForeignFeeds").finish_non_exhaustive()
+    }
+}
+
+impl crate::itr::ForeignMarket for ForeignFeeds {
+    fn history(&self, symbol: &str, start: Date) -> Result<MarketHistory, String> {
+        self.feeds.history(symbol, start, self.clock.now())
+    }
+
+    fn usd_rates(&self) -> Result<BTreeMap<Date, f64>, String> {
+        SbiRates(self.feeds.clone()).usd_rates()
+    }
+}

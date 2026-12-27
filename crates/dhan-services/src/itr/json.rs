@@ -16,6 +16,25 @@ use super::archive::ItrArchive;
 use super::service::{ItrService, invalid, load_input, stored_draft};
 use crate::{ServiceError, ServiceResult};
 
+/// A return's file checked as it would be generated now. An issue's message can quote the
+/// return's figures: for its owner, never a log.
+#[derive(Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Checked {
+    pub ok: bool,
+    pub form: &'static str,
+    pub schema_version: &'static str,
+    pub issues: Vec<dhan_itr::validation::ValidationIssue>,
+}
+
+impl std::fmt::Debug for Checked {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Checked")
+            .field("ok", &self.ok)
+            .field("issues", &self.issues.len())
+            .finish_non_exhaustive()
+    }
+}
+
 /// A generated file and its check.
 pub struct GenerateResult {
     pub document: Value,
@@ -165,6 +184,28 @@ impl<S: Store> ItrJsonService<S> {
             .parse()
             .map_err(|_| ServiceError::Invalid(format!("Invalid year label {ay}")))?;
         validate_itr_json(&doc, ay, form).map_err(invalid)
+    }
+
+    /// The check of the file as it would be generated now: the schema's and the tie-outs'
+    /// issues, with the form and the schema's version.
+    ///
+    /// # Errors
+    /// As [`ItrJsonService::build_document`]; `Unworkable` for a year without a schema.
+    pub fn check(&self, id: i64) -> ServiceResult<Checked> {
+        let (doc, form, ay_label) = self.build_document(id)?;
+        let ay = ay_label
+            .parse()
+            .map_err(|_| ServiceError::Invalid(format!("Invalid year label {ay_label}")))?;
+        let report = validate_itr_json(&doc, ay, form).map_err(invalid)?;
+        let schema_version = dhan_rules::itr_schema(ay, form)
+            .map_err(|e| ServiceError::Unworkable(e.to_string()))?
+            .version();
+        Ok(Checked {
+            ok: report.ok(),
+            form,
+            schema_version,
+            issues: report.issues,
+        })
     }
 
     /// Generates, checks and keeps the file, then keeps the year's losses for next year.

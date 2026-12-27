@@ -6,6 +6,7 @@ pub(crate) mod family;
 pub(crate) mod goals;
 pub(crate) mod imports;
 pub(crate) mod inbox;
+pub(crate) mod itr;
 pub(crate) mod market;
 pub(crate) mod members;
 pub(crate) mod meta;
@@ -29,6 +30,9 @@ use crate::{ApiError, App};
 
 /// The largest body of a route that takes a few fields: their own limit, below the server's.
 const SMALL_BODY: usize = 16 * 1024;
+
+/// The largest return input sent at once.
+const INPUT_BODY: usize = 1 << 20;
 
 /// The app as the routes hold it.
 pub(crate) type Shared<S> = axum::extract::State<Arc<App<S>>>;
@@ -83,13 +87,15 @@ fn areas(path: &str, query: &str) -> Vec<&'static str> {
         // Saving or undoing an import, or a mailed file saved, changes the holdings too.
         "imports" => vec!["imports", "assets"],
         "inbox" => vec!["inbox", "assets"],
+        // A generated or filed return keeps the year's losses for the tax page.
+        "itr" => vec!["itr", "tax"],
         "" => Vec::new(),
         _ => AREAS.iter().copied().filter(|a| *a == first).collect(),
     }
 }
 
 /// Every area a route can change.
-const AREAS: [&str; 10] = [
+const AREAS: [&str; 11] = [
     "members",
     "assets",
     "goals",
@@ -100,6 +106,7 @@ const AREAS: [&str; 10] = [
     "tax",
     "imports",
     "inbox",
+    "itr",
 ];
 
 /// After a change that worked, tells the screens listening which areas changed.
@@ -228,11 +235,49 @@ fn tax_and_imports<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
         )
 }
 
+/// Income tax returns.
+fn itr<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
+    let form = || DefaultBodyLimit::max(imports::MOST_FORM);
+    Router::new()
+        .route(
+            "/itr/returns",
+            get(itr::list::<S>).post(itr::create::<S>).layer(form()),
+        )
+        .route("/itr/returns/{return_id}", get(itr::get::<S>))
+        .route(
+            "/itr/returns/{return_id}/input",
+            put(itr::input::<S>).layer(DefaultBodyLimit::max(INPUT_BODY)),
+        )
+        .route(
+            "/itr/returns/{return_id}/documents",
+            post(itr::document::<S>).layer(form()),
+        )
+        .route(
+            "/itr/returns/{return_id}/foreign-values",
+            post(itr::foreign_values::<S>),
+        )
+        .route(
+            "/itr/returns/{return_id}/differences/{key}",
+            post(itr::settle::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),
+        )
+        .route("/itr/returns/{return_id}/revise", post(itr::revise::<S>))
+        .route(
+            "/itr/returns/{return_id}/assemble",
+            post(itr::assemble::<S>),
+        )
+        .route(
+            "/itr/returns/{return_id}/generate",
+            post(itr::generate::<S>),
+        )
+        .route("/itr/returns/{return_id}/json", get(itr::file::<S>))
+}
+
 pub(crate) fn api<S: Store + TrialCopy + 'static>(app: Arc<App<S>>) -> Router {
     Router::new()
         .merge(records::<S>())
         .merge(portfolio::<S>())
         .merge(tax_and_imports::<S>())
+        .merge(itr::<S>())
         .layer(axum::middleware::from_fn_with_state(
             Arc::clone(&app),
             changed::<S>,

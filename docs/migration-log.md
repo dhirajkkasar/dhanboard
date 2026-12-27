@@ -1404,6 +1404,48 @@ panicking check left unrecorded; the security review found a kind echoed back, i
 and passwords without limits, form fields read whole before their limits were checked, and
 the same double save. All fixed.
 
+## F6: the ITR routes (2026-12-27)
+
+**Done:** `GET /api/itr/returns?member_id`; `POST /api/itr/returns` prepares a return from
+JSON `{member_id, fy}` (201), or imports a filed return sent as a form with `file`
+(`?member_id=`, 200 with `warnings`; Python's `/itr/filed`); `GET /api/itr/returns/{id}` gives
+the return with its `input` and stored `draft`, and with `?checks=true` its `readiness` and
+the `validation` of its file (Python's `/readiness` and `/validation`); a part that cannot be
+made is null with `{part}_message` beside it, so the return can always be shown.
+`PUT .../input` and `POST .../differences/{key}` answer the return as GET does;
+`POST .../documents?kind=form16|tax-statement|prefill` takes the three papers (Python's three
+routes); `POST .../foreign-values`, `.../revise`, `.../assemble`, `.../generate?confirm`,
+`GET .../json` as Python's. `/itr/fiscal-years` is in `GET /api/meta`. Schedule FA's values are
+fetched from Yahoo and SBI's rates, as in Python.
+
+**Checked:** `tools/parity/python/record_itr_api.py` calls Python's API on the made-up
+household (85 calls: every member's returns prepared, filled, checked, assembled, generated,
+downloaded, imported as filed and revised, and the refusals); the Rust API gives the same
+statuses, error codes and JSON, and the downloaded file is the same bytes.
+
+**Differences:**
+- An assembled draft also gives the PF and bond interest it splits out (Python's answer model
+  dropped them).
+- A stored return that cannot be read answers 422 `UNWORKABLE` (Python: 500); its page still
+  shows, with `input_message`.
+- Only a ticker-shaped identifier is sent to the price feed; a holding without one is left
+  for the user to fill (Python sent the holding's name).
+- Messages do not quote what was sent: the figure's key, the file's year, a figure of a
+  Form 16 or tax statement that cannot be read. At most 20 problems of an input are listed,
+  and keys the user typed are not named.
+- An input change is at most 1 MiB and 8 levels deep.
+- A write here tells the screens about the tax page too, since a generated or filed return
+  keeps the year's losses.
+
+Python behaviour copied and worth a look: preparing a return that exists answers the existing
+one with 201, as does revising one that has an open revision.
+
+Reviews: the bug review found the page failing for a year without rules (and a save then
+answered as an error), the draft built twice on every page load, a stray query breaking the
+JSON prepare, and the replayer taking any Python error as "absent"; the security review found
+a small input could make an error of many megabytes, several messages quoting what was sent,
+and a holding's name sent to Yahoo. All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

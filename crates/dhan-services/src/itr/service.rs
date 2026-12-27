@@ -119,8 +119,15 @@ fn to_json<T: Serialize>(v: &T) -> ServiceResult<String> {
 /// field or the place, never a value: the values are personal.
 fn parse_input(v: &Value) -> ServiceResult<ReturnInput> {
     let text = serde_json::to_string(v).map_err(|e| ServiceError::Unworkable(e.to_string()))?;
-    ReturnInput::parse_validated(&text)
-        .map_err(|problems| ServiceError::Invalid(problems.join("; ")))
+    ReturnInput::parse_validated(&text).map_err(|problems| {
+        // A few, then a count: a crafted input could list thousands.
+        const SHOWN: usize = 20;
+        let mut said: Vec<String> = problems.iter().take(SHOWN).cloned().collect();
+        if problems.len() > SHOWN {
+            said.push(format!("and {} more", problems.len() - SHOWN));
+        }
+        ServiceError::Invalid(said.join("; "))
+    })
 }
 
 /// Text that is not JSON, named by its place only.
@@ -433,10 +440,10 @@ impl<S: Store> ItrService<S> {
         let filed = parse_filed_return(file).map_err(invalid)?;
         // A year the app knows, so that no date is out of range later.
         if filed.fy_label.parse::<dhan_domain::Fy>().is_err() {
-            return Err(ServiceError::Invalid(format!(
-                "This return is for an assessment year the app does not know: {}",
-                filed.ay_label
-            )));
+            // The file's own year is not quoted back.
+            return Err(ServiceError::Invalid(
+                "This return is for an assessment year the app does not know".into(),
+            ));
         }
         let text = std::str::from_utf8(file)
             .map_err(|_| ServiceError::Invalid("The file is not UTF-8 text".into()))?;
@@ -543,7 +550,8 @@ impl<S: Store> ItrService<S> {
         // Read before the write starts, so a slow file holds nothing up.
         let parsed = pdf_text(file)
             .and_then(|text| parse_form16_text(&text))
-            .map_err(|e| ServiceError::Invalid(format!("Could not read Form 16 PDF: {e}")));
+            // The reason can quote a figure of the file: not sent back.
+            .map_err(|_| ServiceError::Invalid("Could not read this Form 16 PDF".into()));
         self.store.write(|r| {
             let record = r.itr_return(id)?.ok_or_else(|| not_found(id))?.row;
             require_editable(&record)?;
@@ -596,8 +604,15 @@ impl<S: Store> ItrService<S> {
         id: i64,
         file: &[u8],
     ) -> ServiceResult<(ReturnInput, Vec<String>)> {
-        let statement =
-            parse_tax_statement(file).map_err(|e| ServiceError::Invalid(e.to_string()))?;
+        let statement = parse_tax_statement(file).map_err(|e| {
+            // The app's own reasons are shown; one that quotes the file's text is not.
+            let said = e.to_string();
+            ServiceError::Invalid(if said.contains('\'') {
+                "A figure in this statement could not be read".into()
+            } else {
+                said
+            })
+        })?;
         self.store.write(|r| {
             let record = r.itr_return(id)?.ok_or_else(|| not_found(id))?.row;
             require_editable(&record)?;
@@ -690,7 +705,8 @@ impl<S: Store> ItrService<S> {
             .iter()
             .find(|r| r.key == key)
             .ok_or_else(|| {
-                ServiceError::NotFound(format!("There is nothing to compare for {}", py_repr(key)))
+                // The key sent is not quoted back.
+                ServiceError::NotFound("There is nothing to compare for that figure".into())
             })?;
         let using = match using {
             "ours" => Use::Ours,
@@ -922,11 +938,20 @@ impl<S: Store> ItrService<S> {
                 notes.push(format!("{}: left as you entered it", h.name));
                 continue;
             }
-            let symbol = if h.identifier.is_empty() {
-                &h.name
-            } else {
-                &h.identifier
-            };
+            // Only a ticker goes to the price feed, never a name the user typed.
+            let ticker = !h.identifier.is_empty()
+                && h.identifier.len() <= 12
+                && h.identifier.bytes().all(|b| {
+                    b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'.' || b == b'-'
+                });
+            if !ticker {
+                notes.push(format!(
+                    "{}: no ticker to price it by, so enter its values",
+                    h.name
+                ));
+                continue;
+            }
+            let symbol = &h.identifier;
             let priced = market.history(symbol, start).and_then(|m| {
                 value_holding(&txns[&h.asset_id], &record.fy_label, &m, &rates)
                     .map(|v| (m, v))

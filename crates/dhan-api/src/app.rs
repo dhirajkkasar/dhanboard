@@ -15,8 +15,8 @@ use dhan_services::imports::us::MonthlyRates;
 use dhan_services::imports::{ImportService, PreviewStore};
 use dhan_services::inbox::summary::SummaryService;
 use dhan_services::inbox::{CheckResponse, Imports, InboxService, StatementCheckService};
-use dhan_services::itr::{ItrArchive, ItrService};
-use dhan_services::market::{Feeds, NseNotices, PriceService, Refreshed, SbiRates};
+use dhan_services::itr::{ForeignMarket, ItrArchive, ItrJsonService, ItrService};
+use dhan_services::market::{Feeds, ForeignFeeds, NseNotices, PriceService, Refreshed, SbiRates};
 use dhan_services::records::{EntryRules, RecordsService};
 use dhan_services::returns::ReturnsService;
 use dhan_services::scheduler::{Job, Scheduler};
@@ -217,10 +217,24 @@ impl<S: Store + TrialCopy + 'static> App<S> {
     }
 
     pub fn itr(&self) -> ItrService<S> {
+        let market: Arc<dyn ForeignMarket> = Arc::new(ForeignFeeds {
+            feeds: self.feeds(),
+            clock: self.clock(),
+        });
         ItrService::new(
             Arc::clone(&self.store),
             self.clock(),
-            None,
+            Some(market),
+            ItrArchive::new(self.options.itr_archive.clone()),
+        )
+    }
+
+    /// The ITR file: built, checked, kept and given out.
+    pub fn itr_files(&self) -> ItrJsonService<S> {
+        ItrJsonService::new(
+            Arc::new(self.itr()),
+            Arc::clone(&self.store),
+            self.clock(),
             ItrArchive::new(self.options.itr_archive.clone()),
         )
     }

@@ -46,14 +46,19 @@ pub fn router(store: SqliteStore, manual_entry: bool) -> Router {
 /// "user_inputs": ...}}` names it.
 fn multipart(form: &Value) -> (String, Vec<u8>) {
     let boundary = "dhanboard-parity-boundary";
-    let path = form["file"].as_str().unwrap();
-    let file = std::fs::read(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tools/parity/reference")
-            .join(path),
-    )
-    .unwrap();
-    let name = path.rsplit('/').next().unwrap();
+    // A file under the reference folder, or text given inline with its name.
+    let (name, file) = if let Some(text) = form["content"].as_str() {
+        (form["filename"].as_str().unwrap(), text.as_bytes().to_vec())
+    } else {
+        let path = form["file"].as_str().unwrap();
+        let file = std::fs::read(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../tools/parity/reference")
+                .join(path),
+        )
+        .unwrap();
+        (path.rsplit('/').next().unwrap(), file)
+    };
     let mut body = format!(
         "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n\
          Content-Type: application/octet-stream\r\n\r\n"
@@ -169,7 +174,12 @@ pub async fn replay(router: &Router, name: &str, steps: &Value) -> Vec<String> {
             let python = &step["py_answers"][usize::try_from(c["py"].as_u64().unwrap()).unwrap()];
             let py_status = u16::try_from(python["status"].as_u64().unwrap()).unwrap();
             let path = c["at"].as_str().unwrap();
-            if c["absent"].as_bool() == Some(true) && py_status == 404 {
+            // Python found nothing, or refused it: Rust answers the rest with null there, and
+            // for a refusal its reason beside it.
+            if c["absent"].as_bool() == Some(true) && matches!(py_status, 404 | 422) {
+                if py_status == 422 && at(&rust, &format!("{path}_message")).is_null() {
+                    problems.push(format!("{label}: no {path}_message"));
+                }
                 if status != 200 || !at(&rust, path).is_null() {
                     problems.push(format!(
                         "{label}: expected no {path}, got {status} {}",

@@ -3,5 +3,5 @@
 pub mod feeds;
 pub mod prices;
 
-pub use feeds::{Feeds, NseNotices, Quote, SbiRates};
+pub use feeds::{Feeds, ForeignFeeds, NseNotices, Quote, SbiRates};
 pub use prices::{PriceService, Refreshed};

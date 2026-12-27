@@ -712,6 +712,10 @@ impl ReturnInput {
 /// Every number in `doc` must be finite and within [`AMOUNT_LIMIT`] either way. `member_id`
 /// is an id, not an amount.
 fn out_of_range(doc: &Value, path: &str, out: &mut Vec<String>) {
+    // Enough to show what is wrong; a crafted input could hold millions.
+    if out.len() > 50 {
+        return;
+    }
     match doc {
         Value::Number(n) if path != "member_id" => {
             if n.as_f64()
@@ -727,10 +731,18 @@ fn out_of_range(doc: &Value, path: &str, out: &mut Vec<String>) {
         }
         Value::Object(map) => {
             for (k, v) in map {
+                // A key of the app's own; one the user typed is not quoted back.
+                let ours = !k.is_empty()
+                    && k.len() <= 40
+                    && k.bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
+                let key = if ours { k.as_str() } else { "…" };
                 let here = if path.is_empty() {
-                    k.clone()
+                    key.to_owned()
+                } else if path.matches('.').count() >= 8 {
+                    path.to_owned()
                 } else {
-                    format!("{path}.{}", crate::text::head(k, 40))
+                    format!("{path}.{key}")
                 };
                 out_of_range(v, &here, out);
             }

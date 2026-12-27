@@ -6,7 +6,7 @@ pub mod portfolio;
 pub mod service;
 
 pub use archive::ItrArchive;
-pub use json::{GenerateResult, ItrJsonService};
+pub use json::{Checked, GenerateResult, ItrJsonService};
 pub use portfolio::{YearPortfolio, portfolio_facts};
 pub use service::{
     ForeignMarket, ItrService, Readiness, available_fys, deep_merge, fill_blanks, recall_employers,

@@ -153,9 +153,12 @@ def call(c, method, path, body, last):
     path = path.replace("{preview_id}", last.get("preview_id", "none"))
     if body and "multipart" in body:
         m = body["multipart"]
-        data = {"user_inputs": m["user_inputs"]} if m["user_inputs"] else None
-        r = c.request(method, "/api" + path, files={"file": (Path(m["file"]).name, (REF / m["file"]).read_bytes())},
-                      data=data)
+        data = {"user_inputs": m["user_inputs"]} if m.get("user_inputs") else None
+        if "content" in m:
+            sent = (m["filename"], m["content"].encode())
+        else:
+            sent = (Path(m["file"]).name, (REF / m["file"]).read_bytes())
+        r = c.request(method, "/api" + path, files={"file": sent}, data=data)
     else:
         r = c.request(method, "/api" + path, json=body)
     try:
