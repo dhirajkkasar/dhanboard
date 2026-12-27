@@ -171,3 +171,25 @@ export function useTaxPerson() {
   }
   return { members, person, setPerson }
 }
+
+/** Everything the Imports page shows: the inbox's jobs, files and missing statements, and the imports made. */
+export function useImports() {
+  const inbox = useApi(['inbox', 'all'], (signal) => api.inbox.page(undefined, signal), null)
+  const batches = useApi(['imports', 'batches'], (signal) => api.imports.batches(signal), [])
+  const files = inbox.data?.files ?? []
+  return {
+    status: inbox.data?.status ?? null,
+    waiting: files.filter((f) => f.status === 'waiting'),
+    recentFiles: files.filter((f) => f.status === 'saved' || f.status === 'matched'),
+    missing: inbox.data?.missing ?? [],
+    batches: batches.data,
+    /** The imports could not be read: the page says so instead of "no imports yet". */
+    batchesFailed: batches.error !== null,
+    loading: inbox.loading || batches.loading,
+    error: inbox.error ?? batches.error,
+    reload: () => {
+      inbox.reload()
+      batches.reload()
+    },
+  }
+}

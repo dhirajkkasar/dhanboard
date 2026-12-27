@@ -1602,6 +1602,31 @@ read (only a store error does that).
 Review: found the Save tax tab blank with no reason, hidden fields sent with a payment, two
 reloads after each change, and gaps in the private-mode test. All fixed.
 
+## W6: imports (2026-12-27)
+
+**Done:** the Imports page: the mailbox's last check and the next, a check now, the
+statements waiting for a decision (save anyway for a chosen member, or dismiss), the
+statements not received (remind me next month), the recent imports with undo, and the files
+saved with a note. One `GET /api/inbox` gives what Python's three inbox routes gave; a file's
+decision is `POST /api/inbox/files/{id}` with its action.
+
+**Checked:** 8 tests on the demo database's answers: the waiting file and the imports made, a
+file saved for the member chosen after asking (and the page and header loaded again), a file
+of no known kind offered only for dismissal, a file that changed since it was shown, a
+dismissal, an undo after asking, and a failed mailbox check.
+
+**Differences:**
+- A file of no kind the app reads is offered only for dismissal (the server refuses to save
+  it).
+- When a file changed since it was shown, the page shows it as it is now and closes the
+  question; the message hides amounts in private mode.
+- A failed mailbox check reloads the header's status too.
+- When the imports cannot be read, the page does not say "no imports yet".
+
+Review: found the header not reloaded after a failed check, the stale question and visible
+amounts after a file changed, "Save anyway" offered for files that cannot be saved, and the
+misleading "no imports yet". All fixed.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.

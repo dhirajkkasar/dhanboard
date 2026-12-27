@@ -667,3 +667,5 @@ d4300e5a838a27def664df0a58897a92d65cf8a0f5fbab54fb6528f9bfece0a7  web/src/test/f
 3390d2b160b17d7b2d23d4e509abcd09dc13f20df097ef2e71d1a1bc4b0ab367  web/src/test/fixtures/tax-1-2025-26.json
 e0def166f91e5cdae4874b5c7c8312b355a260a9352fe1572f518e0b316751d6  web/src/test/fixtures/tax-1.json
 3b883823e7a13e88f74cbee42f6e03fff379eb8142dd9b8f18aa7e39c5e55d3e  web/src/test/fixtures/tax-2.json
+cba0f0992c35722a5ab0eb6a7df43f040dfe36f5b130ea1bcffe9dc2d820d2bd  web/src/test/fixtures/import-batches.json
+f17e63dcd8e7ffc3244ee87c090734af9625912359c47f019de08e7481623eb6  web/src/test/fixtures/inbox-all.json

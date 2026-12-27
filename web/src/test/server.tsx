@@ -39,8 +39,10 @@ import goal1 from '@/test/fixtures/goal-1.json'
 import goal1WhatIf from '@/test/fixtures/goal-1-what-if.json'
 import tax1Last from '@/test/fixtures/tax-1-2025-26.json'
 import meta from '@/test/fixtures/meta.json'
+import inboxAll from '@/test/fixtures/inbox-all.json'
+import importBatches from '@/test/fixtures/import-batches.json'
 
-export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46, familyInfo, goal1, tax1, tax1Last }
+export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46, familyInfo, goal1, tax1, tax1Last, inboxAll, importBatches }
 
 const BY_TYPE: Record<string, unknown> = { MF: holdingsMf, FD: holdingsFd, STOCK_US: holdingsUs, REAL_ESTATE: holdingsRe, EPF: holdingsEpf, RD: holdingsRd }
 
@@ -77,7 +79,8 @@ export function demoRoutes(): Routes {
     '/api/tax/2/2026-27': () => json(tax2),
     '/api/tax/1/2025-26': () => json(tax1Last),
     '/api/meta': () => json(meta),
-    '/api/inbox': () => json(inbox),
+    '/api/inbox': (q) => json(q.get('status') === 'waiting' ? inbox : inboxAll),
+    '/api/imports/batches': () => json(importBatches),
     '/api/events': () => json({ error: { code: 'TOO_MANY_STREAMS', message: 'busy' } }, 503),
   }
 }

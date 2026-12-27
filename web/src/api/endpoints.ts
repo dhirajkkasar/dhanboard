@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { call, pathWith } from '@/api/client'
 import type {
-  AllocationResponse, AllocationTargets, AssetPage, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  AllocationResponse, AllocationTargets, AssetPage, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot,
 } from '@/api/types'
 
@@ -78,7 +78,18 @@ export const api = {
       return page.harvest
     },
   },
+  imports: {
+    batches: (signal?: Signal) => call<ImportBatch[]>('/imports/batches', { signal }),
+    undo: (batchId: number) => call<ImportBatch>(pathWith('/imports/batches/{id}/undo', { id: batchId }), { method: 'POST' }),
+  },
   inbox: {
+    /** Opens every waiting email and imports it on a copy first: far longer than other calls. */
+    check: () => call<CheckResult>('/inbox/check', { method: 'POST', timeoutMs: 300_000 }),
+    approve: (fileId: number, memberId?: number) =>
+      call<InboxFile>(pathWith('/inbox/files/{id}', { id: fileId }), { method: 'POST', json: { action: 'approve', member_id: memberId ?? null } }),
+    dismiss: (fileId: number) => call<InboxFile>(pathWith('/inbox/files/{id}', { id: fileId }), { method: 'POST', json: { action: 'dismiss' } }),
+    remindLater: (memberId: number, kind: string) =>
+      call<{ hidden_until: string }>('/inbox/missing/later', { method: 'POST', json: { member_id: memberId, kind } }),
     page: (status: string | undefined, signal?: Signal) => call<InboxPage>('/inbox', { query: { status }, signal }),
   },
 }

@@ -7,6 +7,7 @@ import GoalsPage from '@/pages/Goals'
 import GoalDetailPage from '@/pages/GoalDetail'
 import FamilyInfoPage from '@/pages/FamilyInfo'
 import TaxPage from '@/pages/Tax'
+import ImportsPage from '@/pages/Imports'
 import { HoldingsView } from '@/components/domain/HoldingsView'
 import { HOLDING_TYPES, holdingsHref, TYPE_OF_PAGE } from '@/lib/labels'
 import { positiveInt } from '@/lib/params'
@@ -51,7 +52,7 @@ const tree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/tax', component: TaxPage }),
   page('/itr', 'Income tax return'),
   createRoute({ getParentRoute: () => root, path: '/personal-info', component: FamilyInfoPage }),
-  page('/imports', 'Imports'),
+  createRoute({ getParentRoute: () => root, path: '/imports', component: ImportsPage }),
   ...typePages,
 ])
 
