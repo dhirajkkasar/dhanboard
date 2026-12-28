@@ -28,7 +28,7 @@ Every person and figure in them is made up.
 ## Features
 
 - **Statements by email** — CDSL, CAMS, MF Central, NPS, FD advices (HDFC, ICICI, SBI), EPF, PPF, Zerodha, Fidelity, IBKR and Paasa, read from a statements mailbox. Every file is tried on a copy first; only one that raises no doubt is saved, after a backup. See [Statements by Email](#statements-by-email)
-- **Runs by itself** — prices and net worth daily, the statement check monthly, then a summary email and a backup (to a folder of your choosing, or Google Drive); a Mac notification only when something needs you. See [Running by Itself](#running-by-itself)
+- **Runs by itself** — prices and net worth daily, the statement check monthly, then a summary email and a backup (to a folder of your choosing, or Google Drive); a notification on your computer only when something needs you. See [Running by Itself](#running-by-itself)
 - **Imports page** — what is waiting and why, statements that have not come, differences from the statements, and undo for any import
 - **Household** — members identified by PAN; one selector in the top bar filters Overview and Holdings, the Net Worth chart included; tax is per PAN
 - **Portfolio overview** — invested, current value, current P&L, all-time P&L, XIRR across all asset types, closed holdings included
@@ -165,7 +165,7 @@ All optional, in `.env`:
 | `HOST`, `PORT` | where the server listens; an address other computers can reach needs `API_TOKEN` | `127.0.0.1`, `8000` |
 | `API_TOKEN` | asked for on every `/api` route. Empty (or `changeme`) lets in requests from this computer's own pages and from `CORS_ORIGINS` only | empty |
 | `CORS_ORIGINS` | web pages from other addresses that may call the API, comma separated; `*` needs `API_TOKEN` | `http://localhost:3000` |
-| `INBOX_SYNC_ENABLED` | `1` runs the hourly schedule (prices daily, statements from the 20th) and shows macOS notifications | off |
+| `INBOX_SYNC_ENABLED` | `1` runs the hourly schedule (prices daily, statements from the 20th) and shows notifications on this computer | off |
 | `EPF_AUTOFILL_ON_STARTUP` | `1` adds the monthly EPF contribution by itself | off |
 | `ITR_ARCHIVE_DIR` | where filed returns and their papers are kept | off |
 | `ALLOW_MANUAL_ENTRY` | `1` lets you type entries the inbox would otherwise bring | off |
@@ -316,7 +316,7 @@ catches up when it is back:
 | Statement check | Once a month, from the 20th (statements arrive between about the 3rd and the 20th). A missed month is caught up; **Check now** on the Imports page does the same at any time; from the 20th it also counts as the month's check |
 | Summary email | After every statement check, scheduled or **Check now** (each press sends one), from the statements mailbox to the default member: net worth and its change, progress of all goals together, invested amount, current value and XIRR by type, what came, what waits or is missing, FDs maturing in 45 days. Amounts are in, but not in the subject; PANs, account numbers and file names are not |
 | Backup | After each statement check, and after a file saved later, such as one you approve. To the folder in `BACKUP_DIR`, or to Google Drive once `dhan backup` has been run by hand to sign in |
-| Mac notification | Only when a file waits, a monthly statement has not come for 35 days, or a scheduled run failed. A failed run is tried again at the next hourly check, a failed backup a day later |
+| Notification (macOS, Windows, or Linux with `notify-send`) | Only when a file waits, a monthly statement has not come for 35 days, or a scheduled run failed. A failed run is tried again at the next hourly check, a failed backup a day later |
 
 Saving a statement also takes a snapshot, so the Net Worth chart moves with it.
 
