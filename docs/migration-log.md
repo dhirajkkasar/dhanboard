@@ -1892,8 +1892,8 @@ the Imports page say "backup", not "Google Drive backup".
 
 **Done:** CI builds and tests the workspace on `windows-latest` too (762 of the 770 tests; the rest
 check Unix file modes, links and the macOS login agent). A release adds
-`dhanboard-windows-x64.zip`, tried like the others by `smoke.sh` in Git's bash, and a second job
-follows `START-HERE-windows.txt` in Windows PowerShell on the published zip and `SHA256SUMS`:
+`dhanboard-windows-x64.zip`, tried like the others by `smoke.sh` in Git's bash; then, on the same
+runner, `follow-guide-windows.ps1` follows `START-HERE-windows.txt` in Windows PowerShell:
 checksum, start, demo, own data, update. Fixed for Windows: the PDF workers' Unix-only limits
 (no core files, processor time) are skipped there, and the wait stops a worker as before; `~` in
 `ITR_ARCHIVE_DIR` and in quick-start paths is the user's profile folder; `dhan` opens a sign-in
