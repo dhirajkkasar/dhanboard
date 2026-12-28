@@ -1888,6 +1888,22 @@ says so. A request cannot choose the folder: `POST /api/backup?folder=` is refus
 restoring is copying it over `dhanboard.db`. The job's name in notifications, the messages and
 the Imports page say "backup", not "Google Drive backup".
 
+## Downloads PR 4: Windows (2026-12-28)
+
+**Done:** CI builds and tests the workspace on `windows-latest` too (762 of the 770 tests; the rest
+check Unix file modes, links and the macOS login agent). A release adds
+`dhanboard-windows-x64.zip`, tried like the others by `smoke.sh` in Git's bash, and a second job
+follows `START-HERE-windows.txt` in Windows PowerShell on the published zip and `SHA256SUMS`:
+checksum, start, demo, own data, update. Fixed for Windows: the PDF workers' Unix-only limits
+(no core files, processor time) are skipped there, and the wait stops a worker as before; `~` in
+`ITR_ARCHIVE_DIR` and in quick-start paths is the user's profile folder; `dhan` opens a sign-in
+page with the system's URL handler; `.gitattributes` keeps every file's line endings as stored,
+so the recorded answers and CRLF data files read the same on every system. `/api/meta` answers
+`system`, and the empty overview gives PowerShell commands when the server runs on Windows.
+
+**Limit:** Windows has no Unix file modes, so the database, backups and ITR archive are as private
+as the folder they are in; the guide says to keep the folder inside the user folder.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matched Python until the owner decided.
