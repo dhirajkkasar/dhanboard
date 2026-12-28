@@ -33,7 +33,7 @@ jobs:
       - name: Lint
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
       - name: Crate layers
         run: tools/check-layers.sh
       - name: No personal data in the files (also checks the macOS tools)

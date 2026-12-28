@@ -234,7 +234,16 @@ fn reference(path: &str) -> String {
 
 /// Runs `line` (split on spaces; `~` stands for a space inside an argument).
 fn dhan(api: &Client, term: &mut Script, line: &str) -> Result<(), Stop> {
-    let args = line.split(' ').map(|a| a.replace('~', " "));
+    dhan_args(api, term, line.split(' ').map(|a| a.replace('~', " ")))
+}
+
+/// As `dhan`, with the arguments given one by one: for a path, which may hold spaces or `~`
+/// (a Windows short name such as `RUNNER~1`).
+fn dhan_args(
+    api: &Client,
+    term: &mut Script,
+    args: impl IntoIterator<Item = String>,
+) -> Result<(), Stop> {
     let cli = Cli::try_parse_from(std::iter::once("dhan".to_owned()).chain(args)).unwrap();
     dhan::run(cli.command, api, term)
 }
@@ -513,13 +522,24 @@ fn closed_lots_alone_are_imported() {
     let rates: Vec<String> = (2024..=2026)
         .flat_map(|y| (1..=12).map(move |m| format!("\"{y}-{m:02}\":85.0")))
         .collect();
-    let line = format!(
-        "import fidelity-lots --open {} --closed {closed} --ticker AMZN --pan {PAN} --member-name Ravi --exchange-rates {{{}}}",
-        header_only.display(),
-        rates.join(",")
-    );
+    let args = [
+        "import",
+        "fidelity-lots",
+        "--open",
+        &header_only.display().to_string(),
+        "--closed",
+        &closed,
+        "--ticker",
+        "AMZN",
+        "--pan",
+        PAN,
+        "--member-name",
+        "Ravi",
+        "--exchange-rates",
+        &format!("{{{}}}", rates.join(",")),
+    ];
     let mut term = Script::answering(&["y", "YES"]);
-    let result = dhan(&api, &mut term, &line);
+    let result = dhan_args(&api, &mut term, args.map(str::to_owned));
     let text = term.text();
     assert!(!text.contains("No lot rows found"), "{text}");
     assert!(text.contains("Closed lots: "), "{text} {result:?}");
