@@ -100,7 +100,7 @@ Stop-Window $w
 Copy-Item dhanboard.db (Join-Path $dir 'dhanboard-safe.db')
 $new = Join-Path $dir 'new'
 Expand-Archive -Path $Zip -DestinationPath $new
-Copy-Item (Join-Path $new 'dhanboard\dhanboard-server.exe'), (Join-Path $new 'dhanboard\dhan.exe') . -Force
+Copy-Item (Join-Path $new 'dhanboard\dhanboard-server.exe'), (Join-Path $new 'dhanboard\dhan.exe'), (Join-Path $new 'dhanboard\login_task.ps1') . -Force
 $w = Start-Window '$env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe'
 $after = @(Invoke-Dhan @('list', 'assets'))
 Stop-Window $w
