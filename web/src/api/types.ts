@@ -837,6 +837,13 @@ export interface CheckResult {
   ignored: number
 }
 
+/** What a refresh of every price did. */
+export interface PricesRefreshed {
+  refreshed: number
+  skipped?: number
+  failed: number
+}
+
 export interface JobStatus {
   last_ok: string | null
   last_error: string | null

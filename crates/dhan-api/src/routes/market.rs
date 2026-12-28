@@ -25,14 +25,15 @@ pub(crate) async fn refresh<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     crate::extract::Params(w): crate::extract::Params<Which>,
 ) -> Answer<Value> {
-    let answer = run(app.0, move |app| match w.asset_id {
+    let app = app.0;
+    let answer = crate::error::blocking(move || match w.asset_id {
         Some(id) => {
             let price = app.refresh_price(id)?.ok_or_else(|| {
                 ServiceError::NotFound(format!("No price feed available for asset {id}"))
             })?;
             Ok(price_json(id, &price))
         }
-        None => shown(&app.refresh_prices()?),
+        None => shown(&app.refresh_prices_now()?),
     })
     .await?;
     Ok(axum::Json(answer))

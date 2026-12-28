@@ -21,6 +21,9 @@ pub struct Refreshed {
     pub failed: usize,
 }
 
+/// How many pauses to wait before asking for funds again, in case mfapi.in is throttling.
+const PAUSES_BEFORE_RETRY: u32 = 15;
+
 /// The most holdings looked up at once.
 const WORKERS: usize = 10;
 
@@ -183,8 +186,37 @@ impl<S: Store> PriceService<S> {
         self.save(asset_id, quote.as_ref(), code.as_deref())
     }
 
-    /// Every open holding's price: looked up in parallel, funds one after another with a
-    /// pause (mfapi.in throttles), then saved in one go.
+    /// Funds' prices, one after another with a pause (mfapi.in throttles). The site leaves a
+    /// call unanswered now and then, so a fund that got no price is asked once more; not when
+    /// the site is down, which would only double the wait.
+    fn look_up_funds(&self, funds: &[&Stored<Asset>]) -> Vec<(i64, Option<Quote>)> {
+        let mut results = Vec::with_capacity(funds.len());
+        for (i, a) in funds.iter().enumerate() {
+            if i > 0 {
+                std::thread::sleep(self.feeds.pause);
+            }
+            results.push((a.id, self.look_up(a, None)));
+        }
+        let mut answered = results.iter().any(|(_, quote)| quote.is_some());
+        let mut wait = self.feeds.pause * PAUSES_BEFORE_RETRY;
+        for (a, (_, quote)) in funds.iter().zip(&mut results) {
+            // A fund with no scheme code has nothing to ask for.
+            if quote.is_some() || a.mfapi_scheme_code.as_deref().is_none_or(str::is_empty) {
+                continue;
+            }
+            std::thread::sleep(wait);
+            wait = self.feeds.pause;
+            *quote = self.look_up(a, None);
+            answered |= quote.is_some();
+            if !answered {
+                break;
+            }
+        }
+        results
+    }
+
+    /// Every open holding's price: looked up in parallel, funds one after another, then
+    /// saved in one go.
     ///
     /// # Errors
     /// When the store refuses it.
@@ -227,12 +259,7 @@ impl<S: Store> PriceService<S> {
                 );
             }
         });
-        for (i, a) in funds.iter().enumerate() {
-            if i > 0 {
-                std::thread::sleep(self.feeds.pause);
-            }
-            results.push((a.id, self.look_up(a, None)));
-        }
+        results.extend(self.look_up_funds(&funds));
         let now = self.clock.now();
         self.store.write(|r| {
             let mut done = Refreshed {

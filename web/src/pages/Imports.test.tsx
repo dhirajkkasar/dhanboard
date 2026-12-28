@@ -106,4 +106,25 @@ describe('imports', () => {
     const post = served.calls.findIndex((c) => c.init.method === 'POST')
     await waitFor(() => expect(served.calls.slice(post + 1).some((c) => c.url === '/api/inbox?status=waiting')).toBe(true))
   })
+
+  it('updates the prices on demand and says what could not be', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/prices/refresh'] = () => json({ refreshed: 38, skipped: 12, failed: 2 })
+    openApp('/imports')
+    await user.click(await screen.findByRole('button', { name: 'Update now' }))
+    expect(await screen.findByText('38 prices updated. 2 could not be fetched and keep their last price.')).toBeInTheDocument()
+    expect(sent('/api/prices/refresh', 'POST')).toHaveLength(1)
+    // The time of the last update loads again.
+    const post = served.calls.findIndex((c) => c.init.method === 'POST')
+    await waitFor(() => expect(served.calls.slice(post + 1).some((c) => c.url === '/api/inbox')).toBe(true))
+  })
+
+  it('says why the prices could not be updated', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/prices/refresh'] = () => json({ error: { code: 'CONFLICT', message: 'A price refresh is already running.' } }, 409)
+    openApp('/imports')
+    await user.click(await screen.findByRole('button', { name: 'Update now' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('A price refresh is already running.')
+    expect(screen.getByRole('button', { name: 'Update now' })).toBeEnabled()
+  })
 })

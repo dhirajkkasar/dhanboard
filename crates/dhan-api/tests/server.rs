@@ -687,6 +687,44 @@ async fn prices_and_corporate_actions_offline() {
 }
 
 #[tokio::test]
+async fn a_refresh_on_demand_counts_as_the_price_job() {
+    let r = router(None, &[]);
+    let updated = async || {
+        let (_, _, body) = call(&r, get("/api/inbox")).await;
+        let page: Value = serde_json::from_slice(&body).unwrap();
+        page["status"]["prices"]["last_ok"].clone()
+    };
+    let refresh = || {
+        Request::post("/api/prices/refresh")
+            .body(Body::empty())
+            .unwrap()
+    };
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    let gold = r#"{"name": "Gold", "member_id": 1, "asset_type": "GOLD", "asset_class": "GOLD"}"#;
+    call(&r, post_json("/api/assets?confirm=true", gold)).await;
+    // No site answers: nothing was updated, and the schedule still tries by itself.
+    let (status, _, body) = call(&r, refresh()).await;
+    assert_eq!(status, StatusCode::OK);
+    let done: Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(
+        (&done["refreshed"], &done["failed"]),
+        (&0.into(), &1.into())
+    );
+    assert!(updated().await.is_null());
+
+    // With nothing that failed, the time of the last update is now.
+    let r2 = router(None, &[]);
+    assert_eq!(call(&r2, refresh()).await.0, StatusCode::OK);
+    let (_, _, body) = call(&r2, get("/api/inbox")).await;
+    let page: Value = serde_json::from_slice(&body).unwrap();
+    assert!(page["status"]["prices"]["last_ok"].is_string(), "{page}");
+}
+
+#[tokio::test]
 async fn portfolio_queries_are_checked() {
     let r = router(None, &[]);
     for path in [
