@@ -17,6 +17,7 @@ pub const WORKER: &str = "pdf-worker";
 /// [`work`]. Its address space, where the system enforces that (Linux), may be twice it.
 const MEMORY: u64 = 1 << 30;
 /// The most processor time a worker may take.
+#[cfg(unix)]
 const CPU_SECONDS: u64 = 60;
 /// How long the caller waits for a worker.
 const WAIT: Duration = Duration::from_secs(60);
@@ -180,6 +181,8 @@ impl Isolation for PdfWorkers {
 /// whether it did.
 pub fn work(cap_heap: impl FnOnce(usize) -> bool) -> ExitCode {
     // A stopped worker leaves no core file: it would hold the statement and its password.
+    // (Windows writes no crash dump of a program unless told to.)
+    #[cfg(unix)]
     if rlimit::Resource::CORE.set(0, 0).is_err() {
         return ExitCode::FAILURE;
     }
@@ -193,6 +196,8 @@ pub fn work(cap_heap: impl FnOnce(usize) -> bool) -> ExitCode {
     if rlimit::Resource::AS.set(2 * MEMORY, 2 * MEMORY).is_err() {
         return ExitCode::FAILURE;
     }
+    // On Windows there is no such limit; the caller stops a worker after its wait anyway.
+    #[cfg(unix)]
     if rlimit::Resource::CPU.set(CPU_SECONDS, CPU_SECONDS).is_err() {
         return ExitCode::FAILURE;
     }

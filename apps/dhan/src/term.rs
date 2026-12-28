@@ -58,13 +58,17 @@ impl Term for Terminal {
         if !url.starts_with("https://") {
             return false;
         }
-        let program = if cfg!(target_os = "macos") {
-            "open"
+        // Windows: the URL handler itself, so no shell reads the address.
+        let (program, before): (&str, &[&str]) = if cfg!(target_os = "macos") {
+            ("open", &[])
+        } else if cfg!(windows) {
+            ("rundll32.exe", &["url.dll,FileProtocolHandler"])
         } else {
-            "xdg-open"
+            ("xdg-open", &[])
         };
         // Not waited for: without a desktop, xdg-open runs the browser in the foreground.
         std::process::Command::new(program)
+            .args(before)
             .arg(url)
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())

@@ -1,0 +1,4 @@
+# No line endings are converted on checkout, on any system. Recorded answers, rules, schemas and
+# statement fixtures are read and compared byte for byte, and Git for Windows would otherwise
+# turn their LF into CRLF.
+* -text

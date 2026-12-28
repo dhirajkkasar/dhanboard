@@ -33,8 +33,9 @@ impl ItrArchive {
     /// `Path(root).expanduser()` with an empty setting.
     pub fn new(root: Option<PathBuf>) -> ItrArchive {
         let root = root.filter(|r| !r.as_os_str().is_empty()).map(|r| {
-            match (r.strip_prefix("~"), std::env::var_os("HOME")) {
-                (Ok(rest), Some(home)) => PathBuf::from(home).join(rest),
+            // The home folder as the system has it: HOME, or the user's profile on Windows.
+            match (r.strip_prefix("~"), std::env::home_dir()) {
+                (Ok(rest), Some(home)) => home.join(rest),
                 _ => r,
             }
         });
