@@ -663,7 +663,7 @@ d4300e5a838a27def664df0a58897a92d65cf8a0f5fbab54fb6528f9bfece0a7  web/src/test/f
 0db3879d7e448334f7e9cec850f7c6f90992ea3ad0a5f4016d8df97e8afbd8a3  web/src/test/fixtures/family-info.json
 29f0b21eec871869bff17121080eb4705e278b0ff62fd0dcd12ca4336939ee1b  web/src/test/fixtures/goal-1-what-if.json
 01e95029ee3817c282d4ad4ae7d1cd7fa031096b179d820069f9e85fdbe096e1  web/src/test/fixtures/goal-1.json
-97bcdbd04a113bed4163ae735e3de02cb76446d1ff626c1cd57cc7077b1c1153  web/src/test/fixtures/meta.json
+6f6828a1b3d1973562cafa9a4534c6a6e0e612e803885a5daf499c5a46d7120e  web/src/test/fixtures/meta.json
 3390d2b160b17d7b2d23d4e509abcd09dc13f20df097ef2e71d1a1bc4b0ab367  web/src/test/fixtures/tax-1-2025-26.json
 e0def166f91e5cdae4874b5c7c8312b355a260a9352fe1572f518e0b316751d6  web/src/test/fixtures/tax-1.json
 3b883823e7a13e88f74cbee42f6e03fff379eb8142dd9b8f18aa7e39c5e55d3e  web/src/test/fixtures/tax-2.json

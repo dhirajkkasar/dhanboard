@@ -142,6 +142,12 @@ export function useTaxYears() {
   return { ...rest, data: data?.fiscal_years ?? [] }
 }
 
+/** The system the server runs on (`macos`, `linux`, `windows`); null until it has answered. */
+export function useServerSystem() {
+  const { data } = useApi(['meta'], (signal) => api.meta(signal), null)
+  return data?.system ?? null
+}
+
 /** One member's year of tax, read once for the year's figures and the chances to save. */
 const useTaxPage = (memberId: number, fy: string) => useApi(['tax', memberId, fy], (signal) => api.tax.page(memberId, fy, signal), null)
 

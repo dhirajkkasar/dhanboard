@@ -47,7 +47,7 @@ import itrReturn3 from '@/test/fixtures/itr-return-3.json'
 import itrReturn3Checks from '@/test/fixtures/itr-return-3-checks.json'
 import itrAssemble3 from '@/test/fixtures/itr-assemble-3.json'
 
-export const fixtures = { members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46, familyInfo, goal1, tax1, tax1Last, inboxAll, importBatches, itrReturns1, itrReturns2, itrReturn3, itrReturn3Checks, itrAssemble3 }
+export const fixtures = { meta, members, holdings, holdingsMf, holdings2, portfolio, portfolio2, snapshots, goals, inbox, asset52, asset54, asset54Lots, asset10, asset46, familyInfo, goal1, tax1, tax1Last, inboxAll, importBatches, itrReturns1, itrReturns2, itrReturn3, itrReturn3Checks, itrAssemble3 }
 
 const BY_TYPE: Record<string, unknown> = { MF: holdingsMf, FD: holdingsFd, STOCK_US: holdingsUs, REAL_ESTATE: holdingsRe, EPF: holdingsEpf, RD: holdingsRd }
 

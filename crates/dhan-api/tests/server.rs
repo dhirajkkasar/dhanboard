@@ -89,6 +89,14 @@ async fn health_needs_no_token() {
 }
 
 #[tokio::test]
+async fn meta_names_the_system_the_server_runs_on() {
+    let r = router(None, &[]);
+    let (status, _, body) = call(&r, get("/api/meta")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(json_of(&body)["system"], std::env::consts::OS);
+}
+
+#[tokio::test]
 async fn api_asks_for_the_token_either_way_python_took_it() {
     let r = router(Some("s3cret"), &[]);
     let (status, _, body) = call(&r, get("/api/meta")).await;

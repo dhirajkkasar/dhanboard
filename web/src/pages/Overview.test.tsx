@@ -155,6 +155,18 @@ describe('the overview', () => {
       expect(screen.queryByRole('heading', { name: 'What each type returned' })).toBeNull()
     })
 
+    it('gives the PowerShell commands when the server runs on Windows', async () => {
+      served.routes['/api/holdings'] = () => json(empty)
+      served.routes['/api/meta'] = () => json({ ...fixtures.meta, system: 'windows' })
+      openApp('/')
+      const start = (await screen.findByRole('heading', { name: 'Get started' })).closest('section')!
+      expect(await within(start).findByText('.\\dhan.exe demo demo.db')).toBeInTheDocument()
+      expect(within(start).getByText('$env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\\dhanboard-server.exe')).toBeInTheDocument()
+      expect(within(start).getByText('.\\dhan.exe quick-start')).toBeInTheDocument()
+      expect(within(start).getAllByText(/PowerShell/).length).toBeGreaterThan(0)
+      expect(within(start).queryByText('./dhan quick-start')).toBeNull()
+    })
+
     it('is not offered when holdings are saved', async () => {
       openApp('/')
       await screen.findByText('₹2.11 Cr')

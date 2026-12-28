@@ -1,5 +1,6 @@
 //! `GET /api/meta`: what the screens need to know about the app itself: its version, the
-//! years with tax rules, which kinds of holding may be typed in, and the PPF and EPF rates.
+//! system it runs on, the years with tax rules, which kinds of holding may be typed in, and
+//! the PPF and EPF rates.
 
 use std::collections::BTreeMap;
 
@@ -47,6 +48,9 @@ impl From<&InterestRate> for Rate {
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct Meta {
     pub version: &'static str,
+    /// The system the server runs on (`macos`, `linux`, `windows`), so the screens show its
+    /// commands as they are typed there.
+    pub system: &'static str,
     pub fiscal_years: Vec<String>,
     /// Whether each kind of holding may be typed in, by type. A deposit at a bank whose
     /// advice the app reads, or a gold ETF, is decided when it is saved.
@@ -69,6 +73,7 @@ pub(crate) async fn meta<S: Store + TrialCopy + 'static>(app: Shared<S>) -> Answ
     .await?;
     Ok(axum::Json(Meta {
         version: env!("CARGO_PKG_VERSION"),
+        system: std::env::consts::OS,
         fiscal_years: available_fys(),
         entry_rules: rules
             .into_iter()
