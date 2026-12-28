@@ -28,7 +28,7 @@ const TIMEOUT: Duration = Duration::from_secs(300);
 const MAX_ANSWER: u64 = 1024 * 1024;
 const FOLDER_MIME: &str = "application/vnd.google-apps.folder";
 /// Python's folder, so the copies stay where they were.
-pub const DEFAULT_FOLDER: &str = "financial-tracker-backup";
+pub const DEFAULT_FOLDER: &str = "dhanboard-backup";
 
 /// The app's Google client (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and the folder.
 #[derive(Clone)]

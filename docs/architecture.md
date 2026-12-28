@@ -9,9 +9,9 @@ the words are in [glossary.md](glossary.md) and the tax rates in [tax-rules.md](
 - **`dhanboard-server`** (`apps/dhanboard-server`) is the app. It holds the SQLite database,
   serves the API under `/api`, the API's description at `/docs`, and the web app, which is
   built into the binary from `web/dist`. It also runs the schedule.
-- **`dhan`** (`apps/dhan`) is the command line. Apart from `dhan migrate` and `dhan demo`, which
-  work on database files, it is a client of the running server, as the Python app's `fintrack`
-  was, so what it imports shows in the web app at once.
+- **`dhan`** (`apps/dhan`) is the command line. Apart from `dhan demo`, which
+  makes a database file, it is a client of the running server, so what it imports shows in the
+  web app at once.
 
 The server is the only program that writes the database. Everything is one file plus its
 SQLite side files; there is no other store.
@@ -36,8 +36,8 @@ SQLite side files; there is no other store.
 
 - The **pure core** has no database, network, clock or file access, so it is tested with plain
   values. `dhan-domain` holds the types (assets, transactions, `Paise`, `Pan`, `Fy`);
-  `dhan-pytext` reproduces the Python text and number rules the stored IDs and parity depend
-  on; `dhan-rules` compiles in the tax rates, ITR schemas, SBI TT rates and the AMFI scheme
+  `dhan-pytext` holds the text and number rules the stored IDs and the recorded answers
+  depend on; `dhan-rules` compiles in the tax rates, ITR schemas, SBI TT rates and the AMFI scheme
   list; `dhan-engine` is the maths (FIFO lots, XIRR, capital gains, slab tax, deposits, goals);
   `dhan-itr` builds the ITR-1 and ITR-2 files; `dhan-importers` reads the statements, with
   `dhan-pdf` for PDF text and tables.
@@ -45,13 +45,13 @@ SQLite side files; there is no other store.
   repositories, the clock, the web, the mailbox, the Keychain, notifications, backups, Drive.
 - **`dhan-services`** does the work through those traits only, so its tests use fakes from
   `dhan-testkit`.
-- **`dhan-store`** keeps the 19 tables in SQLite (`rusqlite`), with an undo log for imports,
-  local backups before risky changes, and `dhan migrate` from the Python database.
+- **`dhan-store`** keeps the 19 tables in SQLite (`rusqlite`), with an undo log for imports
+  and local backups before risky changes.
 - **`dhan-adapters`** are the real outside pieces: price feeds over HTTPS (`ureq`, rustls),
   IMAP and SMTP for the statements mailbox, the macOS Keychain, macOS notifications, and the
   Google Drive backup.
 - **`dhan-api`** turns HTTP into service calls (`axum`). Each request's work runs off the async
-  threads (`spawn_blocking`); the answers keep the Python app's shapes.
+  threads (`spawn_blocking`).
 
 ## A request
 
@@ -69,10 +69,9 @@ transaction and can be undone.
 
 ## The schedule
 
-With `INBOX_SYNC_ENABLED=1` the server checks every hour what is due, as the Python app's
-scheduler did: prices and a snapshot daily, the statement inbox monthly from the 20th, and the
-Google Drive backup once signed in. Each run is recorded, a failure is retried a day later and
-shown in a macOS notification. Check now and `dhan backup` count as runs of their job.
+With `INBOX_SYNC_ENABLED=1` the server checks every hour what is due: prices and a snapshot daily, the statement inbox monthly from the 20th, and the
+Google Drive backup once signed in. Each run is recorded. A failure is shown in a macOS
+notification and tried again at the next hourly check, or a day later for the backup. Check now and `dhan backup` count as runs of their job.
 
 ## The web app
 
@@ -93,6 +92,6 @@ hides amounts on screen; it changes nothing stored.
 ## Checks
 
 `cargo fmt`, Clippy with pedantic lints as errors, the tests (unit, the API against 491 recorded
-Python answers, the screens against recorded API answers), `tools/check-layers.sh`,
+answers, the screens against recorded API answers), `tools/check-layers.sh`,
 `cargo deny`, and `tools/check_no_personal_data.py` over the files and every commit. CI runs
 them on each push to `main`; macOS runs nightly.

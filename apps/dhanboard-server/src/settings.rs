@@ -138,7 +138,7 @@ mod tests {
         let g = s.google.unwrap();
         assert_eq!(
             (g.client_id.as_str(), g.folder.as_str()),
-            ("id", "financial-tracker-backup")
+            ("id", "dhanboard-backup")
         );
         let e = read(&[("GOOGLE_CLIENT_ID", "id")]).unwrap_err();
         assert!(e.contains("GOOGLE_CLIENT_SECRET") && !e.contains("id\""));

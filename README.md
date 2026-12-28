@@ -1,23 +1,71 @@
 # Dhanboard
 
-A personal, local-first investment portfolio tracker for an Indian household, written in Rust.
-It tracks Indian and US stocks, mutual funds, fixed and recurring deposits, PPF, EPF, NPS, gold, SGBs,
-real estate and RSUs, with XIRR, FIFO tax lots, goals, tax estimates and offline ITR preparation.
+A personal, local-first investment portfolio tracker for an Indian household. Tracks equities, mutual funds, fixed deposits, PPF/EPF/NPS, US stocks, gold, real estate, and RSUs — with accurate XIRR, FIFO tax lot tracking, goal funding and tax preparation.
 
-Dhanboard is the Rust rewrite of [financial-tracker](https://github.com/dhirajkkasar/financial-tracker)
-(Python), ported from its commit `3732ab2`. The migration is done in small steps, each recorded in
-[docs/migration-log.md](docs/migration-log.md).
+Statements arrive by email and are imported by themselves: Dhanboard reads a Gmail account that holds only statements, saves what checks out, and asks you about the rest. Prices and net worth update daily.
 
-## Status
+## Features
 
-Everything the Python app does is here: the importers, the tax and ITR rules, the store and
-`dhan migrate`, the API, which answers as the Python app's does (491 recorded calls match), every
-screen of the web app, the `dhan` command line, the Google Drive backup, Docker and the login
-agent. [docs/parity-and-performance.md](docs/parity-and-performance.md) compares the two apps
-and their speed, and ends with the checklist for switching your own data over; until you have
-been through it, keep using the Python app.
+- **Statements by email** — CDSL, CAMS, MF Central, NPS, FD advices (HDFC, ICICI, SBI), EPF, PPF, Zerodha, Fidelity, IBKR and Paasa, read from a statements mailbox. Every file is tried on a copy first; only one that raises no doubt is saved, after a backup. See [Statements by Email](#statements-by-email)
+- **Runs by itself** — prices and net worth daily, the statement check monthly, then a summary email and a Google Drive backup; a Mac notification only when something needs you. See [Running by Itself](#running-by-itself)
+- **Imports page** — what is waiting and why, statements that have not come, differences from the statements, and undo for any import
+- **Household** — members identified by PAN; one selector in the top bar filters Overview and Holdings, the Net Worth chart included; tax is per PAN
+- **Portfolio overview** — invested, current value, current P&L, all-time P&L, XIRR across all asset types, closed holdings included
+- **Asset allocation** — equity, debt, gold and real estate against your targets, and what it takes to get back to them
+- **Asset types** — Indian stocks, US stocks, mutual funds, FD/RD, PPF, EPF, NPS, gold, SGBs, real estate, RSUs
+- **Live price feeds** — MF NAV (mfapi.in), NPS NAV (npsnav.in), stocks and gold (Yahoo Finance), refreshed daily and on demand
+- **FIFO lot engine** — per-lot unrealised and realised gains, short-term vs long-term classification
+- **Tax module** — FY-aware gains with loss set-off, the ₹1.25L LTCG exemption, and a yearly estimate per person: slabs and surcharge follow from the holdings' income plus salary, rent or a Form 16. Funds are taxed by what they hold (Indian shares, overseas, gold, debt)
+- **Tax harvesting** — how many units to sell to use the unused exemption, and which losses save tax this year
+- **ITR preparation** — offline ITR-1/ITR-2 JSON for the official Common Offline Utility, from the department's pre-filled file, Form 16 and your portfolio; on time, late or revised, under either regime
+- **Goals** — allocate assets to financial goals, with a projection from a monthly amount and expected growth
+- **Imports that never double** — statements can overlap, arrive in any order or twice; US trades are converted at SBI's published rate
+- **Family info** — one place for accounts, policies, loans, utilities, contacts and where documents are kept, per person or shared; editable, searchable, and printable as a PDF for the family. Never put passwords in it
 
-## Run it locally
+## Supported Providers
+
+What can be imported from a statement today. Anything not listed is entered by hand (see [Add Assets Manually](#add-assets-manually)).
+
+| Asset | Supported | Statement | By email |
+|---|---|---|---|
+| Mutual funds | CAMS and KFintech (consolidated CAS) | CAS PDF, detailed | Yes, from CAMS |
+| | CDSL (demat holders) | Monthly eCAS PDF; demat holdings are compared, not imported | Yes, from CDSL |
+| | MF Central (members without a demat account) | Monthly and half-yearly CAS PDF | Yes, from MF Central |
+| | MFU | CoTS PDF is recognised but **not imported**; MF Central covers the same funds | |
+| Indian stocks | Zerodha only | Contract note PDF, for each trading day | Yes, from Zerodha |
+| | | Tradebook CSV, one per financial year, for past trades | Forward it yourself |
+| US stocks and RSUs | Fidelity | Open lots and closed lots CSVs, per ticker, in USD | Forward it yourself |
+| | Interactive Brokers | Activity Flex Query, Trades section, CSV (USD stock trades only) | Yes, scheduled Flex email |
+| | Paasa | "Order executed" emails (one trade each); the weekly snapshot PDF is compared, not imported | Yes, from Paasa |
+| Fixed deposits | HDFC Bank, ICICI Bank, SBI only | Deposit advice PDF (cumulative FDs) | Forward it yourself |
+| NPS | Protean CRA (NSDL), Tier 1 and Tier 2 | Transaction statement, PDF or CSV | Yes, from Protean |
+| EPF | EPFO | Member passbook PDF | Forward it yourself |
+| PPF | SBI only | Account statement CSV | Forward it yourself |
+
+**Not supported from a statement:** FDs of other banks, RDs, physical and digital gold, SGBs, real estate, and stock brokers other
+than Zerodha (Groww, Upstox, ICICI Direct and so on). Enter them with `dhan add`. Gold ETFs bought through Zerodha, or gold
+funds in a CAS, are imported like any other stock or fund.
+
+**Not imported from any provider:** dividends and withholding tax on US shares, options, the Paasa cash balance.
+
+**Prices** come from mfapi.in (mutual funds), npsnav.in (NPS) and Yahoo Finance (stocks, gold, US shares, USD/INR); USD/INR for
+US trades is SBI's published TT buying rate.
+
+## Tech Stack
+
+| Layer | Tech |
+|---|---|
+| Server | Rust, axum; one binary with the web app built in |
+| Database | SQLite, one local file |
+| Returns and tax engine | Rust: XIRR, FIFO lots, capital gains, slab tax, ITR-1 and ITR-2 |
+| Price feeds | mfapi.in, npsnav.in, Yahoo Finance, NSE, GoodReturns |
+| Web app | React, TypeScript, Vite, Tailwind CSS, ECharts |
+| Command line | `dhan` (Rust) |
+| Testing | cargo test, Vitest |
+
+---
+
+## Setup
 
 ### Prerequisites (macOS)
 
@@ -34,7 +82,7 @@ been through it, keep using the Python app.
    `brew install node`
 4. `jq` and `cargo-deny`, used by the checks: `brew install jq cargo-deny`
 
-### Get the code
+### 1. Get the code
 
 ```bash
 git clone https://github.com/dhirajkkasar/dhanboard.git
@@ -42,9 +90,416 @@ cd dhanboard
 git config core.hooksPath .githooks   # stops any commit that would publish personal data
 ```
 
-To follow the migration, run `git pull` and repeat the commands below after each step.
+### 2. Configure
 
-### Run the checks
+```bash
+cp .env.example .env                  # then set API_TOKEN to the output of: openssl rand -hex 32
+```
+
+### 3. Build and start
+
+The server has the web app built into it, so build the web app first:
+
+```bash
+(cd web && npm ci && npm run build)        # writes web/dist
+cargo build --release -p dhanboard-server -p dhan
+./target/release/dhanboard-server          # serves http://127.0.0.1:8000
+```
+
+Open http://127.0.0.1:8000. With `API_TOKEN` set, the page asks for the token once per tab. The interactive API docs are at
+http://127.0.0.1:8000/docs, and `curl http://127.0.0.1:8000/health` answers `{"status":"ok"}`.
+
+The database is created on the first start. To begin:
+
+- **With your own data:** run `./target/release/dhan quick-start`, or set up [Statements by Email](#statements-by-email).
+- **With demo data:** `./target/release/dhan demo ~/dhanboard-demo.db` writes a made-up household; point `DHANBOARD_DB` in `.env` at
+  it and restart the server.
+
+To have it start at every login, see [Running by Itself](#running-by-itself).
+
+### Updating
+
+Stop the server, then:
+
+```bash
+git pull
+(cd web && npm ci && npm run build)
+cargo build --release -p dhanboard-server -p dhan
+```
+
+Start it again. With the login agent, use `tools/login_agent.sh stop` before and `tools/login_agent.sh start` after.
+
+### Settings
+
+All optional, in `.env`:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `DHANBOARD_DB` | the database file | `dhanboard.db` |
+| `HOST`, `PORT` | where the server listens; an address other computers can reach needs `API_TOKEN` | `127.0.0.1`, `8000` |
+| `API_TOKEN` | asked for on every `/api` route. Empty (or `changeme`) lets in requests from this computer's own pages and from `CORS_ORIGINS` only | empty |
+| `CORS_ORIGINS` | web pages from other addresses that may call the API, comma separated; `*` needs `API_TOKEN` | `http://localhost:3000` |
+| `INBOX_SYNC_ENABLED` | `1` runs the hourly schedule (prices daily, statements from the 20th) and shows macOS notifications | off |
+| `EPF_AUTOFILL_ON_STARTUP` | `1` adds the monthly EPF contribution by itself | off |
+| `ITR_ARCHIVE_DIR` | where filed returns and their papers are kept | off |
+| `ALLOW_MANUAL_ENTRY` | `1` lets you type entries the inbox would otherwise bring | off |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | a Google OAuth client of the "Desktop app" kind, for copies of the database in Google Drive (`dhan backup`) | off |
+| `GOOGLE_DRIVE_BACKUP_FOLDER` | the Drive folder for those copies | `dhanboard-backup` |
+| `RUST_LOG` | how much the server logs | `info` |
+
+Mailbox and statement passwords are never in `.env`: they stay in the macOS Keychain. macOS may ask for your Mac login password the
+first time the server reads them, and again after a rebuild; choose **Always Allow**.
+
+### Google Drive Backup
+
+1. In Google Cloud, create an OAuth client of the "Desktop app" kind and publish the app ("In production"): while it is "Testing",
+   Google ends the sign-in after 7 days. The `drive.file` scope needs no review by Google.
+2. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` and restart the server.
+3. Run `dhan backup` once and sign in in the browser it opens. The sign-in is kept in the Keychain.
+
+With `INBOX_SYNC_ENABLED=1` the server then makes the copies by itself.
+
+---
+
+## Statements by Email
+
+Dhanboard reads a Gmail account that receives nothing but statements. It opens it read-only over IMAP with an app password:
+nothing in the mailbox is marked, moved or deleted, and links in emails are never opened.
+
+### Setting it up
+
+1. Create a Gmail account for statements only, turn on 2-step verification and create an **app password**.
+2. Add every household member with `dhan add-member`.
+3. Run `dhan inbox setup`. It asks for the mailbox address, its app password, the password you chose on the CAMS form,
+   each member's birth date (NPS and Paasa use it in their PDF passwords) and the addresses each member forwards from.
+   Passwords go to the macOS Keychain, never to the database or `.env`.
+4. In each member's own Gmail, add a filter that forwards provider mail to the statements mailbox:
+
+| Provider | Sender | Filter |
+|---|---|---|
+| CDSL eCAS | `cdslstatement.com` | with attachment |
+| CAMS CAS | `camsonline.com` | with attachment |
+| MF Central CAS | `mfcentral.com` | with attachment |
+| NPS (Protean) | `proteantech.in` | with attachment |
+| Interactive Brokers (Flex query email) | `interactivebrokers.com` | with attachment |
+| Zerodha contract notes | `reportsmailer.zerodha.net`, subject "Contract Note" | with attachment |
+| Paasa | `paasa.co` | **without** the attachment condition: an order is in the email's text |
+
+5. `dhan inbox test` confirms the mailbox can be read.
+
+Mail is trusted only when Gmail's own DKIM check passed for the provider's domain, or when it comes from an address of the
+household. Statements without an email of their own are sent by hand: FD advices, the EPF passbook, the PPF statement, the
+Zerodha tradebook (past trades) and Fidelity's lot files. Put the ticker in the subject of a Fidelity email if you hold more than one.
+
+### What is read
+
+| Statement | What it brings |
+|---|---|
+| CDSL eCAS (monthly) | Mutual fund transactions, plus demat holdings compared with Dhanboard |
+| MF Central CAS | Mutual funds for members without a demat account; the half-yearly one has holdings only |
+| CAMS CAS | Mutual funds; the authority on dates when CDSL or MF Central differ |
+| NPS statement (PDF or CSV) | Contributions, billing and units per scheme |
+| HDFC, ICICI, SBI FD advice | The deposit's terms; the bank wins over what was typed |
+| EPF passbook, PPF statement | Contributions, interest and balance |
+| Zerodha contract note | The day's share, ETF and SGB trades. It waits if it has futures or options, intraday trades, brokerage, or trades that do not add up |
+| Zerodha tradebook | Indian stock trades. It can overlap contract notes: a trade in both is stored once |
+| Fidelity open and closed lots | US shares by lot; a sold portion keeps its own cost |
+| IBKR Flex Trades CSV | US trades. The query needs at least Symbol, DateTime, TransactionType, AssetClass, CurrencyPrimary, Quantity, TradePrice, plus TradeID, Buy/Sell, IBCommission and ISIN |
+| Paasa "order executed" email | One US trade, on New York's trade date |
+| Paasa weekly snapshot | Compared with the Paasa trades; a difference says which order email to forward |
+| MFU CoTS | Recognised, not imported (MF Central covers the same funds) |
+
+US trades are converted at SBI's TT buying rate last published in the month before the trade.
+
+### What happens to each file
+
+Each file is imported into an in-memory copy of the database first. It is saved for real only when nothing looks wrong:
+no importer warning, closing balances that match, nothing sold that was never bought. Otherwise it **waits** with the reason,
+and is tried again at every check, so a statement waiting for an earlier one is saved once that arrives. On the Imports page
+(or `dhan inbox waiting`) you can approve a waiting file in spite of its reason, or dismiss it. Every saved file is an
+import batch that can be undone, unless a later import changed the same holdings.
+
+Once the mailbox is set up, uploading files by hand is refused: everything that comes by email must come that way.
+
+### Downloading by hand
+
+For a file that has no email of its own, or a past period:
+
+- **Mutual funds**: request the CAMS CAS (Detailed, with zero balance folios) or the MF Central CAS.
+- **Zerodha**: the year-wise tradebook CSV for each financial year, for trades from before the contract notes were forwarded.
+- **NPS**: transaction statements from [Protean CRA](https://cra.nps-proteantech.in/CRA/), Tier 1 and Tier 2.
+- **EPF**: year-wise passbook PDFs from [EPFO](https://passbook.epfindia.gov.in/MemberPassBook/login).
+- **PPF**: the SBI account statement as CSV.
+- **Fidelity**: the open lots and closed lots CSVs of one ticker, in USD.
+- **IBKR**: an Activity Flex Query with the Trades section, as CSV. Only USD stock trades are imported.
+- **FDs**: the bank's advice PDF (HDFC, ICICI, SBI). For another bank, enter the FD with `dhan add fd`.
+
+Email them to the statements mailbox. Password-protected files are opened with the passwords from `dhan inbox setup`.
+
+---
+
+## Running by Itself
+
+With `INBOX_SYNC_ENABLED=1` the server checks every hour what is due, from the runs it has stored, so a Mac that was asleep or off
+catches up when it is back:
+
+| Job | When |
+|---|---|
+| Prices and a net worth snapshot | Once a day |
+| Statement check | Once a month, from the 20th (statements arrive between about the 3rd and the 20th). A missed month is caught up; **Check now** on the Imports page does the same at any time; from the 20th it also counts as the month's check |
+| Summary email | After every statement check, scheduled or **Check now** (each press sends one), from the statements mailbox to the default member: net worth and its change, progress of all goals together, invested amount, current value and XIRR by type, what came, what waits or is missing, FDs maturing in 45 days. Amounts are in, but not in the subject; PANs, account numbers and file names are not |
+| Google Drive backup | After each statement check, and after a file saved later, such as one you approve. Needs `dhan backup` run once by hand, to sign in |
+| Mac notification | Only when a file waits, a monthly statement has not come for 35 days, or a scheduled run failed. A failed run is tried again at the next hourly check, a failed backup a day later |
+
+Saving a statement also takes a snapshot, so the Net Worth chart moves with it.
+
+EPF has no monthly statement, so `EPF_AUTOFILL_ON_STARTUP=1` adds each month's contribution with the last month's amounts.
+When the passbook is imported, its row takes the place of the estimate for the same month; nothing is doubled.
+
+A login agent starts the server with both set, now and at every login. Build the server first (see [Setup](#setup)):
+
+```bash
+tools/login_agent.sh install   # log in ~/Library/Logs/dhanboard.log
+tools/login_agent.sh stop      # before running another server on the same port; `start` to bring it back
+tools/login_agent.sh remove
+```
+
+The other settings come from `.env`. The web app is part of the server, so there is nothing else to start.
+
+---
+
+## CLI Commands
+
+`dhan` asks the running server, so what it imports or changes shows in the web app at once. Build it with
+`cargo build --release -p dhan`; the examples below write `dhan` for `./target/release/dhan`.
+
+```bash
+export DHANBOARD_API=http://127.0.0.1:8000   # the default; change it with PORT in .env
+export API_TOKEN=...                         # the server's, when it has one
+```
+
+### Quick Start (first-time setup)
+
+If your database is empty, run the interactive wizard to import all your investments step by step:
+
+```bash
+dhan quick-start
+```
+
+The wizard guides you through PPF, EPF, Mutual Funds, NPS, Indian Stocks (Zerodha), US Stocks (IBKR), FD, RD, Gold, and Real Estate — one asset type at a time. It auto-detects existing members or helps you create one.
+
+### Member Management
+
+Each household member is identified by PAN. A member must exist before any data can be imported for them.
+
+```bash
+# Add a member (required once per PAN before importing)
+dhan add-member --pan ABCDE1234F --member-name "Asha"
+dhan add-member --pan XYZAB5678G --member-name "Spouse"
+```
+
+### Import Data
+
+Once the statements mailbox is set up, email the files there instead: the commands below are then refused.
+
+```bash
+dhan inbox check [--dry-run]   # import what has arrived; --dry-run shows what would happen and saves nothing
+dhan inbox waiting             # files waiting for a decision, and why
+dhan inbox approve <id>        # save one in spite of its reasons
+dhan inbox dismiss <id>        # finish with one without saving it
+dhan inbox identify            # what each waiting file is and whose; saves nothing
+```
+
+Before the mailbox, or for a repair:
+
+Every file is first tried on a copy of the database. You see what it would add and confirm; if something looks wrong, such as units
+that do not match the statement, you see the risks and have to type `YES`. A backup is taken before saving.
+
+All import commands require `--pan` to identify which household member the data belongs to.
+
+```bash
+dhan import ppf <ppf_csv_file> --pan ABCDE1234F        # SBI PPF account statement CSV
+dhan import epf <epf_pdf_file> --pan ABCDE1234F        # EPFO member passbook PDF
+dhan import cas <cas_pdf_file> --pan ABCDE1234F        # CAMS/KFintech CAS PDF (mutual funds)
+dhan import nps <nps_file> --pan ABCDE1234F            # NPS statement, CSV or PDF without password
+dhan import zerodha <tradebook_csv> --pan ABCDE1234F   # Zerodha tradebook CSV
+dhan import fidelity-lots --open <open_lots.csv> --closed <closed_lots.csv> --ticker AMZN --pan ABCDE1234F
+dhan import ibkr <flex_trades.csv> --pan ABCDE1234F    # Interactive Brokers trades
+```
+
+Optionally pass `--member-name "Name"` to create the member if they do not exist yet. `--yes` answers the first question, but never a risk.
+
+US trades are converted at SBI's TT buying rate of the end of the month before, which is fetched for you. To use another rate, pass
+`--exchange-rates '{"2025-03": 86.5}'`.
+
+All imports are idempotent — re-importing the same file creates 0 new records. CAS statements can also overlap or arrive in any order.
+
+### Add Assets Manually
+
+Only for what no statement covers: real estate, physical gold, SGBs, RDs, and FDs of banks whose advice is not read. Each command shows
+the risk and asks you to type `YES`. Stocks, funds, NPS, EPF and PPF are refused. To repair data by hand, start the server with
+`ALLOW_MANUAL_ENTRY=1`, and restart it without afterwards.
+
+```bash
+dhan add fd        --name "Co-op FD" --bank "City Co-op" --principal 500000 --rate 7.1 --start 2024-01-15 --maturity 2025-01-15 --compounding QUARTERLY --pan ABCDE1234F
+dhan add rd        --name "SBI RD" --bank SBI --installment 10000 --rate 6.5 --start 2024-01-01 --maturity 2026-01-01 --compounding QUARTERLY --pan ABCDE1234F
+dhan add real-estate --name "My Flat" --purchase-amount 7500000 --purchase-date 2021-01-15 --current-value 12000000 --value-date 2024-01-01 --pan ABCDE1234F
+dhan add gold      --name "Digital Gold" --date 2023-06-01 --units 10 --price 5800 --pan ABCDE1234F
+dhan add sgb       --name "SGB 2023-24 S3" --date 2023-12-01 --units 50 --price 6200 --pan ABCDE1234F
+```
+
+### Add Transactions and Valuations
+
+```bash
+# Manual transaction
+dhan add txn --asset "Digital Gold" --type SELL --date 2024-09-01 --amount 30000 --units 5 --price 6000
+
+# Manual valuation of real estate
+dhan add valuation --asset "My Flat" --value 13000000 --date 2025-01-01
+```
+
+### Goal Management
+
+```bash
+dhan add goal --name "Retirement" --target 10000000 --date 2040-01-01 --asset "HDFC MF:50" --asset "PPF SBI:50"
+dhan add goal --name "Emergency Fund" --target 500000 --date 2026-12-31
+
+dhan update goal-allocation --goal "Retirement" --asset "HDFC MF" --pct 30
+dhan remove goal-allocation --goal "Retirement" --asset "HDFC MF"
+dhan delete goal --name "Retirement"
+```
+
+### Data Management
+
+```bash
+dhan list assets      # List all assets
+dhan refresh-prices   # Refresh prices for all market assets
+dhan snapshot         # Create a portfolio snapshot
+dhan fetch-corp-actions   # NSE bonus, split and dividend events
+dhan backup           # Copy the database to Google Drive; signs in the first time
+dhan backup --sign-in-again   # keep the copies in another Google account
+dhan backup --folder my-custom-folder
+```
+
+Run `dhan --help` for every command, and `--help` after any of them for its flags.
+
+### ITR Preparation
+
+```bash
+dhan itr prepare  --pan ABCDE1234F --fy 2025-26
+dhan itr prefill  --pan ABCDE1234F --fy 2025-26 --file <pre-filled.json>
+dhan itr form16   --pan ABCDE1234F --fy 2025-26 --file <form16.pdf>
+dhan itr check    --pan ABCDE1234F --fy 2025-26   # what is still missing
+dhan itr generate --pan ABCDE1234F --fy 2025-26   # --confirm: although figures differ from the department's
+dhan itr download --pan ABCDE1234F --fy 2025-26 --out itr.json   # readable by you alone
+dhan itr revise   --pan ABCDE1234F --fy 2025-26   # copy a filed return, to correct it
+```
+
+**What you need**
+
+| File | Where from | Needed? |
+|---|---|---|
+| Pre-filled JSON | Tax portal → e-File → Income Tax Returns → Download Pre-filled Data, for the right assessment year | Recommended: your details, bank accounts, salary, interest, TDS, challans and old losses |
+| Form 16 PDF | Employer | For a salary: exemptions and deductions |
+| Basic pay for the year | Your payslips | Only when your employer pays into NPS and the Form 16 has no annexure listing it |
+| 26AS, AIS, challans | Tax portal | Only for what the pre-filled file lacks; the same tax is not counted twice |
+| Last year's return JSON | Tax portal | Only without a pre-filled file |
+
+**File a return** has five steps. The pre-filled file only fills what is empty. **Review** puts each figure beside the department's; where they differ you
+keep yours, take theirs or type another. Anything left open needs one more confirmation before the file is made. Review also compares both tax regimes.
+
+**What you own and owe (Schedule AL)** is needed above ₹1 crore of income. It fills itself in, at cost on 31 March, and shows where each figure comes from:
+- Shares, funds, gold and deposits come from Dhanboard; a gold fund counts as a security, not jewellery
+- The rest comes from your cards on the **Family** page, entered once. Home: `Cost`, `Share` (your part of the cost), `Address` ending in the PIN code.
+  Vehicle: `Cost`. Loan: `Balance Owed`, `Balance As Of`, `Interest Rate`, `EMI`; the balance on 31 March is worked out, so update it after a prepayment.
+  Life insurance: `Annual Premium`, `Started On`; the premiums paid count, not the cover
+- Each year you type the savings balances and tick that the list is complete. Cash and anything else is kept from last year. A box changed by hand stays
+
+**Late or revised.** Under Documents say which return it is. A late return can only use the new regime. A revised one needs the acknowledgement number and
+date of the first; add the filed JSON, then **Revise it** makes a copy to correct.
+
+**In the official utility** choose File Return, then "Import draft ITR filled in Online mode or import JSON generated from Excel/HTML utility", and attach
+the file. Skip the questions, open each schedule and press Confirm. For Schedule AL it asks whether you own immovable property: if you own none, answer No
+there, as the file has no place for it. Late interest and fees are worked out there too. Check everything, then submit there: the app never contacts the tax portal, and the
+portal refuses the file if it is uploaded directly ("Invalid Software Provider ID").
+
+---
+
+## Price Feeds
+
+Prices are refreshed daily by the schedule (see [Running by Itself](#running-by-itself)), and on demand with
+`dhan refresh-prices`.
+
+| Asset class | Source | Staleness threshold |
+|---|---|---|
+| Mutual funds (NAV) | [mfapi.in](https://mfapi.in) | 1 day |
+| NPS (NAV) | [npsnav.in](https://npsnav.in/api) | 1 day |
+| Indian stocks and gold ETFs | [Yahoo Finance](https://finance.yahoo.com/) (NSE/BSE) | 6 hours |
+| US stocks + forex | Yahoo Finance | 6 hours |
+| Physical and digital gold | [GoodReturns](https://www.goodreturns.in/gold-rates/) | 6 hours |
+| SGBs | NSE | 6 hours |
+
+---
+
+## Docker
+
+One container holds the server, with the web app built in, and `dhan`. Docker builds everything, so no Rust or Node is needed:
+
+```bash
+docker build -t dhanboard .
+docker volume create dhanboard-data
+mkdir -p ~/.config/dhanboard     # outside the repository, readable by you only
+(umask 077 && echo "API_TOKEN=$(openssl rand -hex 32)" > ~/.config/dhanboard/docker.env)
+docker run -d --name dhanboard -p 127.0.0.1:8080:8080 -v dhanboard-data:/data \
+  --env-file ~/.config/dhanboard/docker.env dhanboard
+docker exec -it dhanboard dhan list assets
+```
+
+Open http://127.0.0.1:8080 and give the token from that file.
+
+**Notes:**
+- The container listens on all its addresses, so it refuses to start without an `API_TOKEN` of 32 characters or more; the
+  `127.0.0.1:` in `-p` keeps it to this computer.
+- The database is `/data/dhanboard.db` in the volume, never in the image. Other settings go in the same `docker.env`.
+- The macOS Keychain and notifications are not in a container, so the statements mailbox and the Google Drive backup are not
+  available there; everything else works.
+- A folder on the machine (`-v "$PWD/data:/data"`) works too if the container's user can write it: add `--user "$(id -u):$(id -g)"`.
+
+---
+
+## Using the App
+
+Open http://127.0.0.1:8000 with the server running. The member selector in the top bar chooses whose holdings every
+page shows (Goals use everyone's; Tax picks one PAN of its own).
+
+| Tab | What it shows |
+|---|---|
+| Overview | Net worth, split into money added and growth; progress of all goals together; what needs attention; asset allocation against your targets; what each type returned |
+| Holdings | Every holding in one table, open or closed, grouped by type or asset class, with all-time P&L and XIRR per group. A holding opens its lots and transactions |
+| Goals | Progress of all goals together, then funding and projection of each: try a monthly amount and growth rate before saving. Share out all holdings on one screen; a closed holding drops out of its goals, and what replaces it is listed under "Not in any goal" |
+| Tax | **This year:** estimated tax, total income, payments. **Save tax:** gains to take tax-free and losses to use. **File a return:** five steps to the ITR file |
+| Family | Accounts, insurance, loans, property, utilities, contacts, documents and links |
+
+The button in the top bar with the last update opens **Imports**: last and next check, Check now, waiting files, missing statements,
+and recent imports with undo. The eye hides all amounts.
+
+**Asset allocation.** Shares are of everything you hold, real estate included. Set a target for equity, debt or gold with **Edit targets**,
+and the range you accept; outside it, Overview says how much to move or add. Real estate takes no target.
+
+**Tax for each person.** Each PAN is taxed separately. With nothing else entered, interest, dividends and gains are the whole income, so a small
+income falls in the low slabs. Under **Total income** add a rough salary, rent and other income; a Form 16 added under **File a return** takes the place
+of the rough salary. Salary and rent carry over to the next year until you change them. Tax on the salary itself is left out, because the
+employer deducts it. It is an estimate under the new regime; the return works out the exact tax and compares both regimes.
+
+---
+
+## Development
+
+To work on the screens, run the server and, in another terminal, `cd web && npm run dev`: http://localhost:5173 shows each change as
+you save it. After changing an API route, run `UPDATE_OPENAPI=1 cargo test -p dhan-api --test openapi`, then `npm run api:types` in
+`web/`, so the web app's types follow.
+
+### Testing
 
 The same checks CI runs on every commit:
 
@@ -59,163 +514,19 @@ cargo deny check                            # licences and known vulnerabilities
 (cd web && npm ci && npm run lint && npm test && npm run build)   # the web app
 ```
 
-### Copy your Python app database (once)
-
-`dhan migrate` reads the Python app's SQLite file (it never changes its data) and writes a new
-Dhanboard database that only you can read. First bring the Python database to its last
-migration, which `dhan migrate` expects: in the Python app's `backend` folder, at its latest
-version, run `uv run alembic upgrade head`.
-
-```bash
-cargo run --release -p dhan -- migrate /path/to/portfolio.db ~/dhanboard.db
-```
-
-It prints each table with the rows read and where they went, and stops without writing anything
-if a row cannot be copied as it is. Try it first on the made-up demo database:
-`cargo run -p dhan -- migrate tools/parity/reference/store/demo.sqlite /tmp/demo-dhanboard.db`.
-
-### Run the app
-
-The server keeps everything in one SQLite file and listens on this computer only. It serves the
-web app too, built into it from `web/dist`, so build the web app first:
-
-```bash
-(cd web && npm ci && npm run build)        # writes web/dist
-cp .env.example .env                       # then set API_TOKEN: openssl rand -hex 32
-cargo run --release -p dhanboard-server    # serves http://127.0.0.1:8000
-```
-
-Open http://127.0.0.1:8000. With `API_TOKEN` set, the page asks for the token once per tab.
-
-To work on the screens, run the server as above and, in another terminal,
-`cd web && npm run dev`: http://localhost:5173 then shows each change as you save it. Its
-checks are `npm run lint`, `npm test` and `npm run build`. After changing an API route, run
-`UPDATE_OPENAPI=1 cargo test -p dhan-api --test openapi` and then `npm run api:types` in `web/`,
-so the web app's types follow.
-
-With the server running:
-
-- `curl http://127.0.0.1:8000/health` answers `{"status":"ok"}`.
-- http://127.0.0.1:8000/docs lists every API route and lets you try them; press Authorize and
-  give the token from `.env`.
-- `curl -H "Authorization: Bearer $API_TOKEN" http://127.0.0.1:8000/api/meta` shows the version,
-  the financial years the tax rules cover, which holdings may be typed in, and the PPF and EPF
-  rates.
-- `curl -H "Authorization: Bearer $API_TOKEN" http://127.0.0.1:8000/api/members` lists the
-  members; holdings, transactions, goals and family information are under `/api` too (see
-  `/docs`).
-
-To use your own data, point `DHANBOARD_DB` in `.env` at the database `dhan migrate` wrote. The
-settings, all optional:
-
-| Setting | What it does | Default |
-| --- | --- | --- |
-| `DHANBOARD_DB` | the database file (`DATABASE_URL=sqlite:///path` from the Python app works too) | `dhanboard.db` |
-| `HOST`, `PORT` | where the server listens; an address other computers can reach needs `API_TOKEN` | `127.0.0.1`, `8000` |
-| `API_TOKEN` | asked for on every `/api` route. Empty (or `changeme`) lets in requests from this computer's own pages and from `CORS_ORIGINS` only | empty |
-| `CORS_ORIGINS` | web pages from other addresses that may call the API, comma separated; `*` needs `API_TOKEN` | `http://localhost:3000` |
-| `INBOX_SYNC_ENABLED` | `1` runs the hourly schedule (prices daily, statements from the 20th) and shows macOS notifications | off |
-| `EPF_AUTOFILL_ON_STARTUP` | `1` adds the monthly EPF contribution by itself | off |
-| `ITR_ARCHIVE_DIR` | where filed returns and their papers are kept | off |
-| `ALLOW_MANUAL_ENTRY` | `1` lets you type entries the inbox would otherwise bring | off |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | a Google OAuth client of the "Desktop app" kind, for copies of the database in Google Drive (`dhan backup`) | off |
-| `GOOGLE_DRIVE_BACKUP_FOLDER` | the Drive folder for those copies | `financial-tracker-backup` |
-| `RUST_LOG` | how much the server logs | `info` |
-
-The mailbox password and statement passwords are never in `.env`: they stay in the macOS
-Keychain, as in the Python app. So does the Google Drive sign-in: run `dhan backup` once,
-sign in to Google in the browser it opens, and the server (with `INBOX_SYNC_ENABLED=1`) then
-copies the database to Drive by itself after each statement check or import. In Google Cloud, publish the OAuth app ("In production"): while it is "Testing", Google ends the
-sign-in after 7 days. The `drive.file` scope needs no review by Google. `dhan backup` says which Google account the copies go to; `dhan backup --sign-in-again`
-moves them to another.
-
-### Start it when you log in (macOS)
-
-As the Python app's `scripts/login_agent.sh`, so the schedule runs without a terminal open:
-
-```bash
-cargo build --release -p dhanboard-server
-tools/login_agent.sh install    # runs now and at each login; log in ~/Library/Logs/dhanboard.log
-tools/login_agent.sh stop       # before running another server on the same port
-tools/login_agent.sh start
-tools/login_agent.sh remove
-```
-
-The agent turns on the schedule and the EPF months (`INBOX_SYNC_ENABLED=1`,
-`EPF_AUTOFILL_ON_STARTUP=1`) and reads the rest from `.env`. After `git pull`, build again and
-run `tools/login_agent.sh stop` then `start`.
-
-### Docker
-
-One container holds the server, with the web app built in, and `dhan`. Docker builds everything,
-so no Rust or Node is needed on the machine:
-
-```bash
-docker build -t dhanboard .
-docker volume create dhanboard-data
-mkdir -p ~/.config/dhanboard     # outside the repository, readable by you only
-(umask 077 && echo "API_TOKEN=$(openssl rand -hex 32)" > ~/.config/dhanboard/docker.env)
-docker run -d --name dhanboard -p 127.0.0.1:8080:8080 -v dhanboard-data:/data \
-  --env-file ~/.config/dhanboard/docker.env dhanboard
-docker logs dhanboard            # "Dhanboard is at http://0.0.0.0:8080"
-```
-
-Open http://127.0.0.1:8080 and give the token from that file. The container listens on all its
-addresses, so it refuses to start without an `API_TOKEN` of 32 characters or more; the
-`127.0.0.1:` in `-p` keeps it to this computer. The database is `/data/dhanboard.db` in the
-volume, never in the image. Other settings go in the same file. `dhan` works inside:
-
-```bash
-docker exec -it dhanboard dhan list assets
-docker run --rm -v dhanboard-data:/data -v /path/to/python:/in --entrypoint dhan dhanboard \
-  migrate /in/portfolio.db /data/dhanboard.db    # once, before the first start
-```
-
-The macOS Keychain and notifications are not in a container, so the statements inbox and the
-Google Drive backup say they are not available there; everything else works. On Linux the
-container's user (65532) must be able to read the Python database for `migrate`. A folder on the
-machine (`-v "$PWD/data:/data"`) works too if the container's user can write it: add
-`--user "$(id -u):$(id -g)"`.
-
-### The command line
-
-`dhan` has every command of the Python app's `fintrack`, with the same flags. Like it, it asks
-the running server, so imports and changes show in the web app at once. Build it once with
-`cargo build --release -p dhan`, then:
-
-```sh
-export DHANBOARD_API=http://127.0.0.1:8000   # the default
-export API_TOKEN=...                         # the server's, when it has one
-./target/release/dhan add-member --pan ABCDE1234F --member-name "Asha"
-./target/release/dhan import cas cas.pdf --pan ABCDE1234F
-./target/release/dhan list assets
-./target/release/dhan itr check --pan ABCDE1234F --fy 2025-26
-./target/release/dhan --help                  # every command; --help after any for its flags
-```
-
-`dhan quick-start` walks a new household through every kind of investment, one question at a
-time. `dhan demo /tmp/demo.db` writes a database holding a made-up household, to try the app
-on without your own data (point `DHANBOARD_DB` at it).
-
-An import shows what it would add and asks before saving (`--yes` answers that question, but
-never a risk). Typing in a kind of holding that statements bring shows the risk and asks for
-`YES`. Passwords for `dhan inbox setup` are typed hidden and sent only to this computer or over
-https. A return file written by `dhan itr generate --out` or `dhan itr download` can be read by
-you alone.
-
 ## Repository layout
 
 ```text
 crates/
   dhan-domain      core types: assets, transactions, money in paise, PAN, financial years
-  dhan-pytext      Python's text rules (whitespace, case, int/float, regex, dates, decoding) for parity
+  dhan-pytext      text and number rules (whitespace, case, int/float, regex, dates, decoding)
   dhan-rules       bundled tax rates, ITR schemas, SBI TT rates, mutual fund scheme list
   dhan-engine      pure maths: lots, XIRR, capital gains, slab tax, deposits, goals
   dhan-itr         pure ITR preparation: schedules, tax, ITR-1 and ITR-2 builders, Form 16
   dhan-ports       traits for everything outside the core: the store and its repositories, the clock
   dhan-pdf         PDF text and tables
-  dhan-importers   statement importers (all 17 of the Python app's), Form 26AS, AIS, challans
-  dhan-store       SQLite storage: the 19-table schema, repositories, undo log, `dhan migrate`
+  dhan-importers   statement importers, Form 26AS, AIS, challans
+  dhan-store       SQLite storage: the 19-table schema, repositories, undo log
   dhan-services    use cases
   dhan-adapters    price feeds, mail, Keychain, Google Drive
   dhan-api         HTTP API
@@ -225,7 +536,7 @@ apps/
   dhan             the command line
 web/               the web app (React, TypeScript, Vite), built into the server
 tools/             repository checks and the login agent; .githooks/ runs the personal-data check
-docs/              architecture, glossary, tax rules, the parity and speed report, the migration log
+docs/              architecture, glossary, tax rules
 Dockerfile         one container: the server and dhan
 ```
 

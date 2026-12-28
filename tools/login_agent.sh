@@ -1,7 +1,7 @@
 #!/bin/sh
 # Starts Dhanboard's server when you log in to your Mac, so its schedule runs: prices and a
 # snapshot daily, the statement check monthly from the 20th, and the Google Drive backup.
-# As the Python app's scripts/login_agent.sh, for the server built with
+# Build the server first:
 #   cargo build --release -p dhanboard-server
 # The settings come from .env in this repository (README.md lists them).
 #
@@ -29,7 +29,7 @@ install)
     exit 1 ;;
   esac
   mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-  # As the Python agent: the schedule and the EPF months on. These win over .env.
+  # The schedule and the EPF months on. These win over .env.
   umask 077
   cat > "$PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

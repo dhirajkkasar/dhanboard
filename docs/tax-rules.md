@@ -1,11 +1,10 @@
 # Tax rules
 
-The Indian tax rules Dhanboard applies, carried over from the Python app's
-`docs/taxation_rules.md`. The rates themselves are data, not code: one file per financial year
+The Indian tax rules Dhanboard applies. The rates themselves are data, not code: one file per financial year
 in `crates/dhan-rules/data/tax_rates/`, compiled into the programs. Adding a year is adding a
 file (FY 2027-28 is provisional, carried from 2026-27 until the Finance Act says otherwise).
 Where these notes and the files differ, the files are what the app uses; where the law is
-unclear, check an official source and record the question in `docs/migration-log.md`.
+unclear, check an official source and ask the owner before changing a rule.
 
 ## Capital gains (FY 2025-26)
 

@@ -1,11 +1,11 @@
-//! The commands and flags, the same as the Python app's command line (`fintrack`).
+//! The commands and flags.
 
 use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
 const AFTER: &str = "\
-Every command but `migrate` asks the Dhanboard server, which must be running.
+Every command but `demo` asks the Dhanboard server, which must be running.
 DHANBOARD_API is its address (default http://localhost:8000); API_TOKEN is sent when set.";
 
 #[derive(Debug, Parser)]
@@ -77,6 +77,7 @@ pub enum Command {
         new_db: PathBuf,
     },
     /// Copy the Python app's database into a new Dhanboard database
+    #[command(hide = true)]
     Migrate {
         /// The Python app's SQLite file; only read
         python_db: PathBuf,

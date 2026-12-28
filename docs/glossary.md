@@ -1,7 +1,6 @@
 # Glossary
 
-The words Dhanboard uses for one household's money, carried over from the Python app's
-`CONTEXT.md`. How each is built lives in the code; [architecture.md](architecture.md) says
+The words Dhanboard uses for one household's money. How each is built lives in the code; [architecture.md](architecture.md) says
 where, and [tax-rules.md](tax-rules.md) gives the rates.
 
 ## Assets
