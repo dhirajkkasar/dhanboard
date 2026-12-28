@@ -19,12 +19,14 @@ dhanboard-linux-*.tar.gz) expected=".env.example
 LICENSE
 START-HERE.txt
 dhan
-dhanboard-server" ;;
+dhanboard-server
+login_agent.sh" ;;
 dhanboard-windows-*.zip) exe=".exe"; expected=".env.example
 LICENSE
 START-HERE.txt
 dhan.exe
-dhanboard-server.exe" ;;
+dhanboard-server.exe
+login_task.ps1" ;;
 *) echo "Not a Dhanboard download: $archive" >&2; exit 2 ;;
 esac
 
@@ -98,5 +100,11 @@ assets="$(DHANBOARD_API="$base" "./dhan$exe" list assets)"
 if [ -e login_agent.sh ]; then
   sh login_agent.sh where | grep -qxF "Server: $(pwd)/dhanboard-server" \
     || { echo "login_agent.sh does not find the server beside it" >&2; exit 1; }
+fi
+# On Windows itself, the task script finds the server beside it too.
+if [ -e login_task.ps1 ] && command -v powershell.exe > /dev/null 2>&1; then
+  powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File login_task.ps1 where \
+    | tr -d '\r' | grep -q '^Server: .*\\dhanboard-server\.exe$' \
+    || { echo "login_task.ps1 does not find the server beside it" >&2; exit 1; }
 fi
 echo "OK: $(basename "$archive") unpacks, makes the demo, serves /health and the app, and the CLI reads it."

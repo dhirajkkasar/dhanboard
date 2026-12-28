@@ -8,6 +8,7 @@ This folder holds:
   dhanboard-server   the app: start it, then open http://localhost:8000 in your browser
   dhan               the command line; it talks to the running server
   .env.example       settings, all optional: copy it to .env to change one
+  login_agent.sh     starts the server each time you log in (optional)
 
 Start
 -----
@@ -36,10 +37,26 @@ It should print "OK" beside the file you downloaded.
 
 Updating
 --------
-1. Stop the server (Control-C).
+1. Stop the server: Control-C, or ./login_agent.sh stop if it starts at login.
 2. Copy dhanboard.db somewhere safe.
-3. Unpack the new download, then copy its dhanboard-server and dhan into this folder, over the
-   old ones. Your dhanboard.db and .env are never in a download.
-4. Start the server again from this folder.
+3. Unpack the new download, then copy its dhanboard-server, dhan and login_agent.sh into this
+   folder, over the old ones. Your dhanboard.db and .env are never in a download.
+4. Start the server again: ./dhanboard-server, or ./login_agent.sh start.
+
+Start at login
+--------------
+On a desktop with systemd (most do), the server can start each time you log in, as a user
+service of your own. It then reads statements by email and shows notifications on its own.
+
+  ./login_agent.sh install    the server runs now and at every login
+  ./login_agent.sh stop       ./login_agent.sh start    ./login_agent.sh remove
+
+Its log: journalctl --user -u dhanboard.service
+
+Passwords
+---------
+The statements mailbox's passwords are kept in your desktop keyring (GNOME Keyring, KWallet or
+KeePassXC), never in a file. A computer with no desktop keyring cannot keep them, so statements
+by email are not offered there; importing files by hand works everywhere.
 
 More: https://github.com/dhirajkkasar/dhanboard
