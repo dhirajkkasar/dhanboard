@@ -29,10 +29,11 @@ function Start-Window([string]$line) {
     if ($p.HasExited) { break }
     Start-Sleep -Milliseconds 500
   }
-  "The window ended: $($p.HasExited)$(if ($p.HasExited) { ", with exit code $($p.ExitCode)" })"
-  Get-Content "$log.out", "$log.err" -ErrorAction SilentlyContinue
-  Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | Format-Table -AutoSize LocalAddress, State, OwningProcess | Out-String
-  & curl.exe -sS -m 3 http://127.0.0.1:8000/health 2>&1
+  # A function's output is its answer, so what explains the failure goes to the host.
+  Write-Host "The window ended: $($p.HasExited)$(if ($p.HasExited) { ", with exit code $($p.ExitCode)" })"
+  Write-Host (Get-Content "$log.out", "$log.err" -Raw -ErrorAction SilentlyContinue)
+  Write-Host (Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | Format-Table -AutoSize LocalAddress, State, OwningProcess | Out-String)
+  Write-Host (& curl.exe -sS -m 3 http://127.0.0.1:8000/health 2>&1 | Out-String)
   throw "The server did not start for: $line"
 }
 
