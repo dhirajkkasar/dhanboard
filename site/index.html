@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dhanboard: your family's investments, on your own computer</title>
+  <meta name="description" content="A local-first investment tracker for Indian households: funds, shares, deposits, PPF, EPF, NPS, gold and property, with XIRR, tax lots, goals and ITR preparation.">
+  <meta property="og:title" content="Dhanboard">
+  <meta property="og:description" content="Your family's investments, on your own computer. For Indian households.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dhirajkkasar.github.io/dhanboard/">
+  <meta property="og:image" content="https://dhirajkkasar.github.io/dhanboard/images/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="wrap top">
+  <a href="./">
+    <picture>
+      <source srcset="images/logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <img src="images/logo.svg" alt="Dhanboard" width="222" height="34">
+    </picture>
+  </a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#statements">Statements</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/dhirajkkasar/dhanboard/wiki">Wiki</a>
+    <a href="https://github.com/dhirajkkasar/dhanboard">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <div>
+      <h1>Your family’s investments, on your own computer</h1>
+      <p>Dhanboard reads the statements you already get, from CAMS to EPFO, and turns them into one picture: what you own, what it earned, what tax is due and whether your goals are on track.</p>
+      <div class="acts">
+        <a class="btn btn-main" href="#install">Install Dhanboard</a>
+        <a class="btn" href="#tour">Watch the tour</a>
+      </div>
+    </div>
+    <svg class="mark" viewBox="8 8 46 48" role="img" aria-label="The Dhanboard logo, a letter D made of four bars: equity, gold, real estate and debt">
+      <g><path class="i" d="M8 8H30A24 24 0 0 1 48.73 17H8Z"/><text x="11" y="12.1">Equity</text><text class="n" x="11" y="15.5">Funds, shares, RSUs</text></g>
+      <g><path class="g" d="M8 21H51.33A24 24 0 0 1 53.92 30H8Z"/><text x="11" y="25.1">Gold</text><text class="n" x="11" y="28.5">Coins, ETFs, SGBs</text></g>
+      <g><path class="i" d="M8 34H53.92A24 24 0 0 1 51.33 43H8Z"/><text x="11" y="38.1">Real estate</text><text class="n" x="11" y="41.5">Home, land</text></g>
+      <g><path class="i" d="M8 47H48.73A24 24 0 0 1 30 56H8Z"/><text x="11" y="51.1">Debt</text><text class="n" x="11" y="54.5">FDs, PPF, EPF</text></g>
+    </svg>
+  </section>
+
+  <section class="wrap tour" id="tour" aria-label="Tour">
+    <figure>
+      <video class="shot" controls muted playsinline preload="none" poster="images/overview.png" width="1280" height="800">
+        <source src="tour.webm" type="video/webm">
+        <a href="tour.webm">Download the tour</a>
+      </video>
+      <figcaption>A 27-second tour, without sound. Asha, Ravi and every figure on this page are made up.</figcaption>
+    </figure>
+  </section>
+
+  <section class="part" id="features">
+    <div class="wrap">
+      <div class="lead">
+        <h2>Statements come in by themselves</h2>
+        <div>
+          <p>Forward your statements to a Gmail account kept only for them. Once a month Dhanboard reads it, without changing anything in it, and imports what it finds.</p>
+          <p>Each file is tried on a copy of your data first. If the balances match, it is saved. If something looks wrong, it waits and tells you why. Any import can be undone, unless a later one changed the same holdings.</p>
+        </div>
+      </div>
+      <img class="shot" src="images/imports.png" alt="The Imports page: a contract note waiting with its reason, and recent imports with an Undo link" width="1280" height="800" loading="lazy">
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="wrap">
+      <div class="lead">
+        <h2>Returns, down to the lot</h2>
+        <div>
+          <p>Funds, Indian and US shares, RSUs, deposits, PPF, EPF, NPS, gold and property sit in one table, with XIRR for each, for each type and for everything together. What you have already sold still counts.</p>
+          <p>Every purchase is a tax lot, sold first in, first out, so you can see which units are long-term and what each one gained.</p>
+        </div>
+      </div>
+      <div class="pair">
+        <img class="shot" src="images/holdings.png" alt="Holdings grouped by type with invested, value, gain and XIRR" width="1280" height="800" loading="lazy">
+        <img class="shot" src="images/tax-lots.png" alt="One index fund with its value, XIRR and tax lots" width="1280" height="800" loading="lazy">
+      </div>
+      <dl class="facts">
+        <div><dt>Allocation</dt><dd>Equity, debt, gold and property against your targets, and how much to move to get back to them.</dd></div>
+        <div><dt>Prices</dt><dd>Fund and NPS NAVs, share and gold prices, updated daily and whenever you ask.</dd></div>
+        <div><dt>Household</dt><dd>One view of everyone, or of one person. Tax stays separate for each PAN.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="wrap">
+      <div class="lead">
+        <h2>Tax, while you can still do something about it</h2>
+        <div>
+          <p>See this year’s estimated tax and the next advance-tax date. Save tax shows how many units to sell to use what is left of the ₹1.25 lakh exemption, and which losses would lower the bill.</p>
+          <p>When it is time to file, Dhanboard compares your figures with the department’s pre-filled file, compares both regimes and writes an ITR-1 or ITR-2 file for the official offline utility. Check the figures before you file.</p>
+        </div>
+      </div>
+      <div class="pair">
+        <img class="shot" src="images/save-tax.png" alt="Save tax: holdings to sell to use the unused exemption" width="1280" height="800" loading="lazy">
+        <img class="shot" src="images/itr.png" alt="File a return: five steps from documents to download" width="1280" height="800" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="wrap">
+      <div class="lead">
+        <h2>Goals that say how far behind you are</h2>
+        <p>Give each holding, or part of it, to a goal. Dhanboard projects it from the monthly amount and growth you set, and says how much more a month would close the gap.</p>
+      </div>
+      <div class="phones">
+        <img class="shot" src="images/goals.png" alt="Four goals with progress bars; three on track and one behind" width="1280" height="800" loading="lazy">
+        <img class="shot" src="images/phone-overview.png" alt="The overview on a phone-sized screen" width="390" height="844" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div class="wrap">
+      <div class="lead">
+        <h2>One place your family can look</h2>
+        <p>Accounts, policies, loans, property, contacts and where the papers are kept. Dhanboard points out holdings that no card mentions, and the whole list prints for the file at home. Passwords never go in it.</p>
+      </div>
+      <img class="shot" src="images/family.png" alt="Family info: cards for people, bank accounts, investments and insurance" width="1280" height="800" loading="lazy">
+    </div>
+  </section>
+
+  <section class="part dark" id="privacy">
+    <div class="wrap">
+      <div class="lead">
+        <h2>Your data is one file, and you hold it</h2>
+        <p>There is no Dhanboard account and no Dhanboard server but yours. The database is a file on your computer, and passwords stay in the macOS Keychain.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>What it looks up</dt><dd>Prices, exchange rates and corporate actions, from public sources such as mfapi.in, npsnav.in, Yahoo Finance, NSE and SBI’s published rates.</dd></div>
+        <div><dt>What you can turn on</dt><dd>Reading the statements mailbox, the summary email it sends you, and a backup to your own Google Drive.</dd></div>
+        <div><dt>What you can check</dt><dd>All of the code. It is written in Rust and React, under the Apache 2.0 licence.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="part" id="statements">
+    <div class="wrap">
+      <div class="lead">
+        <h2>Statements it reads</h2>
+        <p>Anything else, such as another bank’s deposit, a recurring deposit, physical gold or a flat, is entered by hand. Among Indian stock brokers, only Zerodha is read today.</p>
+      </div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Statements it reads">
+        <table>
+          <thead><tr><th scope="col">Asset</th><th scope="col">From</th><th scope="col">Statement</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Mutual funds</th><td>CAMS and KFintech, CDSL, MF Central</td><td>Consolidated account statement, PDF</td></tr>
+            <tr><th scope="row">Indian shares</th><td>Zerodha</td><td>Contract notes, tradebook CSV</td></tr>
+            <tr><th scope="row">US shares and RSUs</th><td>Fidelity, Interactive Brokers, Paasa</td><td>Lot CSVs, Flex Query CSV, order emails</td></tr>
+            <tr><th scope="row">Fixed deposits</th><td>HDFC Bank, ICICI Bank, SBI</td><td>Deposit advice, PDF</td></tr>
+            <tr><th scope="row">NPS</th><td>Protean CRA</td><td>Transaction statement, PDF or CSV</td></tr>
+            <tr><th scope="row">EPF</th><td>EPFO</td><td>Member passbook, PDF</td></tr>
+            <tr><th scope="row">PPF</th><td>SBI</td><td>Account statement, CSV</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="install">
+    <div class="wrap">
+      <div class="lead">
+        <h2>Install it on your Mac</h2>
+        <p>You build it from source, with Rust (through rustup) and Node.js 22 or newer. It also runs in Docker, without the statements mailbox and Drive backup, which need the macOS Keychain.</p>
+      </div>
+      <ol class="steps">
+        <li><div><h3>Build it</h3><p>The web app goes inside the server, so there is one program to run.</p></div>
+<pre tabindex="0"><code>git clone https://github.com/dhirajkkasar/dhanboard.git
+cd dhanboard
+(cd web &amp;&amp; npm ci &amp;&amp; npm run build)
+cargo build --release -p dhanboard-server -p dhan</code></pre></li>
+        <li><div><h3>Try it on a made-up household</h3><p>Then open http://127.0.0.1:8000 in your browser.</p></div>
+<pre tabindex="0"><code>./target/release/dhan demo ~/dhanboard-demo.db
+DHANBOARD_DB=~/dhanboard-demo.db \
+  ./target/release/dhanboard-server</code></pre></li>
+        <li><div><h3>Add your own</h3><p>Stop the demo and start the server on a new database. In a second terminal, the wizard asks for one asset type at a time.</p></div>
+<pre tabindex="0"><code>./target/release/dhanboard-server
+./target/release/dhan quick-start</code></pre></li>
+      </ol>
+      <p>The <a href="https://github.com/dhirajkkasar/dhanboard#setup">README</a> has every setting, and the <a href="https://github.com/dhirajkkasar/dhanboard/wiki">wiki</a> explains each screen.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Dhanboard is open source under the <a href="https://github.com/dhirajkkasar/dhanboard/blob/main/LICENSE">Apache 2.0 licence</a>. Report a problem on <a href="https://github.com/dhirajkkasar/dhanboard/issues">GitHub</a>.</p>
+    <p>It keeps records and makes estimates. It is not investment or tax advice.</p>
+  </div>
+</footer>
+</body>
+</html>

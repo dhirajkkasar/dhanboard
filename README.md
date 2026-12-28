@@ -1,8 +1,32 @@
-# Dhanboard
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo.svg" alt="Dhanboard" height="56">
+  </picture>
+</h1>
 
 A personal, local-first investment portfolio tracker for an Indian household. Tracks equities, mutual funds, fixed deposits, PPF/EPF/NPS, US stocks, gold, real estate, and RSUs — with accurate XIRR, FIFO tax lot tracking, goal funding and tax preparation.
 
 Statements arrive by email and are imported by themselves: Dhanboard reads a Gmail account that holds only statements, saves what checks out, and asks you about the rest. Prices and net worth update daily.
+
+**[Website and tour](https://dhirajkkasar.github.io/dhanboard/)** | **[Wiki](https://github.com/dhirajkkasar/dhanboard/wiki)** | **[Setup](#setup)** | **[Try it with demo data](#3-build-and-start)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview.png" alt="The Overview: net worth, returns, progress of all goals and net worth over a year">
+</picture>
+
+## Screenshots
+
+Every person and figure in them is made up.
+
+| | |
+|---|---|
+| **Holdings**, by type, with XIRR for each<br><img src="docs/images/holdings.png" alt="Holdings grouped by type"> | **Allocation** against your targets<br><img src="docs/images/allocation.png" alt="Asset allocation with a target line on each bar"> |
+| **Tax lots**, first in, first out<br><img src="docs/images/tax-lots.png" alt="One fund with its tax lots"> | **Goals**, and what closes the gap<br><img src="docs/images/goals.png" alt="Goals with progress and projection"> |
+| **Tax this year**, and what is still to pay<br><img src="docs/images/tax.png" alt="Estimated tax for the year"> | **Save tax** before 31 March<br><img src="docs/images/save-tax.png" alt="Sales that use the unused exemption"> |
+| **File a return**, in five steps<br><img src="docs/images/itr.png" alt="The steps of an income tax return"> | **Imports**, with what waits and why<br><img src="docs/images/imports.png" alt="A statement waiting, and recent imports"> |
+| **Family info**, searchable and printable<br><img src="docs/images/family.png" alt="Cards for people, accounts and insurance"> | **On a phone-sized screen**<br><img src="docs/images/phone-overview.png" alt="The Overview on a narrow screen" width="240"> |
 
 ## Features
 
