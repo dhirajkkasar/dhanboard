@@ -1,8 +1,5 @@
 <h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
-    <img src="docs/images/logo.svg" alt="Dhanboard" height="56">
-  </picture>
+  <img src="docs/images/logo-panel.svg" alt="Dhanboard" height="84">
 </h1>
 
 A personal, local-first investment portfolio tracker for an Indian household. Tracks equities, mutual funds, fixed deposits, PPF/EPF/NPS, US stocks, gold, real estate, and RSUs — with accurate XIRR, FIFO tax lot tracking, goal funding and tax preparation.

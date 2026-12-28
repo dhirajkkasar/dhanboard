@@ -80,8 +80,9 @@ types come from the server's own description (`web/src/api/openapi.json`, writte
 `UPDATE_OPENAPI=1 cargo test -p dhan-api --test openapi`, then `npm run api:types`). Private mode
 hides amounts on screen; it changes nothing stored.
 
-The logo is in `docs/images` (`logo.svg`, `logo-dark.svg`, `mark.svg`), and the same shape is in
-`web/public/favicon.svg` and `web/src/components/ui/Logo.tsx`.
+The logo is in `docs/images` (`logo.svg`, `logo-dark.svg`, `mark.svg`, and `logo-panel.svg` for
+pages whose background is not known, such as the README). The same shape is in `web/public/favicon.svg` and
+`web/src/components/ui/Logo.tsx`.
 
 ## The project's page
 
