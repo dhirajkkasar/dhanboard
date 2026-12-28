@@ -51,6 +51,7 @@ fn names(folder: &Path) -> Vec<String> {
 
 fn is_backup_name(name: &str) -> bool {
     name.starts_with("dhanboard_backup_")
+        && name.contains('Z')
         && Path::new(name)
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("db"))
@@ -84,7 +85,7 @@ fn the_newest_six_are_kept_and_nothing_else_is_touched() {
     let folder = scratch("prune");
     for day in 1..=8 {
         std::fs::write(
-            folder.join(format!("dhanboard_backup_2026-11-{day:02}T10-00-00.db")),
+            folder.join(format!("dhanboard_backup_2026-11-{day:02}T10-00-00Z.db")),
             b"old",
         )
         .unwrap();
@@ -92,14 +93,15 @@ fn the_newest_six_are_kept_and_nothing_else_is_touched() {
     let others = [
         "notes.txt",
         "dhanboard.db",
-        "dhanboard_backup_2020-01-01T00-00-00.db.gz",
-        "dhanboard_backup_2020-01-01T00-00-00.db.old",
-        "my dhanboard_backup_2020-01-01T00-00-00.db",
+        "dhanboard_backup_2020-01-01T00-00-00Z.db.gz",
+        "dhanboard_backup_2020-01-01T00-00-00Z.db.old",
+        "dhanboard_backup_2020-01-01T00-00-00.db",
+        "my dhanboard_backup_2020-01-01T00-00-00Z.db",
     ];
     for other in others {
         std::fs::write(folder.join(other), b"keep me").unwrap();
     }
-    std::fs::create_dir(folder.join("dhanboard_backup_2019-01-01T00-00-00.db")).unwrap();
+    std::fs::create_dir(folder.join("dhanboard_backup_2019-01-01T00-00-00Z.db")).unwrap();
     let copy = backup(&folder, "2026-12-20T06:30:00Z", snapshot_of(DATABASE))
         .back_up(None)
         .unwrap();
@@ -109,8 +111,8 @@ fn the_newest_six_are_kept_and_nothing_else_is_touched() {
         .collect();
     assert_eq!(kept.len(), 6, "{kept:?}");
     assert_eq!(kept.last(), Some(&copy.name));
-    assert!(!kept.contains(&"dhanboard_backup_2026-11-03T10-00-00.db".to_owned()));
-    assert!(kept.contains(&"dhanboard_backup_2026-11-04T10-00-00.db".to_owned()));
+    assert!(!kept.contains(&"dhanboard_backup_2026-11-03T10-00-00Z.db".to_owned()));
+    assert!(kept.contains(&"dhanboard_backup_2026-11-04T10-00-00Z.db".to_owned()));
     for other in others {
         assert_eq!(
             std::fs::read(folder.join(other)).unwrap(),
@@ -120,7 +122,7 @@ fn the_newest_six_are_kept_and_nothing_else_is_touched() {
     }
     assert!(
         folder
-            .join("dhanboard_backup_2019-01-01T00-00-00.db")
+            .join("dhanboard_backup_2019-01-01T00-00-00Z.db")
             .is_dir()
     );
     std::fs::remove_dir_all(&folder).unwrap();
@@ -245,5 +247,94 @@ fn copies_made_later_sort_later() {
         .back_up(None)
         .unwrap();
     assert!(early.name < late.name);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn copies_are_named_in_utc() {
+    let folder = scratch("utc");
+    let copy = backup(&folder, "2026-12-20T06:30:00Z", snapshot_of(DATABASE))
+        .back_up(None)
+        .unwrap();
+    assert_eq!(copy.name, "dhanboard_backup_2026-12-20T06-30-00Z.db");
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn the_copy_just_made_is_never_pruned() {
+    // Six copies that sort after this one, as after the clock was set back.
+    let folder = scratch("newest");
+    for day in 21..=26 {
+        std::fs::write(
+            folder.join(format!("dhanboard_backup_2026-12-{day}T10-00-00Z.db")),
+            b"old",
+        )
+        .unwrap();
+    }
+    let copy = backup(&folder, "2026-12-20T06:30:00Z", snapshot_of(DATABASE))
+        .back_up(None)
+        .unwrap();
+    assert_eq!(std::fs::read(folder.join(&copy.name)).unwrap(), DATABASE);
+    let kept = names(&folder);
+    assert_eq!(kept.len(), 6, "{kept:?}");
+    assert!(!kept.contains(&"dhanboard_backup_2026-12-21T10-00-00Z.db".to_owned()));
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_named_like_a_copy_is_left_alone() {
+    let folder = scratch("link");
+    let outside = scratch("outside");
+    let target = outside.join("precious.db");
+    std::fs::write(&target, b"precious").unwrap();
+    for day in 1..=7 {
+        std::os::unix::fs::symlink(
+            &target,
+            folder.join(format!("dhanboard_backup_2026-11-{day:02}T10-00-00Z.db")),
+        )
+        .unwrap();
+    }
+    backup(&folder, "2026-12-20T06:30:00Z", snapshot_of(DATABASE))
+        .back_up(None)
+        .unwrap();
+    assert_eq!(std::fs::read(&target).unwrap(), b"precious");
+    assert_eq!(names(&folder).len(), 8, "the links stay");
+    std::fs::remove_dir_all(&folder).unwrap();
+    std::fs::remove_dir_all(&outside).unwrap();
+}
+
+#[test]
+fn a_temporary_file_left_by_a_stopped_run_is_removed_once_old() {
+    let folder = scratch("stale");
+    let stale = folder.join(".dhanboard_backup_2026-11-01T10-00-00Z.db.part");
+    std::fs::write(&stale, b"half a database").unwrap();
+    let old = std::time::SystemTime::now() - std::time::Duration::from_hours(2);
+    std::fs::File::options()
+        .write(true)
+        .open(&stale)
+        .unwrap()
+        .set_modified(old)
+        .unwrap();
+    let fresh = folder.join(".dhanboard_backup_2026-11-02T10-00-00Z.db.part");
+    std::fs::write(&fresh, b"being written now").unwrap();
+    backup(&folder, "2026-12-20T06:30:00Z", snapshot_of(DATABASE))
+        .back_up(None)
+        .unwrap();
+    assert!(!stale.exists(), "an hour-old half copy goes");
+    assert!(fresh.exists(), "a half copy being written now stays");
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn a_temporary_name_already_taken_is_not_removed() {
+    let folder = scratch("taken");
+    let taken = folder.join(".dhanboard_backup_2026-12-20T06-30-00Z.db.part");
+    std::fs::write(&taken, b"not ours").unwrap();
+    let e = backup(&folder, "2026-12-20T06:30:00Z", snapshot_of(DATABASE))
+        .back_up(None)
+        .unwrap_err();
+    assert!(e.to_string().contains("could not be written"), "{e}");
+    assert_eq!(std::fs::read(&taken).unwrap(), b"not ours");
     std::fs::remove_dir_all(&folder).unwrap();
 }

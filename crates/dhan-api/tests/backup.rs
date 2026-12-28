@@ -37,6 +37,9 @@ impl Offsite for Stand {
         }
     }
     fn sign_in_at(&self, return_to: &str) -> Result<String, OffsiteError> {
+        if self.place == OffsitePlace::Folder {
+            return Err(OffsiteError::NotSetUp("A folder needs no sign-in.".into()));
+        }
         self.asked
             .lock()
             .unwrap()
@@ -163,6 +166,14 @@ async fn a_backup_says_where_it_goes() {
     let (s, body) = call(&r, "POST", "/api/backup", "localhost:8000", &[]).await;
     assert_eq!(s, StatusCode::OK, "{body}");
     assert_eq!(json(&body)["place"], "folder");
+    // A folder has no sign-in, rather than one already kept.
+    let (s, body) = call(&r, "POST", "/api/backup/sign-in", "localhost:8000", &[]).await;
+    assert_eq!(s, StatusCode::CONFLICT);
+    assert_eq!(json(&body)["error"]["code"], "NOT_SET_UP");
+    assert_eq!(
+        json(&body)["error"]["message"],
+        "A folder needs no sign-in."
+    );
     let drive = Arc::new(Stand::default());
     let r = router(Some(drive), None);
     let (_, body) = call(&r, "GET", "/api/backup", "localhost:8000", &[]).await;

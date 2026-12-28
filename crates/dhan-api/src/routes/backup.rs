@@ -13,7 +13,7 @@ use axum::extract::connect_info::MockConnectInfo;
 use axum::extract::{ConnectInfo, Query, Request, State};
 use axum::http::{Extensions, StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
-use dhan_ports::{OffsiteError, OffsiteStatus, Store, TrialCopy};
+use dhan_ports::{OffsiteError, OffsitePlace, OffsiteStatus, Store, TrialCopy};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use utoipa::{IntoParams, ToSchema};
@@ -157,7 +157,8 @@ pub(crate) async fn sign_in<S: Store + TrialCopy + 'static>(
             return Ok(Err(refused(OffsiteError::NotSetUp(NOT_HERE.into()))));
         };
         let kept = o.status();
-        if kept.signed_in && !again.again {
+        // A folder has no sign-in: it says so itself.
+        if kept.signed_in && !again.again && kept.place != OffsitePlace::Folder {
             return Ok(Err(ApiError::new(
                 StatusCode::CONFLICT,
                 "ALREADY_SIGNED_IN",

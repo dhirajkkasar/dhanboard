@@ -1875,8 +1875,10 @@ was added is kept and how to try again.
 
 **Done:** `BACKUP_DIR`, the full path of a folder that is already there, makes `FolderBackup`
 (dhan-adapters) the server's `Offsite`: each copy is the same consistent snapshot the Drive
-backup uses, written under a temporary name and renamed, `dhanboard_backup_<local time>.db`, and
-the newest 6 are kept; only files with that exact name are deleted. It needs no sign-in, so the
+backup uses, written under a temporary name and renamed, `dhanboard_backup_<UTC time>Z.db` (UTC
+so that name order stays time order across time zones and clock changes), and the newest 6 are
+kept, never the copy just made; only files with that exact name are deleted, and an old copy
+that cannot be removed is logged without failing the backup. It needs no sign-in, so the
 schedule runs it once `INBOX_SYNC_ENABLED=1`; a missing folder fails with a message naming
 `BACKUP_DIR` and is tried again a day later. With Google set too, the folder wins and the log
 says so. A request cannot choose the folder: `POST /api/backup?folder=` is refused for it.

@@ -185,9 +185,11 @@ and restart the server. `dhan backup` then makes a copy there, and with `INBOX_S
 (see [Running by Itself](#running-by-itself)). No sign-in is needed. Only `.env` chooses the folder; nothing the web app or
 `dhan` sends can.
 
-- Each copy is `dhanboard_backup_YYYY-MM-DDTHH-MM-SS.db`, the whole database as it was. It is written under a temporary name
+- Each copy is `dhanboard_backup_YYYY-MM-DDTHH-MM-SSZ.db` (the time in UTC), the whole database as it was. It is written under a temporary name
   and renamed once complete, so the folder never holds half a copy.
-- The newest 6 are kept. Only files with that name are ever deleted; anything else in the folder is left alone.
+- The newest 6 are kept. Only files with that name are ever deleted (and a half-written `.dhanboard_backup_….db.part` left by
+  a server that was stopped mid-copy, once it is an hour old); anything else in the folder is left alone. An old copy that cannot
+  be removed is noted in the server's log and does not fail the backup.
 - If the folder is not there (a drive not mounted, say), the backup fails with a message naming `BACKUP_DIR`, and it is tried
   again a day later, as a failed Drive backup is.
 - With `BACKUP_DIR` and Google both set, copies go to the folder only, and the server's log says so.
@@ -197,11 +199,12 @@ anyone who can open the folder, or the account that keeps it in step, can read t
 
 To restore one:
 
-1. Stop the server (`./login_agent.sh stop` if it starts at login).
+1. Stop the server (`login_agent.sh stop` if it starts at login: `tools/login_agent.sh` in the repository, `./login_agent.sh`
+   in a download).
 2. Copy the backup over `dhanboard.db` in the folder the server starts in (or over the file `DHANBOARD_DB` names), keeping the
    name `dhanboard.db`. If `dhanboard.db-wal` or `dhanboard.db-shm` are beside it, move them away first: they belong to the old
    database.
-3. Start the server again.
+3. Start the server again (`login_agent.sh start`, if it starts at login).
 
 ### Google Drive Backup
 
