@@ -8,7 +8,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use base64::Engine as _;
-use dhan_ports::{Clock, Offsite, OffsiteCopy, OffsiteError, OffsiteStatus, SecretStore};
+use dhan_ports::{
+    Clock, Offsite, OffsiteCopy, OffsiteError, OffsitePlace, OffsiteStatus, SecretStore,
+};
 use jiff::tz::TimeZone;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -373,6 +375,7 @@ impl Offsite for GoogleDrive {
         let folder = self.folder();
         if self.settings.is_none() {
             return OffsiteStatus {
+                place: OffsitePlace::GoogleDrive,
                 configured: false,
                 signed_in: false,
                 message: Some(not_set_up()),
@@ -386,6 +389,7 @@ impl Offsite for GoogleDrive {
             Err(e) => (false, Some(no_keychain(e))),
         };
         OffsiteStatus {
+            place: OffsitePlace::GoogleDrive,
             configured: true,
             signed_in,
             message,
@@ -513,6 +517,7 @@ impl Offsite for GoogleDrive {
         let name = format!("dhanboard_backup_{stamp}.db.gz");
         let file_id = self.upload(&folder_id, &name, &packed)?;
         Ok(OffsiteCopy {
+            place: OffsitePlace::GoogleDrive,
             name,
             folder,
             file_id,

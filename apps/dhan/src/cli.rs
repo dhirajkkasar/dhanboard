@@ -50,9 +50,9 @@ pub enum Command {
     RefreshPrices,
     /// Take a net worth snapshot now
     Snapshot,
-    /// Copy the database to Google Drive now (signing in the first time)
+    /// Back up the database now: to your backup folder, or to Google Drive (signing in the first time)
     Backup {
-        /// Drive folder for this copy (default: the folder the server is set up with)
+        /// Google Drive only: the Drive folder for this copy (default: the one the server is set up with)
         #[arg(long)]
         folder: Option<String>,
         /// Sign in to Google again, to keep the copies in another account

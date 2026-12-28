@@ -845,13 +845,15 @@ export interface components {
         BackupStatus: {
             /** @description The Google account signed in, when known. */
             account?: string | null;
-            /** @description The server has Google's client ID and secret. */
+            /** @description The server has a backup folder, or Google's client ID and secret. */
             configured: boolean;
-            /** @description The Drive folder copies go to. */
+            /** @description The folder copies go to: a path on this computer, or a Drive folder's name. */
             folder: string;
-            /** @description Why not, when either is false. */
+            /** @description What stops a copy, if anything. */
             message?: string | null;
-            /** @description A sign-in is kept, so the schedule makes copies by itself. */
+            /** @description Where copies go: `folder` (`BACKUP_DIR`) or `google_drive`. */
+            place: string;
+            /** @description Copies can be made with nobody there: a folder, or a kept Google sign-in. */
             signed_in: boolean;
         };
         /** @description A past import. `changes` counts the stored rows it touched; 0 means nothing to undo. */
@@ -1631,21 +1633,21 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The copy: `name`, `folder`, `file_id` */
+            /** @description The copy: `place` (`folder` or `google_drive`), `name`, `folder`, `file_id` (in a folder, the copy's path) */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description NOT_SET_UP, SIGN_IN_NEEDED, or one is running */
+            /** @description NOT_SET_UP (also a folder asked of a folder backup), SIGN_IN_NEEDED, or one is running */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Google Drive refused it */
+            /** @description The copy could not be made */
             502: {
                 headers: {
                     [name: string]: unknown;

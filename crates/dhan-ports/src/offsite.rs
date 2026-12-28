@@ -1,13 +1,35 @@
-//! A copy of the database kept off this computer (Google Drive), and the sign-in it needs.
+//! A copy of the database kept elsewhere: a folder of the person's choosing (one that a
+//! service such as iCloud Drive, Dropbox or `OneDrive` keeps), or Google Drive with its sign-in.
 
 use std::fmt;
+
+/// Where copies go.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum OffsitePlace {
+    #[default]
+    GoogleDrive,
+    /// The folder `BACKUP_DIR` names.
+    Folder,
+}
+
+impl OffsitePlace {
+    /// The name an API answer gives it: `google_drive` or `folder`.
+    pub fn key(self) -> &'static str {
+        match self {
+            OffsitePlace::GoogleDrive => "google_drive",
+            OffsitePlace::Folder => "folder",
+        }
+    }
+}
 
 /// Whether the copy can be made now.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct OffsiteStatus {
-    /// The app has what it needs to ask for a sign-in (Google's client ID and secret).
+    /// Where copies go.
+    pub place: OffsitePlace,
+    /// The app has what it needs: Google's client ID and secret, or a folder.
     pub configured: bool,
-    /// A sign-in is kept, so a copy can be made with nobody there.
+    /// A copy can be made with nobody there: a Google sign-in is kept, or (a folder) always.
     pub signed_in: bool,
     /// Why not, when either is false; safe to show.
     pub message: Option<String>,
@@ -20,9 +42,10 @@ pub struct OffsiteStatus {
 /// A copy made.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OffsiteCopy {
+    pub place: OffsitePlace,
     pub name: String,
     pub folder: String,
-    /// The provider's ID of the file.
+    /// The provider's ID of the file; in a folder, its full path.
     pub file_id: String,
 }
 
@@ -66,7 +89,8 @@ pub trait Offsite: Send + Sync {
     /// When `state` names no sign-in under way, or the provider refuses the code.
     fn finish_sign_in(&self, state: &str, code: &str) -> Result<Option<String>, OffsiteError>;
 
-    /// Copies the database up, into `folder` or the configured one.
+    /// Copies the database, into `folder` or the configured one. A folder backup takes no
+    /// other folder: a request must not choose where files are written on this computer.
     ///
     /// # Errors
     /// Why no copy was made.

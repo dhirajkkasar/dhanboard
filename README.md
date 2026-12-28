@@ -28,7 +28,7 @@ Every person and figure in them is made up.
 ## Features
 
 - **Statements by email** — CDSL, CAMS, MF Central, NPS, FD advices (HDFC, ICICI, SBI), EPF, PPF, Zerodha, Fidelity, IBKR and Paasa, read from a statements mailbox. Every file is tried on a copy first; only one that raises no doubt is saved, after a backup. See [Statements by Email](#statements-by-email)
-- **Runs by itself** — prices and net worth daily, the statement check monthly, then a summary email and a Google Drive backup; a Mac notification only when something needs you. See [Running by Itself](#running-by-itself)
+- **Runs by itself** — prices and net worth daily, the statement check monthly, then a summary email and a backup (to a folder of your choosing, or Google Drive); a Mac notification only when something needs you. See [Running by Itself](#running-by-itself)
 - **Imports page** — what is waiting and why, statements that have not come, differences from the statements, and undo for any import
 - **Household** — members identified by PAN; one selector in the top bar filters Overview and Holdings, the Net Worth chart included; tax is per PAN
 - **Portfolio overview** — invested, current value, current P&L, all-time P&L, XIRR across all asset types, closed holdings included
@@ -169,6 +169,7 @@ All optional, in `.env`:
 | `EPF_AUTOFILL_ON_STARTUP` | `1` adds the monthly EPF contribution by itself | off |
 | `ITR_ARCHIVE_DIR` | where filed returns and their papers are kept | off |
 | `ALLOW_MANUAL_ENTRY` | `1` lets you type entries the inbox would otherwise bring | off |
+| `BACKUP_DIR` | the full path of a folder that is already there, such as one in iCloud Drive, Dropbox or OneDrive, for copies of the database (`dhan backup`, and by the schedule); wins over Google Drive. See [Backup to a Folder](#backup-to-a-folder) | off |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | a Google OAuth client of the "Desktop app" kind, for copies of the database in Google Drive (`dhan backup`) | off |
 | `GOOGLE_DRIVE_BACKUP_FOLDER` | the Drive folder for those copies | `dhanboard-backup` |
 | `RUST_LOG` | how much the server logs | `info` |
@@ -176,7 +177,36 @@ All optional, in `.env`:
 Mailbox and statement passwords are never in `.env`: they stay in the macOS Keychain. macOS may ask for your Mac login password the
 first time the server reads them, and again after a rebuild; choose **Always Allow**.
 
+### Backup to a Folder
+
+The recommended backup. Set `BACKUP_DIR` in `.env` to the full path of a folder that is already there, such as one that iCloud
+Drive, Dropbox or OneDrive keeps in step (for example `BACKUP_DIR=/Users/you/Library/Mobile Documents/com~apple~CloudDocs/dhanboard`),
+and restart the server. `dhan backup` then makes a copy there, and with `INBOX_SYNC_ENABLED=1` the server makes one by itself
+(see [Running by Itself](#running-by-itself)). No sign-in is needed. Only `.env` chooses the folder; nothing the web app or
+`dhan` sends can.
+
+- Each copy is `dhanboard_backup_YYYY-MM-DDTHH-MM-SS.db`, the whole database as it was. It is written under a temporary name
+  and renamed once complete, so the folder never holds half a copy.
+- The newest 6 are kept. Only files with that name are ever deleted; anything else in the folder is left alone.
+- If the folder is not there (a drive not mounted, say), the backup fails with a message naming `BACKUP_DIR`, and it is tried
+  again a day later, as a failed Drive backup is.
+- With `BACKUP_DIR` and Google both set, copies go to the folder only, and the server's log says so.
+
+**The copies are not encrypted.** They hold everything the database holds, including PANs, account numbers and balances, so
+anyone who can open the folder, or the account that keeps it in step, can read them. Choose the folder with that in mind.
+
+To restore one:
+
+1. Stop the server (`./login_agent.sh stop` if it starts at login).
+2. Copy the backup over `dhanboard.db` in the folder the server starts in (or over the file `DHANBOARD_DB` names), keeping the
+   name `dhanboard.db`. If `dhanboard.db-wal` or `dhanboard.db-shm` are beside it, move them away first: they belong to the old
+   database.
+3. Start the server again.
+
 ### Google Drive Backup
+
+An advanced option, for those at home in Google Cloud. A [folder backup](#backup-to-a-folder) needs none of this, and wins when
+both are set.
 
 1. In Google Cloud, create an OAuth client of the "Desktop app" kind and publish the app ("In production"): while it is "Testing",
    Google ends the sign-in after 7 days. The `drive.file` scope needs no review by Google.
@@ -274,7 +304,7 @@ catches up when it is back:
 | Prices and a net worth snapshot | Once a day; **Update now** on the Imports page does the same at any time |
 | Statement check | Once a month, from the 20th (statements arrive between about the 3rd and the 20th). A missed month is caught up; **Check now** on the Imports page does the same at any time; from the 20th it also counts as the month's check |
 | Summary email | After every statement check, scheduled or **Check now** (each press sends one), from the statements mailbox to the default member: net worth and its change, progress of all goals together, invested amount, current value and XIRR by type, what came, what waits or is missing, FDs maturing in 45 days. Amounts are in, but not in the subject; PANs, account numbers and file names are not |
-| Google Drive backup | After each statement check, and after a file saved later, such as one you approve. Needs `dhan backup` run once by hand, to sign in |
+| Backup | After each statement check, and after a file saved later, such as one you approve. To the folder in `BACKUP_DIR`, or to Google Drive once `dhan backup` has been run by hand to sign in |
 | Mac notification | Only when a file waits, a monthly statement has not come for 35 days, or a scheduled run failed. A failed run is tried again at the next hourly check, a failed backup a day later |
 
 Saving a statement also takes a snapshot, so the Net Worth chart moves with it.
@@ -404,9 +434,9 @@ dhan list assets      # List all assets
 dhan refresh-prices   # Refresh prices for all market assets
 dhan snapshot         # Create a portfolio snapshot
 dhan fetch-corp-actions   # NSE bonus, split and dividend events
-dhan backup           # Copy the database to Google Drive; signs in the first time
-dhan backup --sign-in-again   # keep the copies in another Google account
-dhan backup --folder my-custom-folder
+dhan backup           # Back up now: to the folder in BACKUP_DIR, or to Google Drive (signs in the first time)
+dhan backup --sign-in-again   # Google Drive: keep the copies in another Google account
+dhan backup --folder my-custom-folder   # Google Drive only
 ```
 
 Run `dhan --help` for every command, and `--help` after any of them for its flags.

@@ -1,5 +1,5 @@
-//! The copy of the database kept in Google Drive: whether it can be made, a copy now, and the
-//! sign-in, which ends at `/oauth/google` on this computer.
+//! Copies of the database, in the folder `BACKUP_DIR` names or in Google Drive: whether one can
+//! be made, a copy now, and Google's sign-in, which ends at `/oauth/google` on this computer.
 #![allow(
     unused_qualifications,
     reason = "utoipa writes the query parameters' type out in full"
@@ -24,18 +24,22 @@ use crate::{ApiError, App};
 
 /// Where Google sends the browser back after a sign-in.
 pub(crate) const RETURN_PATH: &str = "/oauth/google";
+/// The answer where the server has no backup.
+pub(crate) const NOT_HERE: &str = "Backup is not set up on this server.";
 /// The longest folder name taken.
 const MOST_FOLDER: usize = 100;
 
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct BackupStatus {
-    /// The server has Google's client ID and secret.
+    /// Where copies go: `folder` (`BACKUP_DIR`) or `google_drive`.
+    place: String,
+    /// The server has a backup folder, or Google's client ID and secret.
     configured: bool,
-    /// A sign-in is kept, so the schedule makes copies by itself.
+    /// Copies can be made with nobody there: a folder, or a kept Google sign-in.
     signed_in: bool,
-    /// Why not, when either is false.
+    /// What stops a copy, if anything.
     message: Option<String>,
-    /// The Drive folder copies go to.
+    /// The folder copies go to: a path on this computer, or a Drive folder's name.
     folder: String,
     /// The Google account signed in, when known.
     account: Option<String>,
@@ -44,6 +48,7 @@ pub(crate) struct BackupStatus {
 impl From<OffsiteStatus> for BackupStatus {
     fn from(s: OffsiteStatus) -> BackupStatus {
         BackupStatus {
+            place: s.place.key().to_owned(),
             configured: s.configured,
             signed_in: s.signed_in,
             message: s.message,
@@ -67,7 +72,7 @@ pub(crate) async fn status<S: Store + TrialCopy + 'static>(app: Shared<S>) -> An
     let status = run(app.0, |app| {
         Ok(app.offsite().map_or_else(
             || OffsiteStatus {
-                message: Some("Google Drive backup is not part of this server.".into()),
+                message: Some(NOT_HERE.into()),
                 ..OffsiteStatus::default()
             },
             |o| o.status(),
@@ -84,9 +89,9 @@ pub(crate) struct Folder {
 }
 
 #[utoipa::path(post, path = "/api/backup", tag = "app", params(Folder),
-    responses((status = 200, description = "The copy: `name`, `folder`, `file_id`"),
-              (status = 409, description = "NOT_SET_UP, SIGN_IN_NEEDED, or one is running"),
-              (status = 502, description = "Google Drive refused it")))]
+    responses((status = 200, description = "The copy: `place` (`folder` or `google_drive`), `name`, `folder`, `file_id` (in a folder, the copy's path)"),
+              (status = 409, description = "NOT_SET_UP (also a folder asked of a folder backup), SIGN_IN_NEEDED, or one is running"),
+              (status = 502, description = "The copy could not be made")))]
 pub(crate) async fn back_up<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Params(f): Params<Folder>,
@@ -108,7 +113,7 @@ pub(crate) async fn back_up<S: Store + TrialCopy + 'static>(
         .await?
         .map_err(refused)?;
     Ok(axum::Json(
-        json!({"name": copy.name, "folder": copy.folder, "file_id": copy.file_id}),
+        json!({"place": copy.place.key(), "name": copy.name, "folder": copy.folder, "file_id": copy.file_id}),
     ))
 }
 
@@ -149,9 +154,7 @@ pub(crate) async fn sign_in<S: Store + TrialCopy + 'static>(
     let return_to = format!("http://{host}{RETURN_PATH}");
     let url = run(app.0, move |app| {
         let Some(o) = app.offsite() else {
-            return Ok(Err(refused(OffsiteError::NotSetUp(
-                "Google Drive backup is not part of this server.".into(),
-            ))));
+            return Ok(Err(refused(OffsiteError::NotSetUp(NOT_HERE.into()))));
         };
         let kept = o.status();
         if kept.signed_in && !again.again {
@@ -223,7 +226,7 @@ pub(crate) async fn returned<S: Store + TrialCopy + 'static>(
         (Some(state), Some(code), None) if state.len() <= 128 && code.len() <= 2048 => {
             match tokio::task::spawn_blocking(move || match app.offsite() {
                 Some(o) => o.finish_sign_in(&state, &code).map_err(|e| e.to_string()),
-                None => Err("Google Drive backup is not part of this server.".into()),
+                None => Err(NOT_HERE.into()),
             })
             .await
             {

@@ -1,7 +1,9 @@
-//! Outside systems: price feeds, SBI rates, NSE, IMAP, SMTP, Keychain, notifications, Google Drive.
+//! Outside systems: price feeds, SBI rates, NSE, IMAP, SMTP, Keychain, notifications, Google Drive,
+//! and a backup folder.
 
 mod clock;
 mod drive;
+mod folder;
 mod imap;
 mod notify;
 mod pdf;
@@ -14,6 +16,7 @@ mod web;
 
 pub use clock::SystemClock;
 pub use drive::{DEFAULT_FOLDER, DRIVE_SIGN_IN, Endpoints, GoogleDrive, GoogleSettings, Snapshot};
+pub use folder::{FolderBackup, KEEP as BACKUPS_KEPT};
 pub use imap::GmailMailbox;
 pub use notify::MacNotifier;
 pub use pdf::{
