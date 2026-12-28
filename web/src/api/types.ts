@@ -877,6 +877,31 @@ export interface ImportBatch {
   undone_at: string | null
 }
 
+/** The mailbox's settings: never a secret, only whether each one is saved. */
+export interface MailboxSettings {
+  address: string | null
+  app_password_set: boolean
+  cams_password_set: boolean
+  members_with_birth_date: number[]
+  member_addresses: Record<string, string[]>
+}
+
+/** PUT /api/inbox/settings: anything left out keeps its saved value. */
+export interface MailboxSettingsInput {
+  address?: string
+  app_password?: string
+  cams_password?: string
+  birth_dates?: Record<string, string>
+  member_addresses?: Record<string, string[]>
+}
+
+/** POST /api/inbox/test: whether the mailbox can be read, and how many emails wait. */
+export interface ConnectionTest {
+  ok: boolean
+  reason: string | null
+  unprocessed: number | null
+}
+
 /** GET /api/inbox: the settings (never a secret), the jobs, the files read, what has not come. */
 export interface InboxPage {
   /** Null where the secret store cannot be read; settings_message says why. */
