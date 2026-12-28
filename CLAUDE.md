@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-Guidance for anyone, human or agent, changing this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+It holds for anyone else changing it, too.
 
 ## What this is
 
@@ -8,6 +9,70 @@ Dhanboard is a local-first investment portfolio tracker for an Indian household:
 React web app built in, and the `dhan` command line. The recorded answers under `tools/parity/reference`
 pin its behaviour: a change that makes one of those tests fail is raised with the owner first.
 Financial and tax rules are checked against official sources when unclear.
+
+## Commands
+
+The Rust version is pinned in `rust-toolchain.toml` (needs rustup; if `cargo` is not found, add
+`~/.cargo/bin` to `PATH`). The checks also need `jq` and `cargo-deny`.
+
+```bash
+# One crate, one test file, one test
+cargo test -p dhan-engine
+cargo test -p dhan-engine --test lots
+cargo test -p dhan-engine --test lots tax_cost_basis_grandfathering
+(cd web && npx vitest run src/lib/fy.test.ts)     # add -t "name" for one test
+
+# Every check, as CI runs them
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+tools/check-layers.sh
+python3 -I tools/check_no_personal_data.py        # --history also checks every commit
+cargo deny check
+(cd web && npm ci && npm run lint && npm test && npm run build)
+
+# After changing an API route or its types (CI fails if these files are out of date)
+UPDATE_OPENAPI=1 cargo test -p dhan-api --test openapi && (cd web && npm run api:types)
+```
+
+To try a change, use a made-up household, not the owner's data: `.env` and `dhanboard.db` in the
+repository root may be the real ones, and the server reads `.env` by itself. Variables set on the
+command line win over it:
+
+```bash
+cargo run -p dhan -- demo <scratch folder>/demo.db
+DHANBOARD_DB=<scratch folder>/demo.db PORT=8010 API_TOKEN= INBOX_SYNC_ENABLED=0 ITR_ARCHIVE_DIR= \
+  cargo run -p dhanboard-server
+(cd web && DHANBOARD_API=http://127.0.0.1:8010 npm run dev)   # screens at http://localhost:5173
+```
+
+Even then the Keychain is the owner's: do not run the statement check, the summary email or the Drive
+backup from it.
+
+The server serves the web app from `web/dist` (not in git), so run `npm run build` in `web/` before
+building a release or looking at the screens on the server's own port.
+
+## How it fits together
+
+[docs/architecture.md](docs/architecture.md) has the full picture, [docs/glossary.md](docs/glossary.md)
+the words, and [docs/tax-rules.md](docs/tax-rules.md) the tax rules. In short:
+
+- **One writer:** only the server writes the database. The `dhan` CLI is an HTTP client of the running
+  server, except `dhan demo`, which makes a database file.
+- **A request:** guards and route (`dhan-api`), then `App` (`crates/dhan-api/src/app.rs`, which builds
+  the services from the ports), then a service, then `Store::read` or `Store::write`. Each `write` is
+  one transaction, undone if the closure returns `Err`. The store blocks, so routes run services
+  through `spawn_blocking`.
+- **Imports:** an importer in `dhan-importers` turns a file into an `ImportResult`; the pipeline finds
+  the importer in the registry, checks the result and drops what is already stored. The service keeps
+  a preview in memory, then commits it in one transaction. Triggers in `dhan-store/src/changes.rs`
+  record the changed rows, which is what undo puts back.
+- **Live screens:** a change sends an event naming its area on `/api/events`, and open pages reload it.
+- **Schema changes:** add a numbered file in `crates/dhan-store/src/migrations/` and list it in
+  `MIGRATIONS` in `db.rs`; opening a database applies what it lacks.
+- **Parity:** the app is a port of a Python app, and the `parity*` tests compare it with answers
+  recorded from that app ([tools/parity/README.md](tools/parity/README.md)). That is why code follows
+  Python's text, float and rounding rules. Deliberate differences are in `docs/migration-log.md`.
 
 ## Layers
 
@@ -25,7 +90,7 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
 | dhan-importers | domain, pytext, rules, pdf |
 | dhan-store | domain, ports |
 | dhan-services | domain, pytext, rules, engine, itr, ports, importers |
-| dhan-adapters | domain, ports |
+| dhan-adapters | domain, ports, pdf |
 | dhan-api | domain, ports, services |
 | dhanboard-server | everything (it is the composition root) |
 | dhan (CLI) | domain, pytext, store; api and ports in its tests (it calls the server over HTTP) |
@@ -67,8 +132,7 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
   Never commit a real statement, PAN, Aadhaar, account number, phone number or address. The
   pre-commit hook in `.githooks/` and CI (over every commit) enforce this.
 - **Secrets:** never in the database, `.env`, logs, errors or API responses.
-- **Every change keeps green:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
-  `cargo test`, `tools/check-layers.sh`, `python3 -I tools/check_no_personal_data.py`, `cargo deny check`.
+- **Every change keeps green:** every check listed under [Commands](#commands).
 - **Keep the docs in step:** README for what a user sees and does (including "Run it locally"),
   this file for rules a developer cannot read from the code.
 
