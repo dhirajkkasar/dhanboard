@@ -132,9 +132,14 @@ http://127.0.0.1:8000/docs, and `curl http://127.0.0.1:8000/health` answers `{"s
 
 The database is created on the first start. To begin:
 
-- **With your own data:** run `./target/release/dhan quick-start`, or set up [Statements by Email](#statements-by-email).
+- **With your own data:** run `./target/release/dhan quick-start`. At the end it offers to set up
+  [Statements by Email](#statements-by-email) (on a Mac, where the passwords can be kept). That is optional: importing files by
+  hand works without it, and you can set it up later with `dhan inbox setup`.
 - **With demo data:** `./target/release/dhan demo ~/dhanboard-demo.db` writes a made-up household; point `DHANBOARD_DB` in `.env` at
   it and restart the server.
+
+Until something is saved, the Overview shows both ways in with their commands, and the Imports page suggests statements by email
+until a mailbox is set up (or says why it cannot be on this computer); either note can be dismissed.
 
 To have it start at every login, see [Running by Itself](#running-by-itself).
 

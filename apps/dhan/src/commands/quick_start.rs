@@ -8,6 +8,7 @@ use serde_json::Value;
 use super::Consent;
 use super::add;
 use super::imports::{self, Statement};
+use super::inbox;
 use crate::cli::{Compounding, Deposit, Purchase};
 use crate::client::{Client, Stop};
 use crate::lookup::{self, Member};
@@ -45,7 +46,7 @@ pub(super) fn run(api: &Client, term: &mut dyn Term) -> Result<(), Stop> {
             term.say(line);
         }
         term.say("");
-        return Ok(());
+        return offer_mailbox(api, term);
     }
     let mut w = Wizard {
         api,
@@ -124,6 +125,27 @@ pub(super) fn run(api: &Client, term: &mut dyn Term) -> Result<(), Stop> {
         .say("  dhan refresh-prices   # fetch current prices for all assets");
     w.term
         .say("  dhan snapshot         # save a portfolio snapshot");
+    offer_mailbox(api, w.term)
+}
+
+/// At the end, statements by email, offered and never forced: only to someone at the
+/// terminal, with no mailbox set yet, on a machine that can keep its passwords.
+fn offer_mailbox(api: &Client, term: &mut dyn Term) -> Result<(), Stop> {
+    if !term.interactive() || !inbox::worth_offering(api) {
+        return Ok(());
+    }
+    term.say("");
+    let answer = term
+        .ask("Import statements from email by themselves? (y/N) ")
+        .unwrap_or_default();
+    if matches!(answer.trim().to_lowercase().as_str(), "y" | "yes") {
+        return inbox::setup(api, term).map_err(|e| {
+            Stop::say(format!(
+                "{e}\nWhat you added is saved. Set up statements by email later: dhan inbox setup"
+            ))
+        });
+    }
+    term.say("Statements by email can be set up later: dhan inbox setup");
     Ok(())
 }
 

@@ -7,6 +7,7 @@ import { useMembers } from '@/state/members'
 import { statementLabel } from '@/lib/labels'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { BatchRow, WaitingFile } from '@/components/domain/ImportRows'
+import { MailboxNote } from '@/components/domain/MailboxNote'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
 import type { CheckResult, MissingStatement, PricesRefreshed } from '@/api/types'
@@ -25,7 +26,7 @@ function pricesSummary(r: PricesRefreshed): string {
 }
 
 export default function ImportsPage() {
-  const { status, waiting, recentFiles, missing, batches, batchesFailed, loading, error, reload } = useImports()
+  const { status, settings, settingsMessage, waiting, recentFiles, missing, batches, batchesFailed, loading, error, reload } = useImports()
   const client = useQueryClient()
   const { members } = useMembers()
   const { hideAmounts } = usePrivateMoney()
@@ -100,6 +101,7 @@ export default function ImportsPage() {
             {status.backup.last_error && <p className="text-warn">The last Google Drive backup failed: {status.backup.last_error}</p>}
             {status.prices.last_error && <p className="text-warn">The last price update failed: {status.prices.last_error}</p>}
           </div>
+          <MailboxNote settings={settings} settingsMessage={settingsMessage} />
           {message && <p role="status" className="mt-4 rounded-xl border border-border bg-card px-4 py-3">{message}</p>}
           {problem && <p role="alert" className="mt-4 rounded-xl border border-loss/30 bg-loss-subtle px-4 py-3 text-loss">{problem}</p>}
 

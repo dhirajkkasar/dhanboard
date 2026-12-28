@@ -161,9 +161,25 @@ fn test(api: &Client, term: &mut dyn Term) -> Result<(), Stop> {
     Ok(())
 }
 
+/// Whether to offer the statements mailbox: none is set up yet, this machine can keep its
+/// passwords, and they would go only to this computer or over https. Never forced: files can
+/// always be imported by hand, and once a mailbox is set up, statements it covers come by email.
+pub(super) fn worth_offering(api: &Client) -> bool {
+    if !api.private_line() {
+        return false;
+    }
+    match api.get::<Page>("/inbox", &[]) {
+        Ok(Page {
+            settings: Some(saved),
+            ..
+        }) => saved.address.as_deref().is_none_or(str::is_empty) || !saved.app_password_set,
+        _ => false,
+    }
+}
+
 /// Asks for the mailbox details; passwords are typed hidden and kept in the Keychain by the
 /// server, so they are sent only to this computer or over https.
-fn setup(api: &Client, term: &mut dyn Term) -> Result<(), Stop> {
+pub(super) fn setup(api: &Client, term: &mut dyn Term) -> Result<(), Stop> {
     if !api.private_line() {
         return Err(Stop::say(
             "Passwords are only sent to this computer or over https. Check DHANBOARD_API.",

@@ -135,4 +135,38 @@ describe('the overview', () => {
     expect(await within(att).findByText('₹1,00,000 of gains can still be booked tax-free')).toBeInTheDocument()
     expect(within(att).getByRole('link', { name: /tax-free/ })).toHaveAttribute('href', '/tax?tab=save&member=1')
   })
+
+  describe('with nothing saved yet', () => {
+    const empty = {
+      holdings: [],
+      groups: { asset_type: [], asset_class: [], member: [] },
+      total: { invested: 0, current_value: 0, current_pnl: 0, alltime_pnl: 0, xirr: null, open_count: 0, closed_count: 0, closed: { put_in: 0, cashed_out: 0, alltime_pnl: 0, xirr: null } },
+    }
+
+    it('offers the demo or adding your data, each with its command', async () => {
+      served.routes['/api/holdings'] = () => json(empty)
+      openApp('/')
+      const start = (await screen.findByRole('heading', { name: 'Get started' })).closest('section')!
+      expect(within(start).getByRole('heading', { name: 'Try the demo' })).toBeInTheDocument()
+      expect(within(start).getByText('./dhan demo demo.db')).toBeInTheDocument()
+      expect(within(start).getByText('DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server')).toBeInTheDocument()
+      expect(within(start).getByRole('heading', { name: 'Add your data' })).toBeInTheDocument()
+      expect(within(start).getByText('./dhan quick-start')).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'What each type returned' })).toBeNull()
+    })
+
+    it('is not offered when holdings are saved', async () => {
+      openApp('/')
+      await screen.findByText('₹2.11 Cr')
+      expect(screen.queryByRole('heading', { name: 'Get started' })).toBeNull()
+    })
+
+    it('is not offered when only the people chosen have nothing', async () => {
+      localStorage.setItem('selectedMemberIds', '[2]')
+      served.routes['/api/holdings'] = (q) => json(q.get('member_ids') === '2' ? empty : fixtures.holdings)
+      openApp('/')
+      await screen.findByRole('heading', { name: 'What each type returned' })
+      expect(screen.queryByRole('heading', { name: 'Get started' })).toBeNull()
+    })
+  })
 })

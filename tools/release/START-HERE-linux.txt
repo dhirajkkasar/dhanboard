@@ -21,7 +21,7 @@ the server starts, so starting it somewhere else shows an empty app.
 To try the made-up demo household first, without touching your own data:
 
   ./dhan demo demo.db
-  DHANBOARD_DB=demo.db ./dhanboard-server
+  DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server
 
 To set up your household from the command line, start the server, then in a second terminal in
 this folder run:  ./dhan quick-start
