@@ -1891,6 +1891,9 @@ each has a test, mostly in the `owner_fixes.rs` files of `dhan-services` and `dh
 - Item 23: the web app shows a plain day as written. The first fix also read every time without a
   zone as UTC, which showed the schedule's and the mailbox's times 5½ hours ahead: those are the
   computer's own time, as in Python, and are now shown as they are. UTC times are sent with a Z.
+  **Cause found later the same day:** jiff was built without its `tz-system` feature, so
+  `TimeZone::system()` was UTC and the "local" times were UTC. The feature is on now, with a test.
+  A database migrated before this has its emails' `received_at` in local time, marked as UTC.
 - Item 24: `dhan add epf-contribution` names a month by the EPF account, as the importer does.
 
 **Decided 2026-12-26: the owner asked to fix all five.** Where each fix stands:
