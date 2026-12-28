@@ -186,12 +186,12 @@
       </div>
       <p class="note">macOS 11 or newer; Linux with glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora 35 and later). Every file of a release, with <a href="https://github.com/dhirajkkasar/dhanboard/releases/latest">SHA256SUMS</a> to check them against.</p>
       <ol class="steps">
-        <li><div><h3>Unpack it, and open a terminal there</h3><p>On a Mac, double-click the download, then in Terminal type <code>cd </code> and drag the <code>dhanboard</code> folder onto the window. Keep the folder where your data should live: the database is made in the folder where the server starts, so always start it from there.</p></div>
-<pre tabindex="0"><code>tar -xzf dhanboard-linux-x64.tar.gz   # Linux
+        <li><div><h3>Check it, unpack it, and open a terminal there</h3><p>Save SHA256SUMS beside the download and check it there. Then unpack it: on a Mac, double-click the download, then in Terminal type <code>cd </code> and drag the <code>dhanboard</code> folder onto the window. Keep the folder where your data should live: the database is made in the folder where the server starts, so always start it from there.</p></div>
+<pre tabindex="0"><code>shasum -a 256 -c SHA256SUMS --ignore-missing   # Linux: sha256sum
+tar -xzf dhanboard-linux-x64.tar.gz            # Linux
 cd dhanboard</code></pre></li>
-        <li><div><h3>On a Mac, allow it once</h3><p>Check the download against SHA256SUMS first. Or open it, then choose Open Anyway in System Settings, Privacy &amp; Security.</p></div>
-<pre tabindex="0"><code>shasum -a 256 -c SHA256SUMS --ignore-missing
-xattr -dr com.apple.quarantine .</code></pre></li>
+        <li><div><h3>On a Mac, allow it once</h3><p>In the <code>dhanboard</code> folder. Or open it, then choose Open Anyway in System Settings, Privacy &amp; Security.</p></div>
+<pre tabindex="0"><code>xattr -dr com.apple.quarantine .</code></pre></li>
         <li><div><h3>Start it</h3><p>Then open http://localhost:8000 in your browser. Control-C stops it.</p></div>
 <pre tabindex="0"><code>./dhanboard-server</code></pre></li>
         <li><div><h3>Try the demo, or add your own</h3><p>The demo is a made-up household in its own file. For your own, start the server as above and, in a second terminal in the same folder, answer the wizard’s questions.</p></div>
