@@ -1,0 +1,5 @@
+[
+  {"name": "imports-no-keychain", "base": "http://127.0.0.1:8010", "path": "/imports", "wait": "Statements by email"},
+  {"name": "imports-set-up", "base": "http://127.0.0.1:8010", "path": "/imports", "wait": "Set up statements by email", "inbox_unset": true},
+  {"name": "overview-empty", "base": "http://127.0.0.1:8011", "path": "/", "wait": "Get started"}
+]

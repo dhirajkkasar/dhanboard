@@ -1,0 +1,48 @@
+"""Screenshots of Dhanboard screens at desktop and phone width, light and dark.
+
+Usage: SHOTS=<json list> python shots.py <out folder>
+Each shot: {"name", "base", "path", "wait" (text to wait for), "inbox_unset" (bool, optional)}.
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+SIZES = {"desktop": (1280, 900), "phone": (390, 844)}
+UNSET = {"address": None, "app_password_set": False, "cams_password_set": False,
+         "members_with_birth_date": [], "member_addresses": {}}
+
+
+def main() -> None:
+    shots = json.loads(os.environ["SHOTS"])
+    out = Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome")
+        for shot in shots:
+            for size, (w, h) in SIZES.items():
+                for theme in ("light", "dark"):
+                    ctx = browser.new_context(viewport={"width": w, "height": h})
+                    if theme == "dark":
+                        ctx.add_init_script("localStorage.setItem('darkMode', 'true')")
+                    page = ctx.new_page()
+                    if shot.get("inbox_unset"):
+                        def unset(route):
+                            r = route.fetch()
+                            body = r.json()
+                            body["settings"] = UNSET
+                            body["settings_message"] = None
+                            route.fulfill(response=r, json=body)
+                        page.route("**/api/inbox", unset)
+                    page.goto(shot["base"] + shot["path"])
+                    page.get_by_text(shot["wait"]).first.wait_for(timeout=20000)
+                    page.wait_for_timeout(800)
+                    page.screenshot(path=str(out / f"{shot['name']}-{size}-{theme}.jpg"), full_page=True, type="jpeg", quality=70)
+                    ctx.close()
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()
