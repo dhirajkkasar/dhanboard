@@ -2,7 +2,7 @@ Dhanboard for Linux
 ===================
 
 Dhanboard keeps your household's investments on this computer. It needs a 64-bit Intel or AMD
-Linux with glibc 2.35 or newer, such as Ubuntu 22.04, Debian 12 or Fedora 36 and later.
+Linux with glibc 2.34 or newer, such as Ubuntu 22.04, Debian 12 or Fedora 35 and later.
 This folder holds:
 
   dhanboard-server   the app: start it, then open http://localhost:8000 in your browser
