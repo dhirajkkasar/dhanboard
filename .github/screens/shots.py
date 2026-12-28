@@ -38,7 +38,9 @@ def main() -> None:
                         page.route("**/api/inbox", unset)
                     if shot.get("meta_system"):
                         # The server's own answer, with only the system it names changed.
-                        def system(route, name=shot["meta_system"]):
+                        name = shot["meta_system"]
+
+                        def system(route):
                             r = route.fetch()
                             body = r.json()
                             body["system"] = name
