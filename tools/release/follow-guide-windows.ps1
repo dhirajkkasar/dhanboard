@@ -11,7 +11,9 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $Zip = (Resolve-Path $Zip).Path
 $Sums = (Resolve-Path $Sums).Path
-$base = 'http://localhost:8000'
+# The address the server prints. (A browser reaches it as localhost too; Windows PowerShell's own
+# web requests may try localhost's IPv6 address only, where the server does not listen.)
+$base = 'http://127.0.0.1:8000'
 
 function Test-Up {
   try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 "$base/health" | Out-Null; $true } catch { $false }
