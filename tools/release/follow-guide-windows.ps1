@@ -20,7 +20,9 @@ function Test-Up {
 # A line of the guide, typed into a new PowerShell window in this folder; waits for the server.
 function Start-Window([string]$line) {
   $log = Join-Path $env:TEMP ("dhanboard-guide-" + [guid]::NewGuid())
-  $p = Start-Process powershell -ArgumentList @('-NoProfile', '-Command', $line) -WorkingDirectory (Get-Location).Path `
+  # Encoded, so the line reaches the new window exactly as typed, quotes and all.
+  $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($line))
+  $p = Start-Process powershell -ArgumentList @('-NoProfile', '-EncodedCommand', $encoded) -WorkingDirectory (Get-Location).Path `
     -NoNewWindow -PassThru -RedirectStandardOutput "$log.out" -RedirectStandardError "$log.err"
   for ($i = 0; $i -lt 60; $i++) {
     if (Test-Up) { return $p }
