@@ -1109,8 +1109,8 @@ export interface components {
             status: string;
         };
         /**
-         * @description Anything left out keeps its saved value. Secrets go to the Keychain and are never sent
-         *     back.
+         * @description Anything left out keeps its saved value. Secrets go to the system's secret store and are
+         *     never sent back.
          */
         Settings: {
             address?: string | null;
@@ -2204,7 +2204,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description `settings` (never a secret; null with `settings_message` where the Keychain cannot be read), `status` of the jobs, the `files` read, the `missing` statements */
+            /** @description `settings` (never a secret; null with `settings_message` where the secret store cannot be read), `status` of the jobs, the `files` read, the `missing` statements */
             200: {
                 headers: {
                     [name: string]: unknown;

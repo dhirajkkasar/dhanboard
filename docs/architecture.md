@@ -28,7 +28,7 @@ SQLite side files; there is no other store.
    pure core                    dhan-ports ── traits for everything outside
    dhan-domain                     │                │
    dhan-pytext               dhan-store       dhan-adapters
-   dhan-rules                (SQLite)         (prices, mail, Keychain,
+   dhan-rules                (SQLite)         (prices, mail, secrets, 
    dhan-engine                                 notifications, Google Drive)
    dhan-itr
    dhan-importers, dhan-pdf
@@ -42,13 +42,14 @@ SQLite side files; there is no other store.
   `dhan-itr` builds the ITR-1 and ITR-2 files; `dhan-importers` reads the statements, with
   `dhan-pdf` for PDF text and tables.
 - **`dhan-ports`** names what the services need from outside as traits: the store and its
-  repositories, the clock, the web, the mailbox, the Keychain, notifications, backups, Drive.
+  repositories, the clock, the web, the mailbox, the secret store, notifications, backups, Drive.
 - **`dhan-services`** does the work through those traits only, so its tests use fakes from
   `dhan-testkit`.
 - **`dhan-store`** keeps the 19 tables in SQLite (`rusqlite`), with an undo log for imports
   and local backups before risky changes.
 - **`dhan-adapters`** are the real outside pieces: price feeds over HTTPS (`ureq`, rustls),
-  IMAP and SMTP for the statements mailbox, the macOS Keychain, macOS notifications, and the
+  IMAP and SMTP for the statements mailbox, the system secret stores (macOS Keychain, Windows
+  Credential Manager, the Linux Secret Service), macOS notifications, and the
   Google Drive backup.
 - **`dhan-api`** turns HTTP into service calls (`axum`). Each request's work runs off the async
   threads (`spawn_blocking`).
@@ -93,11 +94,11 @@ ones only from a made-up household (`dhan demo`), and check that no mailbox addr
 ## Where it runs
 
 - **On a Mac**, the usual way: the server from `cargo build --release`, started at login by
-  `tools/login_agent.sh install`. The statements inbox, the Keychain, notifications and the
-  Drive backup work only here.
+  `tools/login_agent.sh install`. Notifications work only here; the statements inbox and the
+  Drive backup work wherever the system has a secret store (Windows, a Linux desktop).
 - **In Docker**, one container with both programs and nothing else (`Dockerfile`). It listens on
   all addresses, so it asks for `API_TOKEN`; the database is in the `/data` volume. Without a
-  Keychain the inbox and the Drive backup say they are not available.
+  secret store the inbox and the Drive backup say they are not available.
 
 ## Checks
 

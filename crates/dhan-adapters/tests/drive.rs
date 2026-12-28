@@ -443,10 +443,7 @@ fn without_settings_or_a_keychain_it_says_why() {
         endpoints,
     );
     let why = no_keychain.status().message.unwrap();
-    assert!(
-        why == "No Keychain here." || why.contains("Keychain, which this machine lacks"),
-        "{why}"
-    );
+    assert!(why == "No Keychain here.", "{why}");
     assert!(matches!(
         no_keychain.sign_in_at("http://127.0.0.1:8000/oauth/google"),
         Err(OffsiteError::NotSetUp(_))

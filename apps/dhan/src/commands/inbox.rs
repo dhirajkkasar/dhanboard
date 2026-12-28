@@ -177,7 +177,7 @@ pub(super) fn worth_offering(api: &Client) -> bool {
     }
 }
 
-/// Asks for the mailbox details; passwords are typed hidden and kept in the Keychain by the
+/// Asks for the mailbox details; passwords are typed hidden and kept in the system's secret store by the
 /// server, so they are sent only to this computer or over https.
 pub(super) fn setup(api: &Client, term: &mut dyn Term) -> Result<(), Stop> {
     if !api.private_line() {

@@ -174,8 +174,16 @@ All optional, in `.env`:
 | `GOOGLE_DRIVE_BACKUP_FOLDER` | the Drive folder for those copies | `dhanboard-backup` |
 | `RUST_LOG` | how much the server logs | `info` |
 
-Mailbox and statement passwords are never in `.env`: they stay in the macOS Keychain. macOS may ask for your Mac login password the
-first time the server reads them, and again after a rebuild; choose **Always Allow**.
+Mailbox and statement passwords, and the Google Drive sign-in, are never in `.env`: they stay in the system's own secret
+store, under the name `fintrack-inbox`.
+
+- **macOS:** the login Keychain. macOS may ask for your Mac login password the first time the server reads them, and again
+  after a rebuild; choose **Always Allow**.
+- **Windows:** Windows Credential Manager (Control Panel > Credential Manager > Windows Credentials), kept on this computer
+  only. Start the server signed in to Windows as yourself.
+- **Linux:** the desktop keyring through the Secret Service: GNOME Keyring, KWallet or KeePassXC, unlocked when you sign in to
+  the desktop. A server with no desktop has none, so the statements mailbox and the Google Drive backup say they are not
+  available there; Dhanboard never keeps the passwords in a file instead. Everything else works.
 
 ### Backup to a Folder
 
@@ -214,7 +222,7 @@ both are set.
 1. In Google Cloud, create an OAuth client of the "Desktop app" kind and publish the app ("In production"): while it is "Testing",
    Google ends the sign-in after 7 days. The `drive.file` scope needs no review by Google.
 2. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` and restart the server.
-3. Run `dhan backup` once and sign in in the browser it opens. The sign-in is kept in the Keychain.
+3. Run `dhan backup` once and sign in in the browser it opens. The sign-in is kept in the system's secret store.
 
 With `INBOX_SYNC_ENABLED=1` the server then makes the copies by itself.
 
@@ -231,7 +239,7 @@ nothing in the mailbox is marked, moved or deleted, and links in emails are neve
 2. Add every household member with `dhan add-member`.
 3. Run `dhan inbox setup`. It asks for the mailbox address, its app password, the password you chose on the CAMS form,
    each member's birth date (NPS and Paasa use it in their PDF passwords) and the addresses each member forwards from.
-   Passwords go to the macOS Keychain, never to the database or `.env`.
+   Passwords go to the system's secret store (see above), never to the database or `.env`.
 4. In each member's own Gmail, add a filter that forwards provider mail to the statements mailbox:
 
 | Provider | Sender | Filter |
@@ -523,7 +531,7 @@ Open http://127.0.0.1:8080 and give the token from that file.
 - The container listens on all its addresses, so it refuses to start without an `API_TOKEN` of 32 characters or more; the
   `127.0.0.1:` in `-p` keeps it to this computer.
 - The database is `/data/dhanboard.db` in the volume, never in the image. Other settings go in the same `docker.env`.
-- The macOS Keychain and notifications are not in a container, so the statements mailbox and the Google Drive backup are not
+- No system secret store or notifications are in a container, so the statements mailbox and the Google Drive backup are not
   available there; everything else works.
 - A folder on the machine (`-v "$PWD/data:/data"`) works too if the container's user can write it: add `--user "$(id -u):$(id -g)"`.
 
@@ -590,7 +598,7 @@ crates/
   dhan-importers   statement importers, Form 26AS, AIS, challans
   dhan-store       SQLite storage: the 19-table schema, repositories, undo log
   dhan-services    use cases
-  dhan-adapters    price feeds, mail, Keychain, Google Drive
+  dhan-adapters    price feeds, mail, secret stores, Google Drive
   dhan-api         HTTP API
   dhan-testkit     test builders and fakes
 apps/
