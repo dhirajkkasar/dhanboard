@@ -763,6 +763,8 @@ dependencies = [
  "dhan-ports",
  "dhan-store",
  "dotenvy",
+ "jiff",
+ "rusqlite",
  "tokio",
  "tracing",
  "tracing-subscriber",

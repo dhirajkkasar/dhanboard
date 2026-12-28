@@ -96,9 +96,9 @@ export default function ImportsPage() {
               Prices updated {formatDateTime(status.prices.last_ok)}.{' '}
               <button className="lnk ml-1" onClick={updatePrices} disabled={updating}>{updating ? 'Updating the prices…' : 'Update now'}</button>
             </p>
-            {status.backup.last_ok && <p>Backed up to Google Drive {formatDateTime(status.backup.last_ok)}.</p>}
+            {status.backup.last_ok && <p>Backed up {formatDateTime(status.backup.last_ok)}.</p>}
             {status.statements.last_error && <p className="text-warn">The last check failed: {status.statements.last_error}</p>}
-            {status.backup.last_error && <p className="text-warn">The last Google Drive backup failed: {status.backup.last_error}</p>}
+            {status.backup.last_error && <p className="text-warn">The last backup failed: {status.backup.last_error}</p>}
             {status.prices.last_error && <p className="text-warn">The last price update failed: {status.prices.last_error}</p>}
           </div>
           <MailboxNote settings={settings} settingsMessage={settingsMessage} />

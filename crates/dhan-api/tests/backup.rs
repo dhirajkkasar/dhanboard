@@ -1,4 +1,4 @@
-//! The Google Drive backup's routes and Google's return page, with a stand-in for Drive.
+//! The backup's routes and Google's return page, with a stand-in for Drive or a folder.
 #![allow(clippy::unwrap_used)] // a test file
 
 use std::sync::{Arc, Mutex};
@@ -10,7 +10,7 @@ use axum::body::Body;
 use axum::extract::connect_info::MockConnectInfo;
 use axum::http::{Request, StatusCode, header};
 use dhan_api::{App, HttpConfig, Options, Ports};
-use dhan_ports::{Offsite, OffsiteCopy, OffsiteError, OffsiteStatus};
+use dhan_ports::{Offsite, OffsiteCopy, OffsiteError, OffsitePlace, OffsiteStatus};
 use dhan_store::{Database, SqliteStore};
 use dhan_testkit::fakes::{EmptyMailbox, FixedClock, Kept, NoBackup, NoWeb};
 use http_body_util::BodyExt;
@@ -20,6 +20,7 @@ use tower::ServiceExt;
 /// Drive as a list of what was asked of it.
 #[derive(Default)]
 struct Stand {
+    place: OffsitePlace,
     signed_in: Mutex<bool>,
     asked: Mutex<Vec<String>>,
 }
@@ -27,6 +28,7 @@ struct Stand {
 impl Offsite for Stand {
     fn status(&self) -> OffsiteStatus {
         OffsiteStatus {
+            place: self.place,
             configured: true,
             signed_in: *self.signed_in.lock().unwrap(),
             message: None,
@@ -35,6 +37,9 @@ impl Offsite for Stand {
         }
     }
     fn sign_in_at(&self, return_to: &str) -> Result<String, OffsiteError> {
+        if self.place == OffsitePlace::Folder {
+            return Err(OffsiteError::NotSetUp("A folder needs no sign-in.".into()));
+        }
         self.asked
             .lock()
             .unwrap()
@@ -58,6 +63,7 @@ impl Offsite for Stand {
             return Err(OffsiteError::SignInNeeded("Sign in first.".into()));
         }
         Ok(OffsiteCopy {
+            place: self.place,
             name: "dhanboard_backup_x.db.gz".into(),
             folder: folder.unwrap_or("made-up-folder").into(),
             file_id: "file-1".into(),
@@ -137,9 +143,41 @@ async fn a_server_without_drive_says_so() {
     let (s, body) = call(&r, "GET", "/api/backup", "localhost:8000", &[]).await;
     assert_eq!(s, StatusCode::OK);
     assert_eq!(json(&body)["configured"], false);
+    assert_eq!(
+        json(&body)["message"],
+        "Backup is not set up on this server."
+    );
     let (s, body) = call(&r, "POST", "/api/backup", "localhost:8000", &[]).await;
     assert_eq!(s, StatusCode::CONFLICT);
     assert_eq!(json(&body)["error"]["code"], "NOT_SET_UP");
+}
+
+#[tokio::test]
+async fn a_backup_says_where_it_goes() {
+    let folder = Arc::new(Stand {
+        place: OffsitePlace::Folder,
+        signed_in: Mutex::new(true),
+        ..Stand::default()
+    });
+    let r = router(Some(folder), None);
+    let (s, body) = call(&r, "GET", "/api/backup", "localhost:8000", &[]).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(json(&body)["place"], "folder");
+    let (s, body) = call(&r, "POST", "/api/backup", "localhost:8000", &[]).await;
+    assert_eq!(s, StatusCode::OK, "{body}");
+    assert_eq!(json(&body)["place"], "folder");
+    // A folder has no sign-in, rather than one already kept.
+    let (s, body) = call(&r, "POST", "/api/backup/sign-in", "localhost:8000", &[]).await;
+    assert_eq!(s, StatusCode::CONFLICT);
+    assert_eq!(json(&body)["error"]["code"], "NOT_SET_UP");
+    assert_eq!(
+        json(&body)["error"]["message"],
+        "A folder needs no sign-in."
+    );
+    let drive = Arc::new(Stand::default());
+    let r = router(Some(drive), None);
+    let (_, body) = call(&r, "GET", "/api/backup", "localhost:8000", &[]).await;
+    assert_eq!(json(&body)["place"], "google_drive");
 }
 
 #[tokio::test]

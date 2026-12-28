@@ -25,3 +25,5 @@ tracing-subscriber.workspace = true
 
 [dev-dependencies]
 dhan-pdf.workspace = true
+jiff.workspace = true
+rusqlite.workspace = true

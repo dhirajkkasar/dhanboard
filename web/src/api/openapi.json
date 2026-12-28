@@ -582,13 +582,13 @@
         ],
         "responses": {
           "200": {
-            "description": "The copy: `name`, `folder`, `file_id`"
+            "description": "The copy: `place` (`folder` or `google_drive`), `name`, `folder`, `file_id` (in a folder, the copy's path)"
           },
           "409": {
-            "description": "NOT_SET_UP, SIGN_IN_NEEDED, or one is running"
+            "description": "NOT_SET_UP (also a folder asked of a folder backup), SIGN_IN_NEEDED, or one is running"
           },
           "502": {
-            "description": "Google Drive refused it"
+            "description": "The copy could not be made"
           }
         }
       }
@@ -2361,6 +2361,7 @@
       "BackupStatus": {
         "type": "object",
         "required": [
+          "place",
           "configured",
           "signed_in",
           "folder"
@@ -2375,22 +2376,26 @@
           },
           "configured": {
             "type": "boolean",
-            "description": "The server has Google's client ID and secret."
+            "description": "The server has a backup folder, or Google's client ID and secret."
           },
           "folder": {
             "type": "string",
-            "description": "The Drive folder copies go to."
+            "description": "The folder copies go to: a path on this computer, or a Drive folder's name."
           },
           "message": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Why not, when either is false."
+            "description": "What stops a copy, if anything."
+          },
+          "place": {
+            "type": "string",
+            "description": "Where copies go: `folder` (`BACKUP_DIR`) or `google_drive`."
           },
           "signed_in": {
             "type": "boolean",
-            "description": "A sign-in is kept, so the schedule makes copies by itself."
+            "description": "Copies can be made with nobody there: a folder, or a kept Google sign-in."
           }
         }
       },

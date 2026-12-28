@@ -29,7 +29,7 @@ fn name_of(job: &str) -> &'static str {
     match job {
         "prices" => "The price refresh",
         "statements" => "The statement check",
-        _ => "The Google Drive backup",
+        _ => "The backup",
     }
 }
 
