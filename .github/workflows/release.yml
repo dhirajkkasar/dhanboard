@@ -69,7 +69,7 @@ jobs:
           name: web-dist
           path: web/dist
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   build:
     name: Download for ${{ matrix.platform }}
@@ -94,7 +94,8 @@ jobs:
     env:
       TARGET: ${{ matrix.target }}
       PLATFORM: ${{ matrix.platform }}
-      # The C parts (SQLite, aws-lc) built for the same macOS as Rust's own default.
+      # Both Mac downloads, and their C parts (SQLite, aws-lc), need macOS 11 or newer
+      # (START-HERE-macos.txt says so). Rust's own default is 11.0 on Apple silicon, 10.12 on Intel.
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

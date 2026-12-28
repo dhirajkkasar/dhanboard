@@ -5,7 +5,7 @@
 # Usage: tools/release/smoke.sh <dhanboard-PLATFORM.tar.gz> [port]
 set -eu
 [ -f "${1:-}" ] || { echo "Usage: $0 <dhanboard-PLATFORM.tar.gz> [port]" >&2; exit 2; }
-archive="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+archive="$(CDPATH='' cd -- "$(dirname -- "$1")" && pwd)/$(basename -- "$1")"
 port="${2:-8765}"
 case "$(basename "$archive")" in
 dhanboard-macos-*.tar.gz) expected=".env.example
@@ -28,7 +28,9 @@ finish() {
   if [ -n "$server" ]; then kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; fi
   rm -rf "$work"
 }
-trap finish EXIT INT TERM
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 cd "$work"
 tar -xzf "$archive"
@@ -49,6 +51,11 @@ done
 [ ! -e login_agent.sh ] || [ -x login_agent.sh ] || { echo "login_agent.sh is not executable" >&2; exit 1; }
 file dhanboard-server dhan 2>/dev/null || true
 
+# Another server on the port would answer for this one.
+if curl -s -o /dev/null "http://127.0.0.1:$port/"; then
+  echo "Port $port is already in use; give another: $0 <archive> <port>" >&2
+  exit 1
+fi
 # Only what this check sets: no token, no mailbox, the scratch database in this folder.
 ./dhan demo demo.db
 env DHANBOARD_DB=demo.db PORT="$port" API_TOKEN= INBOX_SYNC_ENABLED=0 ITR_ARCHIVE_DIR= \
@@ -57,11 +64,11 @@ server=$!
 base="http://127.0.0.1:$port"
 ready=""
 for _ in $(seq 1 60); do
-  if curl -fsS "$base/health" > /dev/null 2>&1; then ready=1; break; fi
   if ! kill -0 "$server" 2>/dev/null; then break; fi
+  if curl -fsS "$base/health" > /dev/null 2>&1; then ready=1; break; fi
   sleep 1
 done
-if [ -z "$ready" ]; then
+if [ -z "$ready" ] || ! kill -0 "$server" 2>/dev/null; then
   echo "The server did not answer /health. Its log:" >&2
   cat server.log >&2
   exit 1
@@ -70,7 +77,7 @@ curl -fsS "$base/" | grep -q '<div id="root">' || { echo "/ does not serve the w
 assets="$(DHANBOARD_API="$base" ./dhan list assets)"
 [ -n "$assets" ] || { echo "dhan list assets printed nothing for the demo household" >&2; exit 1; }
 if [ -e login_agent.sh ]; then
-  sh login_agent.sh where | grep -qx "Server: $(pwd)/dhanboard-server" \
+  sh login_agent.sh where | grep -qxF "Server: $(pwd)/dhanboard-server" \
     || { echo "login_agent.sh does not find the server beside it" >&2; exit 1; }
 fi
 echo "OK: $(basename "$archive") unpacks, makes the demo, serves /health and the app, and the CLI reads it."

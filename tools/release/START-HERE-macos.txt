@@ -1,7 +1,9 @@
 Dhanboard for macOS
 ===================
 
-Dhanboard keeps your household's investments on this Mac. This folder holds:
+Dhanboard keeps your household's investments on this Mac. It needs macOS 11 (Big Sur) or newer:
+the macos-arm64 download for Apple silicon (M1 and later), macos-x64 for Intel Macs.
+This folder holds:
 
   dhanboard-server   the app: start it, then open http://localhost:8000 in your browser
   dhan               the command line; it talks to the running server
@@ -46,11 +48,19 @@ It should print "OK" beside the file you downloaded.
 
 Updating
 --------
-Stop the server, copy dhanboard.db somewhere safe, then unpack the new download over this folder.
-Your dhanboard.db and .env are not in the download, so they stay as they are.
+1. Stop the server: Control-C, or ./login_agent.sh stop if it starts at login.
+2. Copy dhanboard.db somewhere safe.
+3. Unpack the new download, then copy its dhanboard-server, dhan and login_agent.sh into this
+   folder, over the old ones. (Double-clicking the download makes a new folder beside this one;
+   your data stays here.) Your dhanboard.db and .env are never in a download.
+4. Allow the new programs once, as the first time (see "The macOS warning").
+5. Start the server again: ./dhanboard-server, or ./login_agent.sh start.
 
 Start at login
 --------------
+First move this folder out of Downloads, Desktop and Documents (for example to a "dhanboard"
+folder in your home folder): macOS may not let a program started at login use those folders.
+
   ./login_agent.sh install    the server runs now and at every login
   ./login_agent.sh stop       ./login_agent.sh start    ./login_agent.sh remove
 

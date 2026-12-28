@@ -9,7 +9,7 @@ set -eu
 target="$1"
 platform="$2"
 out="$3"
-repo="$(cd "$(dirname "$0")/../.." && pwd)"
+repo="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
 built="$repo/target/$target/release"
 case "$platform" in
 macos-*) system=macos ;;
@@ -18,7 +18,9 @@ linux-*) system=linux ;;
 esac
 
 stage="$(mktemp -d)"
-trap 'rm -rf "$stage"' EXIT INT TERM
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 folder="$stage/dhanboard"
 mkdir "$folder"
 for program in dhanboard-server dhan; do
@@ -35,7 +37,7 @@ if [ "$system" = macos ]; then
 fi
 
 mkdir -p "$out"
-archive="$(cd "$out" && pwd)/dhanboard-$platform.tar.gz"
+archive="$(CDPATH='' cd -- "$out" && pwd)/dhanboard-$platform.tar.gz"
 # No ._ files or extended attributes from macOS in the archive.
 COPYFILE_DISABLE=1 tar -czf "$archive" -C "$stage" dhanboard
 echo "$archive"

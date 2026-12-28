@@ -1,7 +1,9 @@
 Dhanboard for Linux
 ===================
 
-Dhanboard keeps your household's investments on this computer. This folder holds:
+Dhanboard keeps your household's investments on this computer. It needs a 64-bit Intel or AMD
+Linux with glibc 2.35 or newer, such as Ubuntu 22.04, Debian 12 or Fedora 36 and later.
+This folder holds:
 
   dhanboard-server   the app: start it, then open http://localhost:8000 in your browser
   dhan               the command line; it talks to the running server
@@ -34,7 +36,10 @@ It should print "OK" beside the file you downloaded.
 
 Updating
 --------
-Stop the server, copy dhanboard.db somewhere safe, then unpack the new download over this folder.
-Your dhanboard.db and .env are not in the download, so they stay as they are.
+1. Stop the server (Control-C).
+2. Copy dhanboard.db somewhere safe.
+3. Unpack the new download, then copy its dhanboard-server and dhan into this folder, over the
+   old ones. Your dhanboard.db and .env are never in a download.
+4. Start the server again from this folder.
 
 More: https://github.com/dhirajkkasar/dhanboard

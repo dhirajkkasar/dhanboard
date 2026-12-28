@@ -12,12 +12,12 @@
 set -eu
 LABEL=local.dhanboard.server
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-HERE="$(cd "$(dirname "$0")" && pwd)"
+HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 if [ -x "$HERE/dhanboard-server" ]; then
   DIR="$HERE"
   SERVER="$HERE/dhanboard-server"
 else
-  DIR="$(cd "$HERE/.." && pwd)"
+  DIR="$(CDPATH='' cd -- "$HERE/.." && pwd)"
   SERVER="$DIR/target/release/dhanboard-server"
 fi
 LOG="$HOME/Library/Logs/dhanboard.log"
@@ -37,6 +37,13 @@ install)
   *'&'* | *'<'* | *'>'*)
     echo "The folder's path has & < or > in it, which the agent's file cannot hold." >&2
     exit 1 ;;
+  esac
+  case "$DIR/" in
+  "$HOME/Downloads/"* | "$HOME/Desktop/"* | "$HOME/Documents/"*)
+    # macOS keeps programs started at login out of these folders unless they are given access.
+    echo "Warning: $DIR is in Downloads, Desktop or Documents, where macOS may not let the" >&2
+    echo "server start at login. If $LOG says \"Operation not permitted\", run" >&2
+    echo "\"$0 remove\", move the folder (for example to ~/dhanboard) and install again." >&2 ;;
   esac
   mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
   # The schedule and the EPF months on. These win over .env.
@@ -70,7 +77,7 @@ remove)
   rm -f "$PLIST"
   echo "Removed." ;;
 stop)   # before running a development server on the same port
-  launchctl bootout "gui/$(id -u)/$LABEL" && echo "Stopped until the next login, or until: tools/login_agent.sh start" ;;
+  launchctl bootout "gui/$(id -u)/$LABEL" && echo "Stopped until the next login, or until: $0 start" ;;
 start)
   launchctl bootstrap "gui/$(id -u)" "$PLIST" && echo "Started." ;;
 where)  # the server and folder that install would use
