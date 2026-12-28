@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { ApiError, call, pathWith } from '@/api/client'
 import type {
-  AllocationResponse, AllocationTargets, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  AllocationResponse, AllocationTargets, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot, PricesRefreshed,
 } from '@/api/types'
 
@@ -143,5 +143,9 @@ export const api = {
     remindLater: (memberId: number, kind: string) =>
       call<{ hidden_until: string }>('/inbox/missing/later', { method: 'POST', json: { member_id: memberId, kind } }),
     page: (status: string | undefined, signal?: Signal) => call<InboxPage>('/inbox', { query: { status }, signal }),
+    /** Secrets go to the server's secret store, and only whether each is saved comes back. */
+    saveSettings: (input: MailboxSettingsInput) => call<MailboxSettings>('/inbox/settings', { method: 'PUT', json: input }),
+    /** Signs in to the mailbox: up to the mail server's own wait. */
+    test: () => call<ConnectionTest>('/inbox/test', { method: 'POST', timeoutMs: 120_000 }),
   },
 }
