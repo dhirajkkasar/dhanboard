@@ -1,6 +1,7 @@
 #!/bin/sh
-# Starts Dhanboard's server when you log in to your Mac, so its schedule runs: prices and a
-# snapshot daily, the statement check monthly from the 20th, and the Google Drive backup.
+# Starts Dhanboard's server when you log in, so its schedule runs: prices and a snapshot daily,
+# the statement check monthly from the 20th, and the backup. On macOS it is a login agent; on
+# Linux a systemd user service. (On Windows, login_task.ps1 does the same.)
 #
 # In a download, this file sits beside dhanboard-server: the server runs in that folder, and its
 # settings and database are the .env and dhanboard.db there.
@@ -10,8 +11,6 @@
 #
 # Usage: login_agent.sh install | remove | stop | start | where
 set -eu
-LABEL=local.dhanboard.server
-PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 if [ -x "$HERE/dhanboard-server" ]; then
   DIR="$HERE"
@@ -20,35 +19,39 @@ else
   DIR="$(CDPATH='' cd -- "$HERE/.." && pwd)"
   SERVER="$DIR/target/release/dhanboard-server"
 fi
-LOG="$HOME/Library/Logs/dhanboard.log"
 
-case "${1:-}" in
-install)
-  if [ "$(uname)" != Darwin ]; then
-    echo "This sets up a macOS login agent; on Linux use a systemd user service or Docker." >&2
-    exit 1
-  fi
+need_server() {
   if [ ! -x "$SERVER" ]; then
     echo "No server found beside this file or in target/release." >&2
     echo "Build it first: cargo build --release -p dhanboard-server" >&2
     exit 1
   fi
-  case "$DIR$HOME" in
-  *'&'* | *'<'* | *'>'*)
-    echo "The folder's path has & < or > in it, which the agent's file cannot hold." >&2
-    exit 1 ;;
-  esac
-  case "$DIR/" in
-  "$HOME/Downloads/"* | "$HOME/Desktop/"* | "$HOME/Documents/"*)
-    # macOS keeps programs started at login out of these folders unless they are given access.
-    echo "Warning: $DIR is in Downloads, Desktop or Documents, where macOS may not let the" >&2
-    echo "server start at login. If $LOG says \"Operation not permitted\", run" >&2
-    echo "\"$0 remove\", move the folder (for example to ~/dhanboard) and install again." >&2 ;;
-  esac
-  mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-  # The schedule and the EPF months on. These win over .env.
-  umask 077
-  cat > "$PLIST" <<PLIST
+}
+
+if [ "$(uname)" = Darwin ]; then
+  LABEL=local.dhanboard.server
+  PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+  LOG="$HOME/Library/Logs/dhanboard.log"
+
+  case "${1:-}" in
+  install)
+    need_server
+    case "$DIR$HOME" in
+    *'&'* | *'<'* | *'>'*)
+      echo "The folder's path has & < or > in it, which the agent's file cannot hold." >&2
+      exit 1 ;;
+    esac
+    case "$DIR/" in
+    "$HOME/Downloads/"* | "$HOME/Desktop/"* | "$HOME/Documents/"*)
+      # macOS keeps programs started at login out of these folders unless they are given access.
+      echo "Warning: $DIR is in Downloads, Desktop or Documents, where macOS may not let the" >&2
+      echo "server start at login. If $LOG says \"Operation not permitted\", run" >&2
+      echo "\"$0 remove\", move the folder (for example to ~/dhanboard) and install again." >&2 ;;
+    esac
+    mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+    # The schedule and the EPF months on. These win over .env.
+    umask 077
+    cat > "$PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -69,17 +72,93 @@ install)
 </dict>
 </plist>
 PLIST
-  chmod 600 "$PLIST"
-  launchctl bootstrap "gui/$(id -u)" "$PLIST"
-  echo "Installed. The server runs now and at each login. Log: ~/Library/Logs/dhanboard.log" ;;
+    chmod 600 "$PLIST"
+    launchctl bootstrap "gui/$(id -u)" "$PLIST"
+    echo "Installed. The server runs now and at each login. Log: ~/Library/Logs/dhanboard.log" ;;
+  remove)
+    launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
+    rm -f "$PLIST"
+    echo "Removed." ;;
+  stop)   # before running a development server on the same port
+    launchctl bootout "gui/$(id -u)/$LABEL" && echo "Stopped until the next login, or until: $0 start" ;;
+  start)
+    launchctl bootstrap "gui/$(id -u)" "$PLIST" && echo "Started." ;;
+  where)  # the server and folder that install would use
+    printf 'Label: %s\nServer: %s\nFolder: %s\n' "$LABEL" "$SERVER" "$DIR" ;;
+  *)
+    echo "Usage: $0 install | remove | stop | start | where" >&2
+    exit 2 ;;
+  esac
+  exit 0
+fi
+
+# Linux: a systemd user service, started when you log in and stopped when you log out. It runs
+# in your own session, so it reaches your desktop keyring and shows notifications.
+LABEL=dhanboard.service
+UNITS="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+UNIT="$UNITS/$LABEL"
+
+# The service file as install writes it.
+unit() {
+  case "$DIR" in
+  *'%'* | *'$'* | *'"'* | *'\'* | *'
+'*)
+    echo "The folder's path has % \$ \" \\ or a line break in it, which the service file cannot hold." >&2
+    echo "Move the folder (for example to ~/dhanboard) and try again." >&2
+    exit 1 ;;
+  esac
+  cat <<UNIT
+[Unit]
+Description=Dhanboard server
+Documentation=https://github.com/dhirajkkasar/dhanboard
+
+[Service]
+WorkingDirectory=$DIR
+ExecStart="$SERVER"
+# The schedule and the EPF months on. These win over .env.
+Environment=INBOX_SYNC_ENABLED=1
+Environment=EPF_AUTOFILL_ON_STARTUP=1
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+UNIT
+}
+
+systemd_user() {
+  if ! systemctl --user show-environment > /dev/null 2>&1; then
+    echo "systemd's user services are not available in this session; start the server by hand," >&2
+    echo "or sign in to the desktop and try again." >&2
+    exit 1
+  fi
+}
+
+case "${1:-}" in
+unit)   # what install would write
+  unit ;;
+install)
+  need_server
+  systemd_user
+  file="$(unit)"
+  mkdir -p "$UNITS"
+  umask 077
+  printf '%s\n' "$file" > "$UNIT"
+  systemctl --user daemon-reload
+  systemctl --user enable --now "$LABEL"
+  echo "Installed. The server runs now and at each login. Log: journalctl --user -u $LABEL" ;;
 remove)
-  launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-  rm -f "$PLIST"
+  systemd_user
+  systemctl --user disable --now "$LABEL" 2>/dev/null || true
+  rm -f "$UNIT"
+  systemctl --user daemon-reload
   echo "Removed." ;;
 stop)   # before running a development server on the same port
-  launchctl bootout "gui/$(id -u)/$LABEL" && echo "Stopped until the next login, or until: $0 start" ;;
+  systemd_user
+  systemctl --user stop "$LABEL" && echo "Stopped until the next login, or until: $0 start" ;;
 start)
-  launchctl bootstrap "gui/$(id -u)" "$PLIST" && echo "Started." ;;
+  systemd_user
+  systemctl --user start "$LABEL" && echo "Started." ;;
 where)  # the server and folder that install would use
   printf 'Label: %s\nServer: %s\nFolder: %s\n' "$LABEL" "$SERVER" "$DIR" ;;
 *)

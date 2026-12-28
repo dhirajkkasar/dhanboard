@@ -7,8 +7,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dhan_adapters::{
-    FolderBackup, GmailMailbox, GmailSender, GoogleDrive, HttpWeb, MacNotifier, Snapshot,
-    SystemClock, SystemSecrets,
+    FolderBackup, GmailMailbox, GmailSender, GoogleDrive, HttpWeb, Snapshot, SystemClock,
+    SystemNotifier, SystemSecrets,
 };
 use dhan_api::{App, Ports};
 use dhan_ports::{Clock, Notifier, NullNotifier, Offsite, SecretStore};
@@ -84,7 +84,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
     let secrets: Arc<dyn SecretStore> = Arc::new(SystemSecrets::new());
     // Notifications only from the server that runs the schedule, as in Python.
     let notifier: Arc<dyn Notifier> = if settings.options.scheduled {
-        Arc::new(MacNotifier)
+        Arc::new(SystemNotifier)
     } else {
         Arc::new(NullNotifier)
     };

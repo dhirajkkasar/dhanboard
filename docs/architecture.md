@@ -49,7 +49,8 @@ SQLite side files; there is no other store.
   and local backups before risky changes.
 - **`dhan-adapters`** are the real outside pieces: price feeds over HTTPS (`ureq`, rustls),
   IMAP and SMTP for the statements mailbox, the system secret stores (macOS Keychain, Windows
-  Credential Manager, the Linux Secret Service), macOS notifications, and the
+  Credential Manager, the Linux Secret Service), notifications (macOS, Windows toasts, Linux
+  `notify-send`), and the
   Google Drive backup.
 - **`dhan-api`** turns HTTP into service calls (`axum`). Each request's work runs off the async
   threads (`spawn_blocking`).
@@ -94,8 +95,8 @@ ones only from a made-up household (`dhan demo`), and check that no mailbox addr
 ## Where it runs
 
 - **On a Mac**, the usual way: the server from `cargo build --release`, started at login by
-  `tools/login_agent.sh install`. Notifications work only here; the statements inbox and the
-  Drive backup work wherever the system has a secret store (Windows, a Linux desktop).
+  `tools/login_agent.sh install`. On Windows and a Linux desktop the same parts work: the
+  statements inbox and the Drive backup need the system's secret store.
 - **In Docker**, one container with both programs and nothing else (`Dockerfile`). It listens on
   all addresses, so it asks for `API_TOKEN`; the database is in the `/data` volume. Without a
   secret store the inbox and the Drive backup say they are not available.

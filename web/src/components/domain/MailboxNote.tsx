@@ -4,6 +4,7 @@
 import { useId, useState } from 'react'
 import type { InboxPage } from '@/api/types'
 import { Command } from '@/components/ui/Command'
+import { Link } from '@/components/ui/Link'
 
 const DISMISSED_KEY = 'mailboxNoteDismissed'
 
@@ -46,8 +47,8 @@ export function MailboxNote({ settings, settingsMessage }: { settings: InboxPage
         {settings ? (
           <>
             <p className="mt-1 text-secondary">
-              Dhanboard can read your statements from a Gmail mailbox each month, so you need not import them yourself.
-              To set it up, run this in a terminal in the Dhanboard folder:
+              Dhanboard can read your statements from a Gmail mailbox each month, so you need not import them yourself.{' '}
+              <Link href="/imports/mailbox" className="lnk">Set it up</Link>, or run this in a terminal in the Dhanboard folder:
             </p>
             <Command>dhan inbox setup</Command>
             <p className="mt-2 text-sm text-secondary">
