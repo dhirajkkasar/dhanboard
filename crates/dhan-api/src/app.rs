@@ -391,9 +391,35 @@ impl<S: Store + TrialCopy + 'static> App<S> {
     /// `Conflict` while another refresh runs; what the refresh or the snapshot answers.
     pub fn refresh_prices(&self) -> ServiceResult<Refreshed> {
         let _alone = alone(&self.refreshing, "A price refresh")?;
+        self.refresh_and_snapshot()
+    }
+
+    fn refresh_and_snapshot(&self) -> ServiceResult<Refreshed> {
         let refreshed = self.prices().refresh_all()?;
         self.records().take_snapshot()?;
         Ok(refreshed)
+    }
+
+    /// Update now: every price and today's snapshot, counted as the price job's run. When no
+    /// price could be fetched the run is recorded as failed, so the schedule still tries.
+    ///
+    /// # Errors
+    /// `Conflict` while another refresh runs; what the refresh or the snapshot answers.
+    pub fn refresh_prices_now(self: &Arc<Self>) -> ServiceResult<Refreshed> {
+        let _alone = alone(&self.refreshing, "A price refresh")?;
+        let mut done = None;
+        let recorded = self.scheduler().run_with("prices", || {
+            let refreshed = self.refresh_and_snapshot()?;
+            done = Some(refreshed);
+            if refreshed.refreshed == 0 && refreshed.failed > 0 {
+                return Err(ServiceError::Failed("No price could be fetched.".into()));
+            }
+            Ok(())
+        });
+        match done {
+            Some(refreshed) => Ok(refreshed),
+            None => recorded.map(|()| Refreshed::default()),
+        }
     }
 
     /// One holding's price, looked up now.

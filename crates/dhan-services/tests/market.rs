@@ -297,6 +297,74 @@ fn prices_are_looked_up_and_saved_and_go_stale() {
     );
 }
 
+/// mfapi.in as it is on a bad day: a fund's first `misses` calls get no answer.
+struct Stalls {
+    misses: HashMap<&'static str, usize>,
+    asked: Mutex<Vec<String>>,
+}
+
+impl Web for Stalls {
+    fn get(&self, request: &WebRequest<'_>) -> Result<WebResponse, String> {
+        let code = request
+            .url
+            .trim_start_matches("https://api.mfapi.in/mf/")
+            .trim_end_matches("/latest")
+            .to_owned();
+        let mut asked = self.asked.lock().expect("lock");
+        let before = asked.iter().filter(|c| **c == code).count();
+        asked.push(code.clone());
+        if before < self.misses.get(code.as_str()).copied().unwrap_or(0) {
+            return Err("api.mfapi.in did not answer.".into());
+        }
+        Ok(WebResponse {
+            status: 200,
+            body: r#"{"status":"SUCCESS","data":[{"nav":"12.50"}]}"#.into(),
+        })
+    }
+}
+
+/// Refreshes funds 101, 102 and 103 of a site that stalls; what it did and what it asked.
+fn refresh_stalling(misses: &[(&'static str, usize)]) -> (usize, usize, Vec<String>) {
+    let clock = Arc::new(Fixed("2026-12-20T06:00:00Z".parse().expect("time")));
+    let store = Arc::new(SqliteStore::new(
+        Database::open_in_memory().expect("db"),
+        clock.clone(),
+    ));
+    store
+        .write(|r| {
+            for code in ["101", "102", "103"] {
+                r.create_asset(&asset(code, AssetType::Mf, Some(code), Some(code)))?;
+            }
+            Ok::<_, dhan_ports::RepoError>(())
+        })
+        .expect("assets");
+    let web = Arc::new(Stalls {
+        misses: misses.iter().copied().collect(),
+        asked: Mutex::default(),
+    });
+    let mut f = Feeds::new(web.clone());
+    f.pause = Duration::ZERO;
+    let done = PriceService::new(store, clock, f)
+        .refresh_all()
+        .expect("refresh");
+    let asked = web.asked.lock().expect("lock").clone();
+    (done.refreshed, done.failed, asked)
+}
+
+#[test]
+fn a_fund_whose_lookup_stalled_is_asked_once_more() {
+    let (refreshed, failed, asked) = refresh_stalling(&[("101", 1), ("103", 9)]);
+    assert_eq!((refreshed, failed), (2, 1));
+    assert_eq!(asked, ["101", "102", "103", "101", "103"]);
+}
+
+#[test]
+fn a_fund_site_that_is_down_is_not_asked_all_over_again() {
+    let (refreshed, failed, asked) = refresh_stalling(&[("101", 9), ("102", 9), ("103", 9)]);
+    assert_eq!((refreshed, failed), (0, 3));
+    assert_eq!(asked, ["101", "102", "103", "101"]);
+}
+
 #[test]
 fn a_us_share_history_is_read_in_its_exchange_days() {
     let body = r#"{"chart":{"result":[{"meta":{"exchangeTimezoneName":"America/New_York","longName":"Made-up Fund","instrumentType":"ETF"},

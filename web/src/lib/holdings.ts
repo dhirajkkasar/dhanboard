@@ -25,7 +25,7 @@ export function holdingWarning(h: HoldingRow): string | null {
   const months = monthsUnvalued(h)
   if (months) return `Last valued ${months} months ago`
   if (h.message) return h.message
-  return h.price_is_stale ? 'Price is a few days old' : null
+  return h.price_is_stale ? 'Latest price could not be fetched' : null
 }
 
 export const sumOf = (rows: HoldingRow[], key: 'invested' | 'current_value' | 'current_pnl' | 'put_in' | 'cashed_out' | 'alltime_pnl') =>

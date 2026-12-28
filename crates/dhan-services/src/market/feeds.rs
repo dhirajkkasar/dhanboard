@@ -107,12 +107,12 @@ impl Feeds {
         serde_json::from_str(&body).ok()
     }
 
-    /// A fund's latest NAV from mfapi.in.
+    /// A fund's latest NAV from mfapi.in, which answers within a second or not at all.
     pub fn mf_nav(&self, scheme_code: &str) -> Option<Quote> {
         let data = self.json(
             &format!("https://api.mfapi.in/mf/{}/latest", encoded(scheme_code)),
             &[],
-            60,
+            20,
         )?;
         if data.get("status").and_then(Value::as_str) != Some("SUCCESS") {
             return None;

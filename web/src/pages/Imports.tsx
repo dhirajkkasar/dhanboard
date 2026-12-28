@@ -9,7 +9,7 @@ import { formatDate, formatDateTime } from '@/lib/format'
 import { BatchRow, WaitingFile } from '@/components/domain/ImportRows'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
-import type { CheckResult, MissingStatement } from '@/api/types'
+import type { CheckResult, MissingStatement, PricesRefreshed } from '@/api/types'
 
 function summary(r: CheckResult): string {
   const count = (s: string) => r.files.filter((f) => f.status === s).length
@@ -18,12 +18,19 @@ function summary(r: CheckResult): string {
   return `Check finished: ${parts.join(', ')}.`
 }
 
+function pricesSummary(r: PricesRefreshed): string {
+  const updated = `${r.refreshed} ${r.refreshed === 1 ? 'price' : 'prices'} updated.`
+  if (!r.failed) return updated
+  return `${updated} ${r.failed} could not be fetched and ${r.failed === 1 ? 'keeps its' : 'keep their'} last price.`
+}
+
 export default function ImportsPage() {
   const { status, waiting, recentFiles, missing, batches, batchesFailed, loading, error, reload } = useImports()
   const client = useQueryClient()
   const { members } = useMembers()
   const { hideAmounts } = usePrivateMoney()
   const [checking, setChecking] = useState(false)
+  const [updating, setUpdating] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const name = (id: number | null) => members.find((m) => m.id === id)?.name ?? 'Owner not known'
@@ -43,6 +50,21 @@ export default function ImportsPage() {
       // A failed check is recorded too: the header's status shows it.
       void client.invalidateQueries({ queryKey: ['inbox'] })
       changed()
+    }
+  }
+
+  async function updatePrices() {
+    setUpdating(true)
+    setMessage(null)
+    setProblem(null)
+    try {
+      setMessage(pricesSummary(await api.prices.refresh()))
+    } catch (e) {
+      setProblem((e as Error).message)
+    } finally {
+      setUpdating(false)
+      // A failed update is recorded too: the page and the header's status show it.
+      void client.invalidateQueries({ queryKey: ['inbox'] })
     }
   }
 
@@ -69,7 +91,10 @@ export default function ImportsPage() {
               Last mailbox check {formatDateTime(status.statements.last_ok)}. {status.enabled ? `Next check ${formatDate(status.statements.next)}.` : 'Automatic checks are off, because this server was not started at login.'}{' '}
               <button className="lnk ml-1" onClick={checkNow} disabled={checking}>{checking ? 'Checking the mailbox…' : 'Check now'}</button>
             </p>
-            <p>Prices updated {formatDateTime(status.prices.last_ok)}.</p>
+            <p>
+              Prices updated {formatDateTime(status.prices.last_ok)}.{' '}
+              <button className="lnk ml-1" onClick={updatePrices} disabled={updating}>{updating ? 'Updating the prices…' : 'Update now'}</button>
+            </p>
             {status.backup.last_ok && <p>Backed up to Google Drive {formatDateTime(status.backup.last_ok)}.</p>}
             {status.statements.last_error && <p className="text-warn">The last check failed: {status.statements.last_error}</p>}
             {status.backup.last_error && <p className="text-warn">The last Google Drive backup failed: {status.backup.last_error}</p>}

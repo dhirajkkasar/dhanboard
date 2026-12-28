@@ -2,7 +2,7 @@
 import { ApiError, call, pathWith } from '@/api/client'
 import type {
   AllocationResponse, AllocationTargets, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
-  PortfolioPage, PortfolioSnapshot,
+  PortfolioPage, PortfolioSnapshot, PricesRefreshed,
 } from '@/api/types'
 
 type Signal = AbortSignal | undefined
@@ -47,6 +47,10 @@ export const api = {
       call<HoldingsResponse>('/holdings', { query: { types, member_ids: who(memberIds) }, signal }),
     saveTargets: (targets: AllocationTargets, band: number) =>
       call<AllocationResponse>('/portfolio/targets', { method: 'PUT', json: { targets, band } }),
+  },
+  prices: {
+    /** Looks up every price, funds one by one: far longer than other calls when a site is slow. */
+    refresh: () => call<PricesRefreshed>('/prices/refresh', { method: 'POST', timeoutMs: 360_000 }),
   },
   snapshots: {
     list: (from: string | undefined, to: string | undefined, memberIds: readonly number[] | undefined, signal?: Signal) =>

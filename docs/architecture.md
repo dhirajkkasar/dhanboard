@@ -71,7 +71,7 @@ transaction and can be undone.
 
 With `INBOX_SYNC_ENABLED=1` the server checks every hour what is due: prices and a snapshot daily, the statement inbox monthly from the 20th, and the
 Google Drive backup once signed in. Each run is recorded. A failure is shown in a macOS
-notification and tried again at the next hourly check, or a day later for the backup. Check now and `dhan backup` count as runs of their job.
+notification and tried again at the next hourly check, or a day later for the backup. Check now, Update now (prices) and `dhan backup` count as runs of their job.
 
 ## The web app
 

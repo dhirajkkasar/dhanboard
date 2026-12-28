@@ -245,7 +245,7 @@ catches up when it is back:
 
 | Job | When |
 |---|---|
-| Prices and a net worth snapshot | Once a day |
+| Prices and a net worth snapshot | Once a day; **Update now** on the Imports page does the same at any time |
 | Statement check | Once a month, from the 20th (statements arrive between about the 3rd and the 20th). A missed month is caught up; **Check now** on the Imports page does the same at any time; from the 20th it also counts as the month's check |
 | Summary email | After every statement check, scheduled or **Check now** (each press sends one), from the statements mailbox to the default member: net worth and its change, progress of all goals together, invested amount, current value and XIRR by type, what came, what waits or is missing, FDs maturing in 45 days. Amounts are in, but not in the subject; PANs, account numbers and file names are not |
 | Google Drive backup | After each statement check, and after a file saved later, such as one you approve. Needs `dhan backup` run once by hand, to sign in |
@@ -428,7 +428,8 @@ portal refuses the file if it is uploaded directly ("Invalid Software Provider I
 ## Price Feeds
 
 Prices are refreshed daily by the schedule (see [Running by Itself](#running-by-itself)), and on demand with
-`dhan refresh-prices`.
+**Update now** on the Imports page or `dhan refresh-prices`; either also counts as the day's refresh. mfapi.in sometimes leaves a call
+unanswered, so a fund that got no price is asked once more. A holding whose price could not be fetched keeps its last one and says so.
 
 | Asset class | Source | Staleness threshold |
 |---|---|---|
@@ -480,8 +481,8 @@ page shows (Goals use everyone's; Tax picks one PAN of its own).
 | Tax | **This year:** estimated tax, total income, payments. **Save tax:** gains to take tax-free and losses to use. **File a return:** five steps to the ITR file |
 | Family | Accounts, insurance, loans, property, utilities, contacts, documents and links |
 
-The button in the top bar with the last update opens **Imports**: last and next check, Check now, waiting files, missing statements,
-and recent imports with undo. The eye hides all amounts.
+The button in the top bar with the last update opens **Imports**: last and next check, Check now, the last price update, Update now, waiting files,
+missing statements, and recent imports with undo. The eye hides all amounts.
 
 **Asset allocation.** Shares are of everything you hold, real estate included. Set a target for equity, debt or gold with **Edit targets**,
 and the range you accept; outside it, Overview says how much to move or add. Real estate takes no target.
