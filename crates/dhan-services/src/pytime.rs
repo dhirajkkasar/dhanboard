@@ -52,6 +52,12 @@ pub fn naive_opt<S: Serializer>(t: &Option<DateTime>, s: S) -> Result<S::Ok, S::
 mod tests {
     use super::*;
 
+    /// Without jiff's `tz-system` feature the zone is unknown and every local time is UTC.
+    #[test]
+    fn this_computers_time_zone_is_known() {
+        TimeZone::try_system().expect("the system time zone, from jiff's tz-system feature");
+    }
+
     #[test]
     fn microseconds_are_six_digits_or_none() {
         let t: DateTime = "2026-12-20T10:00:00.12".parse().unwrap_or_default();

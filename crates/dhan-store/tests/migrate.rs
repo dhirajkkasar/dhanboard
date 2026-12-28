@@ -103,6 +103,19 @@ fn migrated() -> Connection {
     Connection::open(target).expect("open")
 }
 
+/// A time of this computer's clock, as the UTC text the store keeps.
+fn in_utc(local: &Value) -> Value {
+    let at: jiff::civil::DateTime = local
+        .as_str()
+        .and_then(|t| t.replace(' ', "T").parse().ok())
+        .expect("a time");
+    let utc = jiff::tz::TimeZone::system()
+        .to_timestamp(at)
+        .expect("a moment")
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC);
+    utc.strftime("%Y-%m-%d %H:%M:%S%.6f").to_string().into()
+}
+
 #[test]
 fn tables_copied_row_for_row_read_back_unchanged() {
     let conn = migrated();
@@ -138,6 +151,11 @@ fn tables_copied_row_for_row_read_back_unchanged() {
                 if matches!(k.as_str(), "before" | "after") {
                     // JSON as text: the same values, written more tightly.
                     assert_eq!(g.get(k).map(as_json), Some(as_json(v)), "{python}.{k}");
+                    continue;
+                }
+                if k == "received_at" && !v.is_null() {
+                    // Python's was this computer's time; ours is UTC.
+                    assert_eq!(g.get(k), Some(&in_utc(v)), "{python}.{k}");
                     continue;
                 }
                 assert_eq!(g.get(k), Some(v), "{python}.{k}");
