@@ -53,21 +53,15 @@ export const formatAbsolutePct = (value: number | null | undefined, signed = tru
 const PLAIN_DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /**
- * A time from the API. The server writes stored times in UTC without a zone
- * (`2026-12-22T11:27:00`, as Python's `isoformat()` did), so one without a zone is read as UTC.
- */
-const apiTime = (iso: string): Date =>
-  new Date(/^\d{4}-\d{2}-\d{2}[T ][\d:.]+$/.test(iso) ? iso.replace(' ', 'T') + 'Z' : iso)
-
-/**
  * A day as the API writes it, wherever the browser is: a plain day is shown as it stands; a
- * time is shown as the day it is where the browser is. The old app read a plain day as
+ * time is shown as the day it is where the browser is. The API sends UTC with a Z; a time without a
+ * zone (schedule, mailbox) is this computer's own. The old app read a plain day as
  * midnight where the browser was, then wrote it in India's time, so east of India every day
  * showed as the day before (owner's decision, migration log item 23).
  */
 export const formatDate = (iso: string): string => {
   const plain = PLAIN_DAY.test(iso)
-  const d = plain ? new Date(iso + 'T00:00:00Z') : apiTime(iso)
+  const d = plain ? new Date(iso + 'T00:00:00Z') : new Date(iso)
   if (isNaN(d.getTime())) return '—'
   return d.toLocaleDateString('en-IN', {
     day: 'numeric', month: 'short', year: 'numeric',
@@ -97,7 +91,7 @@ export function maskPan(pan: string): string {
 /** Day, month and time, e.g. "22 Dec 2026, 11:27". Null shows as "—". */
 export const formatDateTime = (iso: string | null | undefined): string => {
   if (!iso) return '—'
-  const d = apiTime(iso)
+  const d = new Date(iso)
   if (isNaN(d.getTime())) return '—'
   return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
 }

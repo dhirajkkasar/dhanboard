@@ -1888,7 +1888,9 @@ each has a test, mostly in the `owner_fixes.rs` files of `dhan-services` and `dh
 - Item 20: a filed return is never written over: a revised file is added beside it, a second
   original is refused, and the same file again changes nothing.
 - Item 21: a Form 16 of another PAN or year is refused.
-- Item 23: the web app shows a plain day as written, and a stored time (UTC) in India's time.
+- Item 23: the web app shows a plain day as written. The first fix also read every time without a
+  zone as UTC, which showed the schedule's and the mailbox's times 5½ hours ahead: those are the
+  computer's own time, as in Python, and are now shown as they are. UTC times are sent with a Z.
 - Item 24: `dhan add epf-contribution` names a month by the EPF account, as the importer does.
 
 **Decided 2026-12-26: the owner asked to fix all five.** Where each fix stands:
