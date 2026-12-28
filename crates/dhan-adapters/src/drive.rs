@@ -1,6 +1,6 @@
 //! Google Drive: the sign-in (OAuth for an installed app, with PKCE, the browser sent back to
 //! this computer) and the copies of the database uploaded there, as Python's `backup.py`.
-//! The lasting sign-in is kept in the Keychain, never in a file or the database.
+//! The lasting sign-in is kept in the system's secret store, never in a file or the database.
 
 use std::collections::HashMap;
 use std::io::Write as _;
@@ -15,9 +15,9 @@ use jiff::tz::TimeZone;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-/// The Keychain entry that keeps the sign-in; empty once Google has withdrawn it.
+/// The secret that keeps the sign-in; empty once Google has withdrawn it.
 pub const DRIVE_SIGN_IN: &str = "google-drive-refresh-token";
-/// The Keychain entry naming the Google account signed in.
+/// The secret naming the Google account signed in.
 const DRIVE_ACCOUNT: &str = "google-drive-account";
 /// Files this app makes, and nothing else in the Drive.
 const SCOPE: &str = "https://www.googleapis.com/auth/drive.file";
@@ -529,14 +529,9 @@ fn not_set_up() -> String {
     "Google Drive backup is not set up: put GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env (see the README).".into()
 }
 
-/// Why the sign-in cannot be kept: the Keychain's own reason on a Mac; elsewhere there is none.
+/// Why the sign-in cannot be kept: the secret store's own reason, which names the store.
 fn no_keychain(e: dhan_ports::SecretError) -> String {
-    if cfg!(target_os = "macos") {
-        e.0
-    } else {
-        "Google Drive backup keeps its sign-in in the macOS Keychain, which this machine lacks."
-            .into()
-    }
+    e.0
 }
 
 fn sign_in_needed() -> String {

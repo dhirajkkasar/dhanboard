@@ -1,21 +1,79 @@
-//! Where the mailbox password and the statement passwords live: the macOS login Keychain,
-//! one item per secret, under the service name the Python app used, so that its secrets
-//! are found. Never the database, a settings file or the logs.
+//! Where the mailbox password, the statement passwords and the Google Drive sign-in live: the
+//! system's own secret store, one item per secret, under the service name the Python app used,
+//! so that its secrets are found. On macOS the login Keychain, on Windows Credential Manager,
+//! on Linux the desktop keyring through the Secret Service (GNOME Keyring, `KWallet`, `KeePassXC`).
+//! Never the database, a settings file or the logs; where there is no store, every use says
+//! so, and nothing falls back to a file.
 
 use dhan_ports::{SecretError, SecretStore};
 
-/// The Keychain service name the secrets are kept under.
+/// The service name the secrets are kept under.
 pub const SERVICE: &str = "fintrack-inbox";
 
-/// The macOS login Keychain. Elsewhere every use answers that it is missing.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct KeychainSecrets;
+/// The secret store of this system, as its users know it.
+pub const STORE_NAME: &str = if cfg!(target_os = "macos") {
+    "the macOS Keychain"
+} else if cfg!(windows) {
+    "Windows Credential Manager"
+} else if cfg!(target_os = "linux") {
+    "the desktop keyring (Secret Service)"
+} else {
+    "a system secret store"
+};
+
+/// The system's secret store.
+#[derive(Clone, Debug)]
+pub struct SystemSecrets {
+    service: String,
+}
+
+impl Default for SystemSecrets {
+    fn default() -> Self {
+        SystemSecrets::for_service(SERVICE)
+    }
+}
+
+impl SystemSecrets {
+    /// The app's own secrets, under [`SERVICE`].
+    #[must_use]
+    pub fn new() -> Self {
+        SystemSecrets::default()
+    }
+
+    /// Secrets under another service name: tests use one of their own.
+    #[must_use]
+    pub fn for_service(service: &str) -> Self {
+        SystemSecrets {
+            service: service.to_owned(),
+        }
+    }
+
+    /// Removes a secret; one that is not there is fine.
+    ///
+    /// # Errors
+    /// When the store cannot be used.
+    pub fn remove(&self, name: &str) -> Result<(), SecretError> {
+        system::remove(&self.service, name)
+    }
+}
+
+impl SecretStore for SystemSecrets {
+    fn get(&self, name: &str) -> Result<Option<String>, SecretError> {
+        system::get(&self.service, name)
+    }
+
+    fn set(&self, name: &str, value: &str) -> Result<(), SecretError> {
+        system::set(&self.service, name, value)
+    }
+}
 
 #[cfg(target_os = "macos")]
-mod mac {
-    use security_framework::passwords::{get_generic_password, set_generic_password};
+mod system {
+    use security_framework::passwords::{
+        delete_generic_password, get_generic_password, set_generic_password,
+    };
 
-    use super::{SERVICE, SecretError};
+    use super::SecretError;
 
     /// `errSecItemNotFound`: no secret by that name yet.
     const NOT_FOUND: i32 = -25300;
@@ -24,44 +82,130 @@ mod mac {
         SecretError("The Keychain refused access. Unlock it, choose Allow, and try again.".into())
     }
 
-    pub(super) fn get(name: &str) -> Result<Option<String>, SecretError> {
-        match get_generic_password(SERVICE, name) {
+    pub(super) fn get(service: &str, name: &str) -> Result<Option<String>, SecretError> {
+        match get_generic_password(service, name) {
             Ok(bytes) => String::from_utf8(bytes).map(Some).map_err(|_| refused()),
             Err(e) if e.code() == NOT_FOUND => Ok(None),
             Err(_) => Err(refused()),
         }
     }
 
-    pub(super) fn set(name: &str, value: &str) -> Result<(), SecretError> {
-        set_generic_password(SERVICE, name, value.as_bytes()).map_err(|_| refused())
+    pub(super) fn set(service: &str, name: &str, value: &str) -> Result<(), SecretError> {
+        set_generic_password(service, name, value.as_bytes()).map_err(|_| refused())
+    }
+
+    pub(super) fn remove(service: &str, name: &str) -> Result<(), SecretError> {
+        match delete_generic_password(service, name) {
+            Err(e) if e.code() != NOT_FOUND => Err(refused()),
+            _ => Ok(()),
+        }
     }
 }
 
-#[cfg(not(target_os = "macos"))]
-mod mac {
+/// Windows and Linux reach their stores through the keyring crates; only the store and the
+/// messages differ.
+#[cfg(any(windows, target_os = "linux"))]
+mod system {
+    use std::collections::HashMap;
+
+    use keyring_core::api::CredentialStoreApi;
+    use keyring_core::{Entry, Error};
+
     use super::SecretError;
 
-    fn missing() -> SecretError {
+    #[cfg(windows)]
+    fn entry(service: &str, name: &str) -> Result<Entry, SecretError> {
+        // Kept on this computer only: a domain profile would otherwise carry it elsewhere.
+        let modifiers = HashMap::from([("persistence", "Local")]);
+        windows_native_keyring_store::Store::new()
+            .and_then(|store| store.build(service, name, Some(&modifiers)))
+            .map_err(|e| unusable(&e))
+    }
+
+    #[cfg(target_os = "linux")]
+    fn entry(service: &str, name: &str) -> Result<Entry, SecretError> {
+        zbus_secret_service_keyring_store::Store::new()
+            .and_then(|store| store.build(service, name, None::<&HashMap<&str, &str>>))
+            .map_err(|e| unusable(&e))
+    }
+
+    /// Why the store cannot be used, in words safe to show. The platform's own error is logged
+    /// by its kind only: it is about the store, never a secret, but its text is not ours.
+    fn unusable(e: &Error) -> SecretError {
+        tracing::warn!(kind = kind(e), "the secret store could not be used");
+        let locked = matches!(e, Error::NoStorageAccess(_));
         SecretError(
-            "The statements inbox needs the macOS Keychain, which this machine lacks.".into(),
+            if cfg!(windows) {
+                "Windows Credential Manager could not be used. Sign in to Windows as yourself \
+                 (not as another user or a service), then try again."
+            } else if locked {
+                "The desktop keyring is locked. Unlock it (sign in to the desktop, or open \
+                 Passwords and Keys) and try again."
+            } else {
+                "Passwords are kept in the desktop keyring (the Secret Service, such as GNOME \
+                 Keyring or KWallet), which this computer lacks or cannot reach. Start one, then \
+                 try again; Dhanboard never keeps them in a file instead."
+            }
+            .into(),
         )
     }
 
-    pub(super) fn get(_name: &str) -> Result<Option<String>, SecretError> {
-        Err(missing())
+    fn kind(e: &Error) -> &'static str {
+        match e {
+            Error::PlatformFailure(_) => "platform failure",
+            Error::NoStorageAccess(_) => "no storage access",
+            Error::NoEntry => "no entry",
+            Error::BadEncoding(_) => "bad encoding",
+            Error::BadDataFormat(..) => "bad data format",
+            Error::BadStoreFormat(_) => "bad store format",
+            Error::TooLong(..) => "too long",
+            Error::Invalid(..) => "invalid",
+            Error::Ambiguous(_) => "ambiguous",
+            _ => "other",
+        }
     }
 
-    pub(super) fn set(_name: &str, _value: &str) -> Result<(), SecretError> {
-        Err(missing())
+    pub(super) fn get(service: &str, name: &str) -> Result<Option<String>, SecretError> {
+        match entry(service, name)?.get_password() {
+            Ok(value) => Ok(Some(value)),
+            Err(Error::NoEntry) => Ok(None),
+            Err(e) => Err(unusable(&e)),
+        }
+    }
+
+    pub(super) fn set(service: &str, name: &str, value: &str) -> Result<(), SecretError> {
+        entry(service, name)?
+            .set_password(value)
+            .map_err(|e| unusable(&e))
+    }
+
+    pub(super) fn remove(service: &str, name: &str) -> Result<(), SecretError> {
+        match entry(service, name)?.delete_credential() {
+            Ok(()) | Err(Error::NoEntry) => Ok(()),
+            Err(e) => Err(unusable(&e)),
+        }
     }
 }
 
-impl SecretStore for KeychainSecrets {
-    fn get(&self, name: &str) -> Result<Option<String>, SecretError> {
-        mac::get(name)
+#[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
+mod system {
+    use super::{STORE_NAME, SecretError};
+
+    fn missing() -> SecretError {
+        SecretError(format!(
+            "Passwords need {STORE_NAME}, which this system lacks."
+        ))
     }
 
-    fn set(&self, name: &str, value: &str) -> Result<(), SecretError> {
-        mac::set(name, value)
+    pub(super) fn get(_service: &str, _name: &str) -> Result<Option<String>, SecretError> {
+        Err(missing())
+    }
+
+    pub(super) fn set(_service: &str, _name: &str, _value: &str) -> Result<(), SecretError> {
+        Err(missing())
+    }
+
+    pub(super) fn remove(_service: &str, _name: &str) -> Result<(), SecretError> {
+        Err(missing())
     }
 }

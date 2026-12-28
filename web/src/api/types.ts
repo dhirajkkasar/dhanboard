@@ -879,7 +879,7 @@ export interface ImportBatch {
 
 /** GET /api/inbox: the settings (never a secret), the jobs, the files read, what has not come. */
 export interface InboxPage {
-  /** Null where the Keychain cannot be read; settings_message says why. */
+  /** Null where the secret store cannot be read; settings_message says why. */
   settings: Record<string, unknown> | null
   settings_message: string | null
   status: ScheduleStatus

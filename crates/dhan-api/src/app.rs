@@ -1,4 +1,4 @@
-//! What the routes reach: the store, the outside world (clock, web, Keychain, mailbox,
+//! What the routes reach: the store, the outside world (clock, web, secret store, mailbox,
 //! notifications, backups) and the services built on them, put together as Python's
 //! `app/api/dependencies.py` does. Services are cheap to build: each holds only `Arc`s.
 
@@ -230,10 +230,10 @@ impl<S: Store + TrialCopy + 'static> App<S> {
     }
 
     /// What may be typed in: closed where a statement covers it, unless `ALLOW_MANUAL_ENTRY`.
-    /// The mailbox counts as set up once its address and password are in the Keychain.
+    /// The mailbox counts as set up once its address and password are in the secret store.
     pub fn entry_rules(&self) -> EntryRules {
         if self.options.allow_manual_entry {
-            // Open: the Keychain is not asked.
+            // Open: the secret store is not asked.
             return EntryRules {
                 mailbox_ready: false,
                 off: true,

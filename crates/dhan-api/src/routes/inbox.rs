@@ -39,7 +39,7 @@ pub(crate) struct Filter {
 /// The inbox page.
 #[derive(Serialize)]
 pub(crate) struct InboxPage {
-    /// `None` when the Keychain cannot be read here; `settings_message` says why.
+    /// `None` when the secret store cannot be read here; `settings_message` says why.
     settings: Option<InboxSettings>,
     settings_message: Option<String>,
     /// Whether this server runs the jobs by itself, and each job's last run.
@@ -49,7 +49,7 @@ pub(crate) struct InboxPage {
 }
 
 #[utoipa::path(get, path = "/api/inbox", tag = "inbox", params(Filter),
-    responses((status = 200, description = "`settings` (never a secret; null with `settings_message` where the Keychain cannot be read), `status` of the jobs, the `files` read, the `missing` statements")))]
+    responses((status = 200, description = "`settings` (never a secret; null with `settings_message` where the secret store cannot be read), `status` of the jobs, the `files` read, the `missing` statements")))]
 pub(crate) async fn page<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Params(filter): Params<Filter>,
@@ -70,7 +70,7 @@ pub(crate) async fn page<S: Store + TrialCopy + 'static>(
         let jobs: BTreeMap<&str, JobStatus> = app.scheduler().status()?;
         let mut status = json!(jobs);
         status["enabled"] = json!(app.options.scheduled);
-        // Without the Keychain (any machine but a Mac) the rest of the page still shows.
+        // Without a secret store (a Linux server with no desktop keyring) the rest still shows.
         let (settings, settings_message) = match app.inbox().settings() {
             Ok(settings) => (Some(settings), None),
             Err(ServiceError::SecretStoreUnavailable(why)) => (None, Some(why)),
@@ -88,8 +88,8 @@ pub(crate) async fn page<S: Store + TrialCopy + 'static>(
     Ok(axum::Json(page))
 }
 
-/// Anything left out keeps its saved value. Secrets go to the Keychain and are never sent
-/// back.
+/// Anything left out keeps its saved value. Secrets go to the system's secret store and are
+/// never sent back.
 #[derive(Deserialize, ToSchema)]
 pub(crate) struct Settings {
     address: Option<String>,
@@ -119,7 +119,7 @@ pub(crate) async fn settings<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Body(body): Body<Settings>,
 ) -> Answer<InboxSettings> {
-    // Bounded here, before anything reaches the Keychain or the store.
+    // Bounded here, before anything reaches the secret store or the database.
     if body
         .cams_password
         .as_ref()
