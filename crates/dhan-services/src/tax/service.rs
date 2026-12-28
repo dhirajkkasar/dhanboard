@@ -207,7 +207,11 @@ impl<S: Store> TaxService<S> {
     }
 
     /// Records this year's losses not set off: replaced, never added to, so asking twice is
-    /// safe. Losses up to the latest filed return are settled by it.
+    /// safe. Losses up to the latest filed return are settled by it. A loss typed from a filed
+    /// return (it has a filing date), or one whose remainder was set by hand, is the person's
+    /// own figure and stays (owner's decision, migration log item 7; Python replaced it). A
+    /// return generated here also gives its losses a filing date: from then on the return's
+    /// figure, not this page's, is the year's, until the return is generated again.
     fn record_losses(&self, member_id: i64, fy: Fy, (stcl, ltcl): (f64, f64)) -> ServiceResult<()> {
         if stcl <= 0.0 && ltcl <= 0.0 {
             return Ok(());
@@ -227,7 +231,10 @@ impl<S: Store> TaxService<S> {
                 return Ok(());
             }
             for (kind, amount) in [(LossType::Stcl, stcl), (LossType::Ltcl, ltcl)] {
-                if amount > 0.0 {
+                let typed = r.loss(member_id, &label, kind)?.is_some_and(|l| {
+                    l.date_of_filing.is_some() || (l.remaining_inr - l.amount_inr).abs() >= 0.005
+                });
+                if amount > 0.0 && !typed {
                     r.set_loss(member_id, &label, kind, amount, &expires, None)?;
                 }
             }

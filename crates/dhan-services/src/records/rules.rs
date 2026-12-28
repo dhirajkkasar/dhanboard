@@ -160,7 +160,11 @@ impl EntryRules {
         Self::enforce(&self.typed(asset_type, identifier, None), confirmed)
     }
 
-    /// Before changing anything of a holding; a missing one is for the caller to report.
+    /// Before changing anything of a holding, and again once a change to the holding is
+    /// made, so it is checked as it is and as it will be; a missing one is for the caller to
+    /// report. A deposit's bank is `bank` when one is sent, else the one its terms name
+    /// (owner's decision, migration log items 10 and 22; Python looked only at the bank sent
+    /// and at the holding as stored).
     ///
     /// # Errors
     /// As [`EntryRules::enforce`].
@@ -174,11 +178,18 @@ impl EntryRules {
         if self.off {
             return Ok(());
         }
-        let rule = match r.asset(asset_id)? {
-            Some(a) => self.typed(a.asset_type, a.identifier.as_deref(), bank),
-            None => EntryRule::open(),
+        let Some(a) = r.asset(asset_id)? else {
+            return Ok(());
         };
-        Self::enforce(&rule, confirmed)
+        let kept = match bank {
+            Some(_) => None,
+            None => r.deposit(asset_id)?.map(|d| d.row.bank),
+        };
+        let bank = bank.or(kept.as_deref());
+        Self::enforce(
+            &self.typed(a.asset_type, a.identifier.as_deref(), bank),
+            confirmed,
+        )
     }
 
     /// # Errors

@@ -529,12 +529,12 @@ impl Epf {
         }
     }
 
-    /// The ID the Python command line gave the line, so typing a month in twice saves it once:
-    /// the household member, contributions by month, interest by day, the amount in paise.
-    /// The passbook importer and the monthly auto-fill name their lines by the EPF account
-    /// instead, so a month typed in and also imported is counted twice, as in Python (raised
-    /// with the owner in the migration log).
-    fn txn_id(&self, member: Option<i64>, month: &Month) -> String {
+    /// The ID the passbook importer and the monthly auto-fill give the same line, so a month
+    /// typed in, imported and filled is saved once: the EPF account (or, for a holding with
+    /// none, the holding, as the auto-fill names it), contributions by month, interest by day,
+    /// the amount in paise. Python named it by the household member, so a month typed in and
+    /// also imported was counted twice (owner's decision, migration log item 24).
+    fn txn_id(&self, account: &str, month: &Month) -> String {
         let when = if self.kind == "INTEREST" {
             month.last_day().to_string()
         } else {
@@ -543,10 +543,9 @@ impl Epf {
         // Python's round(): ties to even.
         #[allow(clippy::cast_possible_truncation)]
         let paise = (self.typed * 100.0).round_ties_even() as i64;
-        let member = member.map_or_else(String::new, |m| m.to_string());
         dhan_domain::stable_hash(
             "epf_",
-            &[&member, self.key, &when, &paise.to_string()],
+            &[account, self.key, &when, &paise.to_string()],
             "|",
             None,
         )
@@ -562,11 +561,16 @@ fn epf(
     entries: &[Epf],
 ) -> Result<(), Stop> {
     let day = month.last_day().to_string();
+    let account = found
+        .identifier
+        .clone()
+        .filter(|i| !i.trim().is_empty())
+        .unwrap_or_else(|| format!("asset-{}", found.id));
     let (mut inserted, mut skipped) = (0, 0);
     for e in entries {
         let body = json!({
             "type": e.kind, "date": day, "amount_inr": e.amount, "charges_inr": 0.0,
-            "notes": e.notes, "txn_id": e.txn_id(found.member_id, month),
+            "notes": e.notes, "txn_id": e.txn_id(&account, month),
         });
         match add_txn(api, term, consent, found.id, &body) {
             Ok(_) => {
@@ -612,24 +616,26 @@ mod tests {
     }
 
     #[test]
-    fn epf_ids_match_the_python_command_line() {
-        // hashlib.sha256("1|CONTRIB_EMP|032026|500000".encode()).hexdigest() in CPython.
+    fn epf_ids_are_the_importers() {
+        // As the passbook importer names an account's lines (`epf_txn_id`): by account,
+        // contributions by MMYYYY, interest by day, paise.
         let month = Month::parse("03/2026").unwrap();
-        let id = Epf::contribution("CONTRIB_EMP", "Employee Share", 5000.0).txn_id(Some(1), &month);
+        let id = Epf::contribution("CONTRIB_EMP", "Employee Share", 5000.0)
+            .txn_id("made-up-account", &month);
         assert_eq!(
             id,
             format!(
                 "epf_{}",
-                dhan_domain::sha256_hex("1|CONTRIB_EMP|032026|500000")
+                dhan_domain::sha256_hex("made-up-account|CONTRIB_EMP|032026|500000")
             )
         );
         let interest =
-            Epf::interest("INTEREST_EMP", "Employee Interest", 500.0).txn_id(None, &month);
+            Epf::interest("INTEREST_EMP", "Employee Interest", 500.0).txn_id("asset-7", &month);
         assert_eq!(
             interest,
             format!(
                 "epf_{}",
-                dhan_domain::sha256_hex("|INTEREST_EMP|2026-03-31|50000")
+                dhan_domain::sha256_hex("asset-7|INTEREST_EMP|2026-03-31|50000")
             )
         );
     }

@@ -22,8 +22,10 @@ pub(crate) struct Holding {
     pub(crate) id: i64,
     pub(crate) name: String,
     pub(crate) asset_type: String,
-    pub(crate) member_id: Option<i64>,
     pub(crate) is_active: bool,
+    /// An EPF holding's account (member ID on the passbook), a fund's ISIN, and so on.
+    #[serde(default)]
+    pub(crate) identifier: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

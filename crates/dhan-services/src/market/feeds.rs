@@ -512,9 +512,12 @@ pub fn fresh_for(t: AssetType) -> Option<jiff::SignedDuration> {
     }
 }
 
-/// Rupees as paise, as Python's `round(price * 100)`; `None` for a figure past the limit.
+/// Rupees as paise, as Python's `round(price * 100)`; `None` for a figure past the limit or not
+/// above zero.
 pub fn price_paise(q: &Quote) -> Option<Paise> {
-    Paise::from_rupees_f64(q.price_inr).ok()
+    // A price of zero or below is a feed's mistake, not a price: it counts as no answer, so
+    // the holding keeps its value (owner's decision, migration log item 13; Python saved it).
+    Paise::from_rupees_f64(q.price_inr).ok().filter(|p| p.0 > 0)
 }
 
 /// Prices and dividends of US shares from Yahoo, and SBI's USD rates, for Schedule FA.

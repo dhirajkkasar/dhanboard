@@ -33,8 +33,7 @@ const PENSION: &str = "Pension Contribution (EPS)";
 pub struct EpfFill {
     pub assets_checked: usize,
     pub assets_updated: usize,
-    /// Rows added, divided by three as Python counts them; a month without a pension share
-    /// adds two rows.
+    /// Months that got a row, with or without a pension share.
     pub months_inserted: usize,
 }
 
@@ -86,11 +85,18 @@ impl<S: Store> EpfFillService<S> {
             for asset in assets {
                 let asset = asset.row;
                 drop_outdated_estimates(r, asset.id)?;
-                let identifier = asset.identifier.clone().unwrap_or_default();
-                let inserted = fill_asset(r, asset.id, &identifier, up_to)?;
-                if inserted > 0 {
+                // Rows are named by the EPF account, as the passbook importer names them; a
+                // holding with none is named by itself, so two such holdings with the same
+                // amounts are both filled (owner's decision, migration log item 19).
+                let identifier = asset
+                    .identifier
+                    .clone()
+                    .filter(|i| !i.trim().is_empty())
+                    .unwrap_or_else(|| format!("asset-{}", asset.id));
+                let months = fill_asset(r, asset.id, &identifier, up_to)?;
+                if months > 0 {
                     done.assets_updated += 1;
-                    done.months_inserted += inserted / 3;
+                    done.months_inserted += months;
                 }
             }
             Ok::<_, ServiceError>(done)
@@ -149,7 +155,9 @@ fn drop_outdated_estimates(r: &mut dyn Repos, asset_id: i64) -> ServiceResult<()
     Ok(())
 }
 
-/// Fills the months after the last employee share up to `up_to`; the rows added.
+/// Fills the months after the last employee share up to `up_to`; the months that got a row.
+/// Python counted rows over three, so months without a pension share were undercounted
+/// (migration log item 19).
 fn fill_asset(
     r: &mut dyn Repos,
     asset_id: i64,
@@ -182,7 +190,7 @@ fn fill_asset(
     let employer = same_month(EMPLOYER).unwrap_or(employee);
     let pension = same_month(PENSION).unwrap_or(Paise(0));
 
-    let mut inserted = 0;
+    let mut months = 0;
     let mut month = last.date.first_of_month();
     loop {
         month = month
@@ -193,6 +201,7 @@ fn fill_asset(
         }
         let key = format!("{:02}{}", month.month(), month.year());
         let day = month.last_of_month();
+        let mut filled = false;
         for (tag, amount, notes) in [
             ("CONTRIB_EMP", employee, EMPLOYEE),
             ("CONTRIB_ER", employer, EMPLOYER),
@@ -220,8 +229,9 @@ fn fill_asset(
                 lot_id: Some(format!("{ESTIMATE}{lot}")),
                 notes: Some(notes.into()),
             })?;
-            inserted += 1;
+            filled = true;
         }
+        months += usize::from(filled);
     }
-    Ok(inserted)
+    Ok(months)
 }

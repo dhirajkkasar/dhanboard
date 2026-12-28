@@ -69,9 +69,59 @@ static PAN: LazyLock<Regex> = LazyLock::new(|| py_regex(r"\b[A-Z]{5}\d{4}[A-Z]\b
 /// Account, folio and masked numbers: five characters or more.
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| py_regex(r"\b[\dX]*\d[\dX]{4,}\b"));
 
-/// A reason with its PANs and long numbers taken out.
+/// A PAN in any case, also inside a word or a file name (`CAS_ABCDE1234F_2026.pdf`), and with
+/// spaces, slashes or hyphens between its parts.
+static ANY_PAN: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i:[A-Z]{5}[0-9]{4}[A-Z])|\b[A-Z]{5}[ /-][0-9]{4}[ /-][A-Z]\b").expect("pattern")
+});
+/// A file's name: it can hold a PAN, an account number or a name.
+static FILE_NAME: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)[^\s;:,()]+\.(?:pdf|csv|xlsx?|zip|txt|json|html?)\b").expect("pattern")
+});
+/// An email address or a UPI ID.
+static ADDRESS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*").expect("pattern"));
+/// A number after the word that names it: `Account 1234`, `A/c: 0012-3456`, `Folio 123/45`.
+static NAMED_NUMBER: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)\b(a/c|acct|account|folio|card|ending(?: in)?|no\.)(\s*[:#]?\s*)[0-9X*][0-9X*/ -]*[0-9X*]",
+    )
+    .expect("pattern")
+});
+/// Numbers masked by the bank (`XXXXXX7777`, `****5678`, `XX-1234`, `XXXX XXXX 1234`),
+/// numbers after a few letters (`SB12345678`), and numbers in groups (`1234 56XX XXXX 7890`).
+static MORE_NUMBERS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?:(?:\bX+|\*+)[\s-]?)+[0-9X*]*[0-9]{2,}|(?i:\b[A-Z]{1,6}[0-9]{5,})|\b[0-9X*]{4}(?:[ -][0-9X*]{2,4})+\b|…/[0-9]+",
+    )
+    .expect("pattern")
+});
+/// Years and days, not numbers to hide: `2025-26`, `2025-2026`, `2026-03-31`.
+static YEARS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"\A(?:19|20)[0-9]{2}-(?:(?:19|20)[0-9]{2}|[0-9]{2}|(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01]))\z",
+    )
+    .expect("pattern")
+});
+
+/// Text for the email with its PANs, file names, addresses and account, card or folio numbers
+/// taken out. Python's mask let some through (owner's decision, migration log item 18).
 pub fn safe(text: &str) -> String {
-    py_sub_words(&NUMBER, &py_sub_words(&PAN, text, "the PAN"), "…")
+    let text = FILE_NAME.replace_all(text, "a file");
+    let text = ADDRESS.replace_all(&text, "…");
+    let text = NAMED_NUMBER.replace_all(&text, "$1$2…");
+    let text = ANY_PAN.replace_all(&text, "the PAN");
+    let text = py_sub_words(&NUMBER, &py_sub_words(&PAN, &text, "the PAN"), "…");
+    MORE_NUMBERS
+        .replace_all(&text, |c: &regex::Captures<'_>| {
+            let found = &c[0];
+            if YEARS.is_match(found) {
+                found.to_owned()
+            } else {
+                "…".to_owned()
+            }
+        })
+        .into_owned()
 }
 
 /// Indian grouping, whole rupees: `₹12,34,567`.
@@ -291,7 +341,8 @@ fn report(f: &Facts, files: &[CheckedFile]) -> Report {
                         .map_or(String::new(), |a| format!(": {}", inr(rupees(a))));
                     format!(
                         "{} FD of {}, {}, matures on {}{amount}",
-                        fd.bank,
+                        // Typed by hand: it can hold an account number.
+                        safe(&fd.bank),
                         whose(fd.member_id),
                         inr(rupees(fd.principal)),
                         day(fd.maturity_date)

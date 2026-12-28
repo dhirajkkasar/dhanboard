@@ -1836,9 +1836,60 @@ the code (routes, tables, test counts, the Keychain entries both apps share, the
 names). The review agents could not run for this step (a usage limit); the report changes no
 code the app runs.
 
+## H1: the 18 Python behaviours the owner asked to fix (2026-12-28)
+
+The owner asked to fix items 7 to 24 under "Python behaviour to confirm with the owner"; what
+each fix does is listed there. The parity tests replay the Python recordings as before; where a
+fix makes Dhanboard differ, the test names the case and expects the fixed answer (`DECIDED` in
+`dhan-api/tests/common`, `parity_summary.rs` and `parity_inbox.rs`), and the recordings stay
+untouched.
+
+Reviews: the bug review found that the first fixes missed some places (a file for nobody still
+reached members' holdings in three matchers and the trial import; the same filed return imported
+again rewrote its losses; the web app read the API's stored times as local); the security review
+found that the email mask hid too little (masked and grouped numbers, spaced PANs, UPI IDs,
+named account and folio numbers) and too much (year pairs), that a decoded file name could carry
+direction-changing characters or a path, and that a deposit's terms were not checked when its
+holding's type changed. All are fixed, each with a test.
+
+Checks: `cargo test --workspace` (every test passes), clippy with warnings as errors, the layer
+check, `cargo deny`, and the web app's lint, type check, 114 tests and build.
+
 ## Python behaviour to confirm with the owner
 
-Possible bugs in the Python app, found while porting. Rust matches Python until the owner decides.
+Possible bugs in the Python app, found while porting. Rust matched Python until the owner decided.
+
+**Decided 2026-12-28: the owner asked to fix all 18 of items 7 to 24.** All are fixed in H1;
+each has a test, mostly in the `owner_fixes.rs` files of `dhan-services` and `dhan-importers`.
+- Item 7: a loss with a filing date, or a remainder set by hand, is kept when the tax page is
+  opened. A return generated here also dates its losses, so its figure stands until it is
+  generated again.
+- Item 8: changing a transaction's kind re-signs the stored amount; a transaction typed by hand
+  is renamed to the ID of its new values, refused as a duplicate if that ID is taken.
+- Item 9: deposit terms are checked when made, changed, and when the holding's type changes:
+  FD or RD matching the holding, principal above 0, a rate above 0 and at most 100%, maturity
+  after start, a maturity amount above 0 when given.
+- Items 10 and 22: the rules look at the deposit's stored bank when none is sent, and a change
+  is checked again as the holding is after it.
+- Item 11: NSE's notices reach Indian shares only.
+- Item 12: a file with no member matches only holdings with no member, in every matcher.
+- Item 13: a price or NAV of 0 or below is not saved.
+- Item 14: an encoded file name is decoded; control, formatting and path characters are
+  dropped, and the name is cut to its last 255 characters.
+- Item 15: mail with an `X-Gmail-Fetch-Info` header is not trusted by its signatures.
+- Item 16: a file that prints a labelled PAN of nobody in the tracker is refused, whatever
+  password opens it.
+- Item 17: a member's own address needs a signature of exactly its domain.
+- Item 18: the email masks file names, emails and UPI IDs, PANs in any case and spacing,
+  masked numbers (`XX-1234`, `XXXX XXXX 1234`, `*7777`), numbers after `Account`, `A/c`,
+  `Folio`, `Card`, and grouped numbers; years and dates stay. The FD's bank is masked too.
+- Item 19: months filled are counted as months; a holding with no account is named by its own
+  ID, so two such holdings are both filled.
+- Item 20: a filed return is never written over: a revised file is added beside it, a second
+  original is refused, and the same file again changes nothing.
+- Item 21: a Form 16 of another PAN or year is refused.
+- Item 23: the web app shows a plain day as written, and a stored time (UTC) in India's time.
+- Item 24: `dhan add epf-contribution` names a month by the EPF account, as the importer does.
 
 **Decided 2026-12-26: the owner asked to fix all five.** Where each fix stands:
 - Item 1 (locked CAS PDF message): fixed in C5 (`CAS_LOCKED`).

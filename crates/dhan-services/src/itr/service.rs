@@ -345,6 +345,21 @@ fn form16_mismatches(
     issues
 }
 
+/// Another PAN's or year's Form 16 is refused, as the other documents are (owner's decision,
+/// migration log item 21; Python only warned and added it).
+fn refuse_another(
+    f: &dhan_itr::input::Form16SummaryIn,
+    pan: &str,
+    fy_label: &str,
+) -> ServiceResult<()> {
+    let wrong = form16_mismatches(f, pan, fy_label);
+    if wrong.is_empty() {
+        Ok(())
+    } else {
+        Err(ServiceError::Invalid(wrong.join("; ")))
+    }
+}
+
 #[allow(clippy::cast_precision_loss)]
 fn rupees(paise: i64) -> f64 {
     paise as f64 / 100.0
@@ -456,29 +471,47 @@ impl<S: Store> ItrService<S> {
                     "This return belongs to a different PAN than the selected member".into(),
                 ));
             }
+            let document = dhan_pytext::py_json_dumps(&filed.document);
             let mut record = r.itr_return_or_new(member_id, &filed.fy_label, &filed.ay_label)?;
-            if filed.revised && record.row.status == "filed" && !revises(&record.row)? {
-                // The first return stays as it was filed.
-                record = r.add_revision(&record.row)?;
-            } else if !filed.revised && record.row.revision != 0 {
+            if !filed.revised && record.row.revision != 0 {
                 record = r
                     .itr_returns(member_id)?
                     .into_iter()
                     .find(|x| x.row.ay_label == filed.ay_label && x.row.revision == 0)
                     .ok_or_else(|| not_found(record.row.id))?;
             }
+            // A return on record as filed is never written over by another file: a revision
+            // is added beside it, and a second original is refused. The same file again
+            // changes nothing (owner's decision, migration log item 20; Python overwrote the
+            // filed one).
+            let same = record.row.output_json.as_deref() == Some(document.as_str());
+            if record.row.status == "filed" && same {
+                // Already on record: nothing is written, so a later revision's losses stay.
+                return Ok((record, None));
+            }
+            if record.row.status == "filed" {
+                if !filed.revised {
+                    return Err(ServiceError::Conflict(
+                        "This year's original return is already on record. A revised return is added beside it; a second original is not.".into(),
+                    ));
+                }
+                // The return on record stays as it was filed.
+                record = r.add_revision(&record.row)?;
+            }
             let current = to_value(&load_input(&record.row)?)?;
             let mut identity = filed.identity.clone();
             identity.insert("pan".into(), json!(filed.pan));
             let inp = parse_input(&deep_merge(&current, &Value::Object(identity)))?;
-            let document = dhan_pytext::py_json_dumps(&filed.document);
             let saved = r.save_itr_filed(record.row.id, &to_json(&inp)?, &document, filed.form)?;
             fill_next_year(r, &inp, member_id, &filed.fy_label)?;
             if r.filed_through(member_id)?.as_deref() == Some(filed.fy_label.as_str()) {
                 replace_losses(r, member_id, &filed)?;
             }
-            Ok::<_, ServiceError>((saved, inp))
+            Ok::<_, ServiceError>((saved, Some(inp)))
         })?;
+        let Some(inp) = inp else {
+            return Ok((record, filed.warnings.clone()));
+        };
         let mut warnings = filed.warnings.clone();
         warnings.extend(schema_notes(&filed));
         self.archive
@@ -563,8 +596,7 @@ impl<S: Store> ItrService<S> {
             } else {
                 current.pan.clone()
             };
-            let more = form16_mismatches(&summary, &pan, &record.fy_label);
-            summary.warnings.extend(more);
+            refuse_another(&summary, &pan, &record.fy_label)?;
             if summary.basic_salary.is_none() {
                 // Not every Form 16 states it: what was typed stays.
                 summary.basic_salary = current
@@ -1114,14 +1146,7 @@ pub(crate) fn stored_draft(record: &ItrReturn) -> ServiceResult<Option<Value>> {
         .transpose()
 }
 
-/// Does the filed return on record revise an earlier one?
-fn revises(record: &ItrReturn) -> ServiceResult<bool> {
-    match record.output_json.as_deref() {
-        Some(o) if !o.is_empty() => Ok(parse_filed_return(o.as_bytes()).map_err(invalid)?.revised),
-        _ => Ok(false),
-    }
-}
-
+/// Copy the blocks that carry over from the previous year's return into this one.
 fn seed_fixed_blocks(
     r: &mut dyn Repos,
     inp: &mut ReturnInput,
@@ -1318,6 +1343,21 @@ fn portfolio_notes(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn another_pans_or_years_form_16_is_refused() {
+        let text = include_str!("../../../../tools/parity/reference/statements/form16_sample.txt");
+        let f = parse_form16_text(text).expect("read");
+        assert!(refuse_another(&f, "ABCDE1234F", "2025-26").is_ok());
+        assert!(refuse_another(&f, "abcde1234f", "2025-26").is_ok());
+        let pan = refuse_another(&f, "ABCPE1234F", "2025-26").unwrap_err();
+        assert!(
+            pan.to_string().contains("not the PAN of this return"),
+            "{pan}"
+        );
+        let year = refuse_another(&f, "ABCDE1234F", "2024-25").unwrap_err();
+        assert!(year.to_string().contains("not for FY 2024-25"), "{year}");
+    }
 
     #[test]
     fn merges_lay_patches_over_and_fill_only_blanks() {

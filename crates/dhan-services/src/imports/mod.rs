@@ -12,3 +12,20 @@ pub mod us;
 pub use commit::{Committed, Preview, PreviewStore};
 pub use dhan_importers::{ImportOptions, MAX_FILE_BYTES, MAX_USER_INPUTS};
 pub use service::{FileToRead, ImportService};
+
+/// The holdings an import for `member_id` reads and may change: that member's, or for a file
+/// imported for nobody, only holdings of nobody's. Python looked at every member's then, so
+/// a file for nobody could change a member's rows (owner's decision, migration log item 12).
+pub fn holdings_for(
+    p: &dhan_ports::Portfolio,
+    member_id: Option<i64>,
+) -> Vec<&dhan_ports::Stored<dhan_domain::Asset>> {
+    match member_id {
+        Some(m) => p.holdings(None, Some(&[m])),
+        None => p
+            .holdings(None, None)
+            .into_iter()
+            .filter(|a| a.member_id.is_none())
+            .collect(),
+    }
+}

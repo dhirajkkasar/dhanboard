@@ -143,6 +143,13 @@ fn shaped(ours: &Value, theirs: &Value) -> Value {
 }
 
 /// Every difference between the recorded answers and the Rust API's.
+/// Answers that differ from the recording by the owner's decision, with the migration log's
+/// item: the fields left out of the comparison there. Each is checked by a test of its own.
+const DECIDED: &[(&str, &[&str], u8)] = &[
+    // A typed transaction's ID follows a change to what it says.
+    ("manual / changing the sale", &["txn_id"], 8),
+];
+
 pub async fn replay(router: &Router, name: &str, steps: &Value) -> Vec<String> {
     let mut problems = Vec::new();
     // `{preview_id}` in a route is the last preview's.
@@ -207,6 +214,11 @@ pub async fn replay(router: &Router, name: &str, steps: &Value) -> Vec<String> {
                 continue;
             }
             let mut keys = vec!["created_at"];
+            for (step, fields, _item) in DECIDED {
+                if *step == label {
+                    keys.extend(fields.iter().copied());
+                }
+            }
             keys.extend(
                 c["ignore"]
                     .as_array()

@@ -278,11 +278,16 @@ fn member_assets(
     member_id: Option<i64>,
     kind: Option<AssetType>,
 ) -> RepoResult<Vec<Stored<Asset>>> {
-    r.assets(&AssetFilter {
+    let mut found = r.assets(&AssetFilter {
         asset_type: kind,
         member_ids: member_id.map(|m| vec![m]),
         ..AssetFilter::default()
-    })
+    })?;
+    // As `holdings_for`: a file for nobody is weighed against holdings of nobody's.
+    if member_id.is_none() {
+        found.retain(|a| a.member_id.is_none());
+    }
+    Ok(found)
 }
 
 /// `r` is the copy that already holds the import of `result` as batch `batch_id`.

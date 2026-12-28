@@ -15,10 +15,10 @@ whether it does the same, how fast it does it, and what to do to switch over. Me
 - **Smaller.** 61 API routes (Python: 93) and 19 tables (25). One 33 MB server binary with the
   web app built in, or a 98 MB Docker image, in place of a Python environment of 441 MB and a
   separate Next.js app.
-- **Still open.** 18 behaviours of the Python app that look like bugs wait for the owner's
-  decision (migration log, "Python behaviour to confirm with the owner", items 7 to 24); until
-  then Dhanboard does what Python does. The switch-over checklist below is for the owner to run
-  on the real data, which never leaves his computer.
+- **Fixed on purpose.** 24 behaviours of the Python app that looked like bugs were put to the
+  owner (migration log, "Python behaviour to confirm with the owner"); Dhanboard now does what
+  the owner decided for each, so it differs from Python there. The switch-over checklist below is for the
+  owner to run on the real data, which never leaves the owner's computer.
 
 ## How it was checked
 
@@ -71,12 +71,12 @@ real data.
 
 ## Switch-over checklist
 
-For the owner, on his Mac. Nothing here sends data anywhere; the Python app and its database
+For the owner, on the owner's Mac. Nothing here sends data anywhere; the Python app and its database
 stay as they are until the last step, so going back is always possible.
 
-1. **Decide the open items.** Read items 7 to 24 under "Python behaviour to confirm with the
-   owner" in `docs/migration-log.md`, and say for each whether Dhanboard should fix it or keep
-   Python's behaviour.
+1. **Know the deliberate differences.** Items 1 to 24 under "Python behaviour to confirm with the
+   owner" in `docs/migration-log.md` are where Dhanboard does not match Python on purpose; a
+   difference found below that one of them explains is expected.
 2. **Get Dhanboard.** Follow README "Run it locally": prerequisites, `git clone`, the web app,
    then `cargo build --release -p dhanboard-server -p dhan`.
 3. **Copy the database.** In the Python app's `backend`, run `uv run alembic upgrade head`; then

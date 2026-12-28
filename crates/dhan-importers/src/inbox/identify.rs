@@ -394,6 +394,16 @@ pub fn find_member(
         .filter(|p| pans.contains(p.pan.as_str()))
         .map(|p| p.id)
         .collect();
+    // A password opens the file of anyone who shares its letters and date, so it names the
+    // member only when the file prints no PAN of someone else's (owner's decision, migration
+    // log item 16; Python let the password decide).
+    let strangers = PAN_LABEL.find_iter(&view).any(|m| {
+        let pan = text.get(m.end().saturating_sub(10)..m.end()).unwrap_or("");
+        !people.iter().any(|p| p.pan.as_str() == pan)
+    });
+    if certain.is_empty() && strangers {
+        return Err("it belongs to a PAN that is not in the tracker");
+    }
     certain.extend(&opened.password_owners);
     if certain.len() > 1 {
         return Err("it matches more than one member");

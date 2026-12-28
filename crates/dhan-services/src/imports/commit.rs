@@ -678,9 +678,15 @@ pub fn commit(
         member_ids: member_id.map(|m| vec![m]),
         ..AssetFilter::default()
     };
+    let mut list = r.assets(&filter)?;
+    // A file imported for nobody fills only holdings of nobody's, never a member's (owner's
+    // decision, migration log item 12; Python matched every member's).
+    if member_id.is_none() {
+        list.retain(|a| a.member_id.is_none());
+    }
     let mut holdings = Holdings {
         member_id,
-        list: r.assets(&filter)?,
+        list,
         schemes,
     };
     let cas = matches!(

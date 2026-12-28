@@ -257,6 +257,11 @@ impl CorpActions<'_> {
     /// [`CorpError::Store`] when the store refuses a write.
     pub fn process_asset(&self, r: &mut dyn Repos, asset: &Asset) -> Result<CorpResult, CorpError> {
         let mut result = CorpResult::default();
+        // NSE's notices are for Indian shares: a US ticker that is also an NSE symbol (an ADR
+        // such as INFY) is another company (owner's decision, migration log item 11).
+        if asset.asset_type != AssetType::StockIn {
+            return Ok(result);
+        }
         let isin = asset.identifier.as_deref().unwrap_or("");
         let symbol = asset.name.as_str();
         if isin.is_empty() && symbol.is_empty() {

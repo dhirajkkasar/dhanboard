@@ -87,7 +87,7 @@ describe('the shell', () => {
     await user.click(await screen.findByRole('button', { name: /1 waiting/ }))
     expect(screen.getByText('1 statement is waiting for you')).toBeInTheDocument()
     expect(screen.getByText('CAMS statement, Ravi Tester.')).toBeInTheDocument()
-    expect(screen.getByText(/Prices updated 26 Dec 2026, 18:00/)).toBeInTheDocument()
+    expect(screen.getByText(/Prices updated 26 Dec 2026, 23:30/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Open all imports' })).toHaveAttribute('href', '/imports')
   })
 

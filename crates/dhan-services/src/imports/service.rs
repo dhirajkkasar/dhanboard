@@ -134,8 +134,7 @@ impl<S: Store + TrialCopy> ImportService<S> {
     ) {
         let today = self.clock.today();
         let buys = |k: TxnType| matches!(k, TxnType::Buy | TxnType::Sip | TxnType::Vest);
-        let ids = member_id.map(|m| vec![m]);
-        let held = p.holdings(None, ids.as_deref());
+        let held = super::holdings_for(p, member_id);
         // A holding's first purchase, worked out once.
         let first: HashMap<i64, Date> = held
             .iter()

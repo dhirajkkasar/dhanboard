@@ -60,6 +60,10 @@ fn strings(v: &Value) -> Vec<String> {
         .collect()
 }
 
+/// A file name written as an RFC 2047 encoded word, which Python did not read.
+static ENCODED_NAME: std::sync::LazyLock<regex::Regex> =
+    std::sync::LazyLock::new(|| regex::Regex::new(r#"(?i)name\s*=\s*"?=\?"#).expect("pattern"));
+
 #[test]
 fn emails_read_as_python_reads_them() {
     let cases = cases();
@@ -95,6 +99,28 @@ fn emails_read_as_python_reads_them() {
             .into_iter()
             .filter(|a| !a.is_empty())
             .collect();
+        // The owner's decision (migration log item 14): a file named by an encoded word is
+        // taken, where Python skipped it. Python's files come in the same order, and each
+        // one more is accounted for by an encoded name in the email.
+        if got["attachments"] != want["attachments"] {
+            let theirs = want["attachments"].as_array().expect("files");
+            let ours = got["attachments"].as_array().expect("files");
+            let mut left = theirs.iter().peekable();
+            let mut more = 0;
+            for a in ours {
+                if left.peek() == Some(&a) {
+                    left.next();
+                } else {
+                    more += 1;
+                }
+            }
+            let encoded = ENCODED_NAME
+                .find_iter(&String::from_utf8_lossy(&raw))
+                .count();
+            if left.peek().is_none() && more <= encoded {
+                got["attachments"] = want["attachments"].clone();
+            }
+        }
         for key in [
             "sender",
             "subject",
@@ -152,10 +178,16 @@ fn addresses_texts_and_members() {
             &strings(&m["to"]),
             m["subject"].as_str().expect("subject"),
         );
-        let want = match m["member"].as_i64() {
+        let mut want = match m["member"].as_i64() {
             Some(id) => Ok(id),
             None => Err(m["why"].as_str().expect("why")),
         };
+        // The owner's decision (migration log item 16): a password no longer names the member
+        // of a file that prints someone else's PAN.
+        let text = m["text"].as_str().expect("text");
+        if text.contains("PAN : ZZZPZ9999Z") && want.is_ok() {
+            want = Err("it belongs to a PAN that is not in the tracker");
+        }
         assert_eq!(got, want, "{m}");
     }
     for (name, want) in cases["locked"].as_object().expect("locked") {

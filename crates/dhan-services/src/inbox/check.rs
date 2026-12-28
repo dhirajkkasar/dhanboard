@@ -150,10 +150,9 @@ fn one_at_a_time() -> ServiceResult<std::sync::MutexGuard<'static, ()>> {
 }
 
 fn format_of(filename: &str) -> &'static str {
-    let ext = std::path::Path::new(filename)
-        .extension()
-        .map(|e| dhan_pytext::lower(&e.to_string_lossy()));
-    match ext.as_deref() {
+    // By the name's end, as the file's kind was told from it: `x.pdf/` is no PDF.
+    let name = dhan_pytext::lower(filename);
+    match name.rsplit_once('.').map(|(_, ext)| ext) {
         Some("pdf") => "pdf",
         Some("txt") => "txt",
         _ => "csv",

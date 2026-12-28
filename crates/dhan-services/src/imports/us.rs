@@ -193,8 +193,7 @@ fn not_a_ticker(word: &str) -> bool {
 }
 
 fn us_assets(p: &Portfolio, member_id: Option<i64>) -> Vec<&Stored<Asset>> {
-    let ids = member_id.map(|m| vec![m]);
-    p.holdings(None, ids.as_deref())
+    super::holdings_for(p, member_id)
         .into_iter()
         .filter(|a| a.asset_type == AssetType::StockUs)
         .collect()

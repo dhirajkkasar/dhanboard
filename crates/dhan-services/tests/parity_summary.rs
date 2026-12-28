@@ -140,8 +140,8 @@ fn the_email_matches_python() {
     for (i, c) in cases.iter().enumerate() {
         let (subject, plain, html) = compose(&facts(c), &check(c)).expect("composed");
         assert_eq!(subject, text(&c["subject"]), "case {i}");
-        assert_eq!(plain, text(&c["text"]), "case {i}");
-        assert_eq!(html, text(&c["html"]), "case {i}");
+        assert_eq!(plain, decided(&all, &text(&c["text"])), "case {i}");
+        assert_eq!(html, decided(&all, &text(&c["html"])), "case {i}");
     }
 }
 
@@ -154,7 +154,14 @@ fn amounts_and_masking_match_python() {
         assert_eq!(inr_short(v), text(&m["inr_short"]), "{v}");
     }
     for s in all["safe"].as_array().expect("safe") {
-        assert_eq!(safe(&text(&s["text"])), text(&s["safe"]), "{s}");
+        let (said, python) = (text(&s["text"]), text(&s["safe"]));
+        let got = safe(&said);
+        // The owner's decision (migration log item 18): more is masked than Python masked.
+        let want = DECIDED
+            .iter()
+            .find(|(t, _)| *t == said)
+            .map_or(python.as_str(), |(_, w)| w);
+        assert_eq!(got, want, "{s}");
     }
 }
 
@@ -174,4 +181,40 @@ fn an_amount_that_is_not_a_number_sends_nothing() {
     }];
     let (_, text, _) = compose(&f, &c).expect("composed");
     assert!(text.contains("Mutual Funds: ₹1 · ₹2 · nan%"), "{text}");
+}
+
+/// Python's cases where the mask now takes out more (migration log item 18), and what it gives.
+const DECIDED: &[(&str, &str)] = &[
+    ("Folio 1234567/89 differs", "Folio … differs"),
+    ("Account XXXXXX7777 is not known", "Account … is not known"),
+    (
+        "ABCPF1234GX is not a PAN, nor is xABCPF1234G",
+        "the PANX is not a PAN, nor is xthe PAN",
+    ),
+    ("abcpf1234g", "the PAN"),
+    ("ABCPF1234G1", "the PAN1"),
+    ("_ABCPF1234G", "_the PAN"),
+    ("a12345b", "…b"),
+    ("folio 12345/67", "folio …"),
+    (
+        "Balance 12345 and 1234 and X1234 and 12X34",
+        "Balance … and 1234 and … and …",
+    ),
+    ("X1234", "…"),
+];
+
+/// Python's email as it reads with the owner's mask: each masked reason Python wrote is
+/// replaced by the one the stricter mask writes.
+fn decided(all: &Value, python: &str) -> String {
+    let mut out = python.to_owned();
+    for s in all["safe"].as_array().expect("safe") {
+        let said = text(&s["text"]);
+        if let Some((_, now)) = DECIDED.iter().find(|(t, _)| *t == said) {
+            let theirs = text(&s["safe"]);
+            if theirs.len() > 3 {
+                out = out.replace(&theirs, now);
+            }
+        }
+    }
+    out
 }

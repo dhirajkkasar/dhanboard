@@ -366,6 +366,10 @@ pub(crate) async fn update<S: Store + TrialCopy + 'static>(
                 }
                 None => {}
             }
+            // And as it is now: a gold holding given an ETF's ISIN, or a deposit moved to a
+            // bank whose advice is imported, is the statement's to bring.
+            rules.allow_change(r, id, c.confirm, None)?;
+            records::check_stored_terms(r, id)?;
             detail(r, id)
         })?;
         Ok(complete(app, done))

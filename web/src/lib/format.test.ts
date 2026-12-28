@@ -69,11 +69,15 @@ describe('dates', () => {
   afterEach(() => vi.useRealTimers())
   it('writes a day from the API as India shows it', () => {
     expect(formatDate('2026-12-22')).toBe('22 Dec 2026')
-    expect(formatDate('2027-03-31T23:30:00')).toBe('31 Mar 2027')
+    // A stored time is UTC: 23:30 UTC is already the next day in India.
+    expect(formatDate('2027-03-31T23:30:00')).toBe('1 Apr 2027')
+    expect(formatDate('2027-03-31T18:00:00')).toBe('31 Mar 2027')
     expect(formatDate('not a date')).toBe('—')
+    expect(formatDate('2026-12-21T20:00:00Z')).toBe('22 Dec 2026')
   })
   it('writes a time on the 24-hour clock', () => {
-    expect(formatDateTime('2026-12-22T11:27:00')).toBe('22 Dec 2026, 11:27')
+    expect(formatDateTime('2026-12-22T11:27:00')).toBe('22 Dec 2026, 16:57')
+    expect(formatDateTime('2026-12-22T11:27:00Z')).toBe('22 Dec 2026, 16:57')
     expect(formatDateTime(null)).toBe('—')
   })
   it('says today and yesterday', () => {
@@ -108,5 +112,19 @@ describe('other text', () => {
     expect(formatMFCategory('Equity Scheme - Large Cap Fund')).toBe('Large Cap Fund')
     expect(formatMFCategory(null)).toBe('—')
     expect(formatUnits(1234.567891)).toBe('1,234.5679')
+  })
+})
+
+describe('a day east and west of India', () => {
+  const india = process.env.TZ
+  afterEach(() => {
+    process.env.TZ = india
+  })
+  it('is the same day', () => {
+    for (const zone of ['Asia/Singapore', 'Pacific/Auckland', 'America/Los_Angeles']) {
+      process.env.TZ = zone
+      expect(formatDate('2026-12-22')).toBe('22 Dec 2026')
+      expect(formatDate('2026-03-31')).toBe('31 Mar 2026')
+    }
   })
 })

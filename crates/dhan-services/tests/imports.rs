@@ -207,3 +207,72 @@ fn a_bad_notice_fails_the_daily_job_but_not_an_import() {
         Err(ServiceError::Failed(_))
     ));
 }
+
+#[test]
+fn a_file_for_nobody_never_fills_a_members_holding() {
+    // Python matched every member's holdings, so rows could land in someone's holding
+    // (migration log item 12).
+    let store = Arc::new(SqliteStore::new(
+        Database::open_in_memory().expect("db"),
+        Arc::new(Fixed),
+    ));
+    let asha = store
+        .write(|r| {
+            let m = r.create_member(&Member {
+                id: 0,
+                pan: "ABCDE1234F".parse::<Pan>().expect("pan"),
+                name: "Asha".into(),
+                is_default: true,
+            })?;
+            let a = r.create_asset(&dhan_domain::Asset {
+                id: 0,
+                member_id: Some(m.id),
+                name: "TCS".into(),
+                identifier: Some("INE467B01029".into()),
+                mfapi_scheme_code: None,
+                scheme_category: None,
+                asset_type: dhan_domain::AssetType::StockIn,
+                asset_class: dhan_domain::AssetClass::Equity,
+                currency: "INR".into(),
+                is_active: true,
+                notes: None,
+            })?;
+            Ok::<_, dhan_ports::RepoError>(a.id)
+        })
+        .expect("Asha's TCS");
+    let backups = Arc::new(Backups {
+        ok: true,
+        taken: AtomicUsize::new(0),
+    });
+    let svc = ImportService::new(
+        Arc::clone(&store),
+        Arc::new(Fixed),
+        None,
+        Arc::new(Feed::default()),
+        backups,
+    );
+    let preview = svc.preview(&tradebook(None)).expect("preview");
+    svc.commit(&preview.preview_id, true)
+        .expect("commit")
+        .expect("kept");
+    let (mine, nobodys) = store
+        .read(|r| {
+            let mine = r.txns_of_asset(asha)?.len();
+            let tcs: Vec<_> = r
+                .assets(&dhan_ports::AssetFilter::default())?
+                .into_iter()
+                .filter(|a| a.name == "TCS" && a.member_id.is_none())
+                .collect();
+            Ok::<_, dhan_ports::RepoError>((mine, tcs.len()))
+        })
+        .expect("read");
+    assert_eq!(mine, 0, "Asha's holding is left alone");
+    assert_eq!(nobodys, 1, "the rows go to a holding of nobody's");
+    // What every step of an import reads, the statements' matching of earlier rows included.
+    let p = store.read(|r| r.portfolio()).expect("portfolio");
+    let for_nobody = dhan_services::imports::holdings_for(&p, None);
+    assert_ne!(for_nobody.len(), 0);
+    assert!(for_nobody.iter().all(|a| a.member_id.is_none()));
+    let for_asha = dhan_services::imports::holdings_for(&p, Some(1));
+    assert_eq!(for_asha.iter().map(|a| a.id).collect::<Vec<_>>(), [asha]);
+}

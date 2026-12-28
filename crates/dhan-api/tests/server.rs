@@ -534,6 +534,50 @@ async fn new_terms_meet_the_holdings_new_type() {
 }
 
 #[tokio::test]
+async fn a_deposit_changed_after_the_fact_meets_the_rules_and_its_type() {
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "A"}"#),
+    )
+    .await;
+    let fd = r#"{"name": "FD", "member_id": 1, "asset_type": "FD", "asset_class": "DEBT",
+        "deposit": {"bank": "Some Bank", "fd_type": "FD", "principal_amount": 1000,
+        "interest_rate_pct": 7, "compounding": "QUARTERLY", "start_date": "2026-01-01",
+        "maturity_date": "2027-01-01"}}"#;
+    assert_eq!(
+        call(&r, post_json("/api/assets?confirm=true", fd)).await.0,
+        StatusCode::CREATED
+    );
+    let put = |body: &'static str| {
+        Request::put("/api/assets/1?confirm=true")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body))
+            .unwrap()
+    };
+    // Item 22: moved to a bank whose advice is imported, the deposit is the statement's.
+    let (status, _, answer) = call(&r, put(r#"{"deposit": {"bank": "HDFC Bank"}}"#)).await;
+    assert_eq!(
+        status,
+        StatusCode::FORBIDDEN,
+        "{}",
+        String::from_utf8_lossy(&answer)
+    );
+    // Item 9: a fixed deposit's terms do not fit a recurring one.
+    let (status, _, answer) = call(&r, put(r#"{"asset_type": "RD"}"#)).await;
+    assert_eq!(
+        status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        String::from_utf8_lossy(&answer)
+    );
+    let (_, _, body) = call(&r, get("/api/assets/1")).await;
+    let asset = json_of(&body);
+    assert_eq!(asset["asset_type"], "FD");
+    assert_eq!(asset["deposit"]["bank"], "Some Bank");
+}
+
+#[tokio::test]
 async fn keys_the_client_chose_are_not_repeated() {
     let r = router(None, &[]);
     for body in [

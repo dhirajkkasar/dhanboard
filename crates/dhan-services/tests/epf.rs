@@ -236,10 +236,11 @@ fn across_the_new_year_and_without_a_pension_share() {
 
     let b = epf(&s, "BB/0002/222", true);
     month(&s, b, (2025, 11), [5000, 0, 0], None);
-    // In January, up to December. Python counts months as rows over three: two rows, none.
+    // In January, up to December: one month, though without a pension share it is two rows
+    // (Python counted rows over three, so none: migration log item 19).
     assert_eq!(
         service.fill_on(date(2026, 1, 15)).expect("fill"),
-        filled(0, 1, 2)
+        filled(1, 1, 2)
     );
     assert_eq!(
         shares(&s, b, (2025, 12)),
@@ -328,4 +329,21 @@ fn on_a_day_with_two_employee_shares_the_last_saved_sets_the_amount() {
     month(&s, a, (2026, 1), [6000, 3750, 1250], Some("second"));
     service.fill().expect("fill");
     assert_eq!(shares(&s, a, (2026, 2)), [6000, 3750, 1250]);
+}
+
+#[test]
+fn two_holdings_without_an_account_are_both_filled() {
+    // Python named their rows by the empty account, so the second got the first's IDs and was
+    // left out (migration log item 19).
+    let (s, service) = setup();
+    let a = epf(&s, "", true);
+    let b = epf(&s, "", true);
+    month(&s, a, (2025, 10), ROW, None);
+    month(&s, b, (2025, 10), ROW, None);
+    assert_eq!(
+        service.fill_on(date(2025, 12, 5)).expect("fill"),
+        filled(2, 2, 2)
+    );
+    assert_eq!(shares(&s, a, (2025, 11)), ROW);
+    assert_eq!(shares(&s, b, (2025, 11)), ROW);
 }

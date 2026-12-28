@@ -112,19 +112,23 @@ pub fn distrust_reason(
     let sender = dhan_pytext::lower(&header.sender);
     let domain = sender.rsplit_once('@').map_or(sender.as_str(), |(_, d)| d);
     let own: HashSet<String> = member_addresses.iter().map(|a| mailbox(a)).collect();
-    let expected = if own.contains(&mailbox(&sender)) {
-        domain
+    // A member's own address is trusted when its own domain signed it, not any subdomain
+    // of it (owner's decision, migration log item 17; Python took a subdomain too).
+    let (expected, exact) = if own.contains(&mailbox(&sender)) {
+        (domain, true)
     } else {
         match PROVIDER_DOMAINS.iter().find(|p| within(domain, p)) {
-            Some(p) => p,
+            Some(p) => (*p, false),
             None => return Some("sender is not on the list"),
         }
     };
-    if header
-        .dkim_domains
-        .iter()
-        .any(|signed| within(signed, expected))
-    {
+    if header.dkim_domains.iter().any(|signed| {
+        if exact {
+            dhan_pytext::lower(signed) == expected
+        } else {
+            within(signed, expected)
+        }
+    }) {
         None
     } else {
         Some("the sender's signature could not be verified")
@@ -209,10 +213,18 @@ pub fn parse_header(key: &str, raw: &[u8], sent_from_here: bool) -> MessageHeade
                 .collect::<Vec<_>>()
                 .join(" ");
             let received = first("Date").and_then(|h| received_at(&header_text(h.raw_value())));
-            let results = headers
-                .all("Authentication-Results")
-                .map(|h| header_text(h.raw_value()))
-                .collect();
+            // Mail Gmail fetched from another account (POP) can carry a header its sender
+            // wrote first, so none of its results is Gmail's own (owner's decision,
+            // migration log item 15; Python trusted the first).
+            let fetched = headers.all("X-Gmail-Fetch-Info").next().is_some();
+            let results = if fetched {
+                Vec::new()
+            } else {
+                headers
+                    .all("Authentication-Results")
+                    .map(|h| header_text(h.raw_value()))
+                    .collect()
+            };
             (sender, subject, received, results)
         },
     );
@@ -330,32 +342,43 @@ pub fn attachments(raw: &[u8]) -> Vec<Attachment> {
     files(raw, MAX_DEPTH)
 }
 
-/// Whether the parameter `param` of a header is written as an RFC 2047 encoded word, or
-/// `None` when the header has no such parameter (RFC 2231 forms count as present).
-fn encoded_param(header: Option<&str>, param: &str) -> Option<bool> {
-    let pattern = format!(r#"(?i)(?:^|;)\s*{param}(\*[0-9]*\*?)?\s*=\s*"?(=\?)?"#);
-    let caps = Regex::new(&pattern).ok()?.captures(header?)?;
-    Some(caps.get(1).is_none() && caps.get(2).is_some())
-}
-
 fn file_name(part: &MessagePart<'_>) -> String {
-    // Python takes Content-Disposition's filename, else Content-Type's name, and reads a
-    // name written as an RFC 2047 encoded word (`=?utf-8?b?...?=`) as it stands, so such a
-    // file is never taken. It is kept as written here too.
-    let headers = part.headers();
-    let raw = |name: &str| headers.all(name).next().map(|h| header_text(h.raw_value()));
-    let disposition = raw("Content-Disposition");
-    let encoded = encoded_param(disposition.as_deref(), "filename")
-        .or_else(|| encoded_param(raw("Content-Type").as_deref(), "name"))
-        .unwrap_or(false);
-    if encoded {
-        return "=?".to_owned();
-    }
+    // Content-Disposition's filename, else Content-Type's name, as Python takes them. A name
+    // written as an RFC 2047 encoded word (`=?utf-8?b?...?=`, which some mailers use for names
+    // that are not plain ASCII) is read as the name it encodes, so such a file is taken
+    // (owner's decision, migration log item 14; Python skipped it).
+    // A decoded name is the sender's text: no control or formatting characters (which can
+    // make `pdf.exe` read as `exe.pdf`), no path, and not past what is stored.
     part.attachment_name()
         .unwrap_or("")
+        .chars()
+        .filter(|c| !invisible(*c))
+        .map(|c| match c {
+            '/' | '\\' => '_',
+            c if c.is_control() => ' ',
+            c => c,
+        })
+        .collect::<String>()
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
+        .chars()
+        .rev()
+        .take(MAX_NAME)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect()
+}
+
+/// The longest file name kept; a longer one keeps its end, where its kind is.
+const MAX_NAME: usize = 255;
+
+/// Characters that change how text around them shows but show nothing themselves.
+fn invisible(c: char) -> bool {
+    matches!(c,
+        '\u{00AD}' | '\u{061C}' | '\u{180E}' | '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}'
+        | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}')
 }
 
 /// Python's `binascii.a2b_qp`: unlike mail-parser, it keeps spaces at the end of a line.

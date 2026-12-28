@@ -17,8 +17,7 @@ use regex::Regex;
 use crate::returns::rupees;
 
 fn of_type(p: &Portfolio, member_id: Option<i64>, t: Option<AssetType>) -> Vec<&Stored<Asset>> {
-    let ids = member_id.map(|m| vec![m]);
-    p.holdings(None, ids.as_deref())
+    super::holdings_for(p, member_id)
         .into_iter()
         .filter(|a| t.is_none_or(|t| a.asset_type == t))
         .collect()

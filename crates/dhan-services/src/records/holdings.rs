@@ -144,6 +144,22 @@ pub fn update_asset(r: &mut dyn Repos, id: i64, c: &AssetChange) -> ServiceResul
     Ok(a)
 }
 
+/// Check a deposit's stored terms against its holding, as the holding is now: a fixed deposit
+/// made a recurring one keeps terms that no longer fit (migration log item 9).
+///
+/// # Errors
+/// `NotFound` for an unknown holding; `Invalid` when the terms do not fit.
+pub fn check_stored_terms(r: &mut dyn Repos, id: i64) -> ServiceResult<()> {
+    let asset = r.asset(id)?.ok_or_else(|| not_found("Asset", id))?;
+    if !matches!(asset.asset_type, AssetType::Fd | AssetType::Rd) {
+        return Ok(());
+    }
+    match r.deposit(id)? {
+        Some(d) => check_terms(&asset, &d.row),
+        None => Ok(()),
+    }
+}
+
 /// Removing a holding closes it; its history stays.
 ///
 /// # Errors
@@ -203,14 +219,18 @@ pub const PAGE_SIZES: [u32; 3] = [10, 25, 50];
 /// Paise with the sign the kind implies: purchases negative, proceeds positive. Interest,
 /// billing and bonuses keep the sign typed: corrections and TDS go either way.
 pub fn signed_paise(kind: TxnType, rupees: f64) -> ServiceResult<Paise> {
-    let p = paise(rupees)?;
-    Ok(if kind.is_money_in() {
-        Paise(-p.0.abs())
+    Ok(signed(kind, paise(rupees)?))
+}
+
+/// `amount` with the sign `kind` gives it: paid in negative, received positive.
+fn signed(kind: TxnType, amount: Paise) -> Paise {
+    if kind.is_money_in() {
+        Paise(-amount.0.abs())
     } else if kind.is_money_out() {
-        p.abs()
+        amount.abs()
     } else {
-        p
-    })
+        amount
+    }
 }
 
 /// The ID a typed transaction gets: the same row typed twice is refused.
@@ -350,9 +370,14 @@ pub fn update_txn(
         day(d)?;
     }
     let mut t = txn_of(r, asset_id, id)?;
-    // The amount's sign follows the kind as sent, or else as stored.
+    // Typed by hand: its ID is made from what it says, so it follows the change.
+    let typed = t.txn_id == txn_id_for(asset_id, t.kind, t.date, t.amount, t.units);
+    // The amount's sign follows the kind as sent, or else as stored; a new kind alone turns
+    // the stored amount (owner's decision, migration log item 8; Python kept the old sign).
     if let Some(rupees) = c.amount_inr {
         t.row.amount = signed_paise(c.kind.unwrap_or(t.kind), rupees)?;
+    } else if let Some(kind) = c.kind {
+        t.row.amount = signed(kind, t.row.amount);
     }
     if let Some(rupees) = c.charges_inr {
         t.row.charges = paise(rupees)?;
@@ -375,6 +400,17 @@ pub fn update_txn(
     }
     if let Some(v) = &c.notes {
         row.notes = Some(v.clone());
+    }
+    if typed {
+        let renamed = txn_id_for(asset_id, row.kind, row.date, row.amount, row.units);
+        if renamed != row.txn_id {
+            if r.txn_by_txn_id(&renamed)?.is_some() {
+                return Err(ServiceError::Duplicate(
+                    "This transaction is already there".into(),
+                ));
+            }
+            row.txn_id = renamed;
+        }
     }
     r.update_txn(row)?;
     Ok(t)
@@ -470,6 +506,41 @@ fn maturity_of(d: &Deposit) -> ServiceResult<Paise> {
     })
 }
 
+/// Terms that can be a deposit's, on a deposit of the same kind (owner's decision, migration
+/// log item 9; Python saved any).
+fn check_terms(asset: &Asset, d: &Deposit) -> ServiceResult<()> {
+    let kind = match asset.asset_type {
+        AssetType::Fd => DepositType::Fd,
+        AssetType::Rd => DepositType::Rd,
+        other => {
+            return Err(ServiceError::Invalid(format!(
+                "Deposit terms are for fixed and recurring deposits, not {}.",
+                other.as_str()
+            )));
+        }
+    };
+    let why = if d.fd_type != kind {
+        format!(
+            "This holding is an {}, so its terms are too.",
+            kind.as_str()
+        )
+    } else if d.principal.0 <= 0 {
+        "The principal must be more than zero.".to_owned()
+    } else if !(d.interest_rate_pct > 0.0 && d.interest_rate_pct <= MOST_RATE_PCT) {
+        format!("The interest rate must be more than 0% and at most {MOST_RATE_PCT}%.")
+    } else if d.maturity_date <= d.start_date {
+        "The maturity date must come after the start date.".to_owned()
+    } else if d.maturity_amount.is_some_and(|m| m.0 <= 0) {
+        "The maturity amount must be more than zero.".to_owned()
+    } else {
+        return Ok(());
+    };
+    Err(ServiceError::Invalid(why))
+}
+
+/// The highest yearly rate taken for a deposit.
+const MOST_RATE_PCT: f64 = 100.0;
+
 /// # Errors
 /// `NotFound` for an unknown deposit.
 pub fn deposit(r: &mut dyn Repos, asset_id: i64) -> ServiceResult<Stored<Deposit>> {
@@ -511,9 +582,17 @@ pub fn create_deposit(
         tds_applicable: d.tds_applicable,
         notes: d.notes.clone(),
     };
+    check_terms(
+        &asset,
+        &Deposit {
+            maturity_amount: None,
+            ..row.clone()
+        },
+    )?;
     if row.maturity_amount.is_none() {
         row.maturity_amount = Some(maturity_of(&row)?);
     }
+    check_terms(&asset, &row)?;
     let stored = r.create_deposit(&row)?;
     if d.is_matured {
         asset.row.is_active = false;
@@ -597,8 +676,16 @@ pub fn update_deposit(
         || c.start_date.is_some()
         || c.maturity_date.is_some();
     if terms_changed && c.maturity_amount_inr.is_none() {
+        check_terms(
+            &asset,
+            &Deposit {
+                maturity_amount: None,
+                ..row.clone()
+            },
+        )?;
         row.maturity_amount = Some(maturity_of(row)?);
     }
+    check_terms(&asset, row)?;
     r.update_deposit(row)?;
     if let Some(matured) = c.is_matured {
         asset.row.is_active = !matured;

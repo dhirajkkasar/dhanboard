@@ -163,9 +163,7 @@ pub fn match_stored_rows(
     p: &Portfolio,
     member_id: Option<i64>,
 ) -> ServiceResult<()> {
-    let ids = member_id.map(|m| vec![m]);
-    let assets: Vec<_> = p
-        .holdings(None, ids.as_deref())
+    let assets: Vec<_> = super::holdings_for(p, member_id)
         .into_iter()
         .filter(|a| a.asset_type == AssetType::Mf)
         .collect();
