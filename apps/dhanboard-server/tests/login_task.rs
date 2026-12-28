@@ -17,7 +17,11 @@ fn scratch(name: &str) -> PathBuf {
     let folder =
         std::env::temp_dir().join(format!("login-task-{name}-{}-{stamp}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    folder
+    // Its full name, as PowerShell gives it: the temporary folder can be a short name such as
+    // C:\Users\RUNNER~1.
+    let full = std::fs::canonicalize(&folder).unwrap();
+    let shown = full.to_string_lossy();
+    PathBuf::from(shown.strip_prefix(r"\\?\").unwrap_or(&shown))
 }
 
 /// The script copied to `at`, run with `command` in Windows PowerShell, its output in UTF-8 (a
