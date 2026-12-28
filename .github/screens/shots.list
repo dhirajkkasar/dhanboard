@@ -1,0 +1,2 @@
+[{"name": "get-started-windows", "base": "http://127.0.0.1:8011", "path": "/", "wait": "Get started", "meta_system": "windows"},
+ {"name": "get-started-linux", "base": "http://127.0.0.1:8011", "path": "/", "wait": "Get started"}]
