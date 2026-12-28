@@ -1,16 +1,25 @@
 #!/bin/sh
 # Starts Dhanboard's server when you log in to your Mac, so its schedule runs: prices and a
 # snapshot daily, the statement check monthly from the 20th, and the Google Drive backup.
-# Build the server first:
-#   cargo build --release -p dhanboard-server
-# The settings come from .env in this repository (README.md lists them).
 #
-# Usage: tools/login_agent.sh install | remove | stop | start
+# In a download, this file sits beside dhanboard-server: the server runs in that folder, and its
+# settings and database are the .env and dhanboard.db there.
+# In the repository, build the server first:
+#   cargo build --release -p dhanboard-server
+# and the server runs in the repository's folder, with its .env (README.md lists the settings).
+#
+# Usage: login_agent.sh install | remove | stop | start | where
 set -eu
 LABEL=local.dhanboard.server
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
-SERVER="$REPO/target/release/dhanboard-server"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+if [ -x "$HERE/dhanboard-server" ]; then
+  DIR="$HERE"
+  SERVER="$HERE/dhanboard-server"
+else
+  DIR="$(cd "$HERE/.." && pwd)"
+  SERVER="$DIR/target/release/dhanboard-server"
+fi
 LOG="$HOME/Library/Logs/dhanboard.log"
 
 case "${1:-}" in
@@ -20,10 +29,11 @@ install)
     exit 1
   fi
   if [ ! -x "$SERVER" ]; then
-    echo "Build the server first: cargo build --release -p dhanboard-server" >&2
+    echo "No server found beside this file or in target/release." >&2
+    echo "Build it first: cargo build --release -p dhanboard-server" >&2
     exit 1
   fi
-  case "$REPO$HOME" in
+  case "$DIR$HOME" in
   *'&'* | *'<'* | *'>'*)
     echo "The folder's path has & < or > in it, which the agent's file cannot hold." >&2
     exit 1 ;;
@@ -37,7 +47,7 @@ install)
 <plist version="1.0">
 <dict>
   <key>Label</key><string>$LABEL</string>
-  <key>WorkingDirectory</key><string>$REPO</string>
+  <key>WorkingDirectory</key><string>$DIR</string>
   <key>ProgramArguments</key>
   <array><string>$SERVER</string></array>
   <key>EnvironmentVariables</key>
@@ -63,7 +73,9 @@ stop)   # before running a development server on the same port
   launchctl bootout "gui/$(id -u)/$LABEL" && echo "Stopped until the next login, or until: tools/login_agent.sh start" ;;
 start)
   launchctl bootstrap "gui/$(id -u)" "$PLIST" && echo "Started." ;;
+where)  # the server and folder that install would use
+  printf 'Label: %s\nServer: %s\nFolder: %s\n' "$LABEL" "$SERVER" "$DIR" ;;
 *)
-  echo "Usage: $0 install | remove | stop | start" >&2
+  echo "Usage: $0 install | remove | stop | start | where" >&2
   exit 2 ;;
 esac

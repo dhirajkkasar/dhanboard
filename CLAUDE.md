@@ -133,6 +133,9 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
   pre-commit hook in `.githooks/` and CI (over every commit) enforce this.
 - **Secrets:** never in the database, `.env`, logs, errors or API responses.
 - **Every change keeps green:** every check listed under [Commands](#commands).
+- **Releases:** `.github/workflows/release.yml` builds the downloads (`tools/release/pack.sh`) and tries
+  each one unpacked in an empty folder (`tools/release/smoke.sh <archive>`). A `v*` tag must equal the
+  workspace version in `Cargo.toml`, and makes a draft release that the owner publishes.
 - **Keep the docs in step:** README for what a user sees and does (including "Run it locally"),
   this file for rules a developer cannot read from the code.
 

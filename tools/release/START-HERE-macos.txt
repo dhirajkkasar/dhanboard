@@ -1,0 +1,57 @@
+Dhanboard for macOS
+===================
+
+Dhanboard keeps your household's investments on this Mac. This folder holds:
+
+  dhanboard-server   the app: start it, then open http://localhost:8000 in your browser
+  dhan               the command line; it talks to the running server
+  login_agent.sh     starts the server each time you log in (optional)
+  .env.example       settings, all optional: copy it to .env to change one
+
+Start
+-----
+1. Open Terminal, type "cd " (with a space), drag this folder onto the window and press Return.
+2. The first time only, allow the programs (see "The macOS warning" below).
+3. Run:  ./dhanboard-server
+4. Open http://localhost:8000 in your browser. Stop the server with Control-C.
+
+Always start the server from this folder: your data is kept in dhanboard.db in the folder where
+the server starts, so starting it somewhere else shows an empty app.
+
+To try the made-up demo household first, without touching your own data:
+
+  ./dhan demo demo.db
+  DHANBOARD_DB=demo.db ./dhanboard-server
+
+To set up your household from the command line, start the server, then in a second Terminal
+window in this folder run:  ./dhan quick-start
+
+The macOS warning
+-----------------
+These programs are not signed by Apple yet, so macOS may say it cannot check them for malicious
+software and refuse to open them. If you downloaded them from the project's GitHub page and the
+checksum matches (below), allow them once by running, in this folder:
+
+  xattr -dr com.apple.quarantine .
+
+Or open System Settings > Privacy & Security after the warning and choose "Open Anyway".
+
+Checking the download
+---------------------
+In the folder where you saved the download and SHA256SUMS:
+
+  shasum -a 256 -c SHA256SUMS --ignore-missing
+
+It should print "OK" beside the file you downloaded.
+
+Updating
+--------
+Stop the server, copy dhanboard.db somewhere safe, then unpack the new download over this folder.
+Your dhanboard.db and .env are not in the download, so they stay as they are.
+
+Start at login
+--------------
+  ./login_agent.sh install    the server runs now and at every login
+  ./login_agent.sh stop       ./login_agent.sh start    ./login_agent.sh remove
+
+More: https://github.com/dhirajkkasar/dhanboard

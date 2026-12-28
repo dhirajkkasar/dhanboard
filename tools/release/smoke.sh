@@ -1,0 +1,76 @@
+#!/bin/sh
+# Checks a download as a new user would meet it: unpacked into an empty folder, the demo household
+# made with `dhan demo`, the server started from that folder, its health, the web app and the CLI.
+#
+# Usage: tools/release/smoke.sh <dhanboard-PLATFORM.tar.gz> [port]
+set -eu
+[ -f "${1:-}" ] || { echo "Usage: $0 <dhanboard-PLATFORM.tar.gz> [port]" >&2; exit 2; }
+archive="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+port="${2:-8765}"
+case "$(basename "$archive")" in
+dhanboard-macos-*.tar.gz) expected=".env.example
+LICENSE
+START-HERE.txt
+dhan
+dhanboard-server
+login_agent.sh" ;;
+dhanboard-linux-*.tar.gz) expected=".env.example
+LICENSE
+START-HERE.txt
+dhan
+dhanboard-server" ;;
+*) echo "Not a Dhanboard download: $archive" >&2; exit 2 ;;
+esac
+
+work="$(mktemp -d)"
+server=""
+finish() {
+  if [ -n "$server" ]; then kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; fi
+  rm -rf "$work"
+}
+trap finish EXIT INT TERM
+
+cd "$work"
+tar -xzf "$archive"
+if [ "$(ls -A)" != dhanboard ]; then
+  echo "The archive must hold one folder, dhanboard; it holds: $(ls -A | tr '\n' ' ')" >&2
+  exit 1
+fi
+cd dhanboard
+found="$(ls -A | LC_ALL=C sort)"
+if [ "$found" != "$(printf '%s\n' "$expected" | LC_ALL=C sort)" ]; then
+  echo "Unexpected files in the archive:" >&2
+  printf '%s\n' "$found" >&2
+  exit 1
+fi
+for program in dhanboard-server dhan; do
+  [ -x "$program" ] || { echo "$program is not executable" >&2; exit 1; }
+done
+[ ! -e login_agent.sh ] || [ -x login_agent.sh ] || { echo "login_agent.sh is not executable" >&2; exit 1; }
+file dhanboard-server dhan 2>/dev/null || true
+
+# Only what this check sets: no token, no mailbox, the scratch database in this folder.
+./dhan demo demo.db
+env DHANBOARD_DB=demo.db PORT="$port" API_TOKEN= INBOX_SYNC_ENABLED=0 ITR_ARCHIVE_DIR= \
+  ./dhanboard-server > server.log 2>&1 &
+server=$!
+base="http://127.0.0.1:$port"
+ready=""
+for _ in $(seq 1 60); do
+  if curl -fsS "$base/health" > /dev/null 2>&1; then ready=1; break; fi
+  if ! kill -0 "$server" 2>/dev/null; then break; fi
+  sleep 1
+done
+if [ -z "$ready" ]; then
+  echo "The server did not answer /health. Its log:" >&2
+  cat server.log >&2
+  exit 1
+fi
+curl -fsS "$base/" | grep -q '<div id="root">' || { echo "/ does not serve the web app" >&2; exit 1; }
+assets="$(DHANBOARD_API="$base" ./dhan list assets)"
+[ -n "$assets" ] || { echo "dhan list assets printed nothing for the demo household" >&2; exit 1; }
+if [ -e login_agent.sh ]; then
+  sh login_agent.sh where | grep -qx "Server: $(pwd)/dhanboard-server" \
+    || { echo "login_agent.sh does not find the server beside it" >&2; exit 1; }
+fi
+echo "OK: $(basename "$archive") unpacks, makes the demo, serves /health and the app, and the CLI reads it."
