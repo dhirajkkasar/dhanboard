@@ -1,6 +1,7 @@
 name: Release
 
-# The downloads: dhanboard-PLATFORM.tar.gz for each system, with SHA256SUMS.
+# The downloads: dhanboard-PLATFORM.tar.gz for macOS and Linux, dhanboard-windows-x64.zip for
+# Windows, with SHA256SUMS.
 # - A v* tag builds and checks them, then makes a draft release for the owner to publish.
 # - A manual run ("Run workflow") builds and checks them without publishing; they are kept as
 #   the run's artifacts.
@@ -81,16 +82,28 @@ jobs:
           - platform: macos-arm64
             target: aarch64-apple-darwin
             os: macos-15
+            archive: tar.gz
           # Built and tried on an Intel Mac, not under Rosetta.
           - platform: macos-x64
             target: x86_64-apple-darwin
             os: macos-15-intel
+            archive: tar.gz
           # The oldest Ubuntu GitHub still runs, so the program needs the oldest glibc we can give.
           - platform: linux-x64
             target: x86_64-unknown-linux-gnu
             os: ubuntu-22.04
+            archive: tar.gz
+          # Built with Microsoft's toolchain, as Rust on Windows is by default.
+          - platform: windows-x64
+            target: x86_64-pc-windows-msvc
+            os: windows-latest
+            archive: zip
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    # The same scripts on every system: Git's bash on Windows.
+    defaults:
+      run:
+        shell: bash
     env:
       TARGET: ${{ matrix.target }}
       PLATFORM: ${{ matrix.platform }}
@@ -115,11 +128,11 @@ jobs:
         if: runner.os == 'Linux'
         run: objdump -T "target/$TARGET/release/dhanboard-server" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1
       - name: Unpack into an empty folder and try it
-        run: tools/release/smoke.sh "dist/dhanboard-$PLATFORM.tar.gz"
+        run: tools/release/smoke.sh "dist/dhanboard-$PLATFORM.${{ matrix.archive }}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dhanboard-${{ matrix.platform }}
-          path: dist/dhanboard-${{ matrix.platform }}.tar.gz
+          path: dist/dhanboard-${{ matrix.platform }}.${{ matrix.archive }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -137,8 +150,8 @@ jobs:
           merge-multiple: true
       - working-directory: dist
         run: |
-          test "$(ls dhanboard-*.tar.gz | wc -l)" -eq 3
-          sha256sum dhanboard-*.tar.gz > SHA256SUMS
+          test "$(ls dhanboard-*.tar.gz dhanboard-*.zip | wc -l)" -eq 4
+          sha256sum dhanboard-*.tar.gz dhanboard-*.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
           cat SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -171,10 +184,10 @@ jobs:
         run: |
           (cd dist && sha256sum -c SHA256SUMS)
           cat > notes.md <<'NOTES'
-          Downloads for macOS (Apple silicon: macos-arm64, Intel: macos-x64) and Linux (linux-x64).
+          Downloads for macOS (Apple silicon: macos-arm64, Intel: macos-x64), Linux (linux-x64) and Windows (windows-x64).
           Unpack one, then follow START-HERE.txt inside it. Check the download against SHA256SUMS first.
 
-          These programs are not code-signed yet, so macOS warns before it opens them; START-HERE.txt says what to do.
+          These programs are not code-signed yet, so macOS and Windows warn before they open them; START-HERE.txt says what to do.
           NOTES
           gh release create "$TAG" --draft --verify-tag --title "Dhanboard $VERSION" --notes-file notes.md \
-            dist/dhanboard-*.tar.gz dist/SHA256SUMS
+            dist/dhanboard-*.tar.gz dist/dhanboard-*.zip dist/SHA256SUMS
