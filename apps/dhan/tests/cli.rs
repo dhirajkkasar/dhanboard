@@ -10,6 +10,7 @@ use clap::Parser;
 use dhan::cli::Cli;
 use dhan::{Client, Stop, Term};
 use dhan_api::{App, HttpConfig, Options, Ports};
+use dhan_ports::{SecretError, SecretStore};
 use dhan_store::{Database, SqliteStore};
 use dhan_testkit::fakes::{EmptyMailbox, FixedClock, Kept, NoBackup, NoWeb};
 use serde_json::Value;
@@ -25,6 +26,20 @@ impl Server {
     }
 
     fn start_with(options: Options, token: Option<&str>, drive: Option<Arc<Stand>>) -> Server {
+        Server::start_full(options, token, drive, None)
+    }
+
+    /// A server whose machine cannot keep passwords, as on Linux without a Keychain.
+    fn without_keychain() -> Server {
+        Server::start_full(Options::default(), None, None, Some(Arc::new(NoKeychain)))
+    }
+
+    fn start_full(
+        options: Options,
+        token: Option<&str>,
+        drive: Option<Arc<Stand>>,
+        secrets: Option<Arc<dyn SecretStore>>,
+    ) -> Server {
         let clock = Arc::new(FixedClock("2026-12-20T06:30:00Z".parse().unwrap()));
         let store = Arc::new(SqliteStore::new(
             Database::open_in_memory().unwrap(),
@@ -34,7 +49,7 @@ impl Server {
         let ports = Ports {
             clock,
             web: Arc::new(NoWeb),
-            secrets: kept.secrets.clone(),
+            secrets: secrets.unwrap_or_else(|| kept.secrets.clone()),
             mailbox: Arc::new(EmptyMailbox),
             sender: kept.mail.clone(),
             notifier: kept.notes.clone(),
@@ -82,6 +97,18 @@ impl Server {
 
     fn client(&self) -> Client {
         Client::new(&self.base, None)
+    }
+}
+
+/// No place for passwords on this machine.
+struct NoKeychain;
+
+impl SecretStore for NoKeychain {
+    fn get(&self, _: &str) -> Result<Option<String>, SecretError> {
+        Err(SecretError("No Keychain here.".into()))
+    }
+    fn set(&self, _: &str, _: &str) -> Result<(), SecretError> {
+        Err(SecretError("No Keychain here.".into()))
     }
 }
 
@@ -773,9 +800,11 @@ fn quick_start_walks_an_empty_household_through() {
     );
     assert!(text.contains("✓ Gold BUY: 10.0g × ₹5,800.00"), "{text}");
     assert!(
-        text.ends_with("  dhan snapshot         # save a portfolio snapshot"),
+        text.contains("  dhan snapshot         # save a portfolio snapshot"),
         "{text}"
     );
+    // The answers ran out at the offer of statements by email, which is a no.
+    assert_eq!(term.asked.last().map(String::as_str), Some(OFFER));
     assert_eq!(holdings(&api).len(), 3);
     // With holdings saved, it only points to the commands.
     let again = ok(&api, "quick-start");
@@ -928,4 +957,158 @@ fn a_backup_signs_in_the_first_time() {
         e.to_string(),
         "Google Drive backup is not part of this server."
     );
+}
+
+/// The wizard's answers for a new household that adds nothing: a member, then no to every kind.
+const NOTHING_TO_ADD: [&str; 13] = [
+    "ABCPE1234F",
+    "Ravi Tester",
+    "n",
+    "n",
+    "n",
+    "n",
+    "n",
+    "n",
+    "n", // PPF, EPF, CAS, NPS, Zerodha, Fidelity, IBKR
+    "n",
+    "n",
+    "n",
+    "n", // FD, RD, gold, real estate
+];
+
+/// A made-up app password of the right shape (16 letters), built so that no scanner takes it
+/// for a real one.
+fn made_up_app_password() -> String {
+    "abcd".repeat(4)
+}
+
+const OFFER: &str = "Import statements from email by themselves? (y/N) ";
+
+#[test]
+fn quick_start_offers_statements_by_email_at_the_end() {
+    let s = Server::open();
+    let api = s.client();
+    let mut answers = NOTHING_TO_ADD.to_vec();
+    answers.push("");
+    let mut term = Script::answering(&answers);
+    dhan(&api, &mut term, "quick-start").unwrap();
+    assert_eq!(term.asked.last().map(String::as_str), Some(OFFER));
+    let text = term.text();
+    assert!(
+        text.ends_with("Statements by email can be set up later: dhan inbox setup"),
+        "{text}"
+    );
+    // No means no mailbox: nothing was saved.
+    let page = api.get::<Value>("/inbox", &[]).unwrap();
+    assert!(page["settings"]["address"].is_null(), "{page}");
+}
+
+#[test]
+fn yes_to_statements_by_email_runs_the_mailbox_setup() {
+    let s = Server::open();
+    let api = s.client();
+    let made_up = made_up_app_password();
+    let mut answers = NOTHING_TO_ADD.to_vec();
+    answers.extend([
+        "y",
+        "statements@example.com",
+        made_up.as_str(),
+        "",
+        "",
+        "", // CAMS password, the member's birth date and forwarding addresses left out
+    ]);
+    let mut term = Script::answering(&answers);
+    dhan(&api, &mut term, "quick-start").unwrap();
+    assert!(
+        term.asked
+            .iter()
+            .any(|a| a.starts_with("Gmail address that receives the statements")),
+        "{:?}",
+        term.asked
+    );
+    let page = api.get::<Value>("/inbox", &[]).unwrap();
+    assert_eq!(page["settings"]["address"], "statements@example.com");
+    assert_eq!(page["settings"]["app_password_set"], true);
+    // The password is never printed back.
+    assert!(!term.text().contains(&made_up));
+}
+
+#[test]
+fn statements_by_email_are_not_offered_without_someone_to_answer() {
+    let s = Server::open();
+    let mut term = Script::answering(&NOTHING_TO_ADD);
+    term.interactive = false;
+    dhan(&s.client(), &mut term, "quick-start").unwrap();
+    assert!(!term.asked.iter().any(|a| a == OFFER), "{:?}", term.asked);
+}
+
+#[test]
+fn statements_by_email_are_not_offered_once_the_mailbox_is_set() {
+    let s = Server::open();
+    let api = s.client();
+    api.put::<Value>(
+        "/inbox/settings",
+        &serde_json::json!({"address": "statements@example.com", "app_password": made_up_app_password()}),
+    )
+    .unwrap();
+    let mut term = Script::answering(&NOTHING_TO_ADD);
+    dhan(&api, &mut term, "quick-start").unwrap();
+    assert!(!term.asked.iter().any(|a| a == OFFER), "{:?}", term.asked);
+}
+
+#[test]
+fn statements_by_email_are_not_offered_where_passwords_cannot_be_kept() {
+    let s = Server::without_keychain();
+    let mut term = Script::answering(&NOTHING_TO_ADD);
+    dhan(&s.client(), &mut term, "quick-start").unwrap();
+    assert!(!term.asked.iter().any(|a| a == OFFER), "{:?}", term.asked);
+}
+
+#[test]
+fn a_household_with_data_is_offered_statements_by_email_too() {
+    let s = Server::open();
+    let api = s.client();
+    let mut first = NOTHING_TO_ADD[..11].to_vec();
+    first.extend(["y", "Coins", "2024-06-01", "10", "5800", "n"]); // one gold purchase
+    first.extend(["n", "n"]); // no real estate, no mailbox
+    let mut term = Script::answering(&first);
+    dhan(&api, &mut term, "quick-start").unwrap();
+    let mut again = Script::answering(&["n"]);
+    dhan(&api, &mut again, "quick-start").unwrap();
+    let text = again.text();
+    assert!(
+        text.contains("Your database already has existing data."),
+        "{text}"
+    );
+    assert_eq!(again.asked, [OFFER]);
+}
+
+#[test]
+fn a_mailbox_setup_that_fails_says_what_was_kept_and_how_to_try_again() {
+    let s = Server::open();
+    let api = s.client();
+    let made_up = made_up_app_password();
+    let mut answers = NOTHING_TO_ADD.to_vec();
+    answers.extend([
+        "y",
+        "statements@example.com",
+        made_up.as_str(),
+        "",
+        "1980-12-31",
+    ]);
+    let mut term = Script::answering(&answers);
+    let e = dhan(&api, &mut term, "quick-start")
+        .unwrap_err()
+        .to_string();
+    assert!(
+        e.starts_with("Birth dates must look like 31-12-1980."),
+        "{e}"
+    );
+    assert!(
+        e.ends_with("What you added is saved. Set up statements by email later: dhan inbox setup"),
+        "{e}"
+    );
+    // The member made in the wizard is kept.
+    let members = api.get::<Value>("/members", &[]).unwrap();
+    assert_eq!(members.as_array().unwrap().len(), 1, "{members}");
 }

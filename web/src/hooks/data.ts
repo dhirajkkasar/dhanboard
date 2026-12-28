@@ -179,6 +179,9 @@ export function useImports() {
   const files = inbox.data?.files ?? []
   return {
     status: inbox.data?.status ?? null,
+    /** The mailbox's settings (never a secret), or null with `settingsMessage` saying why. */
+    settings: inbox.data?.settings ?? null,
+    settingsMessage: inbox.data?.settings_message ?? null,
     waiting: files.filter((f) => f.status === 'waiting'),
     recentFiles: files.filter((f) => f.status === 'saved' || f.status === 'matched'),
     missing: inbox.data?.missing ?? [],

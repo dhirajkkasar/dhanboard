@@ -127,4 +127,60 @@ describe('imports', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('A price refresh is already running.')
     expect(screen.getByRole('button', { name: 'Update now' })).toBeEnabled()
   })
+
+  describe('statements by email', () => {
+    const withSettings = (settings: Record<string, unknown>) => {
+      const inbox = { ...structuredClone(fixtures.inboxAll), settings, settings_message: null }
+      served.routes['/api/inbox'] = (q) => json(q.get('status') === 'waiting' ? fixtures.inbox : inbox)
+    }
+    const note = () => screen.findByRole('region', { name: 'Set up statements by email' })
+
+    it('suggests setting up the mailbox while none is set, with its command', async () => {
+      withSettings({ address: null, app_password_set: false, cams_password_set: false, members_with_birth_date: [], member_addresses: {} })
+      openApp('/imports')
+      const box = await note()
+      expect(within(box).getByText('dhan inbox setup')).toBeInTheDocument()
+      expect(within(box).getByText(/Importing files by hand works without it/)).toBeInTheDocument()
+    })
+
+    it('says nothing once the mailbox is set', async () => {
+      withSettings({ address: 'statements@example.com', app_password_set: true, cams_password_set: false, members_with_birth_date: [], member_addresses: {} })
+      openApp('/imports')
+      await screen.findByRole('heading', { name: 'Recent imports' })
+      expect(screen.queryByRole('region', { name: 'Set up statements by email' })).toBeNull()
+      expect(screen.queryByRole('region', { name: 'Statements by email' })).toBeNull()
+    })
+
+    it('stays hidden once dismissed', async () => {
+      const user = userEvent.setup()
+      withSettings({ address: null, app_password_set: false, cams_password_set: false, members_with_birth_date: [], member_addresses: {} })
+      const router = openApp('/imports')
+      await user.click(within(await note()).getByRole('button', { name: 'Dismiss statements by email' }))
+      expect(screen.queryByRole('region', { name: 'Set up statements by email' })).toBeNull()
+      await router.navigate({ to: '/' })
+      await router.navigate({ to: '/imports' })
+      await screen.findByRole('heading', { name: 'Recent imports' })
+      expect(screen.queryByRole('region', { name: 'Set up statements by email' })).toBeNull()
+    })
+
+    it('says why where this machine cannot keep the passwords', async () => {
+      openApp('/imports')
+      const box = await screen.findByRole('region', { name: 'Statements by email' })
+      expect(within(box).getByText(fixtures.inboxAll.settings_message!)).toBeInTheDocument()
+      expect(within(box).queryByText('dhan inbox setup')).toBeNull()
+    })
+
+    it('hides the reason only until the page is left, and never the suggestion', async () => {
+      const user = userEvent.setup()
+      const router = openApp('/imports')
+      const box = await screen.findByRole('region', { name: 'Statements by email' })
+      await user.click(within(box).getByRole('button', { name: 'Dismiss statements by email' }))
+      expect(screen.queryByRole('region', { name: 'Statements by email' })).toBeNull()
+      await router.navigate({ to: '/' })
+      await router.navigate({ to: '/imports' })
+      expect(await screen.findByRole('region', { name: 'Statements by email' })).toBeInTheDocument()
+      // Nothing is kept that would hide the suggestion once the passwords can be kept.
+      expect(localStorage.getItem('mailboxNoteDismissed')).toBeNull()
+    })
+  })
 })

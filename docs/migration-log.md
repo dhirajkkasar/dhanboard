@@ -1855,6 +1855,22 @@ holding's type changed. All are fixed, each with a test.
 Checks: `cargo test --workspace` (every test passes), clippy with warnings as errors, the layer
 check, `cargo deny`, and the web app's lint, type check, 114 tests and build.
 
+## Downloads PR 2: first run (2026-12-28)
+
+**Done:** `dhan quick-start` ends by offering statements by email: "Import statements from email
+by themselves? (y/N)". It asks only at a terminal, with no mailbox set (an address and its app
+password), where this machine can keep passwords, and where they would go only to this computer
+or over https. Yes runs the same steps as `dhan inbox setup`; no, or the end of input, says how
+to do it later. The Imports page suggests the same while no mailbox is set, or shows why it
+cannot be set up here (`settings_message`); the suggestion can be dismissed for good in that
+browser, the reason until the page is left. An Overview with nothing saved for the household
+offers the demo and `dhan quick-start`, each with its command.
+
+**Changed on purpose:** `fintrack quick-start` ended with its closing lines; `dhan quick-start`
+adds the mailbox offer after them, on both of its endings (after the questions, and after the
+list of commands when holdings are already saved). A failed mailbox setup there says that what
+was added is kept and how to try again.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matched Python until the owner decided.
