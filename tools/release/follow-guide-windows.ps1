@@ -27,7 +27,10 @@ function Start-Window([string]$line) {
     if ($p.HasExited) { break }
     Start-Sleep -Milliseconds 500
   }
+  "The window ended: $($p.HasExited)$(if ($p.HasExited) { ", with exit code $($p.ExitCode)" })"
   Get-Content "$log.out", "$log.err" -ErrorAction SilentlyContinue
+  Get-NetTCPConnection -LocalPort 8000 -ErrorAction SilentlyContinue | Format-Table -AutoSize LocalAddress, State, OwningProcess | Out-String
+  & curl.exe -sS -m 3 http://127.0.0.1:8000/health 2>&1
   throw "The server did not start for: $line"
 }
 
