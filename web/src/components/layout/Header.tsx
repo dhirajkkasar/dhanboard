@@ -2,6 +2,7 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { NAV_TABS, NO_MEMBER_FILTER, type NavTab } from '@/lib/labels'
 import { MemberSelector } from '@/components/layout/MemberSelector'
 import { StatusButton } from '@/components/layout/StatusButton'
+import { Logo } from '@/components/ui/Logo'
 import { usePrefs } from '@/state/prefs'
 
 const within = (path: string, page: string) => path === page || path.startsWith(`${page}/`)
@@ -17,7 +18,11 @@ export function Header() {
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-card print:hidden">
         <div className="wrap flex h-14 items-center gap-2 md:h-16 md:gap-3">
-          <Link to="/" className="mr-auto font-serif text-[22px] md:mr-4">Dhanboard</Link>
+          <Link to="/" className="mr-auto flex items-center gap-2 font-serif text-[22px] md:mr-4">
+            <Logo className="h-[26px] w-auto sm:h-[22px]" />
+            {/* On a phone the mark stands alone: with the name, the buttons do not fit. */}
+            <span className="max-sm:sr-only">Dhanboard</span>
+          </Link>
           <nav aria-label="Main" className="mr-auto hidden h-full gap-1 min-[821px]:flex">
             {NAV_TABS.map((t) => (
               <Link key={t.href} to={t.href} aria-current={isCurrent(path, t) ? 'page' : undefined}

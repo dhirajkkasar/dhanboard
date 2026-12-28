@@ -44,6 +44,13 @@ describe('the shell', () => {
     expect(errors).not.toHaveBeenCalled()
   })
 
+  it('shows the logo beside the name, which still leads home', async () => {
+    open('/goals')
+    const home = await screen.findByRole('link', { name: 'Dhanboard' })
+    expect(home).toHaveAttribute('href', '/')
+    expect(home.querySelector('svg[aria-hidden]')).not.toBeNull()
+  })
+
   it('shows one person when asked, and remembers it', async () => {
     const user = userEvent.setup()
     open('/')
