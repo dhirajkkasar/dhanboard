@@ -1,0 +1,4 @@
+[{"name": "mailbox-new", "base": "http://127.0.0.1:8010", "path": "/imports/mailbox", "wait": "Before you start", "inbox_unset": true},
+ {"name": "mailbox-saved", "base": "http://127.0.0.1:8010", "path": "/imports/mailbox", "wait": "Before you start", "inbox_settings": {"address": "statements.madeup@example.com", "app_password_set": true, "cams_password_set": true, "members_with_birth_date": [1], "member_addresses": {"1": ["asha.madeup@example.com"]}}},
+ {"name": "mailbox-no-keyring", "base": "http://127.0.0.1:8010", "path": "/imports/mailbox", "wait": "Statements by email"},
+ {"name": "imports-note", "base": "http://127.0.0.1:8010", "path": "/imports", "wait": "Set up statements by email", "inbox_unset": true}]
