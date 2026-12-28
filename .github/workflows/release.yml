@@ -1,0 +1,180 @@
+name: Release
+
+# The downloads: dhanboard-PLATFORM.tar.gz for each system, with SHA256SUMS.
+# - A v* tag builds and checks them, then makes a draft release for the owner to publish.
+# - A manual run ("Run workflow") builds and checks them without publishing; they are kept as
+#   the run's artifacts.
+# - A pull request that changes how they are made builds and checks them too, without publishing.
+# Each archive is unpacked into an empty folder and tried before it is kept (tools/release/smoke.sh).
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tools/release/**
+      - tools/login_agent.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+# Actions are pinned to commit SHAs; the comment names the release.
+jobs:
+  version:
+    name: Tag matches the workspace version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          version="$(python3 -I -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
+          echo "Workspace version: $version"
+          if [ "$REF_TYPE" = tag ] && [ "$REF_NAME" != "v$version" ]; then
+            echo "::error::The tag does not match the workspace version in Cargo.toml: expected v$version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - working-directory: web
+        run: npm ci --no-audit --no-fund --ignore-scripts && npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-dist
+          path: web/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    name: Download for ${{ matrix.platform }}
+    needs: [version, web]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-arm64
+            target: aarch64-apple-darwin
+            os: macos-15
+          # Built and tried on an Intel Mac, not under Rosetta.
+          - platform: macos-x64
+            target: x86_64-apple-darwin
+            os: macos-15-intel
+          # The oldest Ubuntu GitHub still runs, so the program needs the oldest glibc we can give.
+          - platform: linux-x64
+            target: x86_64-unknown-linux-gnu
+            os: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      TARGET: ${{ matrix.target }}
+      PLATFORM: ${{ matrix.platform }}
+      # Both Mac downloads, and their C parts (SQLite, aws-lc), need macOS 11 or newer
+      # (START-HERE-macos.txt says so). Rust's own default is 11.0 on Apple silicon, 10.12 on Intel.
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-dist
+          path: web/dist
+      - name: Install the pinned toolchain
+        run: rustup toolchain install && rustup target add "$TARGET"
+      - name: Build
+        run: cargo build --release --locked --target "$TARGET" -p dhanboard-server -p dhan
+      - name: Pack
+        run: tools/release/pack.sh "$TARGET" "$PLATFORM" dist
+      - name: The newest glibc the Linux programs need
+        if: runner.os == 'Linux'
+        run: objdump -T "target/$TARGET/release/dhanboard-server" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1
+      - name: Unpack into an empty folder and try it
+        run: tools/release/smoke.sh "dist/dhanboard-$PLATFORM.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dhanboard-${{ matrix.platform }}
+          path: dist/dhanboard-${{ matrix.platform }}.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  sums:
+    name: SHA256SUMS
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dhanboard-*
+          path: dist
+          merge-multiple: true
+      - working-directory: dist
+        run: |
+          test "$(ls dhanboard-*.tar.gz | wc -l)" -eq 3
+          sha256sum dhanboard-*.tar.gz > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: downloads
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Draft release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [version, sums]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The only job that may write: it makes the draft release and uploads the files to it.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: downloads
+          path: dist
+      - name: Make the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          cat > notes.md <<'NOTES'
+          Downloads for macOS (Apple silicon: macos-arm64, Intel: macos-x64) and Linux (linux-x64).
+          Unpack one, then follow START-HERE.txt inside it. Check the download against SHA256SUMS first.
+
+          These programs are not code-signed yet, so macOS warns before it opens them; START-HERE.txt says what to do.
+          NOTES
+          gh release create "$TAG" --draft --verify-tag --title "Dhanboard $VERSION" --notes-file notes.md \
+            dist/dhanboard-*.tar.gz dist/SHA256SUMS

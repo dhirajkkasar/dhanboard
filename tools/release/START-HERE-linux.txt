@@ -1,0 +1,45 @@
+Dhanboard for Linux
+===================
+
+Dhanboard keeps your household's investments on this computer. It needs a 64-bit Intel or AMD
+Linux with glibc 2.35 or newer, such as Ubuntu 22.04, Debian 12 or Fedora 36 and later.
+This folder holds:
+
+  dhanboard-server   the app: start it, then open http://localhost:8000 in your browser
+  dhan               the command line; it talks to the running server
+  .env.example       settings, all optional: copy it to .env to change one
+
+Start
+-----
+1. Open a terminal in this folder.
+2. Run:  ./dhanboard-server
+3. Open http://localhost:8000 in your browser. Stop the server with Control-C.
+
+Always start the server from this folder: your data is kept in dhanboard.db in the folder where
+the server starts, so starting it somewhere else shows an empty app.
+
+To try the made-up demo household first, without touching your own data:
+
+  ./dhan demo demo.db
+  DHANBOARD_DB=demo.db ./dhanboard-server
+
+To set up your household from the command line, start the server, then in a second terminal in
+this folder run:  ./dhan quick-start
+
+Checking the download
+---------------------
+In the folder where you saved the download and SHA256SUMS:
+
+  sha256sum -c SHA256SUMS --ignore-missing
+
+It should print "OK" beside the file you downloaded.
+
+Updating
+--------
+1. Stop the server (Control-C).
+2. Copy dhanboard.db somewhere safe.
+3. Unpack the new download, then copy its dhanboard-server and dhan into this folder, over the
+   old ones. Your dhanboard.db and .env are never in a download.
+4. Start the server again from this folder.
+
+More: https://github.com/dhirajkkasar/dhanboard

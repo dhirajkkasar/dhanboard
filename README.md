@@ -283,9 +283,11 @@ A login agent starts the server with both set, now and at every login. Build the
 tools/login_agent.sh install   # log in ~/Library/Logs/dhanboard.log
 tools/login_agent.sh stop      # before running another server on the same port; `start` to bring it back
 tools/login_agent.sh remove
+tools/login_agent.sh where     # the server and folder it uses
 ```
 
-The other settings come from `.env`. The web app is part of the server, so there is nothing else to start.
+In a download, `login_agent.sh` sits beside the server and runs it in that folder, with the `.env` and `dhanboard.db`
+there; use `./login_agent.sh` in place of `tools/login_agent.sh`. The other settings come from `.env`. The web app is part of the server, so there is nothing else to start.
 
 ---
 
