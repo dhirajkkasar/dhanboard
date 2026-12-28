@@ -20,22 +20,30 @@ fn scratch(name: &str) -> PathBuf {
     folder
 }
 
-/// The script copied to `at`, run with `command` in Windows PowerShell: what it printed.
-fn run_from(at: &Path, command: &str) -> String {
+/// The script copied to `at`, run with `command` in Windows PowerShell, its output in UTF-8 (a
+/// console's own code page has no curly quotes). The path and command go in the environment.
+fn output_from(at: &Path, command: &str) -> std::process::Output {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::copy(SCRIPT, at).unwrap();
-    let out = Command::new("powershell.exe")
+    Command::new("powershell.exe")
         .args([
             "-NoProfile",
             "-NonInteractive",
             "-ExecutionPolicy",
             "Bypass",
-            "-File",
+            "-Command",
+            "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); \
+             & $env:DHAN_TEST_SCRIPT $env:DHAN_TEST_COMMAND; exit $LASTEXITCODE",
         ])
-        .arg(at)
-        .arg(command)
+        .env("DHAN_TEST_SCRIPT", at)
+        .env("DHAN_TEST_COMMAND", command)
         .output()
-        .unwrap();
+        .unwrap()
+}
+
+/// The script copied to `at`, run with `command`: what it printed.
+fn run_from(at: &Path, command: &str) -> String {
+    let out = output_from(at, command);
     assert!(
         out.status.success(),
         "{command} failed: {}",
@@ -95,5 +103,35 @@ fn the_task_holds_each_path_as_text_and_turns_the_schedule_on() {
         run.contains(&format!("& '{quoted}\\dhanboard-server.exe' *>> '")),
         "{run}"
     );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn curly_quotes_in_a_folder_name_stay_text_too() {
+    // PowerShell reads ‘ ’ ‚ ‛ as single quotes as well: each is doubled like '.
+    let dir = scratch("Ravi’s ‘apps’ ‚x‛");
+    std::fs::write(dir.join("dhanboard-server.exe"), "").unwrap();
+    let run = run_from(&dir.join("login_task.ps1"), "command");
+    let mut quoted = String::new();
+    for c in dir.display().to_string().chars() {
+        quoted.push(c);
+        if matches!(c, '\'' | '‘' | '’' | '‚' | '‛') {
+            quoted.push(c);
+        }
+    }
+    assert!(
+        run.contains(&format!("Set-Location -LiteralPath '{quoted}';")),
+        "{run}"
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_folder_with_a_percent_sign_is_refused_before_anything_is_registered() {
+    let dir = scratch("per%cent%");
+    std::fs::write(dir.join("dhanboard-server.exe"), "").unwrap();
+    let out = output_from(&dir.join("login_task.ps1"), "install");
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("cannot hold"));
     std::fs::remove_dir_all(&dir).unwrap();
 }

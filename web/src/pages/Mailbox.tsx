@@ -22,6 +22,9 @@ export function privateLine(where: { protocol: string; hostname: string }): bool
 
 const SAVED_HINT = 'Saved. Leave empty to keep it.'
 
+/** Asks browsers and password managers not to offer, fill or save these: the server keeps them. */
+const NOT_SAVED_BY_BROWSER = { autoComplete: 'off', 'data-1p-ignore': 'true', 'data-lpignore': 'true', 'data-bwignore': 'true' } as const
+
 const tested = (r: ConnectionTest): string =>
   r.ok
     ? `Connected: ${r.unprocessed ?? 0} ${r.unprocessed === 1 ? 'email' : 'emails'} not read yet.`
@@ -37,7 +40,10 @@ function MailboxForm({ saved, members }: { saved: MailboxSettings; members: Memb
   const [appPassword, setAppPassword] = useState('')
   const [camsPassword, setCamsPassword] = useState('')
   const [births, setBirths] = useState<Record<number, string>>({})
-  const [addresses, setAddresses] = useState<Record<number, string>>(() => Object.fromEntries(members.map((m) => [m.id, savedAddresses(m.id)])))
+  // Each member's addresses as typed; untouched ones show what is saved, even if the members
+  // arrive after the form.
+  const [typed, setTyped] = useState<Record<number, string>>({})
+  const addressesOf = (id: number) => typed[id] ?? savedAddresses(id)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
@@ -50,8 +56,8 @@ function MailboxForm({ saved, members }: { saved: MailboxSettings; members: Memb
     const dates = Object.entries(births).filter(([, d]) => d !== '')
     if (dates.length) input.birth_dates = Object.fromEntries(dates)
     const lists = members
-      .filter((m) => listOf(addresses[m.id] ?? '').join(', ') !== savedAddresses(m.id) && listOf(addresses[m.id] ?? '').length > 0)
-      .map((m) => [String(m.id), listOf(addresses[m.id] ?? '')])
+      .filter((m) => listOf(addressesOf(m.id)).join(', ') !== savedAddresses(m.id) && listOf(addressesOf(m.id)).length > 0)
+      .map((m) => [String(m.id), listOf(addressesOf(m.id))])
     if (lists.length) input.member_addresses = Object.fromEntries(lists)
     return input
   }
@@ -106,14 +112,15 @@ function MailboxForm({ saved, members }: { saved: MailboxSettings; members: Memb
   return (
     <form className="mt-8 max-w-xl space-y-4" onSubmit={save} autoComplete="off">
       <Field label="Gmail address that receives the statements">
-        <input className="input w-full" type="email" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="A Gmail address kept for statements" />
+        <input className="input w-full" type="email" autoComplete="off" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="A Gmail address kept for statements" />
       </Field>
       <Field label="App password" hint={saved.app_password_set ? SAVED_HINT : 'The 16 letters Google shows, with or without spaces.'}>
-        <input className="input w-full" type="password" autoComplete="new-password" value={appPassword} onChange={(e) => setAppPassword(e.target.value)} />
+        <input className="input w-full" type="password" value={appPassword} onChange={(e) => setAppPassword(e.target.value)} {...NOT_SAVED_BY_BROWSER} />
       </Field>
       <Field label="CAMS password" hint={saved.cams_password_set ? SAVED_HINT : 'The password you chose on the CAMS form, for its statements.'}>
-        <input className="input w-full" type="password" autoComplete="new-password" value={camsPassword} onChange={(e) => setCamsPassword(e.target.value)} />
+        <input className="input w-full" type="password" value={camsPassword} onChange={(e) => setCamsPassword(e.target.value)} {...NOT_SAVED_BY_BROWSER} />
       </Field>
+      <p className="text-sm text-secondary">Dhanboard keeps these passwords in this computer’s own secret store. If the browser offers to save them, there is no need.</p>
       {members.map((m) => (
         <fieldset key={m.id} className="space-y-3 border-t border-border pt-4">
           <legend className="sr-only">{m.name}</legend>
@@ -124,7 +131,7 @@ function MailboxForm({ saved, members }: { saved: MailboxSettings; members: Memb
             <input className="input max-w-56" type="date" autoComplete="off" value={births[m.id] ?? ''} onChange={(e) => setBirths({ ...births, [m.id]: e.target.value })} />
           </Field>
           <Field label={`Addresses ${m.name} forwards statements from`} hint="Separated by commas.">
-            <input className="input w-full" type="text" value={addresses[m.id] ?? ''} onChange={(e) => setAddresses({ ...addresses, [m.id]: e.target.value })} />
+            <input className="input w-full" type="text" autoComplete="off" value={addressesOf(m.id)} onChange={(e) => setTyped({ ...typed, [m.id]: e.target.value })} />
           </Field>
         </fieldset>
       ))}
@@ -156,8 +163,8 @@ export default function MailboxPage() {
         settingsMessage && <p className="mt-6 rounded-xl border border-border bg-card px-4 py-3">{settingsMessage}</p>
       ) : !here ? (
         <p className="mt-6 rounded-xl border border-border bg-card px-4 py-3">
-          Passwords are only sent to this computer or over https. Open Dhanboard on the computer it runs on, at http://localhost:8000, to set
-          up the mailbox.
+          Passwords are only sent to this computer or over https. Open Dhanboard on the computer it runs on, at
+          http://localhost:{window.location.port || '80'}, to set up the mailbox.
         </p>
       ) : (
         <>
@@ -174,7 +181,8 @@ export default function MailboxPage() {
               Dhanboard needs only the app password, which reads this one mailbox and can be removed in the Google Account at any time.
             </p>
           </section>
-          <MailboxForm key={JSON.stringify(settings)} saved={settings as unknown as MailboxSettings} members={members} />
+          {/* Mounted once: a save reloads the settings, and the form keeps its answer on screen. */}
+          <MailboxForm saved={settings as unknown as MailboxSettings} members={members} />
         </>
       )}
     </div>

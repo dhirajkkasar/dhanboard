@@ -55,7 +55,10 @@ describe('statements by email', () => {
     const app = field('App password')
     expect(app).toHaveValue('')
     expect(app).toHaveAttribute('type', 'password')
-    expect(app).toHaveAttribute('autocomplete', 'new-password')
+    // Not offered to the browser's or a password manager's store: the server keeps it.
+    expect(app).toHaveAttribute('autocomplete', 'off')
+    expect(app).toHaveAttribute('data-1p-ignore', 'true')
+    expect(app).toHaveAttribute('data-lpignore', 'true')
     expect(within(app.closest('label')!).getByText('Saved. Leave empty to keep it.')).toBeInTheDocument()
     expect(within(field('CAMS password').closest('label')!).getByText('Saved. Leave empty to keep it.')).toBeInTheDocument()
     expect(field('Ravi Tester’s birth date')).toHaveValue('')
@@ -90,6 +93,28 @@ describe('statements by email', () => {
     const kept = JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage })
     expect(kept).not.toContain(appPassword)
     expect(kept).not.toContain(camsPassword)
+  })
+
+  it('keeps the answer on screen when the saved settings come back changed', async () => {
+    const user = userEvent.setup()
+    let saved = false
+    served.routes['/api/inbox'] = (q) =>
+      json(q.get('status') === 'waiting' ? fixtures.inbox : { ...structuredClone(fixtures.inboxAll), settings: saved ? SAVED : NOTHING_SAVED, settings_message: null })
+    served.routes['/api/inbox/settings'] = () => {
+      saved = true
+      return json(SAVED)
+    }
+    served.routes['/api/inbox/test'] = () => json({ ok: false, reason: 'The app password was refused.', unprocessed: null })
+    openApp('/imports/mailbox')
+    await page()
+    await user.type(field('Gmail address that receives the statements'), 'statements.madeup@example.com')
+    await user.type(field('App password'), appPassword)
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Not connected: The app password was refused.')
+    expect(screen.getByRole('status')).toHaveTextContent('Saved.')
+    // The reloaded settings show as saved, and the answer is still there.
+    await waitFor(() => expect(within(field('App password').closest('label')!).getByText('Saved. Leave empty to keep it.')).toBeInTheDocument())
+    expect(screen.getByRole('alert')).toHaveTextContent('Not connected')
   })
 
   it('clears the passwords and shows why when the server refuses them', async () => {

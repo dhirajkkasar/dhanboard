@@ -101,9 +101,9 @@ UNIT="$UNITS/$LABEL"
 # The service file as install writes it.
 unit() {
   case "$DIR" in
-  *'%'* | *'"'* | *'\'* | *'
+  *'%'* | *'$'* | *'"'* | *'\'* | *'
 '*)
-    echo "The folder's path has % \" \\ or a line break in it, which the service file cannot hold." >&2
+    echo "The folder's path has % \$ \" \\ or a line break in it, which the service file cannot hold." >&2
     echo "Move the folder (for example to ~/dhanboard) and try again." >&2
     exit 1 ;;
   esac

@@ -80,8 +80,9 @@ fn command(title: &str, message: &str) -> Option<Command> {
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         let mut c = Command::new("notify-send");
-        // `--`: a title starting with a dash is still text.
-        c.args(["--app-name=Dhanboard", "--", title, message]);
+        // `--`: a title starting with a dash is still text. Many notification servers read the
+        // body as markup, and the text can hold a mail server's words: they stay text.
+        c.args(["--app-name=Dhanboard", "--", title, &plain(message)]);
         Some(c)
     }
     #[cfg(not(any(unix, windows)))]
@@ -89,6 +90,14 @@ fn command(title: &str, message: &str) -> Option<Command> {
         let _ = (title, message);
         None
     }
+}
+
+/// Text as notification markup reads it as text.
+#[cfg(any(all(unix, not(target_os = "macos")), test))]
+fn plain(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
 }
 
 fn show(mut command: Command) {
@@ -132,6 +141,16 @@ mod tests {
         let c = command(TITLE, TEXT).unwrap();
         assert_eq!(c.get_program(), "notify-send");
         assert_eq!(args(&c), ["--app-name=Dhanboard", "--", TITLE, TEXT]);
+        let marked = command(TITLE, "<a href=\"x\">here</a> & more").unwrap();
+        assert_eq!(
+            args(&marked)[3],
+            "&lt;a href=\"x\"&gt;here&lt;/a&gt; &amp; more"
+        );
+    }
+
+    #[test]
+    fn markup_stays_text() {
+        assert_eq!(plain("a < b && c > d"), "a &lt; b &amp;&amp; c &gt; d");
     }
 
     #[cfg(target_os = "macos")]

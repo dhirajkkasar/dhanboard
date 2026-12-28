@@ -28,9 +28,10 @@ $Me = "$env:USERDOMAIN\$env:USERNAME"
 
 # What the task runs: Windows PowerShell, hidden, with the schedule and the EPF months on (these
 # win over .env), starting the server in its folder and adding its output to the log. Each path
-# is a PowerShell string in single quotes, so nothing in it is read as script.
+# is a PowerShell string in single quotes, every kind of single quote doubled (PowerShell reads
+# the curly ones as quotes too), so nothing in it is read as script.
 function Get-TaskCommand {
-  $q = { param($s) "'" + $s.Replace("'", "''") + "'" }
+  $q = { param($s) "'" + [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($s) + "'" }
   "`$env:INBOX_SYNC_ENABLED = '1'; `$env:EPF_AUTOFILL_ON_STARTUP = '1'; " +
   "Set-Location -LiteralPath $(& $q $Dir); & $(& $q $Server) *>> $(& $q $Log)"
 }
@@ -47,6 +48,10 @@ function Get-Task { Get-ScheduledTask -TaskName $Name -TaskPath '\' -ErrorAction
 
 switch ($Command) {
   'install' {
+    # Task Scheduler reads %NAME% in a task's arguments as an environment variable.
+    if ("$Dir$Logs".Contains('%')) {
+      throw "The folder's path has % in it, which a scheduled task cannot hold. Move the folder (for example to $env:USERPROFILE\dhanboard) and try again."
+    }
     if (-not (Test-Path -LiteralPath $Server -PathType Leaf)) {
       throw "No server found beside this file or in target\release. Build it first: cargo build --release -p dhanboard-server"
     }

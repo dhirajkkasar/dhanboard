@@ -135,7 +135,7 @@ fn the_linux_service_runs_the_server_in_its_folder_with_the_schedule_on() {
 #[cfg(target_os = "linux")]
 #[test]
 fn a_folder_the_service_file_cannot_hold_is_refused() {
-    for name in ["per%cent", "quo\"te", "back\\slash"] {
+    for name in ["per%cent", "dol$lar", "a${HOME}b", "quo\"te", "back\\slash"] {
         let dir = scratch(name);
         fake_server(&dir.join("dhanboard-server"));
         let (ok, unit, err) = run_from(&dir.join("login_agent.sh"), "unit");
