@@ -1,7 +1,7 @@
 # Follows START-HERE.txt for Windows in Windows PowerShell, step by step, as a new user would:
 # check the download against SHA256SUMS, unpack it in an empty folder in the user folder, start
-# the server, try the demo, come back to your own data, and update. release.yml runs it on a
-# Windows runner, on the same zip and SHA256SUMS that a release would publish.
+# the server, try the demo, come back to your own data, update, and start at sign-in. release.yml
+# runs it on a Windows runner, on the same zip and SHA256SUMS that a release would publish.
 # Usage: powershell -NoProfile -File tools\release\follow-guide-windows.ps1 <zip> <SHA256SUMS>
 param(
   [Parameter(Mandatory = $true)][string]$Zip,
@@ -100,13 +100,37 @@ Stop-Window $w
 Copy-Item dhanboard.db (Join-Path $dir 'dhanboard-safe.db')
 $new = Join-Path $dir 'new'
 Expand-Archive -Path $Zip -DestinationPath $new
-Copy-Item (Join-Path $new 'dhanboard\dhanboard-server.exe'), (Join-Path $new 'dhanboard\dhan.exe') . -Force
+Copy-Item (Join-Path $new 'dhanboard\dhanboard-server.exe'), (Join-Path $new 'dhanboard\dhan.exe'), (Join-Path $new 'dhanboard\login_task.ps1') . -Force
 $w = Start-Window '$env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe'
 $after = @(Invoke-Dhan @('list', 'assets'))
 Stop-Window $w
 if (Compare-Object $demo $after) { throw 'The demo data changed across the update' }
 "  after the update, dhan.exe list assets: $($after.Count) lines, the same as before"
 
+"Start at sign-in: login_task.ps1 install, stop, start and remove"
+function Invoke-LoginTask([string]$what) {
+  $out = @(powershell -ExecutionPolicy Bypass -File .\login_task.ps1 $what)
+  if ($LASTEXITCODE -ne 0) { throw "login_task.ps1 $what failed: $out" }
+  "  $what`: $($out -join ' ')"
+}
+function Wait-Up([bool]$up) {
+  for ($i = 0; $i -lt 60; $i++) { if ((Test-Up) -eq $up) { return }; Start-Sleep -Milliseconds 500 }
+  throw "The server is $(if ($up) { 'not running' } else { 'still running' })"
+}
+Invoke-LoginTask 'install'
+Wait-Up $true
+$own = Invoke-RestMethod "$base/api/holdings"
+if (@($own.holdings).Count -ne 0) { throw 'The task started the server on another database' }
+'  the task runs the server in this folder, on your own data'
+Invoke-LoginTask 'stop'
+Wait-Up $false
+Invoke-LoginTask 'start'
+Wait-Up $true
+Invoke-LoginTask 'remove'
+Wait-Up $false
+if (Get-ScheduledTask -TaskName 'Dhanboard server' -ErrorAction SilentlyContinue) { throw 'The task is still there' }
+'  removed, and the server stopped'
+
 Set-Location ([Environment]::GetFolderPath('UserProfile'))
 Remove-Item -Recurse -Force $dir
-"OK: $name follows START-HERE.txt on Windows: checksum, start, demo, own data, update."
+"OK: $name follows START-HERE.txt on Windows: checksum, start, demo, own data, update, start at sign-in."

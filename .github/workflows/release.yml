@@ -16,6 +16,7 @@ on:
       - .github/workflows/release.yml
       - tools/release/**
       - tools/login_agent.sh
+      - tools/login_task.ps1
   workflow_dispatch:
 
 permissions:

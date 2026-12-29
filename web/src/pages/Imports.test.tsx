@@ -149,6 +149,7 @@ describe('imports', () => {
       await screen.findByRole('heading', { name: 'Recent imports' })
       expect(screen.queryByRole('region', { name: 'Set up statements by email' })).toBeNull()
       expect(screen.queryByRole('region', { name: 'Statements by email' })).toBeNull()
+      expect(screen.getByRole('link', { name: 'Statements by email settings' })).toHaveAttribute('href', '/imports/mailbox')
     })
 
     it('stays hidden once dismissed', async () => {
