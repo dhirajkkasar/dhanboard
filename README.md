@@ -185,6 +185,12 @@ store, under the name `fintrack-inbox`.
   the desktop. A server with no desktop has none, so the statements mailbox and the Google Drive backup say they are not
   available there; Dhanboard never keeps the passwords in a file instead. Everything else works.
 
+**Who can read Dhanboard's files.** On macOS and Linux, the database, the copies made before risky changes and the ITR archive
+are made readable by you alone. Windows has no such file modes, so there each file is as private as the folder it is in. Keep
+the Dhanboard folder, and any `BACKUP_DIR` or `ITR_ARCHIVE_DIR`, inside your own user folder (such as `C:\Users\you\dhanboard`),
+which Windows keeps to you and the computer's administrators. A folder elsewhere, such as `C:\` or a shared drive, may be
+readable by everyone who uses the computer.
+
 ### Backup to a Folder
 
 The recommended backup. Set `BACKUP_DIR` in `.env` to the full path of a folder that is already there, such as one that iCloud
