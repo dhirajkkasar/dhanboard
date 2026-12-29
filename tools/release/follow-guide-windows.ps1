@@ -49,6 +49,14 @@ function Stop-Window($p) {
   Start-Sleep -Milliseconds 500
 }
 
+# Closing the window of a double-clicked file: everything it started.
+function Stop-Tree($p) {
+  & taskkill.exe /PID $p.Id /T /F | Out-Null
+  for ($i = 0; $i -lt 40 -and (Test-Up); $i++) { Start-Sleep -Milliseconds 250 }
+  if (Test-Up) { throw 'The server is still running after its window was closed' }
+  Start-Sleep -Milliseconds 500
+}
+
 function Invoke-Dhan([string[]]$arguments) {
   $out = @(& .\dhan.exe @arguments)
   if ($LASTEXITCODE -ne 0) { throw "dhan.exe $arguments failed: $out" }
@@ -56,6 +64,9 @@ function Invoke-Dhan([string[]]$arguments) {
 }
 
 if (Test-Up) { throw 'Port 8000 is already in use' }
+$data = Join-Path $env:LOCALAPPDATA 'Dhanboard'
+$db = Join-Path $data 'dhanboard.db'
+if (Test-Path $db) { throw "$db is there already: this check never touches a real database" }
 
 'Checking the download'
 $name = Split-Path $Zip -Leaf
@@ -78,8 +89,15 @@ $page = Invoke-WebRequest -UseBasicParsing "$base/"
 if ($page.Content -notmatch '<div id="root">') { throw "The app is not served at $base" }
 "  the app is served at $base"
 Stop-Window $w
-if (-not (Test-Path dhanboard.db)) { throw 'dhanboard.db was not made in this folder' }
-'  stopped; dhanboard.db is in this folder'
+if (Test-Path dhanboard.db) { throw 'dhanboard.db was made in this folder' }
+if (-not (Test-Path $db)) { throw "$db was not made" }
+"  stopped; the data is in $data"
+
+'Double-click: Start Dhanboard.cmd'
+$w = Start-Window '& ".\Start Dhanboard.cmd"'
+if (Test-Path dhanboard.db) { throw 'dhanboard.db was made in this folder' }
+'  the app runs, on the same data'
+Stop-Tree $w
 
 'The demo: .\dhan.exe demo demo.db, then the server on demo.db'
 Invoke-Dhan @('demo', 'demo.db') | Select-Object -Last 1
@@ -97,7 +115,7 @@ if (@($own.holdings).Count -ne 0) { throw 'Your own database shows the demo hold
 Stop-Window $w
 
 'Updating: copy dhanboard.db somewhere safe, unpack the new download, copy the programs over'
-Copy-Item dhanboard.db (Join-Path $dir 'dhanboard-safe.db')
+Copy-Item $db (Join-Path $dir 'dhanboard-safe.db')
 $new = Join-Path $dir 'new'
 Expand-Archive -Path $Zip -DestinationPath $new
 Copy-Item (Join-Path $new 'dhanboard\dhanboard-server.exe'), (Join-Path $new 'dhanboard\dhan.exe'), (Join-Path $new 'dhanboard\login_task.ps1') . -Force
@@ -121,7 +139,7 @@ Invoke-LoginTask 'install'
 Wait-Up $true
 $own = Invoke-RestMethod "$base/api/holdings"
 if (@($own.holdings).Count -ne 0) { throw 'The task started the server on another database' }
-'  the task runs the server in this folder, on your own data'
+'  the task runs the server on your own data'
 Invoke-LoginTask 'stop'
 Wait-Up $false
 Invoke-LoginTask 'start'
@@ -133,4 +151,6 @@ if (Get-ScheduledTask -TaskName 'Dhanboard server' -ErrorAction SilentlyContinue
 
 Set-Location ([Environment]::GetFolderPath('UserProfile'))
 Remove-Item -Recurse -Force $dir
+# Made by this check: it was not there at the start.
+Remove-Item -Force "$db*"
 "OK: $name follows START-HERE.txt on Windows: checksum, start, demo, own data, update, start at sign-in."

@@ -93,6 +93,10 @@ US trades is SBI's published TT buying rate.
 The quickest way in is a download: one archive for your system, with nothing else to install. No Rust, Node, Docker, token or
 Google project is needed. [Building from source](#build-from-source) comes after.
 
+**In downloads after v0.1.0, double-click to start:** `Start Dhanboard.command` on a Mac, `Start Dhanboard.cmd` on Windows, or
+`start-dhanboard.sh` on Linux (right-click, **Run as a Program**). Dhanboard opens in your browser, and closing its window stops
+it. The steps below use a terminal, and work in v0.1.0 too.
+
 ### Two-minute start on a Mac
 
 Needs macOS 11 or newer.
@@ -103,7 +107,7 @@ Needs macOS 11 or newer.
 2. Double-click it in Finder. It unpacks into a folder named `dhanboard`. Keep that folder where you want your data to live,
    such as your home folder (see [Good to know](#good-to-know)).
 3. Open Terminal, type `cd ` (with a space), drag the `dhanboard` folder onto the window and press Return.
-4. Allow the programs once. They are not signed by Apple yet; [the macOS warning](#the-macos-warning) explains what that means.
+4. Allow the programs once. They are not signed by Apple; [the macOS warning](#the-macos-warning) explains what that means.
    ```bash
    xattr -dr com.apple.quarantine .
    ```
@@ -138,7 +142,7 @@ Needs 64-bit Windows 10 or 11.
    ```powershell
    .\dhanboard-server.exe
    ```
-   The programs are not code-signed yet, so Windows may say "Windows protected your PC" when one is opened from File Explorer.
+   The programs are not code-signed, so Windows may say "Windows protected your PC" when one is opened from File Explorer.
    Started from the terminal as above, they usually open without it; `START-HERE.txt` says what to do if not.
 
 ### Try the demo, or add your data
@@ -160,9 +164,11 @@ Each download has a `START-HERE.txt` with these steps too.
 
 ### Good to know
 
-- **Always start the server from the same folder.** The database, `dhanboard.db`, is created in the folder where the server
-  starts, so started from another folder the app is empty. To keep it somewhere else, copy `.env.example` to `.env` in that
-  folder and set `DHANBOARD_DB` to the database's full path.
+- <a id="where-your-data-is"></a>**Where your data is.** Everything is in one file, `dhanboard.db`. The **Backup** page (from **Imports**) shows where. In
+  downloads after v0.1.0 a new one is made in the system's usual folder, wherever Dhanboard itself is:
+  `~/Library/Application Support/Dhanboard` on a Mac, `%LOCALAPPDATA%\Dhanboard` on Windows, `~/.local/share/dhanboard` on Linux.
+  A `dhanboard.db` already in the folder the server starts in, or beside the program, is used where it is, before the usual
+  folder; nothing is moved or replaced. In v0.1.0 it is always in the folder the server starts in, so start it from the same one.
 - **Back up `dhanboard.db` before you update.** Stop the server (`./login_agent.sh stop` if it starts at login), copy
   `dhanboard.db` somewhere safe, unpack the new download and copy its programs over the old ones (and `login_agent.sh` or `login_task.ps1`,
   then allow them again as in step 4). Your `dhanboard.db` and `.env` are never in a download, so they stay as they are.
@@ -181,7 +187,7 @@ Each download has a `START-HERE.txt` with these steps too.
 
 #### The macOS warning
 
-The downloads are not code-signed yet, so the first time you open them macOS may say that it cannot check them for malicious
+The downloads are not code-signed, so the first time you open them macOS may say that it cannot check them for malicious
 software, and refuse. That means Apple has not checked who made them; it does not mean anything was found. Check the download
 against `SHA256SUMS` first. Then allow the programs once, either with `xattr -dr com.apple.quarantine .` in the `dhanboard` folder,
 or after the warning in **System Settings > Privacy & Security**, with **Open Anyway** (once for each program). After an update,
@@ -267,7 +273,7 @@ All optional, in `.env`:
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| `DHANBOARD_DB` | the database file | `dhanboard.db` |
+| `DHANBOARD_DB` | the database file | found by itself: see [Where your data is](#where-your-data-is) |
 | `HOST`, `PORT` | where the server listens; an address other computers can reach needs `API_TOKEN` | `127.0.0.1`, `8000` |
 | `API_TOKEN` | asked for on every `/api` route. Empty (or `changeme`) lets in requests from this computer's own pages and from `CORS_ORIGINS` only | empty |
 | `CORS_ORIGINS` | web pages from other addresses that may call the API, comma separated; `*` needs `API_TOKEN` | `http://localhost:3000` |
@@ -325,7 +331,7 @@ To restore one:
 
 1. Stop the server (`login_agent.sh stop` if it starts at login: `tools/login_agent.sh` in the repository, `./login_agent.sh`
    in a download).
-2. Copy the backup over `dhanboard.db` in the folder the server starts in (or over the file `DHANBOARD_DB` names), keeping the
+2. Copy the backup over your `dhanboard.db` ([where it is](#where-your-data-is), or the file `DHANBOARD_DB` names), keeping the
    name `dhanboard.db`. If `dhanboard.db-wal` or `dhanboard.db-shm` are beside it, move them away first: they belong to the old
    database.
 3. Start the server again (`login_agent.sh start`, if it starts at login).
@@ -454,7 +460,7 @@ tools/login_agent.sh remove
 tools/login_agent.sh where     # the server and folder it uses
 ```
 
-In a download, `login_agent.sh` sits beside the server and runs it in that folder, with the `.env` and `dhanboard.db`
+In a download, `login_agent.sh` sits beside the server and runs it in that folder, with the `.env`
 there; use `./login_agent.sh` in place of `tools/login_agent.sh`. The other settings come from `.env`. The web app is part of the server, so there is nothing else to start.
 
 ---

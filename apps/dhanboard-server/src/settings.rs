@@ -9,8 +9,13 @@ use dhan_api::{HttpConfig, Options};
 
 #[derive(Debug)]
 pub(crate) struct Settings {
-    pub database: PathBuf,
+    /// `DHANBOARD_DB`; `None` when nothing names it (see [`crate::place`]).
+    pub database: Option<PathBuf>,
     pub listen: SocketAddr,
+    /// `PORT` was set.
+    pub port_named: bool,
+    /// `INBOX_SYNC_ENABLED` was set, on or off.
+    pub schedule_named: bool,
     pub http: HttpConfig,
     pub options: Options,
     /// `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_DRIVE_BACKUP_FOLDER`, for the
@@ -44,14 +49,15 @@ impl Settings {
     /// A setting that cannot be used, named with what is wrong (never its value).
     pub(crate) fn from(var: impl Fn(&str) -> Option<String>) -> Result<Settings, String> {
         let get = |name: &str| var(name).filter(|v| !v.trim().is_empty());
-        let database =
-            match (get("DHANBOARD_DB"), get("DATABASE_URL")) {
-                (Some(path), _) => PathBuf::from(path.trim()),
-                (None, Some(url)) => PathBuf::from(url.trim().strip_prefix("sqlite:///").ok_or(
+        let database = match (get("DHANBOARD_DB"), get("DATABASE_URL")) {
+            (Some(path), _) => Some(PathBuf::from(path.trim())),
+            (None, Some(url)) => {
+                Some(PathBuf::from(url.trim().strip_prefix("sqlite:///").ok_or(
                     "DATABASE_URL must be a sqlite:/// address; set DHANBOARD_DB instead",
-                )?),
-                (None, None) => PathBuf::from("dhanboard.db"),
-            };
+                )?))
+            }
+            (None, None) => None,
+        };
         let host: IpAddr = match get("HOST") {
             Some(h) => h.trim().parse().map_err(|_| "HOST is not an IP address")?,
             None => IpAddr::V4(Ipv4Addr::LOCALHOST),
@@ -127,10 +133,13 @@ impl Settings {
             google,
             backup_dir,
             database,
+            port_named: get("PORT").is_some(),
+            schedule_named: get("INBOX_SYNC_ENABLED").is_some(),
             listen: SocketAddr::new(host, port),
             http,
             options: Options {
                 epf_autofill: flag(get("EPF_AUTOFILL_ON_STARTUP").as_deref()),
+                database: None,
                 itr_archive: get("ITR_ARCHIVE_DIR").map(|d| PathBuf::from(d.trim())),
                 allow_manual_entry: flag(get("ALLOW_MANUAL_ENTRY").as_deref()),
                 scheduled: flag(get("INBOX_SYNC_ENABLED").as_deref()),
@@ -239,7 +248,8 @@ mod tests {
     #[test]
     fn defaults_listen_on_this_computer_only() {
         let s = read(&[]).unwrap();
-        assert_eq!(s.database, PathBuf::from("dhanboard.db"));
+        assert_eq!(s.database, None);
+        assert!(!s.port_named && !s.schedule_named);
         assert_eq!(s.listen, "127.0.0.1:8000".parse().unwrap());
         assert_eq!(s.http.cors_origins, ["http://localhost:3000"]);
         assert!(s.http.token.is_none());
@@ -277,7 +287,7 @@ mod tests {
             ("PORT", "9000"),
         ])
         .unwrap();
-        assert_eq!(s.database, PathBuf::from("./portfolio.db"));
+        assert_eq!(s.database, Some(PathBuf::from("./portfolio.db")));
         assert_eq!(s.http.token.as_deref(), Some("t0ken"));
         assert_eq!(s.http.cors_origins, ["http://a.test", "http://b.test"]);
         assert!(s.options.scheduled);
@@ -294,7 +304,7 @@ mod tests {
             ("DATABASE_URL", "sqlite:///x.db"),
         ])
         .unwrap();
-        assert_eq!(s.database, PathBuf::from("/data/d.db"));
+        assert_eq!(s.database, Some(PathBuf::from("/data/d.db")));
     }
 
     #[test]

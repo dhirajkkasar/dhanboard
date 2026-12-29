@@ -120,7 +120,7 @@ export default function ImportsPage() {
         <>
           <div className="mt-2 text-secondary">
             <p>
-              Last mailbox check {formatDateTime(status.statements.last_ok)}. {status.enabled ? `Next check ${formatDate(status.statements.next)}.` : 'Automatic checks are off, because this server was not started at login.'}{' '}
+              Last mailbox check {formatDateTime(status.statements.last_ok)}. {status.enabled ? `Next check ${formatDate(status.statements.next)}.` : 'Automatic checks are off for this server.'}{' '}
               <button className="lnk ml-1" onClick={checkNow} disabled={running !== null}>Check now</button>
             </p>
             <p>

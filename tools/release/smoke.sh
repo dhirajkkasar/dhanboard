@@ -12,6 +12,7 @@ case "$(basename "$archive")" in
 dhanboard-macos-*.tar.gz) expected=".env.example
 LICENSE
 START-HERE.txt
+Start Dhanboard.command
 dhan
 dhanboard-server
 login_agent.sh" ;;
@@ -20,10 +21,12 @@ LICENSE
 START-HERE.txt
 dhan
 dhanboard-server
-login_agent.sh" ;;
+login_agent.sh
+start-dhanboard.sh" ;;
 dhanboard-windows-*.zip) exe=".exe"; expected=".env.example
 LICENSE
 START-HERE.txt
+Start Dhanboard.cmd
 dhan.exe
 dhanboard-server.exe
 login_task.ps1" ;;
@@ -106,5 +109,25 @@ if [ -e login_task.ps1 ] && command -v powershell.exe > /dev/null 2>&1; then
   powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File login_task.ps1 where \
     | tr -d '\r' | grep -q '^Server: .*\\dhanboard-server\.exe$' \
     || { echo "login_task.ps1 does not find the server beside it" >&2; exit 1; }
+fi
+# With no setting, the data goes in the system's usual folder and not here. (On Windows,
+# follow-guide-windows.ps1 checks this.)
+if [ -z "$exe" ]; then
+  kill "$server"
+  wait "$server" 2>/dev/null || true
+  home="$(pwd)/home"
+  mkdir "$home"
+  for starter in "Start Dhanboard.command" start-dhanboard.sh; do
+    [ ! -e "$starter" ] || [ -x "$starter" ] || { echo "$starter is not executable" >&2; exit 1; }
+  done
+  env -u DHANBOARD_DB -u DATABASE_URL -u XDG_DATA_HOME HOME="$home" PORT="$port" API_TOKEN= INBOX_SYNC_ENABLED=0 \
+    ./dhanboard-server > server.log 2>&1 &
+  server=$!
+  for _ in $(seq 1 60); do
+    curl -fsS "$base/health" > /dev/null 2>&1 && break
+    sleep 1
+  done
+  [ ! -e dhanboard.db ] || { echo "The database was made in the download's folder" >&2; exit 1; }
+  [ -n "$(find "$home" -name dhanboard.db)" ] || { echo "No database in the usual folder:" >&2; cat server.log >&2; exit 1; }
 fi
 echo "OK: $(basename "$archive") unpacks, makes the demo, serves /health and the app, and the CLI reads it."

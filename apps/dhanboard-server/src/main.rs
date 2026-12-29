@@ -1,7 +1,10 @@
 //! dhanboard-server: builds the app from its parts and serves the API and the web app.
 
+mod open;
+mod place;
 mod settings;
 
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
@@ -36,7 +39,11 @@ fn main() -> ExitCode {
         return dhan_adapters::pdf_work(|bytes| HEAP.set_limit(bytes).is_ok());
     }
     // A missing .env is fine; the environment is used as it is.
-    let env_file = dotenvy::dotenv();
+    let folders = place::Folders::here();
+    let env_file = dotenvy::dotenv().or_else(|e| match folders.settings() {
+        Some(file) => dotenvy::from_path(&file).map(|()| file),
+        None => Err(e),
+    });
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -48,13 +55,42 @@ fn main() -> ExitCode {
     if let Ok(path) = env_file {
         tracing::info!("settings read from {}", path.display());
     }
-    let settings = match Settings::from(|name| std::env::var(name).ok()) {
+    let opening = std::env::args().skip(1).any(|a| a == "--open");
+    let mut settings = match Settings::from(|name| std::env::var(name).ok()) {
         Ok(s) => s,
         Err(e) => {
             tracing::error!("{e}");
             return ExitCode::from(2);
         }
     };
+    if opening {
+        // Before the database is opened: a second server on it would be one too many.
+        match open::find(settings.listen, settings.port_named) {
+            Ok(open::Start::At(at)) => settings.listen = at,
+            Ok(open::Start::Running(at)) => {
+                tracing::info!("Dhanboard is already running at {}", open::address(at));
+                open::show(at);
+                return ExitCode::SUCCESS;
+            }
+            Err(e) => {
+                tracing::error!("{e}");
+                return ExitCode::FAILURE;
+            }
+        }
+        // Nobody who double-clicks sets this: prices, statements and backups run by themselves.
+        settings.options.scheduled |= !settings.schedule_named;
+    }
+    let database = match settings.database.take() {
+        Some(named) => named,
+        None => match unnamed_database(&folders) {
+            Ok(found) => found,
+            Err(e) => {
+                tracing::error!("{e}");
+                return ExitCode::FAILURE;
+            }
+        },
+    };
+    settings.options.database = Some(std::path::absolute(&database).unwrap_or(database.clone()));
     // PDFs, from uploads and the mailbox, are read in workers with capped memory and time.
     if let Err(e) = dhan_adapters::read_pdfs_in_workers() {
         tracing::error!(error = %e, "PDFs cannot be read in workers");
@@ -67,7 +103,7 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match runtime.block_on(serve(settings)) {
+    match runtime.block_on(serve(settings, &database, opening)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             tracing::error!("{e}");
@@ -76,10 +112,22 @@ fn main() -> ExitCode {
     }
 }
 
-async fn serve(settings: Settings) -> Result<(), String> {
+/// The database when no setting names one, with its folder made.
+fn unnamed_database(folders: &place::Folders) -> Result<PathBuf, String> {
+    let (database, others) = folders.database();
+    for other in others {
+        tracing::warn!("another database is left alone: {}", other.display());
+    }
+    place::make_folder_of(&database)
+        .map_err(|e| format!("cannot make the folder of {}: {e}", database.display()))?;
+    Ok(database)
+}
+
+async fn serve(settings: Settings, database: &Path, opening: bool) -> Result<(), String> {
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
-    let db = Database::open(&settings.database)
-        .map_err(|e| format!("cannot open {}: {e}", settings.database.display()))?;
+    let db =
+        Database::open(database).map_err(|e| format!("cannot open {}: {e}", database.display()))?;
+    tracing::info!("your data is in {}", database.display());
     let store = Arc::new(SqliteStore::new(db, Arc::clone(&clock)));
     let secrets: Arc<dyn SecretStore> = Arc::new(SystemSecrets::new());
     // Notifications only from the server that runs the schedule, as in Python.
@@ -89,7 +137,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
         Arc::new(NullNotifier)
     };
     let snapshot: Snapshot = {
-        let copies = LocalBackup::new(Some(settings.database.clone()), Arc::clone(&clock));
+        let copies = LocalBackup::new(Some(database.to_path_buf()), Arc::clone(&clock));
         Arc::new(move || copies.snapshot())
     };
     let (offsite, places) = backups(&settings, &secrets, snapshot, &clock);
@@ -99,7 +147,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
         mailbox: Arc::new(GmailMailbox::new(Arc::clone(&secrets))),
         sender: Arc::new(GmailSender::new(Arc::clone(&secrets))),
         backup: Arc::new(LocalBackup::new(
-            Some(settings.database.clone()),
+            Some(database.to_path_buf()),
             Arc::clone(&clock),
         )),
         secrets,
@@ -133,6 +181,9 @@ async fn serve(settings: Settings) -> Result<(), String> {
         tokio::spawn(hourly(Arc::clone(&app)));
     }
     tracing::info!("Dhanboard is at http://{}", settings.listen);
+    if opening {
+        open::show(settings.listen);
+    }
     let (stopped_tx, mut stopped_rx) = tokio::sync::watch::channel(false);
     let graceful = {
         let app = Arc::clone(&app);

@@ -23,7 +23,8 @@ const DEADLINE: Duration = Duration::from_mins(5);
 /// Never part of base64, so the boundary cannot occur in a part.
 const BOUNDARY: &str = "=_dhanboard_part_=";
 
-const NOT_SET_UP: &str = "The mailbox is not set up yet. Run: dhan inbox setup";
+const NOT_SET_UP: &str =
+    "The mailbox is not set up yet. Set it up on the Imports page, under Statements by email.";
 
 fn error(text: &str) -> MailboxError {
     MailboxError(text.to_owned())
@@ -220,7 +221,7 @@ impl<T: Read + Write> Session<T> {
         let signed_in = self.command(
             &login,
             &[235],
-            "Gmail did not accept the mailbox's app password. Run: dhan inbox setup",
+            "Gmail did not accept the mailbox's app password. Enter it again on the Imports page, under Statements by email.",
         );
         drop(login);
         signed_in?;

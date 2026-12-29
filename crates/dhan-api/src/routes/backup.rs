@@ -44,6 +44,9 @@ pub(crate) struct BackupStatus {
     folder: String,
     /// The Google account signed in, when known.
     account: Option<String>,
+    /// The file on this computer that everything is kept in.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    database: Option<String>,
     /// Where copies can go instead. Left out when the server's settings name the folder.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     places: Vec<PlaceView>,
@@ -87,6 +90,11 @@ fn status_of<S: Store + TrialCopy + 'static>(app: &App<S>) -> ServiceResult<Back
             })
             .collect(),
         chosen: app.chosen_backup_place()?,
+        database: app
+            .options
+            .database
+            .as_ref()
+            .map(|p| p.display().to_string()),
         ..BackupStatus::from(status)
     })
 }
@@ -100,6 +108,7 @@ impl From<OffsiteStatus> for BackupStatus {
             message: s.message,
             folder: s.folder,
             account: s.account,
+            database: None,
             places: Vec::new(),
             chosen: None,
         }
