@@ -1,0 +1,2 @@
+[{"name": "site-install-before", "base": "https://dhirajkkasar.github.io", "path": "/dhanboard/#install", "wait": "Install it in two minutes", "selector": "#install"},
+ {"name": "site-install-after", "base": "http://127.0.0.1:8020", "path": "/#install", "wait": "Install it in two minutes", "selector": "#install"}]
