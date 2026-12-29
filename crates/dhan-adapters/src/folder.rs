@@ -173,6 +173,7 @@ fn older_than(entry: &std::fs::DirEntry, age: Duration) -> bool {
 
 /// Makes the folder, for its owner only, unless it is there.
 fn private_folder(path: &Path) -> std::io::Result<()> {
+    #[cfg_attr(not(unix), expect(unused_mut, reason = "only Unix sets the mode"))]
     let mut builder = std::fs::DirBuilder::new();
     #[cfg(unix)]
     {
