@@ -53,7 +53,8 @@ It should print "OK" beside the file you downloaded.
 
 Updating
 --------
-1. Make a backup: Imports, then Backup, then "Back up now", in the app.
+1. Make a backup in the app: Imports, then Backup. Choose where to keep the copies, if you
+   have not yet, then press "Back up now".
 2. Stop the server: close its window or press Control-C, or ./login_agent.sh stop if it starts at login.
 3. Unpack the new download, open its dhanboard folder, select all the files in it and copy them
    into this folder, replacing the old ones. Copy the files, not the folder: dropping a folder on
