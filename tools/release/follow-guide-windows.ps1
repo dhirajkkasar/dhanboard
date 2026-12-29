@@ -114,11 +114,11 @@ if (@($own.holdings).Count -ne 0) { throw 'Your own database shows the demo hold
 '  your own database is empty, as expected'
 Stop-Window $w
 
-'Updating: copy dhanboard.db somewhere safe, unpack the new download, copy the programs over'
+'Updating: copy dhanboard.db somewhere safe, unpack the new download, copy all its files over the old ones'
 Copy-Item $db (Join-Path $dir 'dhanboard-safe.db')
 $new = Join-Path $dir 'new'
 Expand-Archive -Path $Zip -DestinationPath $new
-Copy-Item (Join-Path $new 'dhanboard\dhanboard-server.exe'), (Join-Path $new 'dhanboard\dhan.exe'), (Join-Path $new 'dhanboard\login_task.ps1') . -Force
+Copy-Item (Join-Path $new 'dhanboard\*') . -Recurse -Force
 $w = Start-Window '$env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe'
 $after = @(Invoke-Dhan @('list', 'assets'))
 Stop-Window $w
