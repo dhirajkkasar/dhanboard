@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use dhan_adapters::{FolderBackup, Snapshot};
+use dhan_adapters::{FolderBackup, Snapshot, backup_folders};
 use dhan_ports::{Clock, Offsite, OffsiteError, OffsitePlace};
 
 struct At(&'static str);
@@ -337,4 +337,65 @@ fn a_temporary_name_already_taken_is_not_removed() {
     assert!(e.to_string().contains("could not be written"), "{e}");
     assert_eq!(std::fs::read(&taken).unwrap(), b"not ours");
     std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn the_folders_offered_are_those_that_are_there() {
+    let home = scratch("home");
+    assert_eq!(backup_folders(&home), []);
+    for there in [
+        "Documents",
+        "Library/Mobile Documents/com~apple~CloudDocs",
+        "Library/CloudStorage/OneDrive-Personal",
+        "Library/CloudStorage/GoogleDrive-someone@example.com/My Drive",
+    ] {
+        std::fs::create_dir_all(home.join(there)).unwrap();
+    }
+    // A file with the name is not a folder.
+    std::fs::write(home.join("Dropbox"), "x").unwrap();
+    let found = backup_folders(&home);
+    let keys: Vec<_> = found.iter().map(|f| f.key).collect();
+    assert_eq!(
+        keys,
+        ["icloud", "google_drive_app", "onedrive", "documents"]
+    );
+    assert_eq!(
+        found[3].folder,
+        home.join("Documents").join("Dhanboard backups")
+    );
+    // Looking makes nothing.
+    assert!(found.iter().all(|f| !f.folder.exists()));
+}
+
+#[test]
+fn an_offered_folder_is_made_at_the_first_copy() {
+    let home = scratch("made");
+    let folder = home.join("Documents").join("Dhanboard backups");
+    let offered = |at| {
+        let clock = Arc::new(At(at));
+        FolderBackup::found(folder.clone(), snapshot_of(DATABASE), clock)
+    };
+    // The folder it goes in is not there: nothing is made, and it says why.
+    let b = offered("2026-12-20T06:30:00Z");
+    assert!(b.status().message.unwrap().contains("Choose another place"));
+    assert!(matches!(b.back_up(None), Err(OffsiteError::Failed(_))));
+    assert!(!home.join("Documents").exists());
+
+    std::fs::create_dir(home.join("Documents")).unwrap();
+    assert_eq!(b.status().message, None);
+    assert!(!folder.exists());
+    b.back_up(None).unwrap();
+    offered("2026-12-21T06:30:00Z").back_up(None).unwrap();
+    assert_eq!(names(&folder).len(), 2);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&folder).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o700);
+    }
+    // A request still cannot name a folder.
+    assert!(matches!(
+        b.back_up(Some("/elsewhere")),
+        Err(OffsiteError::NotSetUp(_))
+    ));
 }

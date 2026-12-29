@@ -14,12 +14,13 @@ use axum::extract::{ConnectInfo, Query, Request, State};
 use axum::http::{Extensions, StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
 use dhan_ports::{OffsiteError, OffsitePlace, OffsiteStatus, Store, TrialCopy};
+use dhan_services::ServiceResult;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use utoipa::{IntoParams, ToSchema};
 
 use super::{Answer, Shared, run};
-use crate::extract::Params;
+use crate::extract::{Body, Params};
 use crate::{ApiError, App};
 
 /// Where Google sends the browser back after a sign-in.
@@ -43,6 +44,51 @@ pub(crate) struct BackupStatus {
     folder: String,
     /// The Google account signed in, when known.
     account: Option<String>,
+    /// Where copies can go instead. Left out when the server's settings name the folder.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    places: Vec<PlaceView>,
+    /// The key of the place chosen; not among `places` when it has gone from this computer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    chosen: Option<String>,
+}
+
+/// A place that can be chosen.
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct PlaceView {
+    key: &'static str,
+    name: &'static str,
+    /// The folder: a path on this computer, or a Drive folder's name.
+    folder: String,
+}
+
+/// The place to keep copies in from now on.
+#[derive(Debug, Deserialize, ToSchema)]
+pub(crate) struct ChosenPlace {
+    /// A `key` of `places`. A path is not taken.
+    place: String,
+}
+
+fn status_of<S: Store + TrialCopy + 'static>(app: &App<S>) -> ServiceResult<BackupStatus> {
+    let status = app.offsite().map_or_else(
+        || OffsiteStatus {
+            message: Some(NOT_HERE.into()),
+            ..OffsiteStatus::default()
+        },
+        |o| o.status(),
+    );
+    Ok(BackupStatus {
+        places: app
+            .backup_places()
+            .iter()
+            .map(|p| PlaceView {
+                key: p.key,
+                name: p.name,
+                folder: p.offsite.status().folder,
+            })
+            .collect(),
+        chosen: app.chosen_backup_place()?,
+        ..BackupStatus::from(status)
+    })
 }
 
 impl From<OffsiteStatus> for BackupStatus {
@@ -54,6 +100,8 @@ impl From<OffsiteStatus> for BackupStatus {
             message: s.message,
             folder: s.folder,
             account: s.account,
+            places: Vec::new(),
+            chosen: None,
         }
     }
 }
@@ -69,17 +117,21 @@ fn refused(e: OffsiteError) -> ApiError {
 #[utoipa::path(get, path = "/api/backup", tag = "app",
     responses((status = 200, body = BackupStatus)))]
 pub(crate) async fn status<S: Store + TrialCopy + 'static>(app: Shared<S>) -> Answer<BackupStatus> {
-    let status = run(app.0, |app| {
-        Ok(app.offsite().map_or_else(
-            || OffsiteStatus {
-                message: Some(NOT_HERE.into()),
-                ..OffsiteStatus::default()
-            },
-            |o| o.status(),
-        ))
+    Ok(axum::Json(run(app.0, |app| status_of(app)).await?))
+}
+
+#[utoipa::path(put, path = "/api/backup/place", tag = "app", request_body = ChosenPlace,
+    responses((status = 200, body = BackupStatus), (status = 404, description = "Not a place offered here"), (status = 422)))]
+pub(crate) async fn choose<S: Store + TrialCopy + 'static>(
+    app: Shared<S>,
+    Body(c): Body<ChosenPlace>,
+) -> Answer<BackupStatus> {
+    let status = run(app.0, move |app| {
+        app.choose_backup_place(&c.place)?;
+        status_of(app)
     })
     .await?;
-    Ok(axum::Json(status.into()))
+    Ok(axum::Json(status))
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

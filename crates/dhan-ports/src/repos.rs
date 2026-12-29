@@ -312,6 +312,9 @@ pub trait Settings {
     fn save_allocation_plan(&mut self, plan: &AllocationPlan) -> RepoResult<()>;
     fn setup_choices(&mut self) -> RepoResult<SetupChoices>;
     fn save_setup_choices(&mut self, choices: &SetupChoices) -> RepoResult<()>;
+    /// The key of the place chosen for backups, if one was.
+    fn backup_place(&mut self) -> RepoResult<Option<String>>;
+    fn save_backup_place(&mut self, key: &str) -> RepoResult<()>;
     /// The job's last finished run, or its last successful one.
     fn last_job_run(&mut self, job: &str, ok_only: bool) -> RepoResult<Option<JobRun>>;
     fn record_job_run(&mut self, job: &str, run: &JobRun) -> RepoResult<()>;

@@ -879,6 +879,8 @@ export interface components {
         BackupStatus: {
             /** @description The Google account signed in, when known. */
             account?: string | null;
+            /** @description The key of the place chosen; not among `places` when it has gone from this computer. */
+            chosen?: string | null;
             /** @description The server has a backup folder, or Google's client ID and secret. */
             configured: boolean;
             /** @description The folder copies go to: a path on this computer, or a Drive folder's name. */
@@ -887,6 +889,8 @@ export interface components {
             message?: string | null;
             /** @description Where copies go: `folder` (`BACKUP_DIR`) or `google_drive`. */
             place: string;
+            /** @description Where copies can go instead. Left out when the server's settings name the folder. */
+            places?: components["schemas"]["PlaceView"][];
             /** @description Copies can be made with nobody there: a folder, or a kept Google sign-in. */
             signed_in: boolean;
         };
@@ -1107,6 +1111,13 @@ export interface components {
             paid_on?: string | null;
             /** @description The challan number. */
             reference?: string | null;
+        };
+        /** @description A place that can be chosen. */
+        PlaceView: {
+            /** @description The folder: a path on this computer, or a Drive folder's name. */
+            folder: string;
+            key: string;
+            name: string;
         };
         Prepare: {
             /** @description The financial year, as 2025-26. */

@@ -124,6 +124,19 @@ impl Settings for Tx<'_> {
         )
     }
 
+    fn backup_place(&mut self) -> RepoResult<Option<String>> {
+        let Some(kept) = self.setting("backup_place")? else {
+            return Ok(None);
+        };
+        kept.as_str()
+            .map(|k| Some(k.to_owned()))
+            .ok_or_else(|| bad("backup_place"))
+    }
+
+    fn save_backup_place(&mut self, key: &str) -> RepoResult<()> {
+        self.put_setting("backup_place", &json!(key))
+    }
+
     fn last_job_run(&mut self, job: &str, ok_only: bool) -> RepoResult<Option<JobRun>> {
         let runs = self.setting("job_runs")?.unwrap_or_else(|| json!({}));
         let which = if ok_only { "last_ok" } else { "last" };

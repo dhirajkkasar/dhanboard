@@ -2523,6 +2523,13 @@
             ],
             "description": "The Google account signed in, when known."
           },
+          "chosen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key of the place chosen; not among `places` when it has gone from this computer."
+          },
           "configured": {
             "type": "boolean",
             "description": "The server has a backup folder, or Google's client ID and secret."
@@ -2541,6 +2548,13 @@
           "place": {
             "type": "string",
             "description": "Where copies go: `folder` (`BACKUP_DIR`) or `google_drive`."
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaceView"
+            },
+            "description": "Where copies can go instead. Left out when the server's settings name the folder."
           },
           "signed_in": {
             "type": "boolean",
@@ -3200,6 +3214,27 @@
               "null"
             ],
             "description": "The challan number."
+          }
+        }
+      },
+      "PlaceView": {
+        "type": "object",
+        "description": "A place that can be chosen.",
+        "required": [
+          "key",
+          "name",
+          "folder"
+        ],
+        "properties": {
+          "folder": {
+            "type": "string",
+            "description": "The folder: a path on this computer, or a Drive folder's name."
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },

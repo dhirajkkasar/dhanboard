@@ -142,6 +142,7 @@ fn records<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
             "/backup",
             get(backup::status::<S>).post(backup::back_up::<S>),
         )
+        .route("/backup/place", put(backup::choose::<S>))
         .route("/backup/sign-in", post(backup::sign_in::<S>))
         .route(
             "/members",

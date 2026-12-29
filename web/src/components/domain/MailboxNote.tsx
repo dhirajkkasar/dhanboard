@@ -3,7 +3,6 @@
 // it cannot be set up here (which may pass, such as a locked secret store) only until the page is left.
 import { useId, useState } from 'react'
 import type { InboxPage } from '@/api/types'
-import { Command } from '@/components/ui/Command'
 import { Link } from '@/components/ui/Link'
 
 const DISMISSED_KEY = 'mailboxNoteDismissed'
@@ -48,9 +47,8 @@ export function MailboxNote({ settings, settingsMessage }: { settings: InboxPage
           <>
             <p className="mt-1 text-secondary">
               Dhanboard can read your statements from a Gmail mailbox each month, so you need not import them yourself.{' '}
-              <Link href="/imports/mailbox" className="lnk">Set it up</Link>, or run this in a terminal in the Dhanboard folder:
+              <Link href="/imports/mailbox" className="lnk">Set it up</Link>
             </p>
-            <Command>dhan inbox setup</Command>
             <p className="mt-2 text-sm text-secondary">
               Importing files by hand works with or without it.
             </p>

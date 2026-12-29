@@ -14,7 +14,7 @@ import { MailboxNote, mailboxSet } from '@/components/domain/MailboxNote'
 import { Link } from '@/components/ui/Link'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
-import type { CheckResult, MissingStatement, PricesRefreshed } from '@/api/types'
+import type { CheckResult, CorpActionsFetched, MissingStatement, PricesRefreshed } from '@/api/types'
 
 function summary(r: CheckResult): string {
   const count = (s: string) => r.files.filter((f) => f.status === s).length
@@ -27,6 +27,17 @@ function pricesSummary(r: PricesRefreshed): string {
   const updated = `${r.refreshed} ${r.refreshed === 1 ? 'price' : 'prices'} updated.`
   if (!r.failed) return updated
   return `${updated} ${r.failed} could not be fetched and ${r.failed === 1 ? 'keeps its' : 'keep their'} last price.`
+}
+
+function corpSummary(r: CorpActionsFetched): string {
+  const parts = ([[r.bonus_created, 'bonus', 'bonuses'], [r.split_applied, 'split', 'splits'], [r.dividend_created + r.dividend_updated, 'dividend', 'dividends']] as const)
+    .filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`)
+  return parts.length ? `Added or updated: ${parts.join(', ')}.` : 'No new bonuses, splits or dividends were found.'
+}
+
+const FETCHING_CORP_ACTIONS = {
+  title: 'Fetching bonuses, splits and dividends',
+  hint: 'The exchange is asked about each Indian share you hold or held. It can take a few minutes.',
 }
 
 const CHECKING = {
@@ -77,6 +88,17 @@ export default function ImportsPage() {
     }
   }
 
+  async function fetchCorpActions() {
+    setMessage(null)
+    setProblem(null)
+    try {
+      setMessage(corpSummary(await run(FETCHING_CORP_ACTIONS, api.corpActions.fetch)))
+      await client.invalidateQueries()
+    } catch (e) {
+      setProblem((e as Error).message)
+    }
+  }
+
   async function later(m: MissingStatement) {
     try {
       const { hidden_until } = await api.inbox.remindLater(m.member_id, m.kind)
@@ -105,7 +127,14 @@ export default function ImportsPage() {
               Prices updated {formatDateTime(status.prices.last_ok)}.{' '}
               <button className="lnk ml-1" onClick={updatePrices} disabled={running !== null}>Update now</button>
             </p>
-            {status.backup.last_ok && <p>Backed up {formatDateTime(status.backup.last_ok)}.</p>}
+            <p>
+              {status.backup.last_ok ? <>Backed up {formatDateTime(status.backup.last_ok)}.</> : 'Never backed up.'}{' '}
+              <Link href="/imports/backup" className="lnk ml-1">Backup</Link>
+            </p>
+            <p>
+              Bonuses, splits and dividends of your Indian shares are added when you import their trades{status.enabled && ', and after each automatic mailbox check'}.{' '}
+              <button className="lnk ml-1" onClick={fetchCorpActions} disabled={running !== null}>Fetch them now</button>
+            </p>
             <p><Link href="/setup" className="lnk">Set up people and past statements</Link></p>
             {mailboxSet(settings) && <p><Link href="/imports/mailbox" className="lnk">Statements by email settings</Link></p>}
             {status.statements.last_error && <p className="text-warn">The last check failed: {status.statements.last_error}</p>}

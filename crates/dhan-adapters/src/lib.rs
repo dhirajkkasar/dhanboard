@@ -7,6 +7,7 @@ mod folder;
 mod imap;
 mod notify;
 mod pdf;
+mod places;
 #[cfg(test)]
 mod script;
 mod secrets;
@@ -22,6 +23,7 @@ pub use notify::SystemNotifier;
 pub use pdf::{
     PdfWorkers, WORKER as PDF_WORKER, read_in_workers as read_pdfs_in_workers, work as pdf_work,
 };
+pub use places::{FoundFolder, backup_folders};
 pub use secrets::{SERVICE, STORE_NAME, SystemSecrets};
 pub use smtp::GmailSender;
 pub use web::{HOSTS, HttpWeb, MAX_BODY, allowed_host};
