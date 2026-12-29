@@ -321,6 +321,71 @@ pub fn cards(
         .collect())
 }
 
+/// An open loan on the Family page, today.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LoanRow {
+    pub card_id: i64,
+    pub member_id: Option<i64>,
+    pub label: String,
+    /// About what is owed today, in rupees.
+    pub owed: Option<f64>,
+    /// The first day of the month its last EMI would be paid in.
+    pub paid_off: Option<Date>,
+    /// What the card lacks, or why there is no end.
+    pub note: Option<String>,
+}
+
+/// The Family page's open loans on `today`, in the order of the cards: what is owed, worked
+/// out from the card's balance as the tax return's Schedule AL works it out, and when the
+/// EMI would pay it off.
+///
+/// # Errors
+/// When the store cannot be read.
+pub fn loans(r: &mut dyn Repos, today: Date) -> ServiceResult<Vec<LoanRow>> {
+    let mut out = Vec::new();
+    for stored in r.family_infos(Some(FamilyCategory::Loan), None)? {
+        let c = stored.row;
+        let fields = c
+            .fields_json
+            .as_deref()
+            .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok());
+        let row = |owed, paid_off, note| LoanRow {
+            card_id: c.id,
+            member_id: c.member_id,
+            label: c.label.clone(),
+            owed,
+            paid_off,
+            note,
+        };
+        let card = match fields {
+            Some(serde_json::Value::Object(m)) => dhan_itr::family::FamilyCard {
+                category: c.category.as_str().to_owned(),
+                label: c.label.clone(),
+                fields: m.into_iter().collect(),
+            },
+            None if c.fields_json.as_deref().is_none_or(str::is_empty) => {
+                dhan_itr::family::FamilyCard {
+                    category: c.category.as_str().to_owned(),
+                    label: c.label.clone(),
+                    fields: indexmap::IndexMap::new(),
+                }
+            }
+            _ => {
+                out.push(row(
+                    None,
+                    None,
+                    Some("The card's fields cannot be read".into()),
+                ));
+                continue;
+            }
+        };
+        if let Some(t) = dhan_itr::family::loan_today(&card, today) {
+            out.push(row(t.owed, t.paid_off, t.note));
+        }
+    }
+    Ok(out)
+}
+
 /// Changes what is sent of a card.
 ///
 /// # Errors

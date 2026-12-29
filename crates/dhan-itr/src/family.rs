@@ -464,3 +464,95 @@ shown_in_debug! {
 shown_in_debug! {
     FamilyAssets { amounts }
 }
+
+/// An open loan on the Family page, today.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LoanToday {
+    /// About what is owed today, worked out as Schedule AL works it out; `None` when the card
+    /// does not say enough.
+    pub owed: Option<f64>,
+    /// The first day of the month the last EMI would be paid in, at the card's rate and EMI.
+    pub paid_off: Option<Date>,
+    /// What the card lacks, or why there is no end.
+    pub note: Option<String>,
+}
+
+/// The most months worked through looking for the end of a loan: a hundred years.
+const MOST_MONTHS: u32 = 1200;
+
+/// The first day of the month in which `balance`, owed in the month of `from`, is paid off at
+/// `rate_pct` a year and `emi` a month; `None` when it never is.
+pub fn paid_off(mut balance: f64, from: Date, rate_pct: f64, emi: f64) -> Option<Date> {
+    if !(balance.is_finite() && emi.is_finite() && rate_pct.is_finite()) || emi <= 0.0 {
+        return None;
+    }
+    let growth = 1.0 + rate_pct / 1200.0;
+    let start = from.first_of_month();
+    for month in 1..=MOST_MONTHS {
+        let next = balance * growth - emi;
+        if next <= 0.0 {
+            return start.checked_add(jiff::Span::new().months(month)).ok();
+        }
+        if next >= balance {
+            return None;
+        }
+        balance = next;
+    }
+    None
+}
+
+/// A loan card on `today`: `None` when it is closed, paid or repaid. Its balance is brought to
+/// this month as Schedule AL brings it to 31 March.
+pub fn loan_today(card: &FamilyCard, today: Date) -> Option<LoanToday> {
+    if ["closed", "paid", "repaid"].contains(&pytext::lower(&card.get("Status")).as_str()) {
+        return None;
+    }
+    let lacks = |what: &str| LoanToday {
+        owed: None,
+        paid_off: None,
+        note: Some(what.into()),
+    };
+    let (Some(balance), Some(as_of)) = (
+        amount(&card.get("Balance Owed")),
+        day(&card.get("Balance As Of")),
+    ) else {
+        return Some(lacks(
+            "Add \"Balance Owed\" and \"Balance As Of\" to work out what is owed",
+        ));
+    };
+    let terms = (amount(&card.get("Interest Rate")), amount(&card.get("EMI")));
+    let mut owed = balance;
+    if (as_of.year(), as_of.month()) != (today.year(), today.month()) {
+        let (Some(rate), Some(emi)) = terms else {
+            return Some(lacks(
+                "Add \"Interest Rate\" and \"EMI\" to work out what is owed now",
+            ));
+        };
+        owed = owed_on(balance, as_of, rate, emi, today);
+        if let Some(borrowed) = amount(&card.get("Amount")).filter(|b| *b != 0.0) {
+            owed = py_min(owed, borrowed);
+        }
+    }
+    if owed <= 0.0 {
+        return Some(LoanToday {
+            owed: Some(0.0),
+            paid_off: None,
+            note: Some("Nothing is owed".into()),
+        });
+    }
+    let (Some(rate), Some(emi)) = terms else {
+        return Some(LoanToday {
+            owed: Some(owed),
+            paid_off: None,
+            note: Some("Add \"Interest Rate\" and \"EMI\" to work out when it ends".into()),
+        });
+    };
+    let end = paid_off(owed, today, rate, emi);
+    Some(LoanToday {
+        owed: Some(owed),
+        paid_off: end,
+        note: end
+            .is_none()
+            .then(|| "At this EMI the loan is not paid off within a hundred years".into()),
+    })
+}

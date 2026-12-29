@@ -7,6 +7,8 @@ What a user notices in each release. Dates are when it was published.
 ### Added
 - Against a Nifty 50 index fund: what the same money, put in and taken out on the same days, would be worth in an index fund, with
   its XIRR, on the overview and on each holding's page
+- Loans on the Family page say about what is owed now, and the month the EMI pays them off, from the card's own balance, rate and
+  EMI
 - Set up Dhanboard in the browser: add the people of the household, and bring in past statement files. Each file is recognised, shown
   before it is saved, and asks for its password when it is locked
 - A list of which statement to download for each kind of investment, and where

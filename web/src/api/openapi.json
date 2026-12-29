@@ -1817,6 +1817,26 @@
         }
       }
     },
+    "/api/loans": {
+      "get": {
+        "tags": [
+          "records"
+        ],
+        "operationId": "loans",
+        "responses": {
+          "200": {
+            "description": "The open loans on the Family page, in the order of their cards; closed, paid and repaid ones are left out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Loans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/members": {
       "get": {
         "tags": [
@@ -3215,6 +3235,67 @@
           "member_id": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "LoanView": {
+        "type": "object",
+        "description": "An open loan on the Family page, today.",
+        "required": [
+          "card_id",
+          "label"
+        ],
+        "properties": {
+          "card_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The card it comes from."
+          },
+          "label": {
+            "type": "string"
+          },
+          "member_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the card lacks, or why there is no end."
+          },
+          "owed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "About what is owed today, in rupees: the card's balance brought to this month at its\ninterest rate and EMI."
+          },
+          "paid_off": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first day of the month its last EMI would be paid in, `YYYY-MM-DD`."
+          }
+        }
+      },
+      "Loans": {
+        "type": "object",
+        "required": [
+          "loans"
+        ],
+        "properties": {
+          "loans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoanView"
+            }
           }
         }
       },
