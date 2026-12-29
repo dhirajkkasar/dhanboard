@@ -194,7 +194,8 @@ cd dhanboard</code></pre></li>
         <li><div><h3>On a Mac, allow it once</h3><p>In the <code>dhanboard</code> folder. Or open it, then choose Open Anyway in System Settings, Privacy &amp; Security.</p></div>
 <pre tabindex="0"><code>xattr -dr com.apple.quarantine .</code></pre></li>
         <li><div><h3>Start it</h3><p>Then open http://localhost:8000 in your browser. Control-C stops it.</p></div>
-<pre tabindex="0"><code>./dhanboard-server                             # Windows: .\dhanboard-server.exe</code></pre></li>
+<pre tabindex="0"><code>./dhanboard-server
+.\dhanboard-server.exe                         # Windows</code></pre></li>
         <li><div><h3>Try the demo, or add your own</h3><p>The demo is a made-up household in its own file. For your own, start the server as above and, in a second terminal in the same folder, answer the wizard’s questions.</p></div>
 <pre tabindex="0"><code>./dhan demo demo.db
 DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server
