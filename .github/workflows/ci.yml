@@ -27,6 +27,12 @@ jobs:
     with:
       os: ubuntu-latest
 
+  rust-windows:
+    name: Rust (windows-latest)
+    uses: ./.github/workflows/rust.yml
+    with:
+      os: windows-latest
+
   supply-chain:
     name: Licences and advisories
     runs-on: ubuntu-latest

@@ -2945,6 +2945,7 @@
         "description": "The app's version and its rules.",
         "required": [
           "version",
+          "system",
           "fiscal_years",
           "entry_rules",
           "interest_rates"
@@ -2972,6 +2973,10 @@
               "$ref": "#/components/schemas/Rate"
             },
             "description": "EPF then PPF, each latest first."
+          },
+          "system": {
+            "type": "string",
+            "description": "The system the server runs on (`macos`, `linux`, `windows`), so the screens show its\ncommands as they are typed there."
           },
           "version": {
             "type": "string"

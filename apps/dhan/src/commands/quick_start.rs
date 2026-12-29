@@ -396,8 +396,9 @@ impl Wizard<'_> {
 
 /// `~/file` as the shell would read it.
 fn expand_home(typed: &str) -> PathBuf {
-    match (typed.strip_prefix("~/"), std::env::var_os("HOME")) {
-        (Some(rest), Some(home)) => PathBuf::from(home).join(rest),
+    // The home folder as the system has it: HOME, or the user's profile on Windows.
+    match (typed.strip_prefix("~/"), std::env::home_dir()) {
+        (Some(rest), Some(home)) => home.join(rest),
         _ => PathBuf::from(typed),
     }
 }

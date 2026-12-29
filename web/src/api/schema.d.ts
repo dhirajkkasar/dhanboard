@@ -1044,6 +1044,11 @@ export interface components {
             fiscal_years: string[];
             /** @description EPF then PPF, each latest first. */
             interest_rates: components["schemas"]["Rate"][];
+            /**
+             * @description The system the server runs on (`macos`, `linux`, `windows`), so the screens show its
+             *     commands as they are typed there.
+             */
+            system: string;
             version: string;
         };
         NewMember: {
