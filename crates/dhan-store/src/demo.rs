@@ -15,6 +15,9 @@ use crate::{Database, MigrateReport, SqliteStore, StoreError, migrate_from_pytho
 /// The made-up household the Python app's demo seed wrote, as its database.
 const DEMO: &[u8] = include_bytes!("../../../tools/parity/reference/store/demo.sqlite");
 
+/// How many scratch folders this process has made, to tell apart two made at the same tick.
+static MADE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 /// A new folder of this user's alone, removed with what is in it when dropped.
 struct Scratch(PathBuf);
 
@@ -23,7 +26,11 @@ impl Scratch {
         let stamp = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos());
-        let folder = std::env::temp_dir().join(format!("dhan-demo-{}-{stamp}", std::process::id()));
+        // The clock alone can give two copies made at once the same name: on Windows it moves
+        // in steps far longer than a nanosecond.
+        let count = MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let folder =
+            std::env::temp_dir().join(format!("dhan-demo-{}-{stamp}-{count}", std::process::id()));
         #[cfg_attr(not(unix), expect(unused_mut, reason = "only Unix sets the mode"))]
         let mut maker = std::fs::DirBuilder::new();
         #[cfg(unix)]
@@ -111,4 +118,24 @@ pub fn renew_demo(target: &Path, today: Date) -> Result<(), StoreError> {
     }
     tx.commit()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Scratch;
+
+    #[test]
+    fn copies_made_at_the_same_moment_get_folders_of_their_own() {
+        let made: Vec<Scratch> = std::thread::scope(|s| {
+            let workers: Vec<_> = (0..8).map(|_| s.spawn(Scratch::new)).collect();
+            workers
+                .into_iter()
+                .map(|w| w.join().expect("thread").expect("folder"))
+                .collect()
+        });
+        let mut folders: Vec<_> = made.iter().map(|m| m.0.clone()).collect();
+        folders.sort();
+        folders.dedup();
+        assert_eq!(folders.len(), 8);
+    }
 }
