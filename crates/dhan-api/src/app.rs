@@ -18,7 +18,7 @@ use dhan_services::inbox::{CheckResponse, Imports, InboxService, StatementCheckS
 use dhan_services::itr::{ForeignMarket, ItrArchive, ItrJsonService, ItrService};
 use dhan_services::market::{Feeds, ForeignFeeds, NseNotices, PriceService, Refreshed, SbiRates};
 use dhan_services::records::{EntryRules, RecordsService};
-use dhan_services::returns::ReturnsService;
+use dhan_services::returns::{BenchmarkService, FundPrices, ReturnsService};
 use dhan_services::scheduler::{Job, Scheduler};
 use dhan_services::tax::TaxService;
 use dhan_services::{ServiceError, ServiceResult};
@@ -85,6 +85,8 @@ pub struct App<S> {
     places: Vec<BackupPlace>,
     /// A backup under way: a second one waits its turn.
     backing_up: std::sync::Mutex<()>,
+    /// The index fund's prices, read from the web once a day.
+    fund_prices: Arc<FundPrices>,
 }
 
 /// Makes an app over a new made-up household, with nothing of the real one in it.
@@ -148,6 +150,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             demo: None,
             places: Vec::new(),
             backing_up: std::sync::Mutex::new(()),
+            fund_prices: Arc::default(),
         }
     }
 
@@ -297,6 +300,16 @@ impl<S: Store + TrialCopy + 'static> App<S> {
 
     pub fn returns(&self) -> ReturnsService<S> {
         ReturnsService::new(Arc::clone(&self.store), self.clock())
+    }
+
+    /// The holdings beside a Nifty 50 index fund.
+    pub fn benchmark(&self) -> BenchmarkService<S> {
+        BenchmarkService::new(
+            self.returns(),
+            self.feeds(),
+            self.clock(),
+            Arc::clone(&self.fund_prices),
+        )
     }
 
     pub fn tax(&self) -> TaxService<S> {

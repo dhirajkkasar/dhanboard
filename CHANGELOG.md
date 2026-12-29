@@ -5,6 +5,8 @@ What a user notices in each release. Dates are when it was published.
 ## Unreleased
 
 ### Added
+- Against a Nifty 50 index fund: what the same money, put in and taken out on the same days, would be worth in an index fund, with
+  its XIRR, on the overview and on each holding's page
 - A retirement planner under Goals: whether everyone's money lasts to the age you plan to, and how much more to save each
   month. It counts when EPF, NPS and PPF can be spent and the NPS annuity, and shows every assumption to change
 - Set up Dhanboard in the browser: add the people of the household, and bring in past statement files. Each file is recognised, shown

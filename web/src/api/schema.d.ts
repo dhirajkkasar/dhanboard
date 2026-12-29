@@ -152,6 +152,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/benchmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["benchmark"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/corp-actions/fetch": {
         parameters: {
             query?: never;
@@ -935,6 +951,45 @@ export interface components {
             skipped: number;
             source: string;
             undone_at?: string | null;
+        };
+        /** @description The holdings beside the fund. */
+        BenchmarkComparison: {
+            /** @description The first payment, `YYYY-MM-DD`. */
+            from: string;
+            /**
+             * Format: double
+             * @description What the fund would be worth today, in rupees; below zero when more was taken out than
+             *     the fund would have held.
+             */
+            fund_value: number;
+            /**
+             * Format: double
+             * @description The fund's XIRR on the same payments, as a fraction.
+             */
+            fund_xirr?: number | null;
+            /** @description The day of the fund's price used for today's value, `YYYY-MM-DD`. */
+            priced_on: string;
+            /**
+             * Format: double
+             * @description What the holdings are worth today, in rupees.
+             */
+            your_value: number;
+            /**
+             * Format: double
+             * @description Their XIRR, as a fraction; none when it has no answer.
+             */
+            your_xirr?: number | null;
+        };
+        /** @description The same money, paid in and taken out on the same days, in a Nifty 50 index fund. */
+        BenchmarkView: {
+            compared?: components["schemas"]["BenchmarkComparison"] | null;
+            /** @description Whether the fund's price includes the dividends of its shares. */
+            dividends_included: boolean;
+            /** @description The fund compared with. */
+            fund: string;
+            message?: string | null;
+            /** @description Its AMFI scheme code. */
+            scheme_code: string;
         };
         CardBody: {
             category: string;
@@ -1871,6 +1926,43 @@ export interface operations {
             };
             /** @description NOT_SET_UP, ALREADY_SIGNED_IN, or not asked on this computer */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    benchmark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Comma-separated member IDs; everyone's holdings when left out. */
+                member_ids: string | null;
+                /** @description One holding instead of the members' holdings. */
+                asset_id: number | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BenchmarkView"];
+                };
+            };
+            /** @description No such holding */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

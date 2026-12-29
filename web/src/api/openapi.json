@@ -656,6 +656,56 @@
         }
       }
     },
+    "/api/benchmark": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "benchmark",
+        "parameters": [
+          {
+            "name": "member_ids",
+            "in": "path",
+            "description": "Comma-separated member IDs; everyone's holdings when left out.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "asset_id",
+            "in": "path",
+            "description": "One holding instead of the members' holdings.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenchmarkView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such holding"
+          },
+          "422": {}
+        }
+      }
+    },
     "/api/corp-actions/fetch": {
       "post": {
         "tags": [
@@ -2825,6 +2875,92 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "BenchmarkComparison": {
+        "type": "object",
+        "description": "The holdings beside the fund.",
+        "required": [
+          "from",
+          "priced_on",
+          "your_value",
+          "fund_value"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first payment, `YYYY-MM-DD`."
+          },
+          "fund_value": {
+            "type": "number",
+            "format": "double",
+            "description": "What the fund would be worth today, in rupees; below zero when more was taken out than\nthe fund would have held."
+          },
+          "fund_xirr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "The fund's XIRR on the same payments, as a fraction."
+          },
+          "priced_on": {
+            "type": "string",
+            "description": "The day of the fund's price used for today's value, `YYYY-MM-DD`."
+          },
+          "your_value": {
+            "type": "number",
+            "format": "double",
+            "description": "What the holdings are worth today, in rupees."
+          },
+          "your_xirr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Their XIRR, as a fraction; none when it has no answer."
+          }
+        }
+      },
+      "BenchmarkView": {
+        "type": "object",
+        "description": "The same money, paid in and taken out on the same days, in a Nifty 50 index fund.",
+        "required": [
+          "fund",
+          "scheme_code",
+          "dividends_included"
+        ],
+        "properties": {
+          "compared": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BenchmarkComparison",
+                "description": "The figures; none when they cannot be worked out, and `message` says why."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dividends_included": {
+            "type": "boolean",
+            "description": "Whether the fund's price includes the dividends of its shares."
+          },
+          "fund": {
+            "type": "string",
+            "description": "The fund compared with."
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scheme_code": {
+            "type": "string",
+            "description": "Its AMFI scheme code."
           }
         }
       },

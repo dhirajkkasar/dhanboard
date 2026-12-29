@@ -200,6 +200,7 @@ fn portfolio<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
         .route("/portfolio", get(portfolio::page::<S>))
         .route("/portfolio/targets", put(portfolio::targets::<S>))
         .route("/holdings", get(portfolio::holdings::<S>))
+        .route("/benchmark", get(portfolio::benchmark::<S>))
         .route("/retirement", get(portfolio::retirement::<S>))
         .route("/assets/{asset_id}/lots", get(portfolio::lots::<S>))
         .route("/prices/refresh", post(market::refresh::<S>))

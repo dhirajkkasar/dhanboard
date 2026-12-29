@@ -2,7 +2,7 @@
 import { ApiError, call, pathWith, send } from '@/api/client'
 import type {
   BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, Retirement, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
-  PortfolioPage, PortfolioSnapshot, PricesRefreshed,
+  Benchmark, PortfolioPage, PortfolioSnapshot, PricesRefreshed,
 } from '@/api/types'
 
 type Signal = AbortSignal | undefined
@@ -64,6 +64,9 @@ export const api = {
       call<Retirement>('/retirement', { query: asked, signal }),
     saveTargets: (targets: AllocationTargets, band: number) =>
       call<AllocationResponse>('/portfolio/targets', { method: 'PUT', json: { targets, band } }),
+    /** The same money in a Nifty 50 index fund: the members' holdings, or one holding. Reads the fund's prices from the web. */
+    benchmark: (memberIds: readonly number[] | undefined, assetId: number | undefined, signal?: Signal) =>
+      call<Benchmark>('/benchmark', { query: { member_ids: assetId === undefined ? who(memberIds) : undefined, asset_id: assetId }, signal, timeoutMs: 60_000 }),
   },
   prices: {
     /** Looks up every price, funds one by one: far longer than other calls when a site is slow. */

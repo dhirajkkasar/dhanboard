@@ -277,6 +277,50 @@ impl<S: Store> ReturnsService<S> {
         ))
     }
 
+    /// The payments of these members' holdings (all with `None`), or of one holding, as the
+    /// portfolio's XIRR takes them (money in negative), and what the open ones are worth today.
+    ///
+    /// # Errors
+    /// `NotFound` for an unknown holding; `Unworkable` when its figures have no answer.
+    pub fn money_moved(
+        &self,
+        member_ids: Option<&[i64]>,
+        asset_id: Option<i64>,
+    ) -> ServiceResult<(Vec<(jiff::civil::Date, f64)>, f64)> {
+        let p = self.portfolio()?;
+        if let Some(id) = asset_id {
+            p.asset(id)
+                .ok_or_else(|| ServiceError::NotFound(format!("Asset {id} not found")))?;
+        }
+        let cx = self.context();
+        let all = portfolio::holdings(
+            &p,
+            &cx,
+            if asset_id.is_some() { None } else { member_ids },
+            None,
+        );
+        let chosen: Vec<_> = all
+            .iter()
+            .filter(|f| asset_id.is_none_or(|id| f.asset.id == id))
+            .collect();
+        if asset_id.is_some() && chosen.is_empty() {
+            return Err(ServiceError::Unworkable(
+                "This holding's figures cannot be worked out".into(),
+            ));
+        }
+        let flows = chosen
+            .iter()
+            .flat_map(|f| f.cashflows.iter().copied())
+            .collect();
+        let value = dhan_domain::py_sum(
+            chosen
+                .iter()
+                .filter(|f| f.asset.is_active)
+                .map(|f| f.returns.current_value.unwrap_or(0.0)),
+        );
+        Ok((flows, value))
+    }
+
     /// The overview, breakdown, allocation and the `n` best and worst holdings, of the members
     /// given; `asset_types` narrows the overview alone, as Python's pages did.
     ///
