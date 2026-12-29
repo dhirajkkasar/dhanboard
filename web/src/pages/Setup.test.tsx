@@ -130,6 +130,15 @@ describe('bringing in past statements', () => {
     expect(forms().map((f) => f.form.get('password'))).toEqual([null, 'made-up', null])
   })
 
+  it('says whose holdings a file is added to, even with one person', async () => {
+    const user = userEvent.setup()
+    people = people.slice(0, 1)
+    served.routes['/api/imports/files'] = () => json(found())
+    openApp('/setup')
+    await pick(user, 'fd.pdf')
+    expect(await screen.findByRole('list', { name: 'Files chosen' })).toHaveTextContent('For Asha Tester')
+  })
+
   it('asks which share a Fidelity file is about', async () => {
     const user = userEvent.setup()
     served.routes['/api/imports/files'] = (_q, init) => ((init?.body as FormData).get('share') ? json(found({ kind: 'fidelity_open' })) : refusal('SHARE_NEEDED', 'Which share?'))

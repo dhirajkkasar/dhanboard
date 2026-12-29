@@ -41,6 +41,12 @@ pub struct CannotRead(pub &'static str);
 /// The file prints the PAN of someone who is not in the household.
 pub const NOT_A_MEMBER: &str = "it belongs to a PAN that is not in the tracker";
 
+/// The file prints a holder's name, and it is nobody's in the household.
+pub const UNKNOWN_HOLDER: &str = "the holder's name is not a member's";
+
+/// Nothing in the file says whose it is.
+pub const UNCLEAR: &str = "cannot tell whose it is";
+
 /// The file is locked, and no password tried opens it.
 pub const LOCKED: CannotRead = CannotRead("no saved password opens it");
 
@@ -439,7 +445,7 @@ pub fn find_member(
             .collect();
         return match found.len() {
             1 => Ok(found.into_iter().next().unwrap_or_default()),
-            0 => Err("the holder's name is not a member's"),
+            0 => Err(UNKNOWN_HOLDER),
             _ => Err("it matches more than one member"),
         };
     }
@@ -454,7 +460,7 @@ pub fn find_member(
     }
     let mentioned = named(text, &names);
     if by_address.len() != 1 || (!mentioned.is_empty() && by_address.is_disjoint(&mentioned)) {
-        return Err("cannot tell whose it is");
+        return Err(UNCLEAR);
     }
-    by_address.pop_first().ok_or("cannot tell whose it is")
+    by_address.pop_first().ok_or(UNCLEAR)
 }
