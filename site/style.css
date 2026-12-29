@@ -40,7 +40,8 @@ code { font: .88em/1.6 ui-monospace, Menlo, Consolas, monospace; }
 .top nav a { color: var(--ink); text-decoration: none; font-size: 17px; }
 .top nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
 
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-block: 48px 96px; }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding-block: 48px 96px; }
+.hero h1 { font-size: clamp(40px, 4.6vw, 64px); }
 .hero p { font-size: 21px; margin-top: 24px; max-width: 34em; }
 .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .btn { padding: 11px 20px; border: 1px solid var(--ink); border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 500; }
@@ -48,19 +49,8 @@ code { font: .88em/1.6 ui-monospace, Menlo, Consolas, monospace; }
 .btn-main { background: var(--ink); color: var(--page); }
 .btn-main:hover { background: var(--ink); opacity: .86; }
 
-/* The mark, large: four bars, one for each asset class. */
-.mark { width: 100%; }
-.mark .i { fill: var(--ink); }
-.mark .g { fill: var(--gold); }
-.mark text { font: 700 2.9px "DM Sans", sans-serif; fill: var(--page); }
-.mark .n { font-weight: 400; font-size: 2.2px; }
-@media (prefers-reduced-motion: no-preference) {
-  .mark g { animation: grow .9s cubic-bezier(.2, .7, .2, 1) backwards; }
-  .mark g:nth-of-type(2) { animation-delay: .1s; }
-  .mark g:nth-of-type(3) { animation-delay: .2s; }
-  .mark g:nth-of-type(4) { animation-delay: .3s; }
-  @keyframes grow { from { transform: translateX(-52px); } }
-}
+/* The app itself, on the first screen. */
+.hero picture { display: block; }
 
 .shot { border: 1px solid var(--line); border-radius: 10px; width: 100%; background: var(--card); }
 figure { margin: 0; }
@@ -91,6 +81,7 @@ tbody th { font-weight: 700; width: 24%; }
 ol.steps { list-style: none; margin: 0; padding: 0; }
 .steps li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px 56px; padding-block: 24px; border-top: 1px solid var(--line); }
 .steps p { color: var(--second); margin-top: 6px; }
+.steps li > div:only-child { grid-column: 1 / -1; max-width: 72ch; }
 pre { margin: 0; padding: 18px 20px; border-radius: 8px; background: #1a1a18; color: #f0f0ed; overflow-x: auto; }
 
 .foot { border-top: 1px solid var(--line); padding-block: 36px 56px; font-size: 16px; color: var(--second); }
@@ -102,7 +93,6 @@ pre { margin: 0; padding: 18px 20px; border-radius: 8px; background: #1a1a18; co
   .top nav { gap: 4px 16px; }
   .top nav a { font-size: 16px; }
   .hero p { font-size: 19px; }
-  .mark { max-width: 440px; }
   .lead, .pair, .phones, .steps li { grid-template-columns: minmax(0, 1fr); }
   .phones > :last-child { max-width: 300px; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 20px; }

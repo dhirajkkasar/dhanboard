@@ -2,9 +2,13 @@
   <img src="docs/images/logo-panel.svg" alt="Dhanboard" height="84">
 </h1>
 
-A personal, local-first investment portfolio tracker for an Indian household. Tracks equities, mutual funds, fixed deposits, PPF/EPF/NPS, US stocks, gold, real estate, and RSUs — with accurate XIRR, FIFO tax lot tracking, goal funding and tax preparation.
+**Statements in by email. Tax return out as a file.**
 
-Import statements yourself, or have them arrive by email and be imported by themselves: Dhanboard can read a Gmail account that holds only statements, save what checks out, and ask you about the rest. Prices and net worth update daily.
+Dhanboard reads your household's statements, from CAMS to EPFO, out of a Gmail account kept for them, saves what checks out and
+asks you about the rest. It makes the ITR-1 or ITR-2 file that you check and submit in the department's own utility. In between,
+it is a local-first investment tracker for an Indian household: equities, mutual funds, fixed deposits, PPF, EPF, NPS, US stocks,
+gold, real estate and RSUs, with XIRR, first-in-first-out tax lots, goals and tax for the year. Prices and net worth update daily.
+There is no Dhanboard account or cloud: it runs on your own computer.
 
 **[Download it](#setup)** for macOS, Linux or Windows and start it in two minutes; nothing else to install.
 
@@ -34,6 +38,7 @@ Every person and figure in them is made up.
 - **Imports page** — what is waiting and why, statements that have not come, differences from the statements, and undo for any import
 - **Household** — members identified by PAN; one selector in the top bar filters Overview and Holdings, the Net Worth chart included; tax is per PAN
 - **Portfolio overview** — invested, current value, current P&L, all-time P&L, XIRR across all asset types, closed holdings included
+- **Against an index fund** — what the same money, put in and taken out on the same days, would be worth in a Nifty 50 index fund, for all holdings or one
 - **Asset allocation** — equity, debt, gold and real estate against your targets, and what it takes to get back to them
 - **Asset types** — Indian stocks, US stocks, mutual funds, FD/RD, PPF, EPF, NPS, gold, SGBs, real estate, RSUs
 - **Live price feeds** — MF NAV (mfapi.in), NPS NAV (npsnav.in), stocks and gold (Yahoo Finance), refreshed daily and on demand
@@ -90,108 +95,133 @@ US trades is SBI's published TT buying rate.
 
 ## Setup
 
-The quickest way in is a download: one archive for your system, with nothing else to install. No Rust, Node, Docker, token or
-Google project is needed. [Building from source](#build-from-source) comes after.
+The quickest way in is a download: one archive for your system, started with a double-click and used in the browser. There is
+nothing else to install and no terminal to open: no Rust, Node, Docker, token or Google project. [Building from
+source](#build-from-source) comes after.
 
-**In downloads after v0.1.0, double-click to start:** `Start Dhanboard.command` on a Mac, `Start Dhanboard.cmd` on Windows, or
-`start-dhanboard.sh` on Linux (right-click, **Run as a Program**). Dhanboard opens in your browser, and closing its window stops
-it. The steps below use a terminal, and work in v0.1.0 too.
+The double-click start, the setup in the browser and the **Try the demo** button are in downloads after v0.1.0. The v0.1.0
+download starts from a terminal instead: see [Using a terminal instead](#using-a-terminal-instead).
 
-### Two-minute start on a Mac
+### 1. Download it
 
-Needs macOS 11 or newer.
+- **Mac with Apple silicon (M1 and later):** [dhanboard-macos-arm64.tar.gz](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-macos-arm64.tar.gz)
+- **Mac with Intel:** [dhanboard-macos-x64.tar.gz](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-macos-x64.tar.gz)
+- **Windows 10 or 11, 64-bit:** [dhanboard-windows-x64.zip](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-windows-x64.zip)
+- **Linux, 64-bit Intel or AMD:** [dhanboard-linux-x64.tar.gz](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-linux-x64.tar.gz)
 
-1. Download the archive for your Mac from the [latest release](https://github.com/dhirajkkasar/dhanboard/releases/latest):
-   [Apple silicon (M1 and later)](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-macos-arm64.tar.gz) or
-   [Intel](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-macos-x64.tar.gz).
-2. Double-click it in Finder. It unpacks into a folder named `dhanboard`. Keep that folder where you want your data to live,
-   such as your home folder (see [Good to know](#good-to-know)).
-3. Open Terminal, type `cd ` (with a space), drag the `dhanboard` folder onto the window and press Return.
-4. Allow the programs once. They are not signed by Apple; [the macOS warning](#the-macos-warning) explains what that means.
-   ```bash
-   xattr -dr com.apple.quarantine .
-   ```
-5. Start it, then open http://localhost:8000 in your browser. Control-C stops it.
-   ```bash
-   ./dhanboard-server
-   ```
+A Mac needs macOS 11 or newer, and Linux needs glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora 35 and later). Every
+release, with its `SHA256SUMS` to [check a download](#check-a-download) against, is on the
+[releases page](https://github.com/dhirajkkasar/dhanboard/releases/latest).
 
-### Two-minute start on Linux
+### 2. Unpack it and double-click to start
 
-Needs 64-bit Intel or AMD Linux with glibc 2.34 or newer, such as Ubuntu 22.04, Debian 12 or Fedora 35 and later.
+- **Mac:** double-click the download in Finder. It unpacks into a folder named `dhanboard`. Open it and double-click
+  `Start Dhanboard.command`.
+- **Windows:** right-click the download, choose **Extract All** and pick your own user folder, such as `C:\Users\you` (your
+  data is only as private as the folder the programs are in: see [Who can read Dhanboard's files](#settings)). Open the
+  `dhanboard` folder it makes and double-click `Start Dhanboard.cmd`.
+- **Linux:** extract the download in your file manager. In the `dhanboard` folder, right-click `start-dhanboard.sh` and choose
+  **Run as a Program** (the words differ between desktops).
 
-1. Download [dhanboard-linux-x64.tar.gz](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-linux-x64.tar.gz) from the [latest release](https://github.com/dhirajkkasar/dhanboard/releases/latest).
-2. Unpack it and start the server, then open http://localhost:8000 in your browser. Control-C stops it.
-   ```bash
-   tar -xzf dhanboard-linux-x64.tar.gz
-   cd dhanboard
-   ./dhanboard-server
-   ```
+Dhanboard opens in your browser, at http://localhost:8000, or the next free port if another program has that one. Keep the
+window it opens while you use it: closing that window stops Dhanboard. Double-clicking again while it runs only opens the
+browser.
 
-### Two-minute start on Windows
+<a id="the-macos-warning"></a>
+### The first time: the warning about an unknown developer
 
-Needs 64-bit Windows 10 or 11.
+The downloads are not code-signed yet, so the first time you start them your system may warn you. That means it has not
+checked who made them; it does not mean anything was found. You can [check the download](#check-a-download) first.
 
-1. Download [dhanboard-windows-x64.zip](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-windows-x64.zip) from the [latest release](https://github.com/dhirajkkasar/dhanboard/releases/latest).
-2. In File Explorer, right-click it, choose **Extract All** and pick your own user folder, such as `C:\Users\you`. It
-   unpacks into a folder named `dhanboard`. Keep it inside your user folder: your data is only as private as the folder it is
-   in (see [Who can read Dhanboard's files](#settings)).
-3. Open the `dhanboard` folder, right-click an empty space in it and choose **Open in Terminal** (on Windows 10: Shift+right-click,
-   **Open PowerShell window here**).
-4. Start it, then open http://localhost:8000 in your browser. Control-C stops it.
-   ```powershell
-   .\dhanboard-server.exe
-   ```
-   The programs are not code-signed, so Windows may say "Windows protected your PC" when one is opened from File Explorer.
-   Started from the terminal as above, they usually open without it; `START-HERE.txt` says what to do if not.
+- **Mac:** macOS says it cannot check `Start Dhanboard.command` for malicious software, and does not open it. Open
+  **System Settings > Privacy & Security**, scroll down to the message about it, choose **Open Anyway** and confirm. The
+  script then starts `dhanboard-server`, which asks the same once more. After an update, allow the new programs the same way.
+- **Windows:** "Windows protected your PC" (SmartScreen). Choose **More info**, then **Run anyway**. On Windows 11 with Smart
+  App Control turned on, programs that are not signed are blocked with no way to allow them one by one; Dhanboard runs there
+  only with Smart App Control turned off (Windows Security > App & browser control).
+- **Linux:** there is no warning.
 
-### Try the demo, or add your data
+<a id="try-the-demo-or-add-your-data"></a>
+### 3. Try the demo, or add your data
 
-Each download has a `START-HERE.txt` with these steps too.
+Everything here is in the browser.
 
-- **Try the demo first:** in downloads after v0.1.0, press **Try the demo** on the empty overview. It shows a made-up household that
-  is kept in memory, apart from your own data: change what you like, then press **Leave the demo**. It goes online for nothing and
-  reads no mailbox. (In v0.1.0, stop the server, run `./dhan demo demo.db`, and start it with `DHANBOARD_DB=demo.db`.)
-- **Add your data:** in downloads after v0.1.0, press **Start the setup** on the overview, add the people in your household,
-  tick what each one owns, and choose their past statement files. The page lists which statements to download. You can finish it
-  later: a reminder names what is still missing. Each file is recognised, shown before it is saved, and asks for its password when
-  it is locked.
-  For what has no statement, open a second terminal in the same folder with the server running and run `./dhan quick-start`
-  (`.\dhan.exe quick-start` on Windows). It asks one question at a time.
-- **Start at login:** on a Mac, `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents. Downloads
-  after v0.1.0 add the same on Linux (`./login_agent.sh install`, a systemd user service) and Windows (`login_task.ps1`, a Task
-  Scheduler entry); their `START-HERE.txt` says how. See [Running by Itself](#running-by-itself).
+- **Try the demo:** press **Try the demo** on the empty overview. It shows a made-up household that is kept in memory, apart
+  from your own data: change what you like, then press **Leave the demo**. It goes online for nothing and reads no mailbox.
+- **Add your data:** press **Start the setup** on the overview, add the people in your household, tick what each one owns,
+  and choose their past statement files. The page lists which statements to download. You can finish it later: a reminder
+  names what is still missing. Each file is recognised, shown before it is saved, and asks for its password when it is locked.
+- **Property and physical gold,** which have no statement: **Holdings**, then **Add a property** or **Add physical gold**.
+- **Statements by email** (optional): **Imports**, then **Set it up**. See [Statements by Email](#statements-by-email).
+- **Backup:** **Imports**, then **Backup**. Choose where the copies go and press **Back up now**. See
+  [Backup to a Folder](#backup-to-a-folder).
+
+While Dhanboard runs, prices and net worth update once a day, the statements mailbox is checked once a month if you set one up,
+and a backup follows each check (see [Running by Itself](#running-by-itself)). It does this only while it is running: to start
+it at every login, see [Start at login](#start-at-login), which for now takes one command in a terminal.
+
+<a id="where-your-data-is"></a>
+### Where your data is
+
+Everything is in one file, `dhanboard.db`, and the **Backup** page shows where. A new one is made in the system's usual
+folder, wherever the `dhanboard` folder itself is:
+
+- Mac: `~/Library/Application Support/Dhanboard`
+- Windows: `%LOCALAPPDATA%\Dhanboard`
+- Linux: `~/.local/share/dhanboard`
+
+A `dhanboard.db` already in the folder the server starts in, or beside the program, is used where it is, before the usual
+folder; nothing is moved or replaced. (In v0.1.0 it is always in the folder the server starts in.)
+
+### Updating
+
+1. Make a backup: **Imports**, then **Backup**, then **Back up now**.
+2. Stop Dhanboard: close its window (or `./login_agent.sh stop` if it [starts at login](#start-at-login)).
+3. Unpack the new download, open its `dhanboard` folder, select all the files in it and copy them into your old `dhanboard`
+   folder, replacing the old files. Copy the files, not the folder: on a Mac, dropping a folder on one of the same name replaces
+   all of it. Your `dhanboard.db` and `.env` are never in a download, so they stay as they are.
+4. Double-click to start it again. On a Mac, allow the new programs once, as [the first time](#the-macos-warning).
 
 ### Good to know
 
-- <a id="where-your-data-is"></a>**Where your data is.** Everything is in one file, `dhanboard.db`. The **Backup** page (from **Imports**) shows where. In
-  downloads after v0.1.0 a new one is made in the system's usual folder, wherever Dhanboard itself is:
-  `~/Library/Application Support/Dhanboard` on a Mac, `%LOCALAPPDATA%\Dhanboard` on Windows, `~/.local/share/dhanboard` on Linux.
-  A `dhanboard.db` already in the folder the server starts in, or beside the program, is used where it is, before the usual
-  folder; nothing is moved or replaced. In v0.1.0 it is always in the folder the server starts in, so start it from the same one.
-- **Back up `dhanboard.db` before you update.** Stop the server (`./login_agent.sh stop` if it starts at login), copy
-  `dhanboard.db` somewhere safe, unpack the new download and copy its programs over the old ones (and `login_agent.sh` or `login_task.ps1`,
-  then allow them again as in step 4). Your `dhanboard.db` and `.env` are never in a download, so they stay as they are.
-- **Check a download** against `SHA256SUMS` from the same release: put both in one folder and run
+- <a id="check-a-download"></a>**Check a download** against `SHA256SUMS` from the same release: put both in one folder and run
   `shasum -a 256 -c SHA256SUMS --ignore-missing` on a Mac, or `sha256sum -c SHA256SUMS --ignore-missing` on Linux. It should
   print `OK` beside the file you downloaded. On Windows, `(Get-FileHash dhanboard-windows-x64.zip -Algorithm SHA256).Hash` in
   PowerShell should match the file's line in `SHA256SUMS`.
 - **What is optional,** and when you need it:
   - `API_TOKEN`: only when other computers should reach the server, as in [Docker](#docker). On your own computer, leave it empty.
   - [Statements by email](#statements-by-email): only if you want statements read from a Gmail mailbox by themselves. Its
-    passwords are kept in your system's secret store (see [Settings](#settings)). Without it, import files in the
-    browser or with `dhan import`; that works with a mailbox set up too.
-  - [Backup to a folder](#backup-to-a-folder), the recommended backup: set `BACKUP_DIR` to a folder that iCloud Drive, Dropbox or
-    OneDrive keeps in step. [Google Drive backup](#google-drive-backup) is an advanced option that needs a Google Cloud project
-    of your own.
+    passwords are kept in your system's secret store (see [Settings](#settings)). Without it, import files in the browser.
+  - [Backup to a folder](#backup-to-a-folder) is the recommended backup. [Google Drive backup](#google-drive-backup) is an
+    advanced option that needs a Google Cloud project of your own.
 
-#### The macOS warning
+### Using a terminal instead
 
-The downloads are not code-signed, so the first time you open them macOS may say that it cannot check them for malicious
-software, and refuse. That means Apple has not checked who made them; it does not mean anything was found. Check the download
-against `SHA256SUMS` first. Then allow the programs once, either with `xattr -dr com.apple.quarantine .` in the `dhanboard` folder,
-or after the warning in **System Settings > Privacy & Security**, with **Open Anyway** (once for each program). After an update,
-allow the new programs the same way.
+The `dhan` command line stays for those who like it, and the v0.1.0 download starts this way. In the `dhanboard` folder:
+
+| | Mac | Linux | Windows (PowerShell) |
+|---|---|---|---|
+| Open a terminal there | In Terminal, type `cd ` (with a space), drag the folder onto the window, press Return | Your terminal, then `cd` to the folder | Right-click an empty space in the folder, **Open in Terminal** |
+| Allow the programs once | `xattr -dr com.apple.quarantine .` | | |
+| Start the server | `./dhanboard-server` | `./dhanboard-server` | `.\dhanboard-server.exe` |
+| A made-up household (v0.1.0) | `./dhan demo demo.db`, then start with `DHANBOARD_DB=demo.db` | the same | `.\dhan.exe demo demo.db`, then `$env:DHANBOARD_DB = "demo.db"` |
+| Add your data, one question at a time | `./dhan quick-start` in a second terminal | the same | `.\dhan.exe quick-start` |
+
+Then open http://localhost:8000; Control-C stops the server. Started this way, the server runs no schedule unless
+`INBOX_SYNC_ENABLED=1` is set (see [Running by Itself](#running-by-itself)). In v0.1.0 the database is made in the folder
+the server starts in, so always start it from the same one. Every command is under [CLI Commands](#cli-commands).
+
+<a id="start-at-login"></a>
+#### Start at login
+
+To have Dhanboard start each time you log in, with prices, statements and backups running by themselves, run once in the
+`dhanboard` folder:
+
+- **Mac:** `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents.
+- **Linux** (a desktop with systemd): `./login_agent.sh install`, a systemd user service.
+- **Windows:** `powershell -ExecutionPolicy Bypass -File .\login_task.ps1 install`, a Task Scheduler entry.
+
+`stop`, `start` and `remove` in place of `install` do just that. See [Running by Itself](#running-by-itself).
 
 ### Build from source
 
@@ -344,7 +374,8 @@ both are set.
 1. In Google Cloud, create an OAuth client of the "Desktop app" kind and publish the app ("In production"): while it is "Testing",
    Google ends the sign-in after 7 days. The `drive.file` scope needs no review by Google.
 2. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` and restart the server.
-3. Run `dhan backup` once and sign in in the browser it opens. The sign-in is kept in the system's secret store.
+3. In the browser, open **Imports**, then **Backup**, choose **Google Drive, with a sign-in**, press **Sign in to Google Drive**
+   and continue at Google (or run `dhan backup` once). The sign-in is kept in the system's secret store.
 
 With `INBOX_SYNC_ENABLED=1` the server then makes the copies by itself.
 
@@ -352,9 +383,9 @@ With `INBOX_SYNC_ENABLED=1` the server then makes the copies by itself.
 
 ## Statements by Email
 
-Optional: files can always be imported by hand (`dhan import`, `dhan quick-start`), and `dhan quick-start` offers this at the end.
-It works on a Mac, Windows and Linux; its passwords are kept in the system's secret store. Set it up in the browser (**Imports**,
-then **Set it up**) or with `dhan inbox setup`. Files can still be imported by hand, and one that also came by email counts once.
+Optional: files can always be imported by hand, in the browser. It works on a Mac, Windows and Linux; its passwords are kept in
+the system's secret store. Set it up in the browser (**Imports**, then **Set it up**), or with `dhan inbox setup` in a terminal.
+Files can still be imported by hand, and one that also came by email counts once.
 
 Dhanboard reads a Gmail account that receives nothing but statements. It opens it read-only over IMAP with an app password:
 nothing in the mailbox is marked, moved or deleted, and links in emails are never opened.
@@ -362,10 +393,11 @@ nothing in the mailbox is marked, moved or deleted, and links in emails are neve
 ### Setting it up
 
 1. Create a Gmail account for statements only, turn on 2-step verification and create an **app password**.
-2. Add every household member: in the browser (**Imports**, then **Set up people and past statements**) or with `dhan add-member`.
-3. Run `dhan inbox setup`. It asks for the mailbox address, its app password, the password you chose on the CAMS form,
-   each member's birth date (NPS and Paasa use it in their PDF passwords) and the addresses each member forwards from.
-   Passwords go to the system's secret store (see above), never to the database or `.env`.
+2. Add every household member: in the browser (**Imports**, then **Set up people and past statements**).
+3. Open **Imports**, then **Set it up** (or **Statements by email settings** once it is set up). Fill in the mailbox address,
+   its app password, the password you chose on the CAMS form, each member's birth date (NPS and Paasa use it in their PDF
+   passwords) and the addresses each member forwards from. Passwords go to the system's secret store (see above), never to
+   the database or `.env`, and the page only ever shows them as saved. `dhan inbox setup` asks the same in a terminal.
 4. In each member's own Gmail, add a filter that forwards provider mail to the statements mailbox. The page **Statements by
    email** (from **Imports**) says which emails to turn on for what you own, and has the filters to paste:
 
@@ -379,7 +411,7 @@ nothing in the mailbox is marked, moved or deleted, and links in emails are neve
 | Zerodha contract notes | `reportsmailer.zerodha.net`, subject "Contract Note" | with attachment |
 | Paasa | `paasa.co` | **without** the attachment condition: an order is in the email's text |
 
-5. `dhan inbox test` confirms the mailbox can be read.
+5. **Test the mailbox** on the same page (or `dhan inbox test`) confirms the mailbox can be read.
 
 Mail is trusted only when Gmail's own DKIM check passed for the provider's domain, or when it comes from an address of the
 household. Statements without an email of their own are sent by hand, with Gmail's Forward button (a filter keeps the bank as
@@ -429,13 +461,15 @@ For a file that has no email of its own, or a past period:
 - **IBKR**: an Activity Flex Query with the Trades section, as CSV. Only USD stock trades are imported.
 - **FDs**: the bank's advice PDF (HDFC, ICICI, SBI). For another bank, enter the FD with `dhan add fd`.
 
-Email them to the statements mailbox. Password-protected files are opened with the passwords from `dhan inbox setup`.
+Email them to the statements mailbox, or import them in the browser. Password-protected files are opened with the passwords
+saved on the **Statements by email** page.
 
 ---
 
 ## Running by Itself
 
-With `INBOX_SYNC_ENABLED=1` the server checks every hour what is due, from the runs it has stored, so a Mac that was asleep or off
+Started with a double-click (unless `.env` sets `INBOX_SYNC_ENABLED=0`), or with `INBOX_SYNC_ENABLED=1`, the server checks every
+hour what is due, from the runs it has stored, so a Mac that was asleep or off
 catches up when it is back:
 
 | Job | When |
@@ -443,7 +477,7 @@ catches up when it is back:
 | Prices and a net worth snapshot | Once a day; **Update now** on the Imports page does the same at any time |
 | Statement check | Once a month, from the 20th (statements arrive between about the 3rd and the 20th). A missed month is caught up; **Check now** on the Imports page does the same at any time; from the 20th it also counts as the month's check |
 | Summary email | After every statement check, scheduled or **Check now** (each press sends one), from the statements mailbox to the default member: net worth and its change, progress of all goals together, invested amount, current value and XIRR by type, what came, what waits or is missing, FDs maturing in 45 days. Amounts are in, but not in the subject; PANs, account numbers and file names are not |
-| Backup | After each statement check, and after a file saved later, such as one you approve. To the folder in `BACKUP_DIR`, or to Google Drive once `dhan backup` has been run by hand to sign in |
+| Backup | After each statement check, and after a file saved later, such as one you approve. To the place chosen on the **Backup** page or in `BACKUP_DIR`; to Google Drive once you have signed in there |
 | Notification (macOS, Windows, or Linux with `notify-send`) | Only when a file waits, a monthly statement has not come for 35 days, or a scheduled run failed. A failed run is tried again at the next hourly check, a failed backup a day later |
 
 Saving a statement also takes a snapshot, so the Net Worth chart moves with it.
@@ -641,6 +675,7 @@ unanswered, so a fund that got no price is asked once more. A holding whose pric
 | US stocks + forex | Yahoo Finance | 6 hours |
 | Physical and digital gold | [GoodReturns](https://www.goodreturns.in/gold-rates/) | 6 hours |
 | SGBs | NSE | 6 hours |
+| The index fund to compare with | mfapi.in, its whole NAV history | read once a day, when the comparison is shown |
 
 ---
 
@@ -677,7 +712,7 @@ page shows (Goals use everyone's; Tax picks one PAN of its own).
 
 | Tab | What it shows |
 |---|---|
-| Overview | Net worth, split into money added and growth; progress of all goals together; what needs attention; asset allocation against your targets; what each type returned |
+| Overview | Net worth, split into money added and growth; progress of all goals together; what needs attention; asset allocation against your targets; what each type returned; the same money in a Nifty 50 index fund |
 | Holdings | Every holding in one table, open or closed, grouped by type or asset class, with all-time P&L and XIRR per group. A holding opens its lots and transactions |
 | Goals | Progress of all goals together, then funding and projection of each: try a monthly amount and growth rate before saving. Share out all holdings on one screen; a closed holding drops out of its goals, and what replaces it is listed under "Not in any goal" |
 | Tax | **This year:** estimated tax, total income, payments. **Save tax:** gains to take tax-free and losses to use. **File a return:** five steps to the ITR file |
@@ -688,6 +723,12 @@ missing statements, and recent imports with undo. The eye hides all amounts.
 
 **Asset allocation.** Shares are of everything you hold, real estate included. Set a target for equity, debt or gold with **Edit targets**,
 and the range you accept; outside it, Overview says how much to move or add. Real estate takes no target.
+
+**Against an index fund.** The Overview, and each holding's page, put the holdings beside the UTI Nifty 50 Index Fund (direct plan,
+growth option): every payment into them buys the fund's units at that day's price, every payment out of them sells some, and
+what the fund would hold is valued at its latest price, with its XIRR beside yours. The fund's price has the dividends of its
+shares in it, and its costs taken off. It is an estimate of what might have been, not advice. Its prices come from mfapi.in, so
+without the internet, or for payments from before the fund's prices start, it says so instead.
 
 **Tax for each person.** Each PAN is taxed separately. With nothing else entered, interest, dividends and gains are the whole income, so a small
 income falls in the low slabs. Under **Total income** add a rough salary, rent and other income; a Form 16 added under **File a return** takes the place
