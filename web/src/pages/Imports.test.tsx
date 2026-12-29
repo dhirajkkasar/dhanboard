@@ -102,20 +102,22 @@ describe('imports', () => {
       dry_run: false, files: [], ignored: 3,
       ignored_by: [{ reason: 'sender is not on the list', count: 2 }, { reason: 'no PDF or CSV attached', count: 1 }],
       ignored_emails: [
-        { reason: 'sender is not on the list', domain: 'broker.example', subject: 'Your statement', received_at: '2026-12-19T04:30:00Z', may_have_file: true },
-        { reason: 'sender is not on the list', domain: 'shop.example', subject: 'Offers', received_at: null, may_have_file: false },
-        { reason: 'no PDF or CSV attached', domain: 'camsonline.com', subject: '', received_at: null, may_have_file: false },
+        { reason: 'sender is not on the list', domain: 'example.com', subject: 'Your statement', received_at: '2026-12-19T04:30:00Z', may_have_file: true, likely_statement: true, sender: 'asha@example.com' },
+        { reason: 'sender is not on the list', domain: 'shop.example', subject: 'Offers', received_at: null, may_have_file: false, likely_statement: false },
+        { reason: 'no PDF or CSV attached', domain: 'camsonline.com', subject: '', received_at: null, may_have_file: false, likely_statement: false },
       ],
     })
     openApp('/imports')
     await user.click(await screen.findByRole('button', { name: 'Check now' }))
-    expect(await screen.findByText(/3 emails were ignored/)).toHaveTextContent('1 may have a file attached')
+    const likely = await screen.findByRole('region', { name: 'Emails that look like statements' })
+    expect(likely).toHaveTextContent('1 ignored email looks like a statement')
+    expect(likely).toHaveTextContent('asha@example.com')
+    expect(within(likely).getByRole('link', { name: 'email settings' })).toHaveAttribute('href', '/imports/mailbox')
+    expect(screen.getByText('Why 3 emails were ignored')).toBeInTheDocument()
     expect(screen.getByText('2 from senders Dhanboard does not read')).toBeInTheDocument()
-    const rows = within(screen.getByRole('list', { name: 'Ignored emails', hidden: true })).getAllByRole('listitem', { hidden: true })
-    expect(rows).toHaveLength(3)
-    expect(rows[0]).toHaveTextContent('Your statement')
-    expect(rows[0]).toHaveTextContent('broker.example')
-    expect(rows[2]).toHaveTextContent('No subject')
+    const rows = within(screen.getByRole('list', { name: 'Other ignored emails', hidden: true })).getAllByRole('listitem', { hidden: true })
+    expect(rows).toHaveLength(2)
+    expect(rows[1]).toHaveTextContent('No subject')
   })
 
   it('checks the mailbox and says what came of it', async () => {

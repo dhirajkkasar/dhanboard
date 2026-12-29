@@ -6,13 +6,14 @@
 //! real one.
 
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex, TryLockError};
+use std::sync::{Arc, LazyLock, Mutex, TryLockError};
 
 use dhan_importers::ImportOptions;
 use dhan_importers::inbox::IMPORTABLE;
 use dhan_ports::{Backup, Clock, InboxFile, Notifier, Store, Stored, TrialCopy};
 use jiff::Timestamp;
 use jiff::civil::Date;
+use regex::Regex;
 use serde::Serialize;
 
 use super::expected::{MONTHLY, Missing, missing_statements, one_month_after};
@@ -89,7 +90,7 @@ pub struct CheckResponse {
     /// Why, with a count for each. Left out when none was.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub ignored_by: Vec<IgnoredBy>,
-    /// Which: those that may carry a file first, then the newest. Only in this answer; never
+    /// Which: those most likely to be a statement first, then the newest. Only in this answer; never
     /// stored or logged.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub ignored_emails: Vec<IgnoredEmail>,
@@ -105,11 +106,16 @@ pub struct IgnoredBy {
 #[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct IgnoredEmail {
     pub reason: &'static str,
-    /// The sender's domain, not the address.
+    /// The sender's domain.
     pub domain: String,
     pub subject: String,
     pub received_at: Option<Timestamp>,
     pub may_have_file: bool,
+    /// Its subject reads like a statement's, and it may have a file.
+    pub likely_statement: bool,
+    /// The full address of such an email, so that it can be saved for its owner.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sender: Option<String>,
 }
 
 /// Says only why: a subject or sender can name a person or an account.
@@ -124,6 +130,17 @@ impl std::fmt::Debug for IgnoredEmail {
 /// The most ignored emails an answer lists; the counts are of all.
 const MAX_IGNORED_LISTED: usize = 200;
 
+/// Whether a subject reads like that of a statement, forwarded or not.
+fn like_a_statement(subject: &str) -> bool {
+    static WORDS: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"(?i)\b(statements?|e?cas|contract notes?|trade ?book|holdings?|passbook|(fixed )?deposits?|fds?|folios?|cams|kfintech|cdsl|nsdl|cots|nps|epf|ppf|demat)\b",
+        )
+        .expect("pattern")
+    });
+    WORDS.is_match(subject)
+}
+
 /// The ignored emails, by reason and one by one.
 fn ignored(messages: &[OpenedMessage]) -> (Vec<IgnoredBy>, Vec<IgnoredEmail>) {
     let mut by: Vec<IgnoredBy> = Vec::new();
@@ -136,16 +153,19 @@ fn ignored(messages: &[OpenedMessage]) -> (Vec<IgnoredBy>, Vec<IgnoredEmail>) {
         }
         let h = &m.header;
         let domain = h.sender.rsplit_once('@').map_or("", |(_, d)| d);
+        let likely_statement = h.may_have_file && like_a_statement(&h.subject);
         emails.push(IgnoredEmail {
             reason,
             domain: dhan_pytext::lower(domain),
             subject: h.subject.chars().take(200).collect(),
             received_at: h.received_at,
             may_have_file: h.may_have_file,
+            likely_statement,
+            sender: likely_statement.then(|| h.sender.clone()),
         });
     }
     by.sort_by_key(|b| std::cmp::Reverse(b.count));
-    emails.sort_by_key(|e| std::cmp::Reverse((e.may_have_file, e.received_at)));
+    emails.sort_by_key(|e| std::cmp::Reverse((e.likely_statement, e.may_have_file, e.received_at)));
     emails.truncate(MAX_IGNORED_LISTED);
     (by, emails)
 }
@@ -724,4 +744,29 @@ pub fn late_statements<S: Store>(store: &S, now: Timestamp) -> ServiceResult<Vec
                 .any(|(id, k)| *id == m.member_id && *k == m.kind)
         })
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::like_a_statement;
+
+    #[test]
+    fn a_statement_is_told_from_an_advert() {
+        for yes in [
+            "Fwd: July 2026, Consolidated Account Statement (CAS) with Attachment",
+            "Fwd: CoTS for the month Jun-2026",
+            "Asha HDFC FDs",
+            "Fwd: Advice for your ICICI Bank Fixed Deposit XXXXXXXX1234",
+            "Combined contract note",
+        ] {
+            assert!(like_a_statement(yes), "{yes}");
+        }
+        for no in [
+            "Recruiters are noticing your profile",
+            "Handpicked new jobs in case you missed them",
+            "30% salary jumps",
+        ] {
+            assert!(!like_a_statement(no), "{no}");
+        }
+    }
 }

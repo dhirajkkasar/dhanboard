@@ -204,6 +204,8 @@ fn says_what_was_ignored(dry: &dhan_services::inbox::CheckResponse) {
         ),
         ("example.com", "hello", true)
     );
+    // An address is given only for what reads like a statement.
+    assert_eq!((left.likely_statement, &left.sender), (false, &None));
     // Not the address, and nothing of it in what a log line would hold.
     let shown = format!("{left:?}");
     assert!(!shown.contains("hello") && !shown.contains("example.com"));
