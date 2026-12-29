@@ -13,6 +13,7 @@ What a user notices in each release. Dates are when it was published.
 - A mailbox check says why emails were ignored, and which of them may hold a statement
 - Which emails to turn on for what you own, with the Gmail filters to paste
 - Shares in your demat account that are missing here are shown on the Imports and setup pages
+- Try the demo with one click, apart from your own data, and leave it the same way
 - Choose where backups go, and back up now, in the browser
 - Fetch bonuses, splits and dividends from the Imports page; they are also fetched after each automatic mailbox check
 - Bring back a statement file you dismissed

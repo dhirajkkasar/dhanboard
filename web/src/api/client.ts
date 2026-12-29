@@ -1,6 +1,8 @@
 // Every call to the server goes through here: one place adds the token, reads errors the
 // same way, and gives up on a call that hangs.
 
+import { base } from '@/api/demo'
+
 /** An answer the server refused, or no answer at all. `code` is the server's error code. */
 export class ApiError extends Error {
   readonly status: number | null
@@ -18,7 +20,6 @@ export class ApiError extends Error {
   }
 }
 
-const BASE = '/api'
 /** Sent on the window, with the call's path, when a call that changes data has worked. */
 export const CHANGED = 'dhanboard:changed'
 /** Sent on the window when the server refuses a call for want of its token. */
@@ -123,7 +124,7 @@ export async function send(path: string, opts: CallOptions = {}): Promise<Respon
   }
   let res: Response
   try {
-    res = await fetch(`${BASE}${path}${queryString(opts.query)}`, {
+    res = await fetch(`${base()}${path}${queryString(opts.query)}`, {
       method: opts.method ?? 'GET',
       headers: headers(extra),
       body,

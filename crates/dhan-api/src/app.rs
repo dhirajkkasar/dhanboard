@@ -77,11 +77,16 @@ pub struct App<S> {
     pub(crate) streams: Arc<tokio::sync::Semaphore>,
     /// Where copies of the database are kept off this computer, when that is set up.
     offsite: Option<Arc<dyn Offsite>>,
+    /// Makes the made-up household to try the app on.
+    demo: Option<DemoMaker<S>>,
     /// Where a person can choose to keep them, instead of `offsite`.
     places: Vec<BackupPlace>,
     /// A backup under way: a second one waits its turn.
     backing_up: std::sync::Mutex<()>,
 }
+
+/// Makes an app over a new made-up household, with nothing of the real one in it.
+pub type DemoMaker<S> = Arc<dyn Fn() -> Result<App<S>, String> + Send + Sync>;
 
 /// A place for backups that can be chosen on the Backup page.
 #[derive(Clone)]
@@ -138,6 +143,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             fetching: std::sync::Mutex::new(()),
             streams: Arc::new(tokio::sync::Semaphore::new(MAX_STREAMS)),
             offsite: None,
+            demo: None,
             places: Vec::new(),
             backing_up: std::sync::Mutex::new(()),
         }
@@ -148,6 +154,16 @@ impl<S: Store + TrialCopy + 'static> App<S> {
     pub fn with_offsite(mut self, offsite: Arc<dyn Offsite>) -> App<S> {
         self.offsite = Some(offsite);
         self
+    }
+
+    /// The app can be tried on the household `make` makes, under `/api/demo`.
+    pub fn with_demo(mut self, make: DemoMaker<S>) -> App<S> {
+        self.demo = Some(make);
+        self
+    }
+
+    pub(crate) fn demo(&self) -> Option<DemoMaker<S>> {
+        self.demo.clone()
     }
 
     /// The places a person can choose from. None when the server's settings name one.

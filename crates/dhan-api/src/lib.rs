@@ -23,7 +23,7 @@ use tower_http::cors::{AllowHeaders, AllowMethods, AllowOrigin, CorsLayer};
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::trace::TraceLayer;
 
-pub use app::{App, BackupPlace, Event, MAX_STREAMS, Options, Ports};
+pub use app::{App, BackupPlace, DemoMaker, Event, MAX_STREAMS, Options, Ports};
 pub use error::ApiError;
 
 /// The largest request taken: a statement or a return file.
@@ -106,10 +106,10 @@ pub fn router<S: Store + TrialCopy + 'static>(app: Arc<App<S>>, config: &HttpCon
     };
     let hosts: guard::Hosts = config.hosts.clone().map(Into::into);
     let returned = routes::backup::return_router(Arc::clone(&app));
-    let api = routes::api(app).layer(axum::middleware::from_fn_with_state(
-        token,
-        auth::require_token,
-    ));
+    let demo = app.demo().map(routes::demo::router);
+    let api = routes::api(app).merge(demo.unwrap_or_default()).layer(
+        axum::middleware::from_fn_with_state(token, auth::require_token),
+    );
     Router::new()
         .route("/health", axum::routing::get(routes::health))
         .nest("/api", api)

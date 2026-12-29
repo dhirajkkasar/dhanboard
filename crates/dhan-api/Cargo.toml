@@ -27,6 +27,7 @@ futures-util.workspace = true
 dhan-pytext.workspace = true
 tokio.workspace = true
 tower-http.workspace = true
+tower.workspace = true
 tracing.workspace = true
 utoipa.workspace = true
 utoipa-swagger-ui.workspace = true
@@ -34,5 +35,4 @@ utoipa-swagger-ui.workspace = true
 [dev-dependencies]
 dhan-store.workspace = true
 http-body-util.workspace = true
-tower.workspace = true
 dhan-testkit.workspace = true

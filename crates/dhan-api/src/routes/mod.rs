@@ -2,6 +2,7 @@
 
 pub(crate) mod assets;
 pub(crate) mod backup;
+pub(crate) mod demo;
 pub(crate) mod events;
 pub(crate) mod family;
 pub(crate) mod goals;

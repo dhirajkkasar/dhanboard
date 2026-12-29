@@ -1,5 +1,5 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
-import { ApiError, call, pathWith } from '@/api/client'
+import { ApiError, call, pathWith, send } from '@/api/client'
 import type {
   BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot, PricesRefreshed,
@@ -144,6 +144,8 @@ export const api = {
     generate: (id: number, confirm = false) =>
       call<ItrReturnSummary>(pathWith('/itr/returns/{id}/generate', { id }), { method: 'POST', query: { confirm: confirm || undefined }, timeoutMs: 120_000 }),
   },
+  /** A new made-up household, beside the real one. */
+  startDemo: () => send('/demo', { method: 'POST' }),
   corpActions: {
     /** Asks the exchange about every share ever held: far longer than other calls. */
     fetch: () => call<CorpActionsFetched>('/corp-actions/fetch', { method: 'POST', timeoutMs: 360_000 }),
