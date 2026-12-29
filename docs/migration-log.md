@@ -1904,6 +1904,18 @@ so the recorded answers and CRLF data files read the same on every system. `/api
 **Limit:** Windows has no Unix file modes, so the database, backups and ITR archive are as private
 as the folder they are in; the guide says to keep the folder inside the user folder.
 
+## First-run bugs (2026-12-29)
+
+**Deliberate differences**, found by trying the v0.1.0 download:
+
+- With no token, a link followed from another site opens the app: a GET that the browser
+  marks as a page opened in a tab (`Sec-Fetch-Mode: navigate`, `Sec-Fetch-Dest: document`).
+  The API, frames and files loaded by another site are still refused.
+- `dhan add goal` ends with an error when a holding could not be given its share (Python
+  printed it and reported success). The goal is still made.
+- `dhan add sgb` warns when the name is not an NSE symbol, by which a bond's price is found.
+- The overview names each current holding with no value, which net worth leaves out.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matched Python until the owner decided.

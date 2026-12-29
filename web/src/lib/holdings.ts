@@ -16,6 +16,9 @@ export const monthsUnvalued = (h: HoldingRow): number | null => {
   return months >= VALUE_IS_OLD_AFTER_MONTHS ? months : null
 }
 
+/** Held now, but with no value, so net worth leaves it out: a price that was never found. */
+export const hasNoValue = (h: HoldingRow): boolean => h.is_active && h.current_value === null
+
 /** What someone should know before trusting or keeping this holding as it is. */
 export function holdingWarning(h: HoldingRow): string | null {
   if (maturesSoon(h)) {

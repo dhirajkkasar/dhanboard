@@ -320,7 +320,7 @@ pub enum Add {
         #[command(flatten)]
         whose: Whose,
     },
-    /// Add a Sovereign Gold Bond purchase
+    /// Add a Sovereign Gold Bond purchase; name it by its NSE symbol (SGBDE31III) to get its price
     Sgb {
         #[command(flatten)]
         purchase: Purchase,
@@ -356,7 +356,8 @@ pub enum Add {
         /// Target date YYYY-MM-DD
         #[arg(long)]
         date: String,
-        /// A holding's share, 'Name:pct'; repeatable (e.g. 'HDFC MF:50')
+        /// A holding's share, 'Name:pct'; repeatable (e.g. 'HDFC MF:100'). A holding's shares
+        /// over all goals add up to 100
         #[arg(long = "asset", value_name = "NAME:PCT")]
         assets: Vec<String>,
         #[arg(long)]

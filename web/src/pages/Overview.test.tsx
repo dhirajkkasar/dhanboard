@@ -116,6 +116,23 @@ describe('the overview', () => {
     expect(document.body.textContent).not.toMatch(/₹\s?\d/)
   })
 
+  it('names a holding with no value, which net worth leaves out', async () => {
+    const user = userEvent.setup()
+    const holdings = structuredClone(fixtures.holdings)
+    const [bond, closed] = holdings.holdings.filter((h) => h.is_active && h.current_value !== null)
+    Object.assign(bond, { name: 'My gold bond', invested: 310000, current_value: null, current_pnl: null })
+    Object.assign(closed, { name: 'Sold long ago', is_active: false, invested: null, current_value: null })
+    served.routes['/api/holdings'] = () => json(holdings)
+    openApp('/')
+    const att = (await screen.findByRole('heading', { name: 'Needs attention' })).closest('section')!
+    const item = await within(att).findByRole('link', { name: /My gold bond has no value/ })
+    expect(item).toHaveTextContent('Net worth leaves it out. ₹3.1 L was invested')
+    expect(item).toHaveAttribute('href', `/assets/detail?id=${bond.asset_id}`)
+    expect(within(att).queryByText(/Sold long ago/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Hide amounts' }))
+    expect(within(att).queryByText(/3\.1 L/)).toBeNull()
+  })
+
   it('names a deposit that matures soon, and gains that can still be booked tax-free', async () => {
     const holdings = structuredClone(fixtures.holdings)
     const fd = holdings.holdings.find((h) => h.name === 'SBI FD — Family 2027')!

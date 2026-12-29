@@ -348,8 +348,8 @@ With `INBOX_SYNC_ENABLED=1` the server then makes the copies by itself.
 ## Statements by Email
 
 Optional: files can always be imported by hand (`dhan import`, `dhan quick-start`), and `dhan quick-start` offers this at the end.
-It needs the macOS Keychain for its passwords, so today it works on a Mac only. Once a mailbox is set up, the statements it
-reads come by email only.
+It works on a Mac, Windows and Linux; its passwords are kept in the system's secret store. Set it up in the browser (**Imports**,
+then **Set it up**) or with `dhan inbox setup`. Once a mailbox is set up, the statements it reads come by email only.
 
 Dhanboard reads a Gmail account that receives nothing but statements. It opens it read-only over IMAP with an app password:
 nothing in the mailbox is marked, moved or deleted, and links in emails are never opened.
@@ -535,8 +535,10 @@ dhan add fd        --name "Co-op FD" --bank "City Co-op" --principal 500000 --ra
 dhan add rd        --name "SBI RD" --bank SBI --installment 10000 --rate 6.5 --start 2024-01-01 --maturity 2026-01-01 --compounding QUARTERLY --pan ABCDE1234F
 dhan add real-estate --name "My Flat" --purchase-amount 7500000 --purchase-date 2021-01-15 --current-value 12000000 --value-date 2024-01-01 --pan ABCDE1234F
 dhan add gold      --name "Digital Gold" --date 2023-06-01 --units 10 --price 5800 --pan ABCDE1234F
-dhan add sgb       --name "SGB 2023-24 S3" --date 2023-12-01 --units 50 --price 6200 --pan ABCDE1234F
+dhan add sgb       --name SGBDE31III --date 2023-12-28 --units 50 --price 6199 --pan ABCDE1234F
 ```
+
+Name a gold bond by its NSE symbol, as above: that is how its price is found.
 
 ### Add Transactions and Valuations
 

@@ -5,7 +5,7 @@ import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { useMembers } from '@/state/members'
 import { ASSET_CLASS_LABELS, assetHref, statementLabel } from '@/lib/labels'
 import { formatDate, formatDaysAhead, formatPoints } from '@/lib/format'
-import { daysLeft, maturesSoon, monthsUnvalued } from '@/lib/holdings'
+import { daysLeft, hasNoValue, maturesSoon, monthsUnvalued } from '@/lib/holdings'
 import type { AllocationPlan, HoldingRow } from '@/api/types'
 
 interface Item { key: string; href: string; title: string; detail: string; when: string }
@@ -24,6 +24,10 @@ export function NeedsAttention({ holdings, plan }: { holdings: HoldingRow[]; pla
     detail: `${h.maturity_amount ? `About ${short(h.maturity_amount)} needs` : 'Needs'} a decision: renew or move it`,
     when: daysLeft(h)! < 0 ? 'Past due' : formatDaysAhead(daysLeft(h)!),
   }))
+  const unvalued: Item[] = holdings.filter(hasNoValue).map((h) => ({
+    key: `nv${h.asset_id}`, href: assetHref(h.asset_id), title: `${hideAmounts(h.name)} has no value`,
+    detail: `Net worth leaves it out.${h.invested ? ` ${short(h.invested)} was invested` : ''}`, when: 'No price',
+  }))
   const drift: Item[] = (plan?.targets_apply ? plan.classes : []).filter((c) => c.outside_range).map((c) => ({
     key: c.asset_class, href: '#allocation',
     title: `${ASSET_CLASS_LABELS[c.asset_class]} is ${formatPoints(Math.abs(c.drift_pts!)).replace('%', '')} points ${c.drift_pts! < 0 ? 'below' : 'above'} your target`,
@@ -41,7 +45,7 @@ export function NeedsAttention({ holdings, plan }: { holdings: HoldingRow[]; pla
     const months = monthsUnvalued(h)
     return months ? [{ key: `re${h.asset_id}`, href: assetHref(h.asset_id), title: `${hideAmounts(h.name)} has an old value`, detail: `Last valued on ${formatDate(h.valued_on!)}`, when: `${months} months` }] : []
   })
-  const items = [...deposits, ...drift, ...files, ...gains, ...property]
+  const items = [...unvalued, ...deposits, ...drift, ...files, ...gains, ...property]
   if (items.length === 0) return null
   return (
     <section className="att mt-8">

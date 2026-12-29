@@ -98,7 +98,7 @@ export const TRANSACTION_LABELS: Record<TransactionType, string> = {
 // What each kind of statement or import is called on the Imports page
 export const STATEMENT_LABELS: Record<string, string> = {
   cas: 'CAMS statement', cdsl: 'CDSL eCAS', mfcentral: 'MF Central CAS', mfu: 'MFU statement',
-  nps: 'NPS statement', epf: 'EPF passbook', epf_pdf: 'EPF passbook', ppf: 'PPF statement', zerodha: 'Zerodha trades', contract_note: 'Contract note',
+  nps: 'NPS statement', epf: 'EPF passbook', epf_pdf: 'EPF passbook', ppf: 'PPF statement', ppf_csv: 'PPF statement', zerodha: 'Zerodha trades', contract_note: 'Contract note',
   ibkr: 'IBKR trades', fidelity_open: 'Fidelity open lots', fidelity_closed: 'Fidelity closed lots',
   hdfc_fd: 'HDFC FD advice', icici_fd: 'ICICI FD advice', sbi_fd: 'SBI FD advice', paasa: 'Paasa weekly snapshot', paasa_order: 'Paasa order',
 }
