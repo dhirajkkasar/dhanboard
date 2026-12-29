@@ -41,11 +41,13 @@ It should print "OK" beside the file you downloaded.
 
 Updating
 --------
-1. Stop the server: close its window or press Control-C, or ./login_agent.sh stop if it starts at login.
-2. Make a backup: Imports, then Backup, in the app before you stop it.
-3. Unpack the new download, then copy its dhanboard-server, dhan and login_agent.sh into this
-   folder, over the old ones. Your dhanboard.db and .env are never in a download.
-4. Start the server again: ./dhanboard-server, or ./login_agent.sh start.
+1. Make a backup in the app: Imports, then Backup. Choose where to keep the copies, if you
+   have not yet, then press "Back up now".
+2. Stop the server: close its window or press Control-C, or ./login_agent.sh stop if it starts at login.
+3. Unpack the new download, then copy all the files in its dhanboard folder into this folder,
+   over the old ones. Your dhanboard.db and .env are never in a download.
+4. Start it again: right-click start-dhanboard.sh and choose "Run as a Program", or
+   ./login_agent.sh start if it starts at login.
 
 Start at login
 --------------

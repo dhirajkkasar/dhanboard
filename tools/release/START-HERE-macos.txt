@@ -53,13 +53,16 @@ It should print "OK" beside the file you downloaded.
 
 Updating
 --------
-1. Stop the server: close its window or press Control-C, or ./login_agent.sh stop if it starts at login.
-2. Make a backup: Imports, then Backup, in the app before you stop it.
-3. Unpack the new download, then copy its dhanboard-server, dhan and login_agent.sh into this
-   folder, over the old ones. (Double-clicking the download makes a new folder beside this one;
-   your data stays here.) Your dhanboard.db and .env are never in a download.
+1. Make a backup in the app: Imports, then Backup. Choose where to keep the copies, if you
+   have not yet, then press "Back up now".
+2. Stop the server: close its window or press Control-C, or ./login_agent.sh stop if it starts at login.
+3. Unpack the new download, open its dhanboard folder, select all the files in it and copy them
+   into this folder, replacing the old ones. Copy the files, not the folder: dropping a folder on
+   one of the same name replaces all of it. (Double-clicking the download makes a new folder
+   beside this one; your data stays where it is.) Your dhanboard.db and .env are never in a download.
 4. Allow the new programs once, as the first time (see "The macOS warning").
-5. Start the server again: ./dhanboard-server, or ./login_agent.sh start.
+5. Start it again: double-click "Start Dhanboard.command", or ./login_agent.sh start if it
+   starts at login.
 
 Start at login
 --------------

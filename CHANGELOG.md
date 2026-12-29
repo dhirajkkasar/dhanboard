@@ -41,6 +41,7 @@ What a user notices in each release. Dates are when it was published.
   outside your computer
 - A comparison page on the website: Dhanboard beside Wealthfolio, Paisa, ArthSaarthi and a spreadsheet, with where each does more,
   and a source for every claim
+- `START-HERE.txt` in each download says to back up before updating, to copy all the new files, and to start again with a double-click
 - Files can be imported by hand with a statements mailbox set up
 - A holding with no price is named on the overview, because net worth leaves it out
 
