@@ -611,14 +611,32 @@ fn goals_and_their_shares() {
         &api,
         &format!("add gold --name Coins --pan {PAN} --date 2024-06-01 --units 10 --price 5800"),
     );
-    ok(
+    let unnamed = ok(
         &api,
         &format!("add sgb --name Made-up~SGB --pan {PAN} --date 2023-12-01 --units 5 --price 6200"),
     );
-    let made = ok(
-        &api,
-        "add goal --name Retirement --target 10000000 --date 2040-01-01 --asset Coins:100 --asset Made-up~SGB:50",
+    assert!(
+        unnamed.contains("'Made-up SGB' is not an NSE symbol, such as SGBDE31III"),
+        "{unnamed}"
     );
+    let named = ok(
+        &api,
+        &format!("add sgb --name SGBDE31III --pan {PAN} --date 2023-12-28 --units 5 --price 6199"),
+    );
+    assert!(!named.contains("NSE symbol"), "{named}");
+    let mut term = Script::default();
+    let e = dhan(
+        &api,
+        &mut term,
+        "add goal --name Retirement --target 10000000 --date 2040-01-01 --asset Coins:100 --asset Made-up~SGB:50",
+    )
+    .unwrap_err();
+    // The goal is made, but a script must be able to tell that a share is missing.
+    assert_eq!(
+        e.to_string(),
+        "The goal was created, but 1 of 2 holdings could not be given a share."
+    );
+    let made = term.text();
     assert!(
         made.contains("✓ Goal created: Retirement (id=1) — ₹10,000,000 by 2040-01-01"),
         "{made}"

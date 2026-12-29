@@ -59,6 +59,7 @@ pub(super) fn add(
         goal["name"].as_str().unwrap_or(name),
         thousands(target)
     ));
+    let (wanted, mut refused) = (shares.len(), 0);
     for (asset_name, pct) in shares {
         let found = lookup::find_asset(api, term, &asset_name)?;
         let result = shares_of(api, found.id).and_then(|mut set| {
@@ -67,10 +68,18 @@ pub(super) fn add(
         });
         match result {
             Ok(()) => term.say(&format!("  + {}: {pct}%", found.name)),
-            Err(e) => term.say(&format!(
-                "  ! Failed to allocate '{asset_name}' {pct}%: {e}"
-            )),
+            Err(e) => {
+                refused += 1;
+                term.say(&format!(
+                    "  ! Failed to allocate '{asset_name}' {pct}%: {e}"
+                ));
+            }
         }
+    }
+    if refused > 0 {
+        return Err(Stop::say(format!(
+            "The goal was created, but {refused} of {wanted} holdings could not be given a share."
+        )));
     }
     Ok(())
 }

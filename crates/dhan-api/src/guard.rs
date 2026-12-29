@@ -63,6 +63,25 @@ pub(crate) async fn known_host(
 /// `None` when a token is set, which another site's page cannot send.
 pub(crate) type Origins = Option<Arc<[String]>>;
 
+/// A link followed from another site: the browser opens a page of the app in a tab. The site
+/// that holds the link cannot read the page or send with it. Never the API, a frame, or a
+/// file that a page loads.
+fn opens_a_page(request: &Request) -> bool {
+    let path = request.uri().path();
+    let says = |name: &str, wanted: &str| {
+        request
+            .headers()
+            .get(name)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|v| v.eq_ignore_ascii_case(wanted))
+    };
+    request.method() == axum::http::Method::GET
+        && path != "/api"
+        && !path.starts_with("/api/")
+        && says("sec-fetch-mode", "navigate")
+        && says("sec-fetch-dest", "document")
+}
+
 pub(crate) async fn known_origin(
     State(origins): State<Origins>,
     request: Request,
@@ -86,6 +105,7 @@ pub(crate) async fn known_origin(
         // A page elsewhere can load a URL with no Origin (an image, a script), but the
         // browser still says the request crosses sites.
         let cross_site = origin.is_none()
+            && !opens_a_page(&request)
             && headers
                 .get("sec-fetch-site")
                 .and_then(|v| v.to_str().ok())

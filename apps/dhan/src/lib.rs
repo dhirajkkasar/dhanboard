@@ -12,5 +12,5 @@ mod show;
 mod term;
 
 pub use client::{Client, FilePart, Stop};
-pub use commands::run;
+pub use commands::{run, today};
 pub use term::{Term, Terminal, printable};

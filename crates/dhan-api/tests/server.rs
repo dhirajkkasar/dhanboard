@@ -781,6 +781,43 @@ async fn the_event_stream_is_guarded_like_every_route() {
 }
 
 #[tokio::test]
+async fn a_link_on_another_site_opens_the_app_but_not_the_api() {
+    let r = guarded(None);
+    let from_elsewhere = |method: &str, path: &str, mode: &str, dest: &str| {
+        Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::HOST, "localhost:8000")
+            .header("sec-fetch-site", "cross-site")
+            .header("sec-fetch-mode", mode)
+            .header("sec-fetch-dest", dest)
+            .body(Body::empty())
+            .unwrap()
+    };
+    for path in ["/", "/holdings?type=MF"] {
+        let link = from_elsewhere("GET", path, "navigate", "document");
+        assert_ne!(call(&r, link).await.0, StatusCode::FORBIDDEN, "{path}");
+    }
+    for (method, path, mode, dest) in [
+        // A link straight to the API, which a page can also open in a window of its own.
+        ("GET", "/api", "navigate", "document"),
+        ("GET", "/api/members", "navigate", "document"),
+        // The app inside another site's page, and its files loaded by one.
+        ("GET", "/", "navigate", "iframe"),
+        ("GET", "/", "no-cors", "image"),
+        ("POST", "/", "navigate", "document"),
+        ("POST", "/api/prices/refresh", "navigate", "document"),
+    ] {
+        let sent = from_elsewhere(method, path, mode, dest);
+        assert_eq!(
+            call(&r, sent).await.0,
+            StatusCode::FORBIDDEN,
+            "{method} {path} {mode} {dest}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn only_a_few_event_streams_at_once() {
     let r = router(None, &[]);
     let mut open = Vec::new();

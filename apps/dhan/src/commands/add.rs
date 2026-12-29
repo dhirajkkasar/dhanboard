@@ -55,17 +55,9 @@ pub(super) fn run(kind: Add, api: &Client, term: &mut dyn Term) -> Result<(), St
             let member = member_of(api, term, &whose)?;
             gold(api, term, c, member, &purchase)
         }
-        Add::Sgb { purchase: p, whose } => {
+        Add::Sgb { purchase, whose } => {
             let member = member_of(api, term, &whose)?;
-            buy(api, term, c, member, &p, "SGB", None)?;
-            term.say(&format!(
-                "✓ SGB BUY: {} units × ₹{} = ₹{} on {}",
-                py_float_str(p.units),
-                thousands_2(p.price),
-                thousands_2(p.units * p.price),
-                p.date
-            ));
-            Ok(())
+            sgb(api, term, c, member, &purchase)
         }
         Add::Rsu { vest, whose, notes } => {
             let member = member_of(api, term, &whose)?;
@@ -396,6 +388,38 @@ fn holding(
         made.name, made.id
     ));
     Ok(made.id)
+}
+
+fn sgb(
+    api: &Client,
+    term: &mut dyn Term,
+    consent: &mut Consent,
+    member: i64,
+    p: &Purchase,
+) -> Result<(), Stop> {
+    if !is_sgb_symbol(&p.name) {
+        term.say(&format!(
+            "  ! '{}' is not an NSE symbol, such as SGBDE31III: the bond will get no price, and net worth will leave it out.",
+            p.name
+        ));
+    }
+    buy(api, term, consent, member, p, "SGB", None)?;
+    term.say(&format!(
+        "✓ SGB BUY: {} units × ₹{} = ₹{} on {}",
+        py_float_str(p.units),
+        thousands_2(p.price),
+        thousands_2(p.units * p.price),
+        p.date
+    ));
+    Ok(())
+}
+
+/// Whether a gold bond's name can be an NSE symbol, by which its price is found.
+fn is_sgb_symbol(name: &str) -> bool {
+    name.trim()
+        .to_ascii_uppercase()
+        .strip_prefix("SGB")
+        .is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_alphanumeric()))
 }
 
 /// Gold or a gold bond bought by the gram or unit.

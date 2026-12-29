@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use clap::Parser;
 use dhan::cli::{Cli, Command};
 use dhan::{Client, Terminal, printable};
-use dhan_store::migrate_from_python;
+use dhan_store::{migrate_from_python, renew_demo};
 
 /// Where the server listens unless `DHANBOARD_API` says otherwise.
 const DEFAULT_API: &str = "http://localhost:8000";
@@ -43,7 +43,8 @@ fn main() -> ExitCode {
 const DEMO: &[u8] = include_bytes!("../../../tools/parity/reference/store/demo.sqlite");
 
 /// `dhan demo`: the demo household, copied as `migrate` copies a Python database. The built-in
-/// file is written into a new folder of this user's alone, which is removed afterwards.
+/// file is written into a new folder of this user's alone, which is removed afterwards. The
+/// copy then gets a net worth history that ends today.
 fn demo(target: &Path) -> ExitCode {
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -59,12 +60,22 @@ fn demo(target: &Path) -> ExitCode {
     }
     let source = folder.join("demo.sqlite");
     let code = match std::fs::write(&source, DEMO) {
-        Ok(()) => copy_in(
-            &source,
-            target,
-            "demo",
-            "Point DHANBOARD_DB at it to try the app on the made-up household.",
-        ),
+        Ok(()) => {
+            let copied = copy_in(
+                &source,
+                target,
+                "demo",
+                "Point DHANBOARD_DB at it to try the app on the made-up household.",
+            );
+            if copied == ExitCode::SUCCESS
+                && let Err(e) = renew_demo(target, dhan::today())
+            {
+                eprintln!("dhan demo: the history could not be brought up to date: {e}");
+                ExitCode::FAILURE
+            } else {
+                copied
+            }
+        }
         Err(e) => {
             eprintln!("dhan demo: {e}");
             ExitCode::FAILURE
