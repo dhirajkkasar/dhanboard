@@ -307,11 +307,15 @@ readable by everyone who uses the computer.
 
 ### Backup to a Folder
 
-The recommended backup. Set `BACKUP_DIR` in `.env` to the full path of a folder that is already there, such as one that iCloud
+The recommended backup. In the browser, open **Imports**, then **Backup**, choose one of the places found on this computer
+(iCloud Drive, Dropbox, OneDrive or Google Drive's own app, or Documents) and press **Back up now**. Copies go in a folder
+named `Dhanboard backups` there. A page can only choose from that list; it cannot name a folder.
+
+For any other folder, set `BACKUP_DIR` in `.env` to the full path of a folder that is already there, such as one that iCloud
 Drive, Dropbox or OneDrive keeps in step (for example `BACKUP_DIR=/Users/you/Library/Mobile Documents/com~apple~CloudDocs/dhanboard`),
 and restart the server. `dhan backup` then makes a copy there, and with `INBOX_SYNC_ENABLED=1` the server makes one by itself
-(see [Running by Itself](#running-by-itself)). No sign-in is needed. Only `.env` chooses the folder; nothing the web app or
-`dhan` sends can.
+(see [Running by Itself](#running-by-itself)). No sign-in is needed. While `BACKUP_DIR` is set, the Backup page offers
+no other place.
 
 - Each copy is `dhanboard_backup_YYYY-MM-DDTHH-MM-SSZ.db` (the time in UTC), the whole database as it was. It is written under a temporary name
   and renamed once complete, so the folder never holds half a copy.

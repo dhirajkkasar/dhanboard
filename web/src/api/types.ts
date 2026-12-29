@@ -926,6 +926,21 @@ export interface SetupState {
 /** PUT /api/setup: anything left out stays. */
 export interface SetupChange { tick?: Owned & { on: boolean }; skipped?: boolean; accepted?: boolean }
 
+/** GET /api/backup: where copies of the database go. `places` is left out when the server's settings name the folder. */
+export interface BackupStatus {
+  place: string
+  configured: boolean
+  signed_in: boolean
+  message: string | null
+  folder: string
+  account: string | null
+  places?: { key: string; name: string; folder: string }[]
+  chosen?: string
+}
+
+/** POST /api/corp-actions/fetch: what was added; the skipped ones were here already. */
+export interface CorpActionsFetched { bonus_created: number; split_applied: number; dividend_created: number; dividend_updated: number }
+
 /** POST /api/imports/files: what a chosen file is, and what it would add. */
 export interface ChosenPreview {
   kind: string

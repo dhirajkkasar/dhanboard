@@ -77,8 +77,27 @@ pub struct App<S> {
     pub(crate) streams: Arc<tokio::sync::Semaphore>,
     /// Where copies of the database are kept off this computer, when that is set up.
     offsite: Option<Arc<dyn Offsite>>,
+    /// Where a person can choose to keep them, instead of `offsite`.
+    places: Vec<BackupPlace>,
     /// A backup under way: a second one waits its turn.
     backing_up: std::sync::Mutex<()>,
+}
+
+/// A place for backups that can be chosen on the Backup page.
+#[derive(Clone)]
+pub struct BackupPlace {
+    /// What the choice is kept as: a page sends this, never a path.
+    pub key: &'static str,
+    pub name: &'static str,
+    pub offsite: Arc<dyn Offsite>,
+}
+
+impl std::fmt::Debug for BackupPlace {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BackupPlace")
+            .field("key", &self.key)
+            .finish_non_exhaustive()
+    }
 }
 
 /// The most event streams open at once.
@@ -119,6 +138,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             fetching: std::sync::Mutex::new(()),
             streams: Arc::new(tokio::sync::Semaphore::new(MAX_STREAMS)),
             offsite: None,
+            places: Vec::new(),
             backing_up: std::sync::Mutex::new(()),
         }
     }
@@ -130,8 +150,52 @@ impl<S: Store + TrialCopy + 'static> App<S> {
         self
     }
 
-    pub fn offsite(&self) -> Option<&Arc<dyn Offsite>> {
-        self.offsite.as_ref()
+    /// The places a person can choose from. None when the server's settings name one.
+    pub fn with_backup_places(mut self, places: Vec<BackupPlace>) -> App<S> {
+        self.places = places;
+        self
+    }
+
+    pub fn backup_places(&self) -> &[BackupPlace] {
+        &self.places
+    }
+
+    /// The key of the place chosen, if one was, even one no longer on this computer.
+    ///
+    /// # Errors
+    /// When the store cannot be read.
+    pub fn chosen_backup_place(&self) -> ServiceResult<Option<String>> {
+        if self.places.is_empty() {
+            return Ok(None);
+        }
+        self.store
+            .read(|r| Ok::<_, ServiceError>(r.backup_place()?))
+    }
+
+    /// Backups go to this place from now on.
+    ///
+    /// # Errors
+    /// `NotFound` for a place not offered here; when the choice cannot be kept.
+    pub fn choose_backup_place(&self, key: &str) -> ServiceResult<()> {
+        if !self.places.iter().any(|p| p.key == key) {
+            return Err(ServiceError::NotFound(
+                "That place is not on this computer. Load the page again.".into(),
+            ));
+        }
+        self.store
+            .write(|r| Ok::<_, ServiceError>(r.save_backup_place(key)?))
+    }
+
+    /// Where copies go: the place chosen, or else what the server's settings say.
+    pub fn offsite(&self) -> Option<Arc<dyn Offsite>> {
+        let chosen = self.chosen_backup_place().unwrap_or_else(|e| {
+            tracing::warn!(error = %e, "the place chosen for backups could not be read");
+            None
+        });
+        chosen
+            .and_then(|key| self.places.iter().find(|p| p.key == key))
+            .map(|p| Arc::clone(&p.offsite))
+            .or_else(|| self.offsite.clone())
     }
 
     /// A copy of the database now (to the backup folder or Google Drive), one at a time.
@@ -144,7 +208,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
         self: &Arc<Self>,
         folder: Option<&str>,
     ) -> ServiceResult<Result<OffsiteCopy, OffsiteError>> {
-        let Some(offsite) = &self.offsite else {
+        let Some(offsite) = self.offsite() else {
             return Ok(Err(OffsiteError::NotSetUp(
                 crate::routes::backup::NOT_HERE.into(),
             )));
@@ -173,7 +237,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
     /// The schedule's copy. While one asked for by hand runs, it waits for it and makes no
     /// second copy straight after.
     fn scheduled_back_up(&self) -> Result<(), String> {
-        let Some(offsite) = &self.offsite else {
+        let Some(offsite) = self.offsite() else {
             return Ok(());
         };
         let _running = match self.backing_up.try_lock() {
@@ -448,6 +512,15 @@ impl<S: Store + TrialCopy + 'static> App<S> {
         }
     }
 
+    /// After the schedule's statement check: bonuses, splits and dividends of shares held
+    /// with no new trade, which an import does not touch. A failure is logged and does not
+    /// fail the check: the next one tries again.
+    fn fetch_held_corp_actions(&self) {
+        if let Err(e) = self.fetch_corp_actions(None) {
+            tracing::warn!(error = %e, "bonuses, splits and dividends could not be fetched");
+        }
+    }
+
     /// The hourly schedule's jobs, as Python's `_scheduler`.
     pub fn scheduler(self: &Arc<Self>) -> Scheduler<S> {
         let shown = |e: ServiceError| e.to_string();
@@ -468,6 +541,9 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             "statements",
             Arc::new(move || {
                 let done = app.check_and_report().map(|_| ()).map_err(shown);
+                if done.is_ok() {
+                    app.fetch_held_corp_actions();
+                }
                 app.changed("inbox");
                 done
             }),

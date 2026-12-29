@@ -9,7 +9,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::extract::connect_info::MockConnectInfo;
 use axum::http::{Request, StatusCode, header};
-use dhan_api::{App, HttpConfig, Options, Ports};
+use dhan_api::{App, BackupPlace, HttpConfig, Options, Ports};
 use dhan_ports::{Offsite, OffsiteCopy, OffsiteError, OffsitePlace, OffsiteStatus};
 use dhan_store::{Database, SqliteStore};
 use dhan_testkit::fakes::{EmptyMailbox, FixedClock, Kept, NoBackup, NoWeb};
@@ -81,6 +81,15 @@ fn router_from(
     token: Option<&str>,
     peer: impl Into<std::net::IpAddr>,
 ) -> Router {
+    router_with(stand, token, peer, Vec::new())
+}
+
+fn router_with(
+    stand: Option<Arc<Stand>>,
+    token: Option<&str>,
+    peer: impl Into<std::net::IpAddr>,
+    places: Vec<BackupPlace>,
+) -> Router {
     let clock = Arc::new(FixedClock("2026-12-20T06:30:00Z".parse().unwrap()));
     let store = Arc::new(SqliteStore::new(
         Database::open_in_memory().unwrap(),
@@ -100,6 +109,7 @@ fn router_from(
     if let Some(s) = stand {
         app = app.with_offsite(s);
     }
+    app = app.with_backup_places(places);
     let config = HttpConfig {
         token: token.map(str::to_owned),
         hosts: None,
@@ -336,4 +346,64 @@ async fn this_computer_over_ipv6_is_this_computer() {
         let (s, _) = call(&r, "POST", "/api/backup/sign-in", "localhost:8000", &[]).await;
         assert_eq!(s, StatusCode::OK, "{peer}");
     }
+}
+
+async fn choose(r: &Router, body: &str) -> (StatusCode, Value) {
+    let req = Request::builder()
+        .method("PUT")
+        .uri("/api/backup/place")
+        .header(header::HOST, "localhost:8000")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_owned()))
+        .unwrap();
+    let res = r.clone().oneshot(req).await.unwrap();
+    let status = res.status();
+    let body = res.into_body().collect().await.unwrap().to_bytes();
+    (status, serde_json::from_slice(&body).unwrap())
+}
+
+#[tokio::test]
+async fn a_place_is_chosen_by_its_key_never_by_a_path() {
+    let folder = Arc::new(Stand {
+        place: OffsitePlace::Folder,
+        signed_in: Mutex::new(true),
+        ..Stand::default()
+    });
+    let places = vec![BackupPlace {
+        key: "documents",
+        name: "Documents",
+        offsite: folder,
+    }];
+    let drive = Some(Arc::new(Stand::default()));
+    let r = router_with(drive.clone(), None, [127, 0, 0, 1], places);
+    let (_, body) = call(&r, "GET", "/api/backup", "localhost:8000", &[]).await;
+    let before = json(&body);
+    assert_eq!(before["place"], "google_drive");
+    assert_eq!(before["places"][0]["key"], "documents");
+    assert_eq!(before["places"][0]["folder"], "made-up-folder");
+    assert!(before.get("chosen").is_none());
+
+    for refused in ["/etc", "../documents", "", "dropbox"] {
+        let (s, _) = choose(&r, &format!("{{\"place\":\"{refused}\"}}")).await;
+        assert_eq!(s, StatusCode::NOT_FOUND, "{refused}");
+    }
+    let (_, body) = call(&r, "GET", "/api/backup", "localhost:8000", &[]).await;
+    assert!(json(&body).get("chosen").is_none());
+
+    let (s, after) = choose(&r, r#"{"place":"documents"}"#).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(
+        (after["place"].as_str(), after["chosen"].as_str()),
+        (Some("folder"), Some("documents"))
+    );
+    let (s, body) = call(&r, "POST", "/api/backup", "localhost:8000", &[]).await;
+    assert_eq!(s, StatusCode::OK, "{body}");
+    assert_eq!(json(&body)["place"], "folder");
+
+    // The server's settings name the folder: nothing is offered, and nothing can be chosen.
+    let fixed = router(drive, None);
+    let (_, body) = call(&fixed, "GET", "/api/backup", "localhost:8000", &[]).await;
+    assert!(json(&body).get("places").is_none());
+    let (s, _) = choose(&fixed, r#"{"place":"documents"}"#).await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
 }

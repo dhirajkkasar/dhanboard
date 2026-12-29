@@ -226,11 +226,12 @@ describe('imports', () => {
     }
     const note = () => screen.findByRole('region', { name: 'Set up statements by email' })
 
-    it('suggests setting up the mailbox while none is set, with its command', async () => {
+    it('suggests setting up the mailbox while none is set, in the browser', async () => {
       withSettings({ address: null, app_password_set: false, cams_password_set: false, members_with_birth_date: [], member_addresses: {} })
       openApp('/imports')
       const box = await note()
-      expect(within(box).getByText('dhan inbox setup')).toBeInTheDocument()
+      expect(within(box).getByRole('link', { name: 'Set it up' })).toHaveAttribute('href', '/imports/mailbox')
+      expect(within(box).queryByText(/terminal|dhan inbox/)).toBeNull()
       expect(within(box).getByText(/Importing files by hand works with or without it/)).toBeInTheDocument()
     })
 
@@ -274,6 +275,14 @@ describe('imports', () => {
       // Nothing is kept that would hide the suggestion once the passwords can be kept.
       expect(localStorage.getItem('mailboxNoteDismissed')).toBeNull()
     })
+  })
+
+  it('fetches bonuses, splits and dividends, and says what was added', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/corp-actions/fetch'] = () => json({ bonus_created: 1, split_applied: 0, dividend_created: 2, dividend_updated: 1 })
+    openApp('/imports')
+    await user.click(await screen.findByRole('button', { name: 'Fetch them now' }))
+    expect(await screen.findByText('Added or updated: 1 bonus, 3 dividends.')).toBeInTheDocument()
   })
 
   it('says when the last backup was made, or why it failed, wherever it goes', async () => {

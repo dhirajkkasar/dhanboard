@@ -27,6 +27,8 @@ const STALE: Duration = Duration::from_hours(1);
 /// Copies of the database in a folder on this computer.
 pub struct FolderBackup {
     folder: PathBuf,
+    /// The folder was found by the app, not named in `BACKUP_DIR`: it is made when missing.
+    found: bool,
     snapshot: Snapshot,
     clock: Arc<dyn Clock>,
 }
@@ -44,8 +46,27 @@ impl FolderBackup {
     pub fn new(folder: PathBuf, snapshot: Snapshot, clock: Arc<dyn Clock>) -> FolderBackup {
         FolderBackup {
             folder,
+            found: false,
             snapshot,
             clock,
+        }
+    }
+
+    /// `folder` is one the app offers itself (see [`crate::backup_folders`]). It is made at
+    /// the first copy; the folder it goes in must be there.
+    pub fn found(folder: PathBuf, snapshot: Snapshot, clock: Arc<dyn Clock>) -> FolderBackup {
+        FolderBackup {
+            found: true,
+            ..FolderBackup::new(folder, snapshot, clock)
+        }
+    }
+
+    /// What a sign-in is answered with: a folder needs none.
+    fn no_sign_in(&self) -> &'static str {
+        if self.found {
+            "Backups go to a folder, which needs no sign-in."
+        } else {
+            "Backups go to the folder in BACKUP_DIR, which needs no sign-in."
         }
     }
 
@@ -57,6 +78,17 @@ impl FolderBackup {
     fn unusable(&self) -> Option<String> {
         match std::fs::metadata(&self.folder) {
             Ok(m) if m.is_dir() => None,
+            Err(_) if self.found => match self.folder.parent() {
+                Some(parent) if parent.is_dir() => None,
+                _ => Some(format!(
+                    "The folder for backups cannot be made, because the one it goes in is not there: {}. Choose another place.",
+                    self.shown()
+                )),
+            },
+            Ok(_) if self.found => Some(format!(
+                "There is a file where the backup folder should be: {}. Rename it, or choose another place.",
+                self.shown()
+            )),
             Ok(_) => Some(format!(
                 "BACKUP_DIR is not a folder: {}. Set it to a folder that is there.",
                 self.shown()
@@ -139,6 +171,21 @@ fn older_than(entry: &std::fs::DirEntry, age: Duration) -> bool {
         .is_some_and(|a| a > age)
 }
 
+/// Makes the folder, for its owner only, unless it is there.
+fn private_folder(path: &Path) -> std::io::Result<()> {
+    #[cfg_attr(not(unix), expect(unused_mut, reason = "only Unix sets the mode"))]
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    match builder.create(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
+        made => made,
+    }
+}
+
 /// A new file only its owner can read and write: a copy holds the whole database. A file
 /// already there is an error, never opened.
 fn private_new_file(path: &Path) -> std::io::Result<std::fs::File> {
@@ -193,22 +240,34 @@ impl Offsite for FolderBackup {
     }
 
     fn sign_in_at(&self, _return_to: &str) -> Result<String, OffsiteError> {
-        Err(OffsiteError::NotSetUp(NO_SIGN_IN.into()))
+        Err(OffsiteError::NotSetUp(self.no_sign_in().into()))
     }
 
     fn finish_sign_in(&self, _state: &str, _code: &str) -> Result<Option<String>, OffsiteError> {
-        Err(OffsiteError::NotSetUp(NO_SIGN_IN.into()))
+        Err(OffsiteError::NotSetUp(self.no_sign_in().into()))
     }
 
     fn back_up(&self, folder: Option<&str>) -> Result<OffsiteCopy, OffsiteError> {
         if folder.is_some_and(|f| !f.trim().is_empty()) {
             return Err(OffsiteError::NotSetUp(
-                "Backups go only to the folder in BACKUP_DIR; another folder cannot be asked for."
-                    .into(),
+                if self.found {
+                    "Backups go only to the place chosen on the Backup page; another folder cannot be asked for."
+                } else {
+                    "Backups go only to the folder in BACKUP_DIR; another folder cannot be asked for."
+                }
+                .into(),
             ));
         }
         if let Some(why) = self.unusable() {
             return Err(OffsiteError::Failed(why));
+        }
+        if self.found
+            && let Err(e) = private_folder(&self.folder)
+        {
+            return Err(OffsiteError::Failed(format!(
+                "The backup folder could not be made: {}: {e}",
+                self.shown()
+            )));
         }
         let bytes = (self.snapshot)()
             .map_err(|e| OffsiteError::Failed(format!("The database could not be copied: {e}")))?
@@ -232,9 +291,6 @@ impl Offsite for FolderBackup {
         })
     }
 }
-
-/// What a sign-in is answered with: a folder needs none.
-const NO_SIGN_IN: &str = "Backups go to the folder in BACKUP_DIR, which needs no sign-in.";
 
 #[cfg(test)]
 mod tests {
