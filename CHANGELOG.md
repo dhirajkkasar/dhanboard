@@ -1,0 +1,25 @@
+# Changelog
+
+What a user notices in each release. Dates are when it was published.
+
+## Unreleased
+
+### Added
+- Set up Dhanboard in the browser: add the people of the household, and bring in past statement files. Each file is recognised, shown
+  before it is saved, and asks for its password when it is locked
+- A list of which statement to download for each kind of investment, and where
+- Set up statements by email in the browser, on a Mac, Windows and Linux
+- Start at login, and notifications, on Windows and Linux too
+
+### Changed
+- Files can be imported by hand with a statements mailbox set up
+- A holding with no price is named on the overview, because net worth leaves it out
+
+### Fixed
+- Dhanboard opens from a link on another site
+- The demo's tax return can be opened, and its net worth history reaches today
+- `dhan add goal` ends with an error when a holding could not be given its share
+
+## 0.1.0 (2026-12-29)
+
+The first release with downloads, for macOS, Windows and Linux.

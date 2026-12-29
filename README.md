@@ -689,6 +689,9 @@ employer deducts it. It is an estimate under the new regime; the return works ou
 
 ## Development
 
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to build it, report a problem or suggest a statement format, [SECURITY.md](SECURITY.md)
+how to report a security problem privately, and [CHANGELOG.md](CHANGELOG.md) what changed in each release.
+
 To work on the screens, run the server and, in another terminal, `cd web && npm run dev`: http://localhost:5173 shows each change as
 you save it. After changing an API route, run `UPDATE_OPENAPI=1 cargo test -p dhan-api --test openapi`, then `npm run api:types` in
 `web/`, so the web app's types follow.

@@ -1,0 +1,29 @@
+name: An idea
+description: Something Dhanboard could do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach a real statement, or type a real PAN, account number or amount.** Issues are public, and blacking out a PDF often leaves the text underneath.
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do, and why?
+      description: The need matters more than the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: A spreadsheet, another app, not at all.
+    validations:
+      required: false
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: Nothing here, screenshots included, shows a real PAN, account number, name or amount
+          required: true

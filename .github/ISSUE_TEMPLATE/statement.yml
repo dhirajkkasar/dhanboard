@@ -1,0 +1,43 @@
+name: A statement format
+description: A bank, broker or fund statement Dhanboard cannot read, or reads wrongly
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach a real statement, or type a real PAN, account number or amount.** Issues are public, and blacking out a PDF often leaves the text underneath.
+  - type: input
+    id: provider
+    attributes:
+      label: Who issues it?
+      placeholder: "Bank or broker, and the name of the statement"
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: File type, and whether it has a password
+      placeholder: "PDF with a password, CSV"
+    validations:
+      required: true
+  - type: textarea
+    id: layout
+    attributes:
+      label: How is it laid out?
+      description: The column headings and one or two rows, retyped with made-up values. Do not paste real rows.
+    validations:
+      required: true
+  - type: textarea
+    id: get
+    attributes:
+      label: How is it downloaded or emailed?
+      description: The menu it is under, and whether it can be sent by email each month.
+    validations:
+      required: false
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: Nothing here, screenshots included, shows a real PAN, account number, name or amount
+          required: true
