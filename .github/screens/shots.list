@@ -1,0 +1,8 @@
+[{"name": "retire-start", "base": "http://127.0.0.1:8010", "path": "/goals/retirement", "wait": "Enter your age and your monthly spending"},
+ {"name": "retire-lasts", "base": "http://127.0.0.1:8010", "path": "/goals/retirement", "wait": "The money lasts to", "storage": {"retirement": "{\"age_now\":\"38\",\"monthly_spending\":\"80000\"}"}},
+ {"name": "retire-short", "base": "http://127.0.0.1:8010", "path": "/goals/retirement", "wait": "The money runs out at", "storage": {"retirement": "{\"age_now\":\"50\",\"monthly_spending\":\"150000\"}"}},
+ {"name": "retire-problem", "base": "http://127.0.0.1:8010", "path": "/goals/retirement", "wait": "Plan to an age after retirement", "storage": {"retirement": "{\"age_now\":\"50\",\"monthly_spending\":\"150000\",\"plan_to\":\"55\"}"}},
+ {"name": "retire-error", "base": "http://127.0.0.1:8010", "path": "/goals/retirement", "wait": "Try again",
+  "fake": {"**/api/retirement*": {"error": {"code": "FAILED", "message": "Something went wrong"}}}},
+ {"name": "retire-empty", "base": "http://127.0.0.1:8011", "path": "/goals/retirement", "wait": "No open holdings yet", "storage": {"retirement": "{\"age_now\":\"30\",\"monthly_spending\":\"50000\"}"}},
+ {"name": "goals-tabs", "base": "http://127.0.0.1:8010", "path": "/goals", "wait": "Retirement", "selector": "nav[aria-label=Section]"}]
