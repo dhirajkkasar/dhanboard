@@ -138,7 +138,7 @@ export default function RetirementPage() {
             <>
               <Plan answer={data} />
               <h2 className="mt-9">What it starts from</h2>
-              <table className="mt-3 w-full text-left" aria-label="What it starts from">
+              {data.pots.length > 0 && <table className="mt-3 w-full text-left" aria-label="What it starts from">
                 <thead><tr className="text-sm text-secondary"><th className="py-1.5 font-normal">Money</th><th className="py-1.5 font-normal">Can be spent</th><th className="py-1.5 text-right font-normal">Today</th></tr></thead>
                 <tbody>
                   {data.pots.map((pot) => (
@@ -147,7 +147,7 @@ export default function RetirementPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table>}
               {data.pots.length === 0 && <p className="mt-2">No open holdings yet, so the plan starts from nothing.</p>}
               {data.property > 0 && <p className="mt-2 text-sm text-secondary">Property, {formatINR(data.property)}, is left out: it is not spent in retirement.</p>}
               <h2 className="mt-9">How it is worked out</h2>
