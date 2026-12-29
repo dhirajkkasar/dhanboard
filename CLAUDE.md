@@ -36,7 +36,8 @@ UPDATE_OPENAPI=1 cargo test -p dhan-api --test openapi && (cd web && npm run api
 ```
 
 To try a change, use a made-up household, not the owner's data: `.env` and `dhanboard.db` in the
-repository root may be the real ones, and the server reads `.env` by itself. Variables set on the
+repository root, and the one in the system's data folder, may be the real ones, and the server finds
+them by itself. Variables set on the
 command line win over it:
 
 ```bash

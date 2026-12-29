@@ -3,8 +3,8 @@
 # Scheduler entry of your own, run as you, so it reaches Windows Credential Manager and shows
 # notifications. (On macOS and Linux, login_agent.sh does the same.)
 #
-# In a download, this file sits beside dhanboard-server.exe: the server runs in that folder, and
-# its settings and database are the .env and dhanboard.db there. In the repository, build the
+# In a download, this file sits beside dhanboard-server.exe: the server runs in that folder, with
+# the .env there. Its database is found as at any other start. In the repository, build the
 # server first (cargo build --release -p dhanboard-server); it then runs in the repository's folder.
 #
 # Usage, in PowerShell in this folder (the script is not signed, so Windows needs Bypass):

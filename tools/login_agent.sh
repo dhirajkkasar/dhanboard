@@ -3,8 +3,8 @@
 # the statement check monthly from the 20th, and the backup. On macOS it is a login agent; on
 # Linux a systemd user service. (On Windows, login_task.ps1 does the same.)
 #
-# In a download, this file sits beside dhanboard-server: the server runs in that folder, and its
-# settings and database are the .env and dhanboard.db there.
+# In a download, this file sits beside dhanboard-server: the server runs in that folder, with
+# the .env there. Its database is found as at any other start (README.md, "Where your data is").
 # In the repository, build the server first:
 #   cargo build --release -p dhanboard-server
 # and the server runs in the repository's folder, with its .env (README.md lists the settings).

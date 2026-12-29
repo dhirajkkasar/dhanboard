@@ -5,30 +5,37 @@ Dhanboard keeps your household's investments on this Mac. It needs macOS 11 (Big
 the macos-arm64 download for Apple silicon (M1 and later), macos-x64 for Intel Macs.
 This folder holds:
 
-  dhanboard-server   the app: start it, then open http://localhost:8000 in your browser
+  Start Dhanboard.command   double-click it to start
+  dhanboard-server   the app itself
   dhan               the command line; it talks to the running server
   login_agent.sh     starts the server each time you log in (optional)
   .env.example       settings, all optional: copy it to .env to change one
 
 Start
 -----
-1. Open Terminal, type "cd " (with a space), drag this folder onto the window and press Return.
-2. The first time only, allow the programs (see "The macOS warning" below).
-3. Run:  ./dhanboard-server
-4. Open http://localhost:8000 in your browser. Stop the server with Control-C.
+1. Double-click "Start Dhanboard.command". The first time, macOS asks you to allow it, and then
+   the app itself (see "The macOS warning" below).
+2. Dhanboard opens in your browser. Keep the Terminal window open while you use it; close it to
+   stop Dhanboard. If the browser does not open, go to the address the window shows.
 
-Always start the server from this folder: your data is kept in dhanboard.db in the folder where
-the server starts, so starting it somewhere else shows an empty app.
+Or, in Terminal in this folder:  ./dhanboard-server   and open http://localhost:8000
 
 To look around with a made-up household first, press "Try the demo" on the first screen. It is
 kept apart from your own data, and "Leave the demo" brings you back.
 
-To set up your household from the command line, start the server, then in a second Terminal
-window in this folder run:  ./dhan quick-start
+Where your data is
+------------------
+Everything is in one file, dhanboard.db, in:
+
+  ~/Library/Application Support/Dhanboard
+
+It does not matter where this folder is, and unpacking a new download never touches your data.
+If a dhanboard.db is already in this folder (from v0.1.0), it is used where it is. The Backup
+page in the app shows the exact place.
 
 The macOS warning
 -----------------
-These programs are not signed by Apple yet, so macOS may say it cannot check them for malicious
+These programs are not signed by Apple, so macOS may say it cannot check them for malicious
 software and refuse to open them. If you downloaded them from the project's GitHub page and the
 checksum matches (below), allow them once by running, in this folder:
 
@@ -46,8 +53,8 @@ It should print "OK" beside the file you downloaded.
 
 Updating
 --------
-1. Stop the server: Control-C, or ./login_agent.sh stop if it starts at login.
-2. Copy dhanboard.db somewhere safe.
+1. Stop the server: close its window or press Control-C, or ./login_agent.sh stop if it starts at login.
+2. Make a backup: Imports, then Backup, in the app before you stop it.
 3. Unpack the new download, then copy its dhanboard-server, dhan and login_agent.sh into this
    folder, over the old ones. (Double-clicking the download makes a new folder beside this one;
    your data stays here.) Your dhanboard.db and .env are never in a download.

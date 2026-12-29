@@ -1928,6 +1928,14 @@ as the folder they are in; the guide says to keep the folder inside the user fol
   PDF with a member's PAN or a password sent with it, which is not kept. It refuses a file that
   names another member. `POST /api/imports/preview` reads files as before.
 
+## Started by a double-click (2026-12-29)
+
+**Done:** `--open` (what the double-clicked files run) opens the browser, joins a Dhanboard already on the port, and turns the
+schedule on unless `INBOX_SYNC_ENABLED` says otherwise. With no `DHANBOARD_DB`, a new database goes in the system's usual folder;
+one in the folder started in, or beside the program, is still used first.
+
+**Different from Python:** with no mailbox set up, the schedule skips the statement check. Python's failed, and notified, every hour.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matched Python until the owner decided.

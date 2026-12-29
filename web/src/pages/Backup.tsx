@@ -59,6 +59,7 @@ export default function BackupPage() {
       <p className="mt-2 max-w-2xl text-secondary">
         Everything in Dhanboard is in one file on this computer. Keep copies somewhere else too, so that a lost or broken computer does not take it along.
       </p>
+      {data?.database && <p className="mt-2 max-w-2xl text-secondary">Your data is in <span className="font-medium break-words text-primary">{data.database}</span></p>}
       {error && <div className="mt-6"><ErrorBanner message={error} onRetry={reload} /></div>}
       {loading ? <div className="mt-6"><RowsSkeleton rows={3} /></div> : data && (
         <div className="max-w-2xl">
@@ -95,7 +96,7 @@ export default function BackupPage() {
           {message && <p role="status" className="mt-4 rounded-xl border border-border bg-card px-4 py-3 break-words">{message}</p>}
           {problem && <p role="alert" className="mt-4 rounded-xl border border-loss/30 bg-loss-subtle px-4 py-3 text-loss">{problem}</p>}
           <div className="mt-6 space-y-1 text-sm text-secondary">
-            {jobs && <p>{jobs.backup.last_ok ? `Last backed up ${formatDateTime(jobs.backup.last_ok)}.` : 'Never backed up.'}{jobs.enabled ? ' After that, a copy is made by itself when statements are imported.' : ' Copies are made by themselves only when Dhanboard starts at login.'}</p>}
+            {jobs && <p>{jobs.backup.last_ok ? `Last backed up ${formatDateTime(jobs.backup.last_ok)}.` : 'Never backed up.'}{jobs.enabled ? ' After that, a copy is made by itself when statements are imported.' : ' This server makes no copies by itself.'}</p>}
             <p>In a folder, the newest six copies are kept. A copy is not encrypted: anyone who can open the folder can read it.</p>
           </div>
         </div>

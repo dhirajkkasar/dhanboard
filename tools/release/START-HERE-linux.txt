@@ -5,25 +5,31 @@ Dhanboard keeps your household's investments on this computer. It needs a 64-bit
 Linux with glibc 2.34 or newer, such as Ubuntu 22.04, Debian 12 or Fedora 35 and later.
 This folder holds:
 
-  dhanboard-server   the app: start it, then open http://localhost:8000 in your browser
+  start-dhanboard.sh   double-click it to start
+  dhanboard-server   the app itself
   dhan               the command line; it talks to the running server
   .env.example       settings, all optional: copy it to .env to change one
   login_agent.sh     starts the server each time you log in (optional)
 
 Start
 -----
-1. Open a terminal in this folder.
-2. Run:  ./dhanboard-server
-3. Open http://localhost:8000 in your browser. Stop the server with Control-C.
-
-Always start the server from this folder: your data is kept in dhanboard.db in the folder where
-the server starts, so starting it somewhere else shows an empty app.
+1. Right-click start-dhanboard.sh and choose "Run as a Program" (the words differ between
+   desktops), or in a terminal in this folder run:  ./start-dhanboard.sh
+2. Dhanboard opens in your browser. Close its window or press Control-C to stop it. If the
+   browser does not open, go to the address it shows.
 
 To look around with a made-up household first, press "Try the demo" on the first screen. It is
 kept apart from your own data, and "Leave the demo" brings you back.
 
-To set up your household from the command line, start the server, then in a second terminal in
-this folder run:  ./dhan quick-start
+Where your data is
+------------------
+Everything is in one file, dhanboard.db, in:
+
+  ~/.local/share/dhanboard
+
+It does not matter where this folder is, and unpacking a new download never touches your data.
+If a dhanboard.db is already in this folder (from v0.1.0), it is used where it is. The Backup
+page in the app shows the exact place.
 
 Checking the download
 ---------------------
@@ -35,8 +41,8 @@ It should print "OK" beside the file you downloaded.
 
 Updating
 --------
-1. Stop the server: Control-C, or ./login_agent.sh stop if it starts at login.
-2. Copy dhanboard.db somewhere safe.
+1. Stop the server: close its window or press Control-C, or ./login_agent.sh stop if it starts at login.
+2. Make a backup: Imports, then Backup, in the app before you stop it.
 3. Unpack the new download, then copy its dhanboard-server, dhan and login_agent.sh into this
    folder, over the old ones. Your dhanboard.db and .env are never in a download.
 4. Start the server again: ./dhanboard-server, or ./login_agent.sh start.

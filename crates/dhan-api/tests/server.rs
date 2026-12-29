@@ -8,6 +8,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use dhan_api::{App, HttpConfig, Options, Ports};
+use dhan_ports::SecretStore as _;
 use dhan_store::{Database, SqliteStore};
 use dhan_testkit::fakes::{EmptyMailbox, FixedClock, Kept, NoBackup, NoWeb};
 use http_body_util::BodyExt;
@@ -260,17 +261,31 @@ fn start_up_runs_without_a_household() {
 #[test]
 fn the_schedule_runs_prices_then_the_statement_check() {
     let (app, kept) = app(Options::default());
+    let address = "statements@example.com";
+    kept.secrets.set(dhan_ports::ADDRESS, address).unwrap();
     // 20 December: the prices are due, and the statement check of the month.
     let ran = app.scheduler().tick().unwrap();
     assert_eq!(ran, ["prices", "statements"]);
     let status = app.scheduler().status().unwrap();
     assert!(status["prices"].last_ok.is_some());
-    // With no mailbox set up there is nothing to read, and no one to email.
+    // The mailbox is empty, and there is no one to email.
     assert!(status["statements"].last_ok.is_some(), "{status:?}");
     assert!(kept.mail.0.lock().unwrap().is_empty());
     assert!(kept.notes.0.lock().unwrap().is_empty());
     // Nothing is due again the same hour.
     assert_eq!(app.scheduler().tick().unwrap(), [] as [&str; 0]);
+}
+
+#[test]
+fn without_a_mailbox_the_schedule_checks_no_statements() {
+    let (app, kept) = app(Options::default());
+    assert_eq!(app.scheduler().tick().unwrap(), ["prices"]);
+    assert!(
+        app.scheduler().status().unwrap()["statements"]
+            .last_error
+            .is_none()
+    );
+    assert!(kept.notes.0.lock().unwrap().is_empty());
 }
 
 fn guarded(token: Option<&str>) -> Router {

@@ -50,6 +50,8 @@ pub struct Options {
     pub itr_archive: Option<PathBuf>,
     /// `ALLOW_MANUAL_ENTRY=1`: entries the inbox would bring may be typed in.
     pub allow_manual_entry: bool,
+    /// The file everything is kept in, to say where it is.
+    pub database: Option<PathBuf>,
     /// `INBOX_SYNC_ENABLED=1`: this server runs the scheduled jobs by itself.
     pub scheduled: bool,
 }
@@ -552,18 +554,23 @@ impl<S: Store + TrialCopy + 'static> App<S> {
                 done
             }),
         );
-        let app = Arc::clone(self);
-        jobs.insert(
-            "statements",
-            Arc::new(move || {
-                let done = app.check_and_report().map(|_| ()).map_err(shown);
-                if done.is_ok() {
-                    app.fetch_held_corp_actions();
-                }
-                app.changed("inbox");
-                done
-            }),
-        );
+        // Without a mailbox there is nothing to check, rather than a check that fails every
+        // hour. One that cannot be read is checked, so that the reason is shown.
+        let no_mailbox = matches!(self.ports.secrets.get(dhan_ports::ADDRESS), Ok(None));
+        if !no_mailbox {
+            let app = Arc::clone(self);
+            jobs.insert(
+                "statements",
+                Arc::new(move || {
+                    let done = app.check_and_report().map(|_| ()).map_err(shown);
+                    if done.is_ok() {
+                        app.fetch_held_corp_actions();
+                    }
+                    app.changed("inbox");
+                    done
+                }),
+            );
+        }
         // As Python: the backup runs by itself once a sign-in is kept.
         if self.offsite().is_some_and(|o| o.status().signed_in) {
             let app = Arc::clone(self);

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Packs one download: a folder `dhanboard` with both programs, LICENSE, .env.example,
-# START-HERE.txt and what starts the server at login (login_agent.sh on macOS and Linux,
+# START-HERE.txt, a file to double-click that starts the app, and what starts the server at login (login_agent.sh on macOS and Linux,
 # login_task.ps1 on Windows); as dhanboard-PLATFORM.tar.gz, or .zip for Windows. Run from the repository after `cargo build --release --locked --target TARGET`.
 #
 # Usage: tools/release/pack.sh <target triple> <platform, e.g. macos-arm64> <output folder>
@@ -33,6 +33,13 @@ done
 cp "$repo/LICENSE" "$repo/.env.example" "$folder/"
 cp "$repo/tools/release/START-HERE-$system.txt" "$folder/START-HERE.txt"
 chmod 644 "$folder/LICENSE" "$folder/.env.example" "$folder/START-HERE.txt"
+case "$system" in
+macos) start="Start Dhanboard.command" ;;
+linux) start="start-dhanboard.sh" ;;
+windows) start="Start Dhanboard.cmd" ;;
+esac
+cp "$repo/tools/release/start/$start" "$folder/"
+chmod 755 "$folder/$start"
 if [ "$system" = windows ]; then
   cp "$repo/tools/login_task.ps1" "$folder/"
   chmod 644 "$folder/login_task.ps1"

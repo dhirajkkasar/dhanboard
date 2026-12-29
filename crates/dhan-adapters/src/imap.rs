@@ -29,7 +29,8 @@ fn error(text: &str) -> MailboxError {
     MailboxError(text.to_owned())
 }
 
-const NOT_SET_UP: &str = "The mailbox is not set up yet. Run: dhan inbox setup";
+const NOT_SET_UP: &str =
+    "The mailbox is not set up yet. Set it up on the Imports page, under Statements by email.";
 const UNEXPECTED: &str = "Gmail sent an unexpected answer while reading the mailbox.";
 use tls::DROPPED;
 

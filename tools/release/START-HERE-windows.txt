@@ -4,7 +4,8 @@ Dhanboard for Windows
 Dhanboard keeps your household's investments on this computer. It needs 64-bit Windows 10 or 11.
 This folder holds:
 
-  dhanboard-server.exe   the app: start it, then open http://localhost:8000 in your browser
+  Start Dhanboard.cmd    double-click it to start
+  dhanboard-server.exe   the app itself
   dhan.exe               the command line; it talks to the running server
   .env.example           settings, all optional: copy it to .env to change one
   login_task.ps1         starts the server each time you sign in (optional)
@@ -15,30 +16,36 @@ private as the folder it is in.
 
 Start
 -----
-1. Open this folder in File Explorer, right-click an empty space in it and choose
-   "Open in Terminal" (on Windows 10: Shift+right-click, "Open PowerShell window here").
-2. Run:  .\dhanboard-server.exe
-3. Open http://localhost:8000 in your browser. Stop the server with Control-C.
+1. Double-click "Start Dhanboard.cmd". Windows may ask the first time (see "The Windows warning"
+   below).
+2. Dhanboard opens in your browser. Keep the window open while you use it; close it to stop
+   Dhanboard. If the browser does not open, go to the address the window shows.
 
-Always start the server from this folder: your data is kept in dhanboard.db in the folder where
-the server starts, so starting it somewhere else shows an empty app.
+Or, in PowerShell in this folder:  .\dhanboard-server.exe   and open http://localhost:8000
 
 To look around with a made-up household first, press "Try the demo" on the first screen. It is
 kept apart from your own data, and "Leave the demo" brings you back.
 
-To set up your household from the command line, start the server, then in a second terminal
-window in this folder run:  .\dhan.exe quick-start
+Where your data is
+------------------
+Everything is in one file, dhanboard.db, in:
+
+  %LOCALAPPDATA%\Dhanboard
+
+It does not matter where this folder is, and unpacking a new download never touches your data.
+If a dhanboard.db is already in this folder (from v0.1.0), it is used where it is. The Backup
+page in the app shows the exact place.
 
 The Windows warning
 -------------------
-These programs are not code-signed yet, so Windows may show "Windows protected your PC" (the
+These programs are not code-signed, so Windows may show "Windows protected your PC" (the
 SmartScreen warning) when they are opened from File Explorer. That means Windows does not know
 who made them, not that anything was found. If you downloaded them from the project's GitHub
 page and the checksum matches (below), choose "More info", then "Run anyway". Started from the
 terminal as above, they usually open without the warning.
 
 On Windows 11 with Smart App Control turned on, programs that are not signed are blocked with
-no way to allow them one by one. Until Dhanboard is signed, it runs there only with Smart App
+no way to allow them one by one. Dhanboard runs there only with Smart App
 Control turned off (Windows Security > App & browser control).
 
 Checking the download
@@ -52,8 +59,8 @@ capitals).
 
 Updating
 --------
-1. Stop the server: Control-C, or the login task's stop (below) if it starts at sign-in.
-2. Copy dhanboard.db somewhere safe.
+1. Stop the server: close its window or press Control-C, or the login task's stop (below) if it starts at sign-in.
+2. Make a backup: Imports, then Backup, in the app before you stop it.
 3. Unpack the new download, then copy its dhanboard-server.exe, dhan.exe and login_task.ps1 into
    this folder, over the old ones. Your dhanboard.db and .env are never in a download.
 4. Start the server again: .\dhanboard-server.exe, or the login task's start.

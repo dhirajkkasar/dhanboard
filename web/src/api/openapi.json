@@ -2534,6 +2534,13 @@
             "type": "boolean",
             "description": "The server has a backup folder, or Google's client ID and secret."
           },
+          "database": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The file on this computer that everything is kept in."
+          },
           "folder": {
             "type": "string",
             "description": "The folder copies go to: a path on this computer, or a Drive folder's name."

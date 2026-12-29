@@ -934,6 +934,8 @@ export interface BackupStatus {
   message: string | null
   folder: string
   account: string | null
+  /** The file everything is kept in. */
+  database?: string
   places?: { key: string; name: string; folder: string }[]
   chosen?: string
 }

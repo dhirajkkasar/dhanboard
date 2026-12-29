@@ -883,6 +883,8 @@ export interface components {
             chosen?: string | null;
             /** @description The server has a backup folder, or Google's client ID and secret. */
             configured: boolean;
+            /** @description The file on this computer that everything is kept in. */
+            database?: string | null;
             /** @description The folder copies go to: a path on this computer, or a Drive folder's name. */
             folder: string;
             /** @description What stops a copy, if anything. */
