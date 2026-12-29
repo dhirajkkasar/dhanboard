@@ -2,9 +2,13 @@
   <img src="docs/images/logo-panel.svg" alt="Dhanboard" height="84">
 </h1>
 
-A personal, local-first investment portfolio tracker for an Indian household. Tracks equities, mutual funds, fixed deposits, PPF/EPF/NPS, US stocks, gold, real estate, and RSUs — with accurate XIRR, FIFO tax lot tracking, goal funding and tax preparation.
+**Statements in by email. Tax return out as a file.**
 
-Import statements yourself, or have them arrive by email and be imported by themselves: Dhanboard can read a Gmail account that holds only statements, save what checks out, and ask you about the rest. Prices and net worth update daily.
+Dhanboard reads your household's statements, from CAMS to EPFO, out of a Gmail account kept for them, saves what checks out and
+asks you about the rest. It makes the ITR-1 or ITR-2 file that you check and submit in the department's own utility. In between,
+it is a local-first investment tracker for an Indian household: equities, mutual funds, fixed deposits, PPF, EPF, NPS, US stocks,
+gold, real estate and RSUs, with XIRR, first-in-first-out tax lots, goals and tax for the year. Prices and net worth update daily.
+There is no Dhanboard account or cloud: it runs on your own computer.
 
 **[Download it](#setup)** for macOS, Linux or Windows and start it in two minutes; nothing else to install.
 
