@@ -1,0 +1,2 @@
+[{"name": "site-hero-before", "base": "https://dhirajkkasar.github.io", "path": "/dhanboard/", "wait": "Install Dhanboard", "selector": ".hero"},
+ {"name": "site-hero-after", "base": "http://127.0.0.1:8020", "path": "/", "wait": "Statements in by email", "selector": ".hero"}]
