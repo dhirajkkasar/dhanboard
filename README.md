@@ -47,6 +47,7 @@ Every person and figure in them is made up.
 - **Tax harvesting** — how many units to sell to use the unused exemption, and which losses save tax this year
 - **ITR preparation** — offline ITR-1/ITR-2 JSON for the official Common Offline Utility, from the department's pre-filled file, Form 16 and your portfolio; on time, late or revised, under either regime
 - **Goals** — allocate assets to financial goals, with a projection from a monthly amount and expected growth
+- **Retirement planner** — from everyone's holdings, EPF, NPS and PPF included: whether the money lasts to the age you plan to, and how much more to save each month. Every assumption is on screen; it is an estimate, not advice
 - **Imports that never double** — statements can overlap, arrive in any order or twice; US trades are converted at SBI's published rate
 - **Family info** — one place for accounts, policies, loans, utilities, contacts and where documents are kept, per person or shared; editable, searchable, and printable as a PDF for the family; each open loan says about what is owed now and when it ends. Never put passwords in it
 
@@ -714,7 +715,7 @@ page shows (Goals use everyone's; Tax picks one PAN of its own).
 |---|---|
 | Overview | Net worth, split into money added and growth; progress of all goals together; what needs attention; asset allocation against your targets; what each type returned; the same money in a Nifty 50 index fund |
 | Holdings | Every holding in one table, open or closed, grouped by type or asset class, with all-time P&L and XIRR per group. A holding opens its lots and transactions |
-| Goals | Progress of all goals together, then funding and projection of each: try a monthly amount and growth rate before saving. Share out all holdings on one screen; a closed holding drops out of its goals, and what replaces it is listed under "Not in any goal" |
+| Goals | Progress of all goals together, then funding and projection of each: try a monthly amount and growth rate before saving. Share out all holdings on one screen; a closed holding drops out of its goals, and what replaces it is listed under "Not in any goal". **Retirement:** whether the money lasts, and what more to save each month |
 | Tax | **This year:** estimated tax, total income, payments. **Save tax:** gains to take tax-free and losses to use. **File a return:** five steps to the ITR file |
 | Family | Accounts, insurance, loans, property, utilities, contacts, documents and links. An open loan with its balance, the date of that balance, its interest rate and EMI says about what is owed now and the month the EMI pays it off |
 
@@ -729,6 +730,13 @@ growth option): every payment into them buys the fund's units at that day's pric
 what the fund would hold is valued at its latest price, with its XIRR beside yours. The fund's price has the dividends of its
 shares in it, and its costs taken off. It is an estimate of what might have been, not advice. Its prices come from mfapi.in, so
 without the internet, or for payments from before the fund's prices start, it says so instead.
+
+**Retirement.** Under Goals, **Retirement** starts from everyone's open holdings and asks your age and what you spend a month today.
+It says the age the money lasts to, and how much more to save each month until retirement for it to last to the age you plan to.
+EPF can be spent from retirement, NPS from 60 (or retirement, if later) with a share of it buying an annuity, PPF from the day it
+matures, and everything else at any time. Property is left out. Every assumption (retirement age, inflation, growth before and after
+retirement, today's EPF and PPF rates, the NPS annuity share and rate) is on the screen to change, and what you type is kept in that browser
+only. Growth is steady and tax is not taken off, so it is an estimate, not advice.
 
 **Tax for each person.** Each PAN is taxed separately. With nothing else entered, interest, dividends and gains are the whole income, so a small
 income falls in the low slabs. Under **Total income** add a rough salary, rent and other income; a Form 16 added under **File a return** takes the place

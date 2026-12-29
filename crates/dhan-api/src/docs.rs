@@ -23,6 +23,7 @@ use crate::routes::{
         family::list, family::create, family::update, family::delete, family::loans,
         snapshots::list, snapshots::take,
         portfolio::page, portfolio::holdings, portfolio::lots, portfolio::targets, portfolio::benchmark,
+        portfolio::retirement,
         market::refresh, market::corp_actions, events::events,
         tax::page, tax::income, tax::add_payment, tax::delete_payment,
         setup::page, setup::change,

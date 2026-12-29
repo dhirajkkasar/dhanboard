@@ -728,6 +728,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/retirement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["retirement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/setup": {
         parameters: {
             query?: never;
@@ -1230,6 +1246,93 @@ export interface components {
             /** Format: double */
             rate_pct: number;
             source: string;
+        };
+        RetirementAge: {
+            /** Format: int32 */
+            age: number;
+            /**
+             * Format: double
+             * @description All the money at the start of that year of age.
+             */
+            total: number;
+        };
+        /** @description Every assumption, the defaults filled in. `age_now` and `monthly_spending` are 0 until given. */
+        RetirementAssumptions: {
+            /** Format: int32 */
+            age_now: number;
+            /** Format: double */
+            annuity_rate_pct: number;
+            /** Format: double */
+            epf_pct: number;
+            /** Format: double */
+            inflation_pct: number;
+            /** Format: double */
+            monthly_saving: number;
+            /** Format: double */
+            monthly_spending: number;
+            /** Format: double */
+            nps_annuity_pct: number;
+            /** Format: int32 */
+            plan_to: number;
+            /** Format: double */
+            ppf_pct: number;
+            /** Format: int32 */
+            retire_at: number;
+            /** Format: double */
+            return_after_pct: number;
+            /** Format: double */
+            return_before_pct: number;
+        };
+        /** @description What the plan comes to. */
+        RetirementPlanView: {
+            /**
+             * Format: double
+             * @description What the NPS annuity pays a month once it starts.
+             */
+            annuity_monthly: number;
+            /**
+             * Format: double
+             * @description All the money on the first day of retirement.
+             */
+            at_retirement: number;
+            by_age: components["schemas"]["RetirementAge"][];
+            /**
+             * Format: double
+             * @description The saving a month on top of `monthly_saving` that makes it last: 0 when it does,
+             *     null when there is no month left before retirement.
+             */
+            extra_monthly?: number | null;
+            /**
+             * Format: int32
+             * @description The age in whose year the money runs out; null when it lasts to `plan_to`.
+             */
+            runs_out_at?: number | null;
+            /**
+             * Format: double
+             * @description Spending a month in the first month of retirement, after inflation.
+             */
+            spending_at_retirement: number;
+        };
+        /** @description Money a retirement plan starts from. */
+        RetirementPotView: {
+            /** @description `EPF`, `NPS`, `PPF` or `OTHER`. */
+            kind: string;
+            label: string;
+            /** @description PPF only: the day it matures, `YYYY-MM-DD`. */
+            matures_on?: string | null;
+            /** Format: double */
+            value: number;
+        };
+        RetirementView: {
+            assumptions: components["schemas"]["RetirementAssumptions"];
+            plan?: components["schemas"]["RetirementPlanView"] | null;
+            pots: components["schemas"]["RetirementPotView"][];
+            problem?: string | null;
+            /**
+             * Format: double
+             * @description Property, which the plan leaves out.
+             */
+            property: number;
         };
         /** @description A return, without what it holds. */
         ReturnView: {
@@ -3169,6 +3272,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    retirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Comma-separated member IDs. */
+                member_ids: string | null;
+                age_now: number | null;
+                retire_at: number | null;
+                /** @description The money should last until this age. */
+                plan_to: number | null;
+                /** @description Spending a month in retirement, in today's rupees. */
+                monthly_spending: number | null;
+                /** @description Saved each month until retirement, already. */
+                monthly_saving: number | null;
+                inflation_pct: number | null;
+                return_before_pct: number | null;
+                return_after_pct: number | null;
+                epf_pct: number | null;
+                ppf_pct: number | null;
+                nps_annuity_pct: number | null;
+                annuity_rate_pct: number | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The open holdings by when each can be spent, every assumption with the defaults filled in, and, once the age now and the monthly spending are given, whether the money lasts and the extra saving a month that would make it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetirementView"];
+                };
             };
         };
     };

@@ -2010,6 +2010,190 @@
         }
       }
     },
+    "/api/retirement": {
+      "get": {
+        "tags": [
+          "portfolio"
+        ],
+        "operationId": "retirement",
+        "parameters": [
+          {
+            "name": "member_ids",
+            "in": "path",
+            "description": "Comma-separated member IDs.",
+            "required": true,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "age_now",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "retire_at",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "plan_to",
+            "in": "path",
+            "description": "The money should last until this age.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "monthly_spending",
+            "in": "path",
+            "description": "Spending a month in retirement, in today's rupees.",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "monthly_saving",
+            "in": "path",
+            "description": "Saved each month until retirement, already.",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "inflation_pct",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "return_before_pct",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "return_after_pct",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "epf_pct",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "ppf_pct",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "nps_annuity_pct",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          },
+          {
+            "name": "annuity_rate_pct",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The open holdings by when each can be spent, every assumption with the defaults filled in, and, once the age now and the monthly spending are given, whether the money lasts and the extra saving a month that would make it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetirementView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/setup": {
       "get": {
         "tags": [
@@ -3510,6 +3694,216 @@
           },
           "source": {
             "type": "string"
+          }
+        }
+      },
+      "RetirementAge": {
+        "type": "object",
+        "required": [
+          "age",
+          "total"
+        ],
+        "properties": {
+          "age": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "total": {
+            "type": "number",
+            "format": "double",
+            "description": "All the money at the start of that year of age."
+          }
+        }
+      },
+      "RetirementAssumptions": {
+        "type": "object",
+        "description": "Every assumption, the defaults filled in. `age_now` and `monthly_spending` are 0 until given.",
+        "required": [
+          "age_now",
+          "retire_at",
+          "plan_to",
+          "monthly_spending",
+          "monthly_saving",
+          "inflation_pct",
+          "return_before_pct",
+          "return_after_pct",
+          "epf_pct",
+          "ppf_pct",
+          "nps_annuity_pct",
+          "annuity_rate_pct"
+        ],
+        "properties": {
+          "age_now": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "annuity_rate_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "epf_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "inflation_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthly_saving": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthly_spending": {
+            "type": "number",
+            "format": "double"
+          },
+          "nps_annuity_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "plan_to": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "ppf_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "retire_at": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "return_after_pct": {
+            "type": "number",
+            "format": "double"
+          },
+          "return_before_pct": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "RetirementPlanView": {
+        "type": "object",
+        "description": "What the plan comes to.",
+        "required": [
+          "spending_at_retirement",
+          "at_retirement",
+          "annuity_monthly",
+          "by_age"
+        ],
+        "properties": {
+          "annuity_monthly": {
+            "type": "number",
+            "format": "double",
+            "description": "What the NPS annuity pays a month once it starts."
+          },
+          "at_retirement": {
+            "type": "number",
+            "format": "double",
+            "description": "All the money on the first day of retirement."
+          },
+          "by_age": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RetirementAge"
+            }
+          },
+          "extra_monthly": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "The saving a month on top of `monthly_saving` that makes it last: 0 when it does,\nnull when there is no month left before retirement."
+          },
+          "runs_out_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The age in whose year the money runs out; null when it lasts to `plan_to`.",
+            "minimum": 0
+          },
+          "spending_at_retirement": {
+            "type": "number",
+            "format": "double",
+            "description": "Spending a month in the first month of retirement, after inflation."
+          }
+        }
+      },
+      "RetirementPotView": {
+        "type": "object",
+        "description": "Money a retirement plan starts from.",
+        "required": [
+          "kind",
+          "label",
+          "value"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "`EPF`, `NPS`, `PPF` or `OTHER`."
+          },
+          "label": {
+            "type": "string"
+          },
+          "matures_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PPF only: the day it matures, `YYYY-MM-DD`."
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "RetirementView": {
+        "type": "object",
+        "required": [
+          "pots",
+          "property",
+          "assumptions"
+        ],
+        "properties": {
+          "assumptions": {
+            "$ref": "#/components/schemas/RetirementAssumptions"
+          },
+          "plan": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RetirementPlanView",
+                "description": "Null until `age_now` and `monthly_spending` are given, or when `problem` says why\nthe assumptions cannot be worked with."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RetirementPotView"
+            }
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "property": {
+            "type": "number",
+            "format": "double",
+            "description": "Property, which the plan leaves out."
           }
         }
       },

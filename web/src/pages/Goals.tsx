@@ -37,7 +37,7 @@ function GoalsContent() {
         {!assigning && <button className="ctl" aria-expanded={adding} onClick={() => setAdding(!adding)}>Add a goal</button>}
       </div>
       <p className="mt-1.5 text-secondary">Goals use everyone&apos;s holdings together.</p>
-      <SubTabs tabs={[{ label: 'Progress', href: '/goals', active: !assigning }, { label: 'Assign holdings', href: '/goals?tab=assign', active: assigning }]} />
+      <SubTabs tabs={[{ label: 'Progress', href: '/goals', active: !assigning }, { label: 'Assign holdings', href: '/goals?tab=assign', active: assigning }, { label: 'Retirement', href: '/goals/retirement', active: false }]} />
       {error && <ErrorBanner message={error} onRetry={reload} />}
       {holdingsError && <ErrorBanner message={holdingsError} onRetry={reloadHoldings} />}
       {error || holdingsError ? null : !ready ? <RowsSkeleton /> : assigning ? (
