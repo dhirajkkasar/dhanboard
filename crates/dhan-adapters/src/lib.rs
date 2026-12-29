@@ -1,4 +1,4 @@
-//! Outside systems: price feeds, SBI rates, NSE, IMAP, SMTP, Keychain, notifications, Google Drive,
+//! Outside systems: price feeds, SBI rates, NSE, IMAP, SMTP, the secret stores, notifications, Google Drive,
 //! and a backup folder.
 
 mod clock;
@@ -22,6 +22,6 @@ pub use notify::MacNotifier;
 pub use pdf::{
     PdfWorkers, WORKER as PDF_WORKER, read_in_workers as read_pdfs_in_workers, work as pdf_work,
 };
-pub use secrets::{KeychainSecrets, SERVICE};
+pub use secrets::{SERVICE, STORE_NAME, SystemSecrets};
 pub use smtp::GmailSender;
 pub use web::{HOSTS, HttpWeb, MAX_BODY, allowed_host};

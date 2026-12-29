@@ -1,6 +1,6 @@
 //! `dhan backup`: a copy of the database, made by the server, to the folder `BACKUP_DIR` names
 //! or to Google Drive. For Google Drive, the first time, the person signs in to Google in a
-//! browser on this computer; the server keeps the sign-in in the Keychain, and its schedule
+//! browser on this computer; the server keeps the sign-in in the system's secret store, and its schedule
 //! makes copies by itself from then on.
 
 use std::time::{Duration, Instant};

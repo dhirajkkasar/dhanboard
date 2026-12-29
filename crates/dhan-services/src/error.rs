@@ -37,7 +37,7 @@ pub enum ServiceError {
     /// The mailbox could not be read; the message is safe to show.
     #[error("{0}")]
     MailboxUnavailable(String),
-    /// The Keychain could not be used; the message is safe to show.
+    /// The secret store could not be used; the message is safe to show.
     #[error("{0}")]
     SecretStoreUnavailable(String),
     #[error(transparent)]

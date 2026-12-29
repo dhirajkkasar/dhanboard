@@ -1179,7 +1179,7 @@
         ],
         "responses": {
           "200": {
-            "description": "`settings` (never a secret; null with `settings_message` where the Keychain cannot be read), `status` of the jobs, the `files` read, the `missing` statements"
+            "description": "`settings` (never a secret; null with `settings_message` where the secret store cannot be read), `status` of the jobs, the `files` read, the `missing` statements"
           }
         }
       }
@@ -3166,7 +3166,7 @@
       },
       "Settings": {
         "type": "object",
-        "description": "Anything left out keeps its saved value. Secrets go to the Keychain and are never sent\nback.",
+        "description": "Anything left out keeps its saved value. Secrets go to the system's secret store and are\nnever sent back.",
         "properties": {
           "address": {
             "type": [

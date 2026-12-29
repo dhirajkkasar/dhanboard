@@ -480,7 +480,7 @@ pub enum Delete {
 
 #[derive(Debug, Subcommand)]
 pub enum Inbox {
-    /// Enter the mailbox and statement passwords (kept in the Keychain)
+    /// Enter the mailbox and statement passwords (kept in the system's secret store)
     Setup,
     /// Check that the mailbox can be read
     Test,

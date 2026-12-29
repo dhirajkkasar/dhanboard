@@ -33,6 +33,14 @@ rlimit.workspace = true
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+keyring-core.workspace = true
+windows-native-keyring-store.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring-core.workspace = true
+zbus-secret-service-keyring-store.workspace = true
+
 [dev-dependencies]
 axum.workspace = true
 tokio.workspace = true

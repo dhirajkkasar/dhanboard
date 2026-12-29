@@ -190,7 +190,7 @@ impl<S: Store> InboxService<S> {
     /// What is set.
     ///
     /// # Errors
-    /// When the Keychain or the store cannot be read.
+    /// When the secret store or the database cannot be read.
     pub fn settings(&self) -> ServiceResult<InboxSettings> {
         let mut with_birth = Vec::new();
         for id in self.member_ids()? {
@@ -218,7 +218,7 @@ impl<S: Store> InboxService<S> {
     ///
     /// # Errors
     /// `Invalid` for an address, app password or birth date that cannot be right, or an
-    /// unknown member; when the Keychain or the store refuses it.
+    /// unknown member; when the secret store or the database refuses it.
     pub fn save_settings(&self, body: SettingsUpdate, today: Date) -> ServiceResult<InboxSettings> {
         let address = body.address.as_deref().map(email_address).transpose()?;
         let app_password = match body.app_password.as_deref() {
@@ -298,7 +298,7 @@ impl<S: Store> InboxService<S> {
     }
 
     fn unprocessed_raw(&self) -> ServiceResult<Vec<MessageHeader>> {
-        // A Keychain that cannot be used is told as such, not as a mailbox problem.
+        // A secret store that cannot be used is told as such, not as a mailbox problem.
         self.secrets.get(ADDRESS)?;
         let done: HashSet<String> = self.store.read(|r| r.message_keys())?.into_iter().collect();
         Ok(self
@@ -366,7 +366,7 @@ impl<S: Store> InboxService<S> {
     /// digest), are left out; a file in `done` came in another email before.
     ///
     /// # Errors
-    /// `MailboxUnavailable`; when the Keychain or the store cannot be read.
+    /// `MailboxUnavailable`; when the secret store or the database cannot be read.
     pub fn open_waiting(
         &self,
         settled: &HashSet<(String, String)>,
