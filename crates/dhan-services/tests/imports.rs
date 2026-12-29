@@ -403,6 +403,44 @@ fn a_statement_of_someone_else_is_refused() {
 }
 
 #[test]
+fn a_statement_in_an_unknown_name_is_saved_only_when_told_to() {
+    let (svc, ..) = service(true);
+    // A PPF statement of someone who is not in the household; it prints no PAN.
+    let ppf = include_str!("../../../tools/parity/reference/csv/ppf_statement.csv");
+    let named = format!("{ppf}\nCustomer Name : Nobody Here\n");
+    let whole = |text: &str| {
+        svc.preview_chosen(&chosen("ppf.csv", text.as_bytes()))
+            .expect("preview")
+            .preview
+    };
+    let found = whole(&named);
+    assert!(
+        found.risks.iter().any(|r| r.contains("not Asha's")),
+        "{:?}",
+        found.risks
+    );
+    assert!(matches!(
+        svc.commit(&found.preview_id, false),
+        Err(ServiceError::NeedsConfirmation(_))
+    ));
+    // One that names nobody asks for a look too; one in the person's own name does not.
+    assert!(whole(ppf).risks.iter().any(|r| r.contains("whose it is")));
+    let own = whole(&format!("{ppf}\nCustomer Name : Asha\n"));
+    assert!(own.risks.is_empty(), "{:?}", own.risks);
+    // A tradebook never names its owner, so there is nothing to say.
+    let trades = svc
+        .preview_chosen(&chosen("t.csv", TRADEBOOK))
+        .expect("preview");
+    assert!(
+        !trades
+            .preview
+            .risks
+            .iter()
+            .any(|r| r.contains("whose it is"))
+    );
+}
+
+#[test]
 fn a_fidelity_file_asks_which_share_it_is_about() {
     let (svc, ..) = service(true);
     let lots = b"Date acquired,Quantity,Cost Basis,Share Source\nJan-01-2024,1,100,RS\n";

@@ -86,7 +86,7 @@ export function AddStatements() {
               <p className="break-words">
                 <b>{'found' in item.state ? statementLabel(item.state.found.kind) : hideAmounts(item.file.name)}</b>{' '}
                 <span className="ml-1 text-sm text-secondary">
-                  {[members.length > 1 && hideAmounts(members.find((m) => m.id === item.memberId)?.name ?? ''), 'found' in item.state && hideAmounts(item.file.name)].filter(Boolean).join(', ')}
+                  {[`For ${hideAmounts(members.find((m) => m.id === item.memberId)?.name ?? '')}`, 'found' in item.state && hideAmounts(item.file.name)].filter(Boolean).join(', ')}
                 </span>
               </p>
               <Row state={item.state} onTyped={(typed) => void read(item, typed)} onRetry={() => void read(item)}

@@ -231,8 +231,18 @@ impl<S: Store + TrialCopy> ImportService<S> {
     /// # Errors
     /// `UnknownImporter`, or `Invalid` when the file cannot be read or does not fit.
     pub fn preview(&self, file: &FileToRead<'_>) -> ServiceResult<Preview> {
+        self.preview_doubting(file, None)
+    }
+
+    /// [`preview`](Self::preview), with a doubt the caller already has as its first risk.
+    pub(super) fn preview_doubting(
+        &self,
+        file: &FileToRead<'_>,
+        doubt: Option<String>,
+    ) -> ServiceResult<Preview> {
         let mut staged = self.read(file)?;
-        let (risks, notes) = if let Ok((done, found)) = self.try_on_copy(&staged) {
+        let (found, notes): (Vec<String>, _) = if let Ok((done, found)) = self.try_on_copy(&staged)
+        {
             (
                 done.errors.into_iter().chain(found.doubts).collect(),
                 found.notes,
@@ -242,6 +252,7 @@ impl<S: Store + TrialCopy> ImportService<S> {
             risks.push(NOT_TRIED.into());
             (risks, Vec::new())
         };
+        let risks: Vec<String> = doubt.into_iter().chain(found).collect();
         staged.result.risks.clone_from(&risks);
         let mut preview = preview_of(String::new(), &staged.result);
         preview.preview_id = self.previews.put(staged);

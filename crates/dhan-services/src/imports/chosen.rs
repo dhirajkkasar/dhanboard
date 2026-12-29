@@ -2,7 +2,7 @@
 //! nobody has to say what it is. Read and tried on a copy; nothing is saved here.
 
 use dhan_importers::ImportOptions;
-use dhan_importers::inbox::identify::{LOCKED, NOT_A_MEMBER};
+use dhan_importers::inbox::identify::{LOCKED, NOT_A_MEMBER, UNCLEAR, UNKNOWN_HOLDER};
 use dhan_importers::inbox::{IMPORTABLE, Opened, Person, file_kind, find_member, open_file};
 use dhan_ports::{Store, TrialCopy};
 use serde::Serialize;
@@ -73,7 +73,7 @@ impl<S: Store + TrialCopy> ImportService<S> {
                     "This is not a statement Dhanboard can read. Use the PDF or CSV file as the provider gives it.".into(),
                 )
             })?;
-        whose(&opened, &people, file.member_id)?;
+        let doubt = whose(&opened, &people, file.member_id, kind)?;
         let fidelity = kind.starts_with("fidelity_");
         let share = file.share.map(str::trim).filter(|s| !s.is_empty());
         if fidelity && share.is_none() {
@@ -82,19 +82,22 @@ impl<S: Store + TrialCopy> ImportService<S> {
                     .into(),
             ));
         }
-        let preview = self.preview(&FileToRead {
-            source: kind,
-            format: format_of(file.filename),
-            content: &opened.content,
-            member_id: Some(file.member_id),
-            options: ImportOptions {
-                filename: file.filename.to_owned(),
-                user_inputs: share
-                    .filter(|_| fidelity)
-                    .map(|s| json!({"ticker": dhan_pytext::upper(s)}).to_string()),
+        let preview = self.preview_doubting(
+            &FileToRead {
+                source: kind,
+                format: format_of(file.filename),
+                content: &opened.content,
+                member_id: Some(file.member_id),
+                options: ImportOptions {
+                    filename: file.filename.to_owned(),
+                    user_inputs: share
+                        .filter(|_| fidelity)
+                        .map(|s| json!({"ticker": dhan_pytext::upper(s)}).to_string()),
+                },
+                subject: None,
             },
-            subject: None,
-        })?;
+            doubt,
+        )?;
         Ok(ChosenPreview {
             kind: kind.to_owned(),
             preview,
@@ -134,9 +137,28 @@ fn open(file: &ChosenFile<'_>, people: &[Person]) -> ServiceResult<Opened> {
     })
 }
 
-/// Refuses a file that names someone else. One that names nobody, or several people as a
-/// joint statement does, is taken as the chosen member's.
-fn whose(opened: &Opened, people: &[Person], member_id: i64) -> ServiceResult<()> {
+/// Trade files, which never say whose they are.
+const NAMELESS: [&str; 5] = [
+    "zerodha",
+    "ibkr",
+    "fidelity_open",
+    "fidelity_closed",
+    "paasa_order",
+];
+
+/// Refuses a file that is certainly another person's. One in a name that is nobody's here,
+/// or that names no holder, gives a doubt to accept first: names are spelled in many ways,
+/// and an FD advice prints no PAN. One that names several people is a joint statement.
+fn whose(
+    opened: &Opened,
+    people: &[Person],
+    member_id: i64,
+    kind: &str,
+) -> ServiceResult<Option<String>> {
+    let chosen = people
+        .iter()
+        .find(|p| p.id == member_id)
+        .map_or("", |p| p.name.as_str());
     match find_member(opened, people, &[], "") {
         Ok(id) if id != member_id => {
             let name = people
@@ -150,6 +172,12 @@ fn whose(opened: &Opened, people: &[Person], member_id: i64) -> ServiceResult<()
         Err(NOT_A_MEMBER) => Err(ServiceError::Invalid(
             "This statement has the PAN of someone who is not here. Add that person first.".into(),
         )),
-        _ => Ok(()),
+        Err(UNKNOWN_HOLDER) => Ok(Some(format!(
+            "The name on this statement is not {chosen}'s. If it is someone else's, remove it, add that person first, and choose them for it."
+        ))),
+        Err(UNCLEAR) if !NAMELESS.contains(&kind) => Ok(Some(format!(
+            "This statement does not clearly say whose it is. Save it only if it is {chosen}'s."
+        ))),
+        _ => Ok(None),
     }
 }
