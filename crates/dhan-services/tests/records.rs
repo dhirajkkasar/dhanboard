@@ -702,18 +702,10 @@ fn entry_rules_send_statements_to_their_importer() {
         "forbidden"
     ));
 
-    assert_eq!(rules.uploaded("cas").status, "open", "no mailbox yet");
     let mailbox = EntryRules {
         mailbox_ready: true,
         off: false,
     };
-    assert!(
-        mailbox
-            .uploaded("cas")
-            .message
-            .ends_with("then run: dhan inbox check")
-    );
-    assert_eq!(mailbox.uploaded("unknown").status, "open");
     assert!(
         mailbox
             .typed(AssetType::Mf, None, None)

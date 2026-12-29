@@ -22,6 +22,12 @@ pub enum ServiceError {
     /// Allowed once the person has seen the risk the message names.
     #[error("{0}")]
     NeedsConfirmation(String),
+    /// The PDF is locked, and nothing known opens it.
+    #[error("{0}")]
+    PasswordNeeded(String),
+    /// The file does not say which share it is about.
+    #[error("{0}")]
+    ShareNeeded(String),
     /// The figures cannot be worked out from what is stored.
     #[error("{0}")]
     Unworkable(String),

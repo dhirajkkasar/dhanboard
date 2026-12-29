@@ -52,7 +52,7 @@ export function MailboxNote({ settings, settingsMessage }: { settings: InboxPage
             </p>
             <Command>dhan inbox setup</Command>
             <p className="mt-2 text-sm text-secondary">
-              Importing files by hand works without it. Once it is set up, the statements it reads come by email only.
+              Importing files by hand works with or without it.
             </p>
           </>
         ) : <p className="mt-1 text-secondary">{settingsMessage}</p>}

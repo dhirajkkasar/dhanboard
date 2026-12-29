@@ -140,7 +140,7 @@ describe('imports', () => {
       openApp('/imports')
       const box = await note()
       expect(within(box).getByText('dhan inbox setup')).toBeInTheDocument()
-      expect(within(box).getByText(/Importing files by hand works without it/)).toBeInTheDocument()
+      expect(within(box).getByText(/Importing files by hand works with or without it/)).toBeInTheDocument()
     })
 
     it('says nothing once the mailbox is set', async () => {

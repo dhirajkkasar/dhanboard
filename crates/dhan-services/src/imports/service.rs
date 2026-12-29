@@ -52,6 +52,11 @@ const NOT_TRIED: &str =
     "It could not be tried on a copy first, so what it would change is not known.";
 
 impl<S: Store + TrialCopy> ImportService<S> {
+    /// Where the holdings are kept.
+    pub fn store(&self) -> &S {
+        &self.store
+    }
+
     /// With every importer, the bundled scheme list, and the given outside services.
     pub fn new(
         store: Arc<S>,

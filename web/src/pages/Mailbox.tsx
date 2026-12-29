@@ -157,7 +157,7 @@ export default function MailboxPage() {
       <h1>Statements by email</h1>
       <p className="mt-2 max-w-2xl text-secondary">
         Dhanboard can read your statements from a Gmail mailbox kept for them, so you need not import them yourself. It is never
-        required: importing files by hand works without it. Once it is set up, the statements it reads come by email only.
+        required: importing files by hand works with or without it.
       </p>
       {error && <div className="mt-6"><ErrorBanner message={error} onRetry={reload} /></div>}
       {loading || membersLoading ? <div className="mt-6"><RowsSkeleton rows={3} /></div> : !settings ? (

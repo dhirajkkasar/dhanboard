@@ -74,6 +74,7 @@ fn areas(path: &str, query: &str) -> Vec<&'static str> {
     let path = path.trim_start_matches('/').trim_start_matches("api/");
     let first = path.split('/').next().unwrap_or_default();
     let read_only = path == "imports/preview"
+        || path == "imports/files"
         || path == "inbox/test"
         || (path == "inbox/check"
             && query
@@ -221,6 +222,10 @@ fn tax_and_imports<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
             "/imports/preview",
             post(imports::preview::<S>).layer(DefaultBodyLimit::max(imports::MOST_FORM)),
         )
+        .route(
+            "/imports/files",
+            post(imports::preview_file::<S>).layer(DefaultBodyLimit::max(imports::MOST_FORM)),
+        )
         .route("/imports/{preview_id}/commit", post(imports::commit::<S>))
         .route("/imports/batches", get(imports::batches::<S>))
         .route("/imports/batches/{batch_id}/undo", post(imports::undo::<S>))
@@ -306,6 +311,7 @@ mod tests {
             ["imports", "assets"]
         );
         assert_eq!(areas("/api/imports/preview", "source=ppf"), NONE);
+        assert_eq!(areas("/api/imports/files", "member_id=1"), NONE);
         assert_eq!(areas("/api/inbox/check", "dry_run=true"), NONE);
         assert_eq!(areas("/api/inbox/check", ""), ["inbox", "assets"]);
         assert_eq!(areas("/api/inbox/test", ""), NONE);

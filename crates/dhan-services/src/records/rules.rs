@@ -126,17 +126,6 @@ impl EntryRules {
         }
     }
 
-    /// Whether a file of this kind may be uploaded by hand.
-    pub fn uploaded(&self, source: &str) -> EntryRule {
-        if self.off || !IMPORTABLE.contains(&source) || !self.mailbox_ready {
-            return EntryRule::open();
-        }
-        EntryRule {
-            status: "blocked",
-            message: "The statements mailbox imports this kind of file. Email it there, then run: dhan inbox check".into(),
-        }
-    }
-
     /// Refuses what is closed, and what needs the risk seen until it is.
     ///
     /// # Errors
@@ -190,12 +179,6 @@ impl EntryRules {
             &self.typed(a.asset_type, a.identifier.as_deref(), bank),
             confirmed,
         )
-    }
-
-    /// # Errors
-    /// `Forbidden` when the mailbox imports this kind of file.
-    pub fn allow_upload(&self, source: &str) -> ServiceResult<()> {
-        Self::enforce(&self.uploaded(source), true)
     }
 }
 

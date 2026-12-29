@@ -1918,6 +1918,16 @@ as the folder they are in; the guide says to keep the folder inside the user fol
 - `dhan demo` gives its copy a net worth history that ends on the day it is made, and leaves out
   the recorded placeholder tax returns. The recorded database itself is unchanged.
 
+## Past statements in the browser (2026-12-29)
+
+**Deliberate differences**, asked for by the owner for the first-time setup:
+
+- Files can be uploaded with a statements mailbox set up. Python refused the kinds the mailbox
+  reads. A file that also came by email adds nothing: its rows have the same IDs.
+- `POST /api/imports/files` tells a file by its content, as the mailbox does, and opens a locked
+  PDF with a member's PAN or a password sent with it, which is not kept. It refuses a file that
+  names another member. `POST /api/imports/preview` reads files as before.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matched Python until the owner decided.

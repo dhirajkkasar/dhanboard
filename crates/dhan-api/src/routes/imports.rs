@@ -9,7 +9,8 @@ use axum::extract::multipart::MultipartRejection;
 use dhan_ports::{ImportBatch, Store, Stored, TrialCopy};
 use dhan_services::ServiceError;
 use dhan_services::imports::{
-    Committed, FileToRead, ImportOptions, MAX_FILE_BYTES, MAX_USER_INPUTS, Preview,
+    ChosenFile, ChosenPreview, Committed, FileToRead, ImportOptions, MAX_FILE_BYTES,
+    MAX_USER_INPUTS, Preview,
 };
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
@@ -37,6 +38,10 @@ pub(crate) struct Upload {
     pub file: Vec<u8>,
     pub filename: String,
     pub user_inputs: Option<String>,
+    /// Opens this file only; it is not kept.
+    pub password: Option<String>,
+    /// The share a file is about, where it does not say.
+    pub share: Option<String>,
 }
 
 /// The most a form may carry: the file and a little more.
@@ -62,11 +67,24 @@ async fn read_field(
     Ok(out)
 }
 
+/// A short field typed by the person; `None` when it is empty.
+async fn read_text(
+    field: axum::extract::multipart::Field<'_>,
+    most: usize,
+    too_long: &'static str,
+) -> Result<Option<String>, ApiError> {
+    let text = String::from_utf8(read_field(field, most, too_long).await?)
+        .map_err(|_| ApiError::invalid("body: a field is not text"))?;
+    Ok(Some(text).filter(|t| !t.is_empty()))
+}
+
 /// Reads the form, refusing what is too large; values are never quoted back.
 pub(crate) async fn upload(mut form: Multipart) -> Result<Upload, ApiError> {
     let unreadable = || ApiError::invalid("body: send the file as multipart/form-data");
     let mut file = None;
     let mut user_inputs = None;
+    let mut password = None;
+    let mut share = None;
     while let Some(field) = form.next_field().await.map_err(|_| unreadable())? {
         match field.name() {
             Some("file") => {
@@ -87,6 +105,10 @@ pub(crate) async fn upload(mut form: Multipart) -> Result<Upload, ApiError> {
                     .map_err(|_| ApiError::invalid("body.user_inputs: not text"))?;
                 user_inputs = Some(text).filter(|t| !t.is_empty());
             }
+            Some("password") => {
+                password = read_text(field, 128, "body.password: too long").await?;
+            }
+            Some("share") => share = read_text(field, 20, "body.share: too long").await?,
             _ => {}
         }
     }
@@ -95,6 +117,8 @@ pub(crate) async fn upload(mut form: Multipart) -> Result<Upload, ApiError> {
         file,
         filename,
         user_inputs,
+        password,
+        share,
     })
 }
 
@@ -111,7 +135,6 @@ pub(crate) async fn preview<S: Store + TrialCopy + 'static>(
     let form = form.map_err(|_| ApiError::invalid("body.file: Field required"))?;
     let up = upload(form).await?;
     let preview = run(app.0, move |app| {
-        app.entry_rules().allow_upload(&source.source)?;
         app.imports().preview(&FileToRead {
             source: &source.source,
             format: &source.format,
@@ -126,6 +149,38 @@ pub(crate) async fn preview<S: Store + TrialCopy + 'static>(
     })
     .await?;
     Ok(axum::Json(preview))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct Owner {
+    /// Whose statement it is.
+    member_id: i64,
+}
+
+#[utoipa::path(post, path = "/api/imports/files", tag = "imports", params(Owner),
+    request_body(content_type = "multipart/form-data", description = "`file`; `password` for a locked PDF (used once, not kept); `share` for Fidelity lots"),
+    responses((status = 200, description = "What kind of statement it is, what it would add, and the risks to accept before saving"),
+              (status = 404, description = "No such member"),
+              (status = 409, description = "`PASSWORD_NEEDED` or `SHARE_NEEDED`: send it again with that"),
+              (status = 422, description = "Not a statement the app reads, or someone else's")))]
+pub(crate) async fn preview_file<S: Store + TrialCopy + 'static>(
+    app: Shared<S>,
+    Params(owner): Params<Owner>,
+    form: Result<Multipart, MultipartRejection>,
+) -> Answer<ChosenPreview> {
+    let form = form.map_err(|_| ApiError::invalid("body.file: Field required"))?;
+    let up = upload(form).await?;
+    let found = run(app.0, move |app| {
+        app.imports().preview_chosen(&ChosenFile {
+            filename: &up.filename,
+            content: &up.file,
+            member_id: owner.member_id,
+            password: up.password.as_deref(),
+            share: up.share.as_deref(),
+        })
+    })
+    .await?;
+    Ok(axum::Json(found))
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

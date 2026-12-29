@@ -877,6 +877,26 @@ export interface ImportBatch {
   undone_at: string | null
 }
 
+/** POST /api/imports/files: what a chosen file is, and what it would add. */
+export interface ChosenPreview {
+  kind: string
+  preview_id: string
+  new_count: number
+  duplicate_count: number
+  transactions: { txn_id: string; asset_name: string; date: string; amount_inr: number; is_duplicate: boolean }[]
+  warnings: string[]
+  /** To be accepted before it is saved. */
+  risks: string[]
+  notes: string[]
+}
+
+/** POST /api/imports/{id}/commit */
+export interface ImportCommitted {
+  inserted: number
+  skipped: number
+  errors: string[]
+}
+
 /** The mailbox's settings: never a secret, only whether each one is saved. */
 export interface MailboxSettings {
   address: string | null

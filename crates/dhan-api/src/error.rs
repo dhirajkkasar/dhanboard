@@ -67,6 +67,8 @@ impl From<ServiceError> for ApiError {
             ServiceError::NeedsConfirmation(m) => {
                 ApiError::new(S::CONFLICT, "CONFIRMATION_NEEDED", m)
             }
+            ServiceError::PasswordNeeded(m) => ApiError::new(S::CONFLICT, "PASSWORD_NEEDED", m),
+            ServiceError::ShareNeeded(m) => ApiError::new(S::CONFLICT, "SHARE_NEEDED", m),
             ServiceError::BackupFailed(m) => {
                 ApiError::new(S::INTERNAL_SERVER_ERROR, "BACKUP_FAILED", m)
             }

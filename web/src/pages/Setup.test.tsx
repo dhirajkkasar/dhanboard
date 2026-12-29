@@ -39,7 +39,7 @@ describe('setting up the household', () => {
     openApp('/setup')
     expect(await screen.findByRole('heading', { name: 'Set up Dhanboard', level: 1 })).toBeInTheDocument()
     // Nothing to go on to until there is someone.
-    expect(screen.queryByRole('heading', { name: 'Next' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Bring in past statements' })).toBeNull()
     await fill(user, '  Asha Tester ', 'abcpe1234f')
     const list = await screen.findByRole('list', { name: 'People added' })
     expect(await within(list).findByText('Asha Tester')).toBeInTheDocument()
@@ -51,7 +51,7 @@ describe('setting up the household', () => {
     expect(screen.getByLabelText('Full name', { exact: false })).toHaveFocus()
     await fill(user, 'Ravi Tester', 'ABCPF1234G')
     expect(await within(list).findByText('Ravi Tester')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Next' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bring in past statements' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Set up statements by email' })).toHaveAttribute('href', '/imports/mailbox')
   })
 
@@ -70,6 +70,96 @@ describe('setting up the household', () => {
     await fill(user, 'Asha Again', 'ABCPE1234F')
     expect(await screen.findByRole('alert')).toHaveTextContent('A member with this PAN already exists')
     expect(screen.getByLabelText('Full name', { exact: false })).toHaveValue('Asha Again')
+  })
+})
+
+describe('bringing in past statements', () => {
+  const found = (more: object = {}) => ({
+    kind: 'zerodha', preview_id: 'p1', new_count: 1, duplicate_count: 2, warnings: [], risks: [], notes: [],
+    transactions: [{ txn_id: 't1', asset_name: 'MADEUP LTD', date: '2025-01-02', amount_inr: -1500, is_duplicate: false }], ...more,
+  })
+  const refusal = (code: string, message: string, status = 409) => json({ error: { code, message } }, status)
+  const forms = () => served.calls.filter((c) => c.url.startsWith('/api/imports/files')).map((c) => ({ url: c.url, form: c.init.body as FormData }))
+  const commits = () => served.calls.filter((c) => c.url.includes('/commit')).map((c) => c.url)
+  const pick = async (user: ReturnType<typeof userEvent.setup>, ...names: string[]) =>
+    user.upload(await screen.findByLabelText('Choose files'), names.map((n) => new File(['x'], n)))
+
+  beforeEach(() => {
+    people = [{ id: 1, pan: 'ABCPE1234F', name: 'Asha Tester', is_default: true }, { id: 2, pan: 'ABCPF1234G', name: 'Ravi Tester', is_default: false }] as Member[]
+    served.routes['/api/imports/p1/commit'] = () => json({ inserted: 1, skipped: 2, errors: [] })
+  })
+
+  it('shows what a file is and adds, and saves it only when told to', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/imports/files'] = () => json(found())
+    openApp('/setup')
+    await user.selectOptions(await screen.findByLabelText('Whose statements?'), 'Ravi Tester')
+    await pick(user, 'book.csv')
+    const list = await screen.findByRole('list', { name: 'Files chosen' })
+    expect(await within(list).findByText('1 new, 2 already here')).toBeInTheDocument()
+    expect(list).toHaveTextContent('MADEUP LTD')
+    expect(forms()[0].url).toContain('member_id=2')
+    expect(commits()).toEqual([])
+    await user.click(within(list).getByRole('button', { name: 'Save' }))
+    expect(await within(list).findByText('Saved: 1 new, 2 already here.')).toBeInTheDocument()
+    expect(commits()).toEqual(['/api/imports/p1/commit'])
+  })
+
+  it('asks for the password of a locked PDF, and sends it with that file only', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/imports/files'] = (_q, init) => ((init?.body as FormData).get('password') === 'made-up' ? json(found({ kind: 'cas' })) : refusal('PASSWORD_NEEDED', 'This PDF is locked.'))
+    openApp('/setup')
+    await pick(user, 'cas.pdf')
+    await user.type(await screen.findByLabelText('PDF password', { exact: false }), 'made-up')
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    expect(await screen.findByText('1 new, 2 already here')).toBeInTheDocument()
+    await pick(user, 'other.pdf')
+    expect(await screen.findByText('This PDF is locked.')).toBeInTheDocument()
+    expect(forms().map((f) => f.form.get('password'))).toEqual([null, 'made-up', null])
+  })
+
+  it('asks which share a Fidelity file is about', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/imports/files'] = (_q, init) => ((init?.body as FormData).get('share') ? json(found({ kind: 'fidelity_open' })) : refusal('SHARE_NEEDED', 'Which share?'))
+    openApp('/setup')
+    await pick(user, 'lots.csv')
+    await user.type(await screen.findByLabelText('Share symbol'), 'AMZN')
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    expect(await screen.findByText('1 new, 2 already here')).toBeInTheDocument()
+  })
+
+  it('saves a file with a risk only as "Save anyway", and says so to the server', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/imports/files'] = () => json(found({ risks: ['More units were sold than bought.'] }))
+    openApp('/setup')
+    await pick(user, 'book.csv')
+    expect(await screen.findByText('More units were sold than bought.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Save anyway' }))
+    await waitFor(() => expect(commits()).toEqual(['/api/imports/p1/commit?accept_risks=true']))
+  })
+
+  it('checks a file again once an older one was saved', async () => {
+    const user = userEvent.setup()
+    let risks = ['An earlier purchase is missing.']
+    served.routes['/api/imports/files'] = () => json(found({ risks }))
+    openApp('/setup')
+    await pick(user, 'book.csv')
+    const again = await screen.findByRole('button', { name: 'Check again' })
+    risks = []
+    await user.click(again)
+    expect(await screen.findByRole('button', { name: 'Save' })).toBeInTheDocument()
+    expect(screen.queryByText('An earlier purchase is missing.')).toBeNull()
+  })
+
+  it('goes on to the next file when one cannot be read', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/imports/files'] = (_q, init) => (((init?.body as FormData).get('file') as File).name === 'photo.pdf' ? refusal('VALIDATION_ERROR', 'Not a statement.', 422) : json(found({ new_count: 0, transactions: [] })))
+    openApp('/setup')
+    await pick(user, 'photo.pdf', 'book.csv')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Not a statement.')
+    expect(await screen.findByText('Everything in it is already here.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
   })
 })
 

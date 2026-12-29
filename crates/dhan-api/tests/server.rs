@@ -1188,3 +1188,47 @@ async fn the_inbox_page_shows_without_a_keychain() {
     .await;
     assert_ne!(status, StatusCode::OK);
 }
+
+#[tokio::test]
+async fn a_chosen_file_is_told_by_its_content_and_a_locked_one_asks_for_a_password() {
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "Asha"}"#),
+    )
+    .await;
+    let boundary = "b0undary";
+    let form = |query: &str, name: &str, file: &[u8], password: &str| {
+        let mut body = format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"password\"\r\n\r\n{password}\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n\r\n"
+        )
+        .into_bytes();
+        body.extend_from_slice(file);
+        body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        Request::post(format!("/api/imports/files{query}"))
+            .header(
+                header::CONTENT_TYPE,
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .body(Body::from(body))
+            .unwrap()
+    };
+    let tradebook = include_bytes!("../../../tools/parity/reference/csv/zerodha_tradebook.csv");
+    let (status, _, body) = call(&r, form("?member_id=1", "t.csv", tradebook, "")).await;
+    assert_eq!(status, StatusCode::OK);
+    let page = json_of(&body);
+    assert_eq!(page["kind"], "zerodha");
+    assert!(page["preview_id"].is_string() && page["new_count"].as_u64() > Some(0));
+    let locked = include_bytes!("../../../tools/parity/reference/inbox/rc4.pdf");
+    let (status, _, body) = call(&r, form("?member_id=1", "n.pdf", locked, "made-up-pw")).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(json_of(&body)["error"]["code"], "PASSWORD_NEEDED");
+    assert!(!String::from_utf8_lossy(&body).contains("made-up-pw"));
+    let long = "x".repeat(129);
+    for (query, password) in [("?member_id=1", long.as_str()), ("", "")] {
+        assert_eq!(
+            call(&r, form(query, "t.csv", tradebook, password)).await.0,
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
+    }
+}

@@ -19,7 +19,7 @@ use super::expected::{MONTHLY, Missing, missing_statements, one_month_after};
 use super::service::{InboxService, OpenedFile};
 use crate::error::{ServiceError, ServiceResult};
 use crate::imports::commit::{TxnPreview, preview_of};
-use crate::imports::{FileToRead, ImportService};
+use crate::imports::{FileToRead, ImportService, format_of};
 
 /// One check at a time, in this program.
 static RUNNING: Mutex<()> = Mutex::new(());
@@ -146,16 +146,6 @@ fn one_at_a_time() -> ServiceResult<std::sync::MutexGuard<'static, ()>> {
         Err(TryLockError::WouldBlock) => {
             Err(ServiceError::Conflict("A check is already running.".into()))
         }
-    }
-}
-
-fn format_of(filename: &str) -> &'static str {
-    // By the name's end, as the file's kind was told from it: `x.pdf/` is no PDF.
-    let name = dhan_pytext::lower(filename);
-    match name.rsplit_once('.').map(|(_, ext)| ext) {
-        Some("pdf") => "pdf",
-        Some("txt") => "txt",
-        _ => "csv",
     }
 }
 
