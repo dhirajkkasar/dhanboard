@@ -188,6 +188,7 @@ fn records<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
             "/family-info/{card_id}",
             put(family::update::<S>).delete(family::delete::<S>),
         )
+        .route("/loans", get(family::loans::<S>))
         .route(
             "/snapshots",
             get(snapshots::list::<S>).post(snapshots::take::<S>),

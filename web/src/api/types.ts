@@ -15,6 +15,9 @@ export type Meta = Schema<'Meta'>
 /** GET /api/benchmark: the holdings beside a Nifty 50 index fund, or why not. */
 export type Benchmark = Schema<'BenchmarkView'>
 
+/** GET /api/loans: an open loan on the Family page, today. */
+export type Loan = Schema<'LoanView'>
+
 /** GET /api/retirement: the plan's starting money, its assumptions and what it comes to. */
 export type Retirement = Schema<'RetirementView'>
 

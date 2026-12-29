@@ -20,7 +20,7 @@ use crate::routes::{
         assets::txns, assets::add_txn, assets::change_txn, assets::delete_txn,
         assets::add_valuation, assets::delete_valuation,
         goals::list, goals::get, goals::create, goals::update, goals::delete, goals::share_out,
-        family::list, family::create, family::update, family::delete,
+        family::list, family::create, family::update, family::delete, family::loans,
         snapshots::list, snapshots::take,
         portfolio::page, portfolio::holdings, portfolio::lots, portfolio::targets, portfolio::benchmark,
         portfolio::retirement,

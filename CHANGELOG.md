@@ -7,6 +7,8 @@ What a user notices in each release. Dates are when it was published.
 ### Added
 - Against a Nifty 50 index fund: what the same money, put in and taken out on the same days, would be worth in an index fund, with
   its XIRR, on the overview and on each holding's page
+- Loans on the Family page say about what is owed now, and the month the EMI pays them off, from the card's own balance, rate and
+  EMI
 - A retirement planner under Goals: whether everyone's money lasts to the age you plan to, and how much more to save each
   month. It counts when EPF, NPS and PPF can be spent and the NPS annuity, and shows every assumption to change
 - Set up Dhanboard in the browser: add the people of the household, and bring in past statement files. Each file is recognised, shown
@@ -33,6 +35,10 @@ What a user notices in each release. Dates are when it was published.
   v0.1.0 and for those who prefer them
 - The website and README open with "Statements in by email. Tax return out as a file.", and the website shows the app on its
   first screen
+- The website has a section on the tax return: its five steps, the comparison with the department's figures, foreign shares, and
+  its limits
+- The website's section on statements by email says that the mailbox is read-only, which mail is trusted, and that nothing runs
+  outside your computer
 - Files can be imported by hand with a statements mailbox set up
 - A holding with no price is named on the overview, because net worth leaves it out
 
