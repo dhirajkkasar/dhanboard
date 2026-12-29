@@ -15,6 +15,7 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { Figure, tone } from '@/components/ui/Figure'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
 import { PensionNote } from '@/components/domain/PensionNote'
+import { HoldingIndexComparison } from '@/components/domain/IndexComparison'
 import { TaxLotTable } from '@/components/domain/TaxLotTable'
 import { TransactionsTable } from '@/components/domain/TransactionsTable'
 import { TypedEntryForm } from '@/components/domain/TypedEntryForm'
@@ -142,6 +143,7 @@ function AssetDetailOf({ id }: { id: number | null }) {
       <Equation detail={data} />
       {deposit && <DepositTerm deposit={deposit} maturityAmount={returns?.maturity_amount ?? deposit.maturity_amount} />}
       <PensionNote amount={returns?.pension_contributed} />
+      <HoldingIndexComparison assetId={asset.id} />
 
       {typed && asset.is_active && (
         <div className="mt-8 flex flex-wrap gap-2">

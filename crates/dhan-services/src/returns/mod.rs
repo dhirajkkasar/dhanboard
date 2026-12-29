@@ -5,6 +5,7 @@
 //! together; most strategies answer only some questions themselves and keep the defaults
 //! for the rest, as the Python classes override only some hooks.
 
+mod benchmark;
 mod market;
 pub mod portfolio;
 mod service;
@@ -17,6 +18,7 @@ use dhan_rules::{Holding as RuleHolding, SchemeList, TaxRules};
 use jiff::civil::Date;
 use serde::Serialize;
 
+pub use benchmark::{Benchmark, BenchmarkService, Comparison, FundPrices, INDEX_FUND, IndexFund};
 pub use market::Market;
 pub use service::{LotsPage, PortfolioPage, ReturnsService};
 pub use valuation::{Epf, FixedDeposit, Ppf, RealEstate, RecurringDeposit};

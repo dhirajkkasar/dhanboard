@@ -8,7 +8,7 @@
 use dhan_domain::AssetType;
 use dhan_ports::{AllocationPlan, Store, TrialCopy};
 use dhan_services::returns::portfolio::Allocation;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use utoipa::{IntoParams, ToSchema};
 
@@ -249,4 +249,73 @@ pub(crate) async fn targets<S: Store + TrialCopy + 'static>(
     })
     .await?;
     Ok(axum::Json(allocation_json(&allocation)))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct BenchmarkQuery {
+    /// Comma-separated member IDs; everyone's holdings when left out.
+    member_ids: Option<String>,
+    /// One holding instead of the members' holdings.
+    asset_id: Option<i64>,
+}
+
+/// The holdings beside the fund.
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct BenchmarkComparison {
+    /// The first payment, `YYYY-MM-DD`.
+    #[schema(value_type = String)]
+    from: jiff::civil::Date,
+    /// The day of the fund's price used for today's value, `YYYY-MM-DD`.
+    #[schema(value_type = String)]
+    priced_on: jiff::civil::Date,
+    /// What the holdings are worth today, in rupees.
+    your_value: f64,
+    /// Their XIRR, as a fraction; none when it has no answer.
+    your_xirr: Option<f64>,
+    /// What the fund would be worth today, in rupees; below zero when more was taken out than
+    /// the fund would have held.
+    fund_value: f64,
+    /// The fund's XIRR on the same payments, as a fraction.
+    fund_xirr: Option<f64>,
+}
+
+/// The same money, paid in and taken out on the same days, in a Nifty 50 index fund.
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct BenchmarkView {
+    /// The fund compared with.
+    fund: String,
+    /// Its AMFI scheme code.
+    scheme_code: String,
+    /// Whether the fund's price includes the dividends of its shares.
+    dividends_included: bool,
+    /// The figures; none when they cannot be worked out, and `message` says why.
+    compared: Option<BenchmarkComparison>,
+    message: Option<String>,
+}
+
+#[utoipa::path(get, path = "/api/benchmark", tag = "portfolio", params(BenchmarkQuery),
+    responses((status = 200, body = BenchmarkView), (status = 404, description = "No such holding"), (status = 422)))]
+pub(crate) async fn benchmark<S: Store + TrialCopy + 'static>(
+    app: Shared<S>,
+    Params(q): Params<BenchmarkQuery>,
+) -> Answer<BenchmarkView> {
+    let members = member_ids(q.member_ids.as_deref())?;
+    let b = run(app.0, move |app| {
+        app.benchmark().compare(members.as_deref(), q.asset_id)
+    })
+    .await?;
+    Ok(axum::Json(BenchmarkView {
+        fund: b.fund,
+        scheme_code: b.scheme_code,
+        dividends_included: b.dividends_included,
+        compared: b.compared.map(|c| BenchmarkComparison {
+            from: c.from,
+            priced_on: c.priced_on,
+            your_value: c.your_value,
+            your_xirr: c.your_xirr,
+            fund_value: c.fund_value,
+            fund_xirr: c.fund_xirr,
+        }),
+        message: b.message,
+    }))
 }

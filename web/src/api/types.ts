@@ -12,6 +12,9 @@ export type Member = Schema<'MemberView'>
 /** GET /api/meta */
 export type Meta = Schema<'Meta'>
 
+/** GET /api/benchmark: the holdings beside a Nifty 50 index fund, or why not. */
+export type Benchmark = Schema<'BenchmarkView'>
+
 export type AssetType =
   | 'STOCK_IN' | 'STOCK_US' | 'MF' | 'FD' | 'RD'
   | 'PPF' | 'EPF' | 'NPS' | 'GOLD' | 'SGB' | 'REAL_ESTATE' | 'RSU'
