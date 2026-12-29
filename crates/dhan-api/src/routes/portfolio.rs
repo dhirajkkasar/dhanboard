@@ -1,5 +1,5 @@
-//! The portfolio: the overview screen in one answer, the holdings, a holding's lots and
-//! the allocation targets.
+//! The portfolio: the overview screen in one answer, the holdings, a holding's lots, the
+//! allocation targets and the retirement plan.
 #![allow(
     unused_qualifications,
     reason = "utoipa writes the query parameters' type out in full"
@@ -8,7 +8,8 @@
 use dhan_domain::AssetType;
 use dhan_ports::{AllocationPlan, Store, TrialCopy};
 use dhan_services::returns::portfolio::Allocation;
-use serde::Deserialize;
+use dhan_services::returns::retirement::{PotKind, RetirementInput};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use utoipa::{IntoParams, ToSchema};
 
@@ -249,4 +250,163 @@ pub(crate) async fn targets<S: Store + TrialCopy + 'static>(
     })
     .await?;
     Ok(axum::Json(allocation_json(&allocation)))
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub(crate) struct RetirementQuery {
+    /// Comma-separated member IDs.
+    member_ids: Option<String>,
+    age_now: Option<u32>,
+    retire_at: Option<u32>,
+    /// The money should last until this age.
+    plan_to: Option<u32>,
+    /// Spending a month in retirement, in today's rupees.
+    monthly_spending: Option<f64>,
+    /// Saved each month until retirement, already.
+    monthly_saving: Option<f64>,
+    inflation_pct: Option<f64>,
+    return_before_pct: Option<f64>,
+    return_after_pct: Option<f64>,
+    epf_pct: Option<f64>,
+    ppf_pct: Option<f64>,
+    nps_annuity_pct: Option<f64>,
+    annuity_rate_pct: Option<f64>,
+}
+
+/// Money a retirement plan starts from.
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct RetirementPotView {
+    /// `EPF`, `NPS`, `PPF` or `OTHER`.
+    kind: &'static str,
+    label: String,
+    value: f64,
+    /// PPF only: the day it matures, `YYYY-MM-DD`.
+    #[schema(value_type = Option<String>)]
+    matures_on: Option<jiff::civil::Date>,
+}
+
+/// Every assumption, the defaults filled in. `age_now` and `monthly_spending` are 0 until given.
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct RetirementAssumptions {
+    age_now: u32,
+    retire_at: u32,
+    plan_to: u32,
+    monthly_spending: f64,
+    monthly_saving: f64,
+    inflation_pct: f64,
+    return_before_pct: f64,
+    return_after_pct: f64,
+    epf_pct: f64,
+    ppf_pct: f64,
+    nps_annuity_pct: f64,
+    annuity_rate_pct: f64,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct RetirementAge {
+    age: u32,
+    /// All the money at the start of that year of age.
+    total: f64,
+}
+
+/// What the plan comes to.
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct RetirementPlanView {
+    /// Spending a month in the first month of retirement, after inflation.
+    spending_at_retirement: f64,
+    /// All the money on the first day of retirement.
+    at_retirement: f64,
+    /// What the NPS annuity pays a month once it starts.
+    annuity_monthly: f64,
+    /// The age in whose year the money runs out; null when it lasts to `plan_to`.
+    runs_out_at: Option<u32>,
+    /// The saving a month on top of `monthly_saving` that makes it last: 0 when it does,
+    /// null when there is no month left before retirement.
+    extra_monthly: Option<f64>,
+    by_age: Vec<RetirementAge>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct RetirementView {
+    pots: Vec<RetirementPotView>,
+    /// Property, which the plan leaves out.
+    property: f64,
+    assumptions: RetirementAssumptions,
+    /// Null until `age_now` and `monthly_spending` are given, or when `problem` says why
+    /// the assumptions cannot be worked with.
+    plan: Option<RetirementPlanView>,
+    problem: Option<String>,
+}
+
+#[utoipa::path(get, path = "/api/retirement", tag = "portfolio", params(RetirementQuery),
+    responses((status = 200, body = RetirementView, description = "The open holdings by when each can be spent, every assumption with the defaults filled in, and, once the age now and the monthly spending are given, whether the money lasts and the extra saving a month that would make it")))]
+pub(crate) async fn retirement<S: Store + TrialCopy + 'static>(
+    app: Shared<S>,
+    Params(q): Params<RetirementQuery>,
+) -> Answer<RetirementView> {
+    let members = member_ids(q.member_ids.as_deref())?;
+    let input = RetirementInput {
+        age_now: q.age_now,
+        retire_at: q.retire_at,
+        plan_to: q.plan_to,
+        monthly_spending: q.monthly_spending,
+        monthly_saving: q.monthly_saving,
+        inflation_pct: q.inflation_pct,
+        return_before_pct: q.return_before_pct,
+        return_after_pct: q.return_after_pct,
+        epf_pct: q.epf_pct,
+        ppf_pct: q.ppf_pct,
+        nps_annuity_pct: q.nps_annuity_pct,
+        annuity_rate_pct: q.annuity_rate_pct,
+    };
+    let r = run(app.0, move |app| {
+        app.returns().retirement(members.as_deref(), &input)
+    })
+    .await?;
+    let a = r.assumptions;
+    Ok(axum::Json(RetirementView {
+        pots: r
+            .pots
+            .into_iter()
+            .map(|p| RetirementPotView {
+                kind: match p.kind {
+                    PotKind::Epf => "EPF",
+                    PotKind::Nps => "NPS",
+                    PotKind::Ppf => "PPF",
+                    PotKind::Other => "OTHER",
+                },
+                label: p.label,
+                value: p.value,
+                matures_on: p.matures_on,
+            })
+            .collect(),
+        property: r.property,
+        assumptions: RetirementAssumptions {
+            age_now: a.age_now,
+            retire_at: a.retire_at,
+            plan_to: a.plan_to,
+            monthly_spending: a.monthly_spending,
+            monthly_saving: a.monthly_saving,
+            inflation_pct: a.inflation_pct,
+            return_before_pct: a.return_before_pct,
+            return_after_pct: a.return_after_pct,
+            epf_pct: a.epf_pct,
+            ppf_pct: a.ppf_pct,
+            nps_annuity_pct: a.nps_annuity_pct,
+            annuity_rate_pct: a.annuity_rate_pct,
+        },
+        plan: r.plan.map(|p| RetirementPlanView {
+            spending_at_retirement: p.spending_at_retirement,
+            at_retirement: p.at_retirement,
+            annuity_monthly: p.annuity_monthly,
+            runs_out_at: p.runs_out_at,
+            extra_monthly: p.extra_monthly,
+            by_age: p
+                .by_age
+                .into_iter()
+                .map(|(age, total)| RetirementAge { age, total })
+                .collect(),
+        }),
+        problem: r.problem,
+    }))
 }

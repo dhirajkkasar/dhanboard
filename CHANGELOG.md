@@ -5,6 +5,8 @@ What a user notices in each release. Dates are when it was published.
 ## Unreleased
 
 ### Added
+- A retirement planner under Goals: whether everyone's money lasts to the age you plan to, and how much more to save each
+  month. It counts when EPF, NPS and PPF can be spent and the NPS annuity, and shows every assumption to change
 - Set up Dhanboard in the browser: add the people of the household, and bring in past statement files. Each file is recognised, shown
   before it is saved, and asks for its password when it is locked
 - A list of which statement to download for each kind of investment, and where

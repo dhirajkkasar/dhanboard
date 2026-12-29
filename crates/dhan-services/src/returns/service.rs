@@ -181,6 +181,25 @@ impl<S: Store> ReturnsService<S> {
         ))
     }
 
+    /// A retirement plan from the open holdings of these members, with `input`'s
+    /// assumptions and the defaults for the rest.
+    ///
+    /// # Errors
+    /// When the store cannot be read.
+    pub fn retirement(
+        &self,
+        member_ids: Option<&[i64]>,
+        input: &super::retirement::RetirementInput,
+    ) -> ServiceResult<super::retirement::Retirement> {
+        let p = self.portfolio()?;
+        Ok(super::retirement::retirement(
+            &p,
+            &self.context(),
+            member_ids,
+            input,
+        ))
+    }
+
     /// # Errors
     /// When the store cannot be read.
     pub fn breakdown(&self, member_ids: Option<&[i64]>) -> ServiceResult<Vec<BreakdownRow>> {

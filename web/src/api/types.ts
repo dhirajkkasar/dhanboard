@@ -12,6 +12,9 @@ export type Member = Schema<'MemberView'>
 /** GET /api/meta */
 export type Meta = Schema<'Meta'>
 
+/** GET /api/retirement: the plan's starting money, its assumptions and what it comes to. */
+export type Retirement = Schema<'RetirementView'>
+
 export type AssetType =
   | 'STOCK_IN' | 'STOCK_US' | 'MF' | 'FD' | 'RD'
   | 'PPF' | 'EPF' | 'NPS' | 'GOLD' | 'SGB' | 'REAL_ESTATE' | 'RSU'

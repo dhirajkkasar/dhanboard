@@ -1,4 +1,5 @@
-//! Pure portfolio and tax maths: lots, XIRR, capital gains, slab tax, deposits, goals.
+//! Pure portfolio and tax maths: lots, XIRR, capital gains, slab tax, deposits, goals,
+//! retirement.
 //!
 //! No I/O and no clock: every function takes the date it works as of. Amounts here are
 //! rupees as `f64` where the Python engine computes in float rupees, so results match it to
@@ -14,6 +15,7 @@ mod harvest;
 mod history;
 mod income_tax;
 mod lots;
+pub mod retirement;
 mod returns;
 
 pub use allocation::{
