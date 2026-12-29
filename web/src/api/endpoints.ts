@@ -24,6 +24,7 @@ const who = (memberIds?: readonly number[]) => (memberIds && memberIds.length > 
 export const api = {
   members: {
     list: (signal?: Signal) => call<Member[]>('/members', { signal }),
+    create: (person: { name: string; pan: string }) => call<Member>('/members', { method: 'POST', json: person }),
   },
   meta: (signal?: Signal) => call<Meta>('/meta', { signal }),
   assets: {

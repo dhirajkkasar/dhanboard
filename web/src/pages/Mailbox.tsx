@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/endpoints'
 import { useImports } from '@/hooks/data'
 import { useMembers } from '@/state/members'
+import { People } from '@/components/domain/People'
 import { Field } from '@/components/ui/Field'
 import { Link } from '@/components/ui/Link'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
@@ -147,7 +148,7 @@ function MailboxForm({ saved, members }: { saved: MailboxSettings; members: Memb
 
 export default function MailboxPage() {
   const { settings, settingsMessage, loading, error, reload } = useImports()
-  const { members } = useMembers()
+  const { members, loading: membersLoading, error: membersError } = useMembers()
   const warning = useId()
   const here = privateLine(window.location)
   return (
@@ -159,7 +160,7 @@ export default function MailboxPage() {
         required: importing files by hand works without it. Once it is set up, the statements it reads come by email only.
       </p>
       {error && <div className="mt-6"><ErrorBanner message={error} onRetry={reload} /></div>}
-      {loading ? <div className="mt-6"><RowsSkeleton rows={3} /></div> : !settings ? (
+      {loading || membersLoading ? <div className="mt-6"><RowsSkeleton rows={3} /></div> : !settings ? (
         settingsMessage && <p className="mt-6 rounded-xl border border-border bg-card px-4 py-3">{settingsMessage}</p>
       ) : !here ? (
         <p className="mt-6 rounded-xl border border-border bg-card px-4 py-3">
@@ -181,8 +182,19 @@ export default function MailboxPage() {
               Dhanboard needs only the app password, which reads this one mailbox and can be removed in the Google Account at any time.
             </p>
           </section>
-          {/* Mounted once: a save reloads the settings, and the form keeps its answer on screen. */}
+          {members.length === 0 && !membersError ? (
+            <section className="mt-8" aria-labelledby="mailbox-people">
+              <h2 id="mailbox-people" className="mb-2">Whose statements are these?</h2>
+              <p className="mb-5 max-w-2xl text-secondary">
+                A statement is matched to a person by PAN. Add the first person here; others can be added in the{' '}
+                <Link href="/setup" className="lnk">setup</Link>.
+              </p>
+              <People />
+            </section>
+          ) : (
+          /* Mounted once: a save reloads the settings, and the form keeps its answer on screen. */
           <MailboxForm saved={settings as unknown as MailboxSettings} members={members} />
+          )}
         </>
       )}
     </div>

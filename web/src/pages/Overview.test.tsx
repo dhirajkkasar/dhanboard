@@ -160,7 +160,7 @@ describe('the overview', () => {
       total: { invested: 0, current_value: 0, current_pnl: 0, alltime_pnl: 0, xirr: null, open_count: 0, closed_count: 0, closed: { put_in: 0, cashed_out: 0, alltime_pnl: 0, xirr: null } },
     }
 
-    it('offers the demo or adding your data, each with its command', async () => {
+    it('offers the demo, or adding your data in the browser', async () => {
       served.routes['/api/holdings'] = () => json(empty)
       openApp('/')
       const start = (await screen.findByRole('heading', { name: 'Get started' })).closest('section')!
@@ -168,7 +168,7 @@ describe('the overview', () => {
       expect(within(start).getByText('./dhan demo demo.db')).toBeInTheDocument()
       expect(within(start).getByText('DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server')).toBeInTheDocument()
       expect(within(start).getByRole('heading', { name: 'Add your data' })).toBeInTheDocument()
-      expect(within(start).getByText('./dhan quick-start')).toBeInTheDocument()
+      expect(within(start).getByRole('link', { name: 'Start the setup' })).toHaveAttribute('href', '/setup')
       expect(screen.queryByRole('heading', { name: 'What each type returned' })).toBeNull()
     })
 
@@ -179,9 +179,7 @@ describe('the overview', () => {
       const start = (await screen.findByRole('heading', { name: 'Get started' })).closest('section')!
       expect(await within(start).findByText('.\\dhan.exe demo demo.db')).toBeInTheDocument()
       expect(within(start).getByText('$env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\\dhanboard-server.exe')).toBeInTheDocument()
-      expect(within(start).getByText('.\\dhan.exe quick-start')).toBeInTheDocument()
       expect(within(start).getAllByText(/PowerShell/).length).toBeGreaterThan(0)
-      expect(within(start).queryByText('./dhan quick-start')).toBeNull()
     })
 
     it('is not offered when holdings are saved', async () => {

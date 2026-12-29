@@ -98,6 +98,7 @@ export default function ImportsPage() {
               <button className="lnk ml-1" onClick={updatePrices} disabled={updating}>{updating ? 'Updating the prices…' : 'Update now'}</button>
             </p>
             {status.backup.last_ok && <p>Backed up {formatDateTime(status.backup.last_ok)}.</p>}
+            <p><Link href="/setup" className="lnk">Set up people and past statements</Link></p>
             {mailboxSet(settings) && <p><Link href="/imports/mailbox" className="lnk">Statements by email settings</Link></p>}
             {status.statements.last_error && <p className="text-warn">The last check failed: {status.statements.last_error}</p>}
             {status.backup.last_error && <p className="text-warn">The last backup failed: {status.backup.last_error}</p>}
