@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/endpoints'
 import { useImports } from '@/hooks/data'
+import { UPDATING_PRICES, useWork } from '@/state/work'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { useMembers } from '@/state/members'
 import { statementLabel } from '@/lib/labels'
@@ -26,13 +27,17 @@ function pricesSummary(r: PricesRefreshed): string {
   return `${updated} ${r.failed} could not be fetched and ${r.failed === 1 ? 'keeps its' : 'keep their'} last price.`
 }
 
+const CHECKING = {
+  title: 'Checking the mailbox',
+  hint: 'Each new statement is opened and tried on a copy before it is saved. With many emails it can take a few minutes.',
+}
+
 export default function ImportsPage() {
   const { status, settings, settingsMessage, waiting, recentFiles, missing, batches, batchesFailed, loading, error, reload } = useImports()
   const client = useQueryClient()
   const { members } = useMembers()
   const { hideAmounts } = usePrivateMoney()
-  const [checking, setChecking] = useState(false)
-  const [updating, setUpdating] = useState(false)
+  const { running, run } = useWork()
   const [message, setMessage] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const name = (id: number | null) => members.find((m) => m.id === id)?.name ?? 'Owner not known'
@@ -40,15 +45,13 @@ export default function ImportsPage() {
   const changed = () => reload()
 
   async function checkNow() {
-    setChecking(true)
     setMessage(null)
     setProblem(null)
     try {
-      setMessage(summary(await api.inbox.check()))
+      setMessage(summary(await run(CHECKING, api.inbox.check)))
     } catch (e) {
       setProblem((e as Error).message)
     } finally {
-      setChecking(false)
       // A failed check is recorded too: the header's status shows it.
       void client.invalidateQueries({ queryKey: ['inbox'] })
       changed()
@@ -56,15 +59,13 @@ export default function ImportsPage() {
   }
 
   async function updatePrices() {
-    setUpdating(true)
     setMessage(null)
     setProblem(null)
     try {
-      setMessage(pricesSummary(await api.prices.refresh()))
+      setMessage(pricesSummary(await run(UPDATING_PRICES, api.prices.refresh)))
     } catch (e) {
       setProblem((e as Error).message)
     } finally {
-      setUpdating(false)
       // A failed update is recorded too: the page and the header's status show it.
       void client.invalidateQueries({ queryKey: ['inbox'] })
     }
@@ -91,11 +92,11 @@ export default function ImportsPage() {
           <div className="mt-2 text-secondary">
             <p>
               Last mailbox check {formatDateTime(status.statements.last_ok)}. {status.enabled ? `Next check ${formatDate(status.statements.next)}.` : 'Automatic checks are off, because this server was not started at login.'}{' '}
-              <button className="lnk ml-1" onClick={checkNow} disabled={checking}>{checking ? 'Checking the mailbox…' : 'Check now'}</button>
+              <button className="lnk ml-1" onClick={checkNow} disabled={running !== null}>Check now</button>
             </p>
             <p>
               Prices updated {formatDateTime(status.prices.last_ok)}.{' '}
-              <button className="lnk ml-1" onClick={updatePrices} disabled={updating}>{updating ? 'Updating the prices…' : 'Update now'}</button>
+              <button className="lnk ml-1" onClick={updatePrices} disabled={running !== null}>Update now</button>
             </p>
             {status.backup.last_ok && <p>Backed up {formatDateTime(status.backup.last_ok)}.</p>}
             <p><Link href="/setup" className="lnk">Set up people and past statements</Link></p>

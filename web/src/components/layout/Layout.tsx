@@ -2,13 +2,14 @@ import { Outlet } from '@tanstack/react-router'
 import { Header } from '@/components/layout/Header'
 import { useMembers } from '@/state/members'
 import { useLiveUpdates } from '@/state/live'
+import { WorkProvider } from '@/state/work'
 
 /** Every screen: the header, a warning when the members cannot be loaded, the page. */
 export function Layout() {
   const { error, loading, reload } = useMembers()
   useLiveUpdates()
   return (
-    <>
+    <WorkProvider>
       <Header />
       {error && !loading && (
         <div className="wrap pt-4">
@@ -22,6 +23,6 @@ export function Layout() {
         </div>
       )}
       <main className="pb-24 min-[821px]:pb-16"><Outlet /></main>
-    </>
+    </WorkProvider>
   )
 }

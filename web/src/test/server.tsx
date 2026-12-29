@@ -54,7 +54,7 @@ const BY_TYPE: Record<string, unknown> = { MF: holdingsMf, FD: holdingsFd, STOCK
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
-export type Handler = (query: URLSearchParams, init: RequestInit) => Response
+export type Handler = (query: URLSearchParams, init: RequestInit) => Response | Promise<Response>
 export type Routes = Record<string, Handler>
 
 /** The answers the screens ask for, keyed by path; a test changes one by setting it. */
