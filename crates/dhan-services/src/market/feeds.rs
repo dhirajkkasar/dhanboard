@@ -124,6 +124,31 @@ impl Feeds {
         })
     }
 
+    /// A fund's whole NAV history from mfapi.in, oldest first; `None` when it cannot be read.
+    /// A row with no readable date or NAV is left out.
+    pub fn mf_history(&self, scheme_code: &str) -> Option<Vec<(Date, f64)>> {
+        let data = self.json(
+            &format!("https://api.mfapi.in/mf/{}", encoded(scheme_code)),
+            &[],
+            30,
+        )?;
+        if data.get("status").and_then(Value::as_str) != Some("SUCCESS") {
+            return None;
+        }
+        let mut navs: Vec<(Date, f64)> = data
+            .get("data")?
+            .as_array()?
+            .iter()
+            .filter_map(|row| {
+                let day = mfapi_date(row.get("date")?.as_str()?)?;
+                let nav = number(row.get("nav")?).filter(|n| n.is_finite() && *n > 0.0)?;
+                Some((day, nav))
+            })
+            .collect();
+        navs.sort_by_key(|n| n.0);
+        Some(navs)
+    }
+
     /// Yahoo Finance's latest price of a symbol, in its own currency.
     fn yahoo_price(&self, symbol: &str) -> Option<f64> {
         let url = format!(
@@ -430,6 +455,17 @@ impl UsdRates for SbiRates {
 /// so the home page is read first, as Python does.
 #[derive(Clone, Debug)]
 pub struct NseNotices(pub Feeds);
+
+/// mfapi.in's `31-12-2024`, within the years the app takes.
+fn mfapi_date(text: &str) -> Option<Date> {
+    let mut parts = text.trim().split('-');
+    let (d, m, y) = (parts.next()?, parts.next()?, parts.next()?);
+    if parts.next().is_some() {
+        return None;
+    }
+    let day = Date::new(y.parse().ok()?, m.parse().ok()?, d.parse().ok()?).ok()?;
+    dhan_domain::check_date(day).ok()
+}
 
 /// NSE's `09-JAN-2020`.
 pub fn nse_date(text: &str) -> Option<Date> {

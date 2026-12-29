@@ -445,3 +445,30 @@ fn answers_read_as_python_reads_them() {
         6500.0
     );
 }
+
+#[test]
+fn a_funds_whole_price_history_is_read_newest_first_or_not_at_all() {
+    let (f, _) = feeds(
+        Pages::default()
+            .with(
+                "https://api.mfapi.in/mf/120716",
+                200,
+                r#"{"meta":{"scheme_name":"Made-up Index Fund"},"status":"SUCCESS","data":[
+                    {"date":"03-01-2025","nav":"12.5000"},{"date":"02-01-2025","nav":"bad"},
+                    {"date":"31-02-2025","nav":"11.0000"},{"date":"01-01-2025","nav":"12.0000"}]}"#,
+            )
+            .with(
+                "https://api.mfapi.in/mf/1",
+                200,
+                r#"{"status":"FAIL","data":[]}"#,
+            )
+            .with("https://api.mfapi.in/mf/2", 503, "busy"),
+    );
+    // A row it cannot read is left out; the rest are kept, oldest first.
+    assert_eq!(
+        f.mf_history("120716"),
+        Some(vec![(date(2025, 1, 1), 12.0), (date(2025, 1, 3), 12.5)])
+    );
+    assert_eq!(f.mf_history("1"), None);
+    assert_eq!(f.mf_history("2"), None);
+}

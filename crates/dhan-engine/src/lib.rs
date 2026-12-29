@@ -5,6 +5,7 @@
 //! the last bit; callers turn them into [`dhan_domain::Paise`] where Python rounds.
 
 mod allocation;
+mod benchmark;
 mod capital_gains;
 mod deposits;
 pub mod epf;
@@ -20,6 +21,7 @@ pub use allocation::{
     ClassShare, TARGET_CLASSES, TargetRow, allocation, check_targets, compare_with_targets,
     top_movers,
 };
+pub use benchmark::{MirrorError, Mirrored, mirror};
 pub use capital_gains::{
     Bucket, CrossSetOff, PerBucket, SetOff, SetOffApplied, apply_setoff, bucket_for, py_quantize,
     whole_rupees,
