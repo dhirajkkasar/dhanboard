@@ -25,6 +25,7 @@ What a user notices in each release. Dates are when it was published.
 
 ### Changed
 - A statement in a name that is not in the household is saved only once you accept that
+- `START-HERE.txt` in each download says to back up before updating, to copy all the new files, and to start again with a double-click
 - Files can be imported by hand with a statements mailbox set up
 - A holding with no price is named on the overview, because net worth leaves it out
 

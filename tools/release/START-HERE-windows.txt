@@ -59,11 +59,12 @@ capitals).
 
 Updating
 --------
-1. Stop the server: close its window or press Control-C, or the login task's stop (below) if it starts at sign-in.
-2. Make a backup: Imports, then Backup, in the app before you stop it.
-3. Unpack the new download, then copy its dhanboard-server.exe, dhan.exe and login_task.ps1 into
-   this folder, over the old ones. Your dhanboard.db and .env are never in a download.
-4. Start the server again: .\dhanboard-server.exe, or the login task's start.
+1. Make a backup: Imports, then Backup, then "Back up now", in the app.
+2. Stop the server: close its window or press Control-C, or the login task's stop (below) if it starts at sign-in.
+3. Unpack the new download, then copy all the files in its dhanboard folder into this folder,
+   over the old ones. Your dhanboard.db and .env are never in a download.
+4. Start it again: double-click "Start Dhanboard.cmd", or the login task's start if it starts at
+   sign-in.
 
 Start at sign-in
 ----------------
