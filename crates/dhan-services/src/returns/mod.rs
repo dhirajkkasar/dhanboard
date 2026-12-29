@@ -8,6 +8,7 @@
 mod benchmark;
 mod market;
 pub mod portfolio;
+pub mod retirement;
 mod service;
 mod valuation;
 
