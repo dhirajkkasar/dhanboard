@@ -33,7 +33,19 @@ jobs:
       - name: Lint
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
-        run: cargo test --workspace --locked
+        if: runner.os != 'Linux'
+        run: cargo test --workspace --locked --no-fail-fast
+      - name: A desktop keyring for the secret store's tests
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends gnome-keyring dbus-daemon
+      # The keyring is unlocked with a random password made here and never kept or shown;
+      # DHAN_EXPECT_KEYRING makes the secret store's test require it.
+      - name: Test, with a desktop keyring
+        if: runner.os == 'Linux'
+        env:
+          DHAN_EXPECT_KEYRING: "1"
+        run: |
+          dbus-run-session -- sh -c 'head -c 24 /dev/urandom | base64 | tr -d "\n" | gnome-keyring-daemon --unlock --components=secrets > /dev/null && cargo test --workspace --locked --no-fail-fast'
       - name: Crate layers
         run: tools/check-layers.sh
       - name: No personal data in the files (also checks the macOS tools)

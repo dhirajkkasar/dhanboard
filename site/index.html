@@ -137,11 +137,11 @@
     <div class="wrap">
       <div class="lead">
         <h2>Your data is one file, and you hold it</h2>
-        <p>There is no Dhanboard account and no Dhanboard server but yours. The database is a file on your computer, and the mailbox passwords stay in the macOS Keychain.</p>
+        <p>There is no Dhanboard account and no Dhanboard server but yours. The database is a file on your computer, and the mailbox passwords stay in your system’s own secret store: the Keychain on a Mac, Credential Manager on Windows, the desktop keyring on Linux.</p>
       </div>
       <dl class="facts">
         <div><dt>What it looks up</dt><dd>Prices, exchange rates and corporate actions, from public sources such as mfapi.in, npsnav.in, Yahoo Finance, NSE and SBI’s published rates.</dd></div>
-        <div><dt>What you can turn on</dt><dd>Reading the statements mailbox, the summary email it sends you, and a backup to your own Google Drive.</dd></div>
+        <div><dt>What you can turn on</dt><dd>Reading the statements mailbox, the summary email it sends you, and a backup to a folder of your choosing, such as one in iCloud Drive, Dropbox or OneDrive.</dd></div>
         <div><dt>What you can check</dt><dd>All of the code. It is written in Rust and React, under the Apache 2.0 licence.</dd></div>
       </dl>
     </div>
@@ -176,31 +176,32 @@
         <h2>Install it in two minutes</h2>
         <div>
           <p>Download one file for your computer and start it. There is nothing else to install: no Rust, Node, Docker, token or Google project.</p>
-          <p>The downloads are not code-signed yet, so macOS warns the first time. That means Apple has not checked who made them, not that anything was found; the steps below say how to allow them.</p>
+          <p>The downloads are not code-signed yet, so macOS and Windows warn the first time. That means they have not checked who made them, not that anything was found; the steps below say how to allow them.</p>
         </div>
       </div>
       <div class="acts downloads">
         <a class="btn btn-main" href="https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-macos-arm64.tar.gz">Mac with Apple silicon</a>
         <a class="btn" href="https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-macos-x64.tar.gz">Mac with Intel</a>
         <a class="btn" href="https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-linux-x64.tar.gz">Linux, 64-bit</a>
+        <a class="btn" href="https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-windows-x64.zip">Windows, 64-bit</a>
       </div>
-      <p class="note">macOS 11 or newer; Linux with glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora 35 and later). Every file of a release, with <a href="https://github.com/dhirajkkasar/dhanboard/releases/latest">SHA256SUMS</a> to check them against.</p>
+      <p class="note">macOS 11 or newer; Linux with glibc 2.34 or newer (Ubuntu 22.04, Debian 12, Fedora 35 and later); Windows 10 or 11. Every file of a release, with <a href="https://github.com/dhirajkkasar/dhanboard/releases/latest">SHA256SUMS</a> to check them against.</p>
       <ol class="steps">
-        <li><div><h3>Check it, unpack it, and open a terminal there</h3><p>Save SHA256SUMS beside the download and check it there. Then unpack it: on a Mac, double-click the download, then in Terminal type <code>cd </code> and drag the <code>dhanboard</code> folder onto the window. Keep the folder where your data should live: the database is made in the folder where the server starts, so always start it from there.</p></div>
+        <li><div><h3>Check it, unpack it, and open a terminal there</h3><p>Save SHA256SUMS beside the download and check it there. Then unpack it: on a Mac, double-click the download, then in Terminal type <code>cd </code> and drag the <code>dhanboard</code> folder onto the window. On Windows, right-click the zip, choose Extract All into your user folder, then open the <code>dhanboard</code> folder it makes and choose Open in Terminal; <code>START-HERE.txt</code> inside has the Windows commands. Keep the folder where your data should live: the database is made in the folder where the server starts, so always start it from there.</p></div>
 <pre tabindex="0"><code>shasum -a 256 -c SHA256SUMS --ignore-missing   # Linux: sha256sum
 tar -xzf dhanboard-linux-x64.tar.gz            # Linux
 cd dhanboard</code></pre></li>
         <li><div><h3>On a Mac, allow it once</h3><p>In the <code>dhanboard</code> folder. Or open it, then choose Open Anyway in System Settings, Privacy &amp; Security.</p></div>
 <pre tabindex="0"><code>xattr -dr com.apple.quarantine .</code></pre></li>
         <li><div><h3>Start it</h3><p>Then open http://localhost:8000 in your browser. Control-C stops it.</p></div>
-<pre tabindex="0"><code>./dhanboard-server</code></pre></li>
+<pre tabindex="0"><code>./dhanboard-server                             # Windows: .\dhanboard-server.exe</code></pre></li>
         <li><div><h3>Try the demo, or add your own</h3><p>The demo is a made-up household in its own file. For your own, start the server as above and, in a second terminal in the same folder, answer the wizard’s questions.</p></div>
 <pre tabindex="0"><code>./dhan demo demo.db
 DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server
 
 ./dhan quick-start</code></pre></li>
       </ol>
-      <p>Statements by email, a token for other computers and the Google Drive backup are all optional; the <a href="https://github.com/dhirajkkasar/dhanboard#good-to-know">README</a> says when each is needed, how to update without losing data, and how to <a href="https://github.com/dhirajkkasar/dhanboard#build-from-source">build from source</a>. The <a href="https://github.com/dhirajkkasar/dhanboard/wiki">wiki</a> explains each screen.</p>
+      <p>Statements by email, a backup to a folder, a token for other computers and the Google Drive backup are all optional; the <a href="https://github.com/dhirajkkasar/dhanboard#good-to-know">README</a> says when each is needed, how to update without losing data, and how to <a href="https://github.com/dhirajkkasar/dhanboard#build-from-source">build from source</a>. The <a href="https://github.com/dhirajkkasar/dhanboard/wiki">wiki</a> explains each screen.</p>
     </div>
   </section>
 </main>

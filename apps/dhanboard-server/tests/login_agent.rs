@@ -1,5 +1,6 @@
 //! `tools/login_agent.sh` finds the server beside itself, as in a download, and otherwise in
-//! the repository's `target/release`, with the same label and working folder as before.
+//! the repository's `target/release`, with the same label and working folder as before. On
+//! macOS it is a login agent, on Linux a systemd user service.
 #![cfg(unix)]
 #![allow(clippy::unwrap_used)] // a test file
 
@@ -8,6 +9,13 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SCRIPT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tools/login_agent.sh");
+
+/// What starts the server at login: the macOS login agent, or the Linux user service.
+const LABEL: &str = if cfg!(target_os = "macos") {
+    "local.dhanboard.server"
+} else {
+    "dhanboard.service"
+};
 
 /// A new empty folder of this test's own.
 fn scratch(name: &str) -> PathBuf {
@@ -27,17 +35,24 @@ fn fake_server(path: &Path) {
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
-/// The script copied to `at`, run with `where`: its label, server and folder lines.
-fn where_from(at: &Path) -> String {
+/// The script copied to `at`, run with `command`: whether it succeeded, what it printed and
+/// what it said went wrong.
+fn run_from(at: &Path, command: &str) -> (bool, String, String) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::copy(SCRIPT, at).unwrap();
-    let out = Command::new("sh").arg(at).arg("where").output().unwrap();
-    assert!(
+    let out = Command::new("sh").arg(at).arg(command).output().unwrap();
+    (
         out.status.success(),
-        "where failed: {}",
-        String::from_utf8_lossy(&out.stderr)
-    );
-    String::from_utf8(out.stdout).unwrap()
+        String::from_utf8(out.stdout).unwrap(),
+        String::from_utf8(out.stderr).unwrap(),
+    )
+}
+
+/// The script copied to `at`, run with `where`: its label, server and folder lines.
+fn where_from(at: &Path) -> String {
+    let (ok, out, err) = run_from(at, "where");
+    assert!(ok, "where failed: {err}");
+    out
 }
 
 #[test]
@@ -48,7 +63,7 @@ fn a_download_uses_the_server_and_folder_beside_the_script() {
     assert_eq!(
         shown,
         format!(
-            "Label: local.dhanboard.server\nServer: {0}/dhanboard-server\nFolder: {0}\n",
+            "Label: {LABEL}\nServer: {0}/dhanboard-server\nFolder: {0}\n",
             dir.display()
         )
     );
@@ -63,7 +78,7 @@ fn the_repository_keeps_target_release_and_the_repository_folder() {
     assert_eq!(
         shown,
         format!(
-            "Label: local.dhanboard.server\nServer: {0}/target/release/dhanboard-server\nFolder: {0}\n",
+            "Label: {LABEL}\nServer: {0}/target/release/dhanboard-server\nFolder: {0}\n",
             repo.display()
         )
     );
@@ -90,4 +105,42 @@ fn a_server_that_cannot_run_is_not_taken_from_beside_the_script() {
     let shown = where_from(&repo.join("tools/login_agent.sh"));
     assert!(shown.contains(&format!("Folder: {}\n", repo.display())));
     std::fs::remove_dir_all(&repo).unwrap();
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn the_linux_service_runs_the_server_in_its_folder_with_the_schedule_on() {
+    let dir = scratch("unit with space");
+    fake_server(&dir.join("dhanboard-server"));
+    let (ok, unit, err) = run_from(&dir.join("login_agent.sh"), "unit");
+    assert!(ok, "unit failed: {err}");
+    let d = dir.display();
+    for line in [
+        "[Service]".to_owned(),
+        format!("WorkingDirectory={d}"),
+        format!("ExecStart=\"{d}/dhanboard-server\""),
+        "Environment=INBOX_SYNC_ENABLED=1".to_owned(),
+        "Environment=EPF_AUTOFILL_ON_STARTUP=1".to_owned(),
+        "Restart=on-failure".to_owned(),
+        "WantedBy=default.target".to_owned(),
+    ] {
+        assert!(
+            unit.lines().any(|l| l == line),
+            "{line} missing from:\n{unit}"
+        );
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_folder_the_service_file_cannot_hold_is_refused() {
+    for name in ["per%cent", "dol$lar", "a${HOME}b", "quo\"te", "back\\slash"] {
+        let dir = scratch(name);
+        fake_server(&dir.join("dhanboard-server"));
+        let (ok, unit, err) = run_from(&dir.join("login_agent.sh"), "unit");
+        assert!(!ok, "{name}: {unit}");
+        assert!(err.contains("cannot hold"), "{name}: {err}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

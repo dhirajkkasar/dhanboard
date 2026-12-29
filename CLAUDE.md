@@ -136,6 +136,9 @@ Crates depend inward only. `tools/check-layers.sh` enforces it in CI.
 - **Releases:** `.github/workflows/release.yml` builds the downloads (`tools/release/pack.sh`) and tries
   each one unpacked in an empty folder (`tools/release/smoke.sh <archive>`). A `v*` tag must equal the
   workspace version in `Cargo.toml`, and makes a draft release that the owner publishes.
+- **Windows:** CI builds and tests on `windows-latest` too, and it must pass. Unix-only code goes
+  behind `#[cfg(unix)]` with a Windows path beside it. There, files are as private as their
+  folder: Windows has no Unix modes.
 - **Keep the docs in step:** README for what a user sees and does (including "Run it locally"),
   this file for rules a developer cannot read from the code.
 

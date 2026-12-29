@@ -1,7 +1,7 @@
 #!/bin/sh
-# Packs one download: dhanboard-PLATFORM.tar.gz holding a folder `dhanboard` with both programs,
-# LICENSE, .env.example, START-HERE.txt and, for macOS, login_agent.sh.
-# Run from the repository after `cargo build --release --locked --target TARGET`.
+# Packs one download: a folder `dhanboard` with both programs, LICENSE, .env.example,
+# START-HERE.txt and what starts the server at login (login_agent.sh on macOS and Linux,
+# login_task.ps1 on Windows); as dhanboard-PLATFORM.tar.gz, or .zip for Windows. Run from the repository after `cargo build --release --locked --target TARGET`.
 #
 # Usage: tools/release/pack.sh <target triple> <platform, e.g. macos-arm64> <output folder>
 set -eu
@@ -11,9 +11,11 @@ platform="$2"
 out="$3"
 repo="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
 built="$repo/target/$target/release"
+exe=""
 case "$platform" in
 macos-*) system=macos ;;
 linux-*) system=linux ;;
+windows-*) system=windows; exe=".exe" ;;
 *) echo "Unknown platform: $platform" >&2; exit 2 ;;
 esac
 
@@ -24,20 +26,43 @@ trap 'exit 143' TERM
 folder="$stage/dhanboard"
 mkdir "$folder"
 for program in dhanboard-server dhan; do
-  [ -x "$built/$program" ] || { echo "Not built: $built/$program" >&2; exit 1; }
-  cp "$built/$program" "$folder/"
-  chmod 755 "$folder/$program"
+  [ -x "$built/$program$exe" ] || { echo "Not built: $built/$program$exe" >&2; exit 1; }
+  cp "$built/$program$exe" "$folder/"
+  chmod 755 "$folder/$program$exe"
 done
 cp "$repo/LICENSE" "$repo/.env.example" "$folder/"
 cp "$repo/tools/release/START-HERE-$system.txt" "$folder/START-HERE.txt"
 chmod 644 "$folder/LICENSE" "$folder/.env.example" "$folder/START-HERE.txt"
-if [ "$system" = macos ]; then
+if [ "$system" = windows ]; then
+  cp "$repo/tools/login_task.ps1" "$folder/"
+  chmod 644 "$folder/login_task.ps1"
+else
   cp "$repo/tools/login_agent.sh" "$folder/"
   chmod 755 "$folder/login_agent.sh"
 fi
 
 mkdir -p "$out"
-archive="$(CDPATH='' cd -- "$out" && pwd)/dhanboard-$platform.tar.gz"
-# No ._ files or extended attributes from macOS in the archive.
-COPYFILE_DISABLE=1 tar -czf "$archive" -C "$stage" dhanboard
+out="$(CDPATH='' cd -- "$out" && pwd)"
+if [ "$system" = windows ]; then
+  # Python's zipfile, which every build machine has: Windows opens a .zip by itself.
+  archive="$out/dhanboard-$platform.zip"
+  python=""
+  # The first Python that runs: on Windows, python3 can be a stand-in that only opens the Store.
+  for candidate in python3 python; do
+    if "$candidate" -c "" > /dev/null 2>&1; then python="$candidate"; break; fi
+  done
+  [ -n "$python" ] || { echo "Python is needed for a .zip" >&2; exit 1; }
+  (cd "$stage" && "$python" -I -c '
+import os, sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as z:
+    for root, dirs, files in os.walk("dhanboard"):
+        dirs.sort()
+        for name in sorted(files):
+            z.write(os.path.join(root, name))
+' "$archive")
+else
+  archive="$out/dhanboard-$platform.tar.gz"
+  # No ._ files or extended attributes from macOS in the archive.
+  COPYFILE_DISABLE=1 tar -czf "$archive" -C "$stage" dhanboard
+fi
 echo "$archive"

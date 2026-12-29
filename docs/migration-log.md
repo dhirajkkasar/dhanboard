@@ -1871,6 +1871,39 @@ adds the mailbox offer after them, on both of its endings (after the questions, 
 list of commands when holdings are already saved). A failed mailbox setup there says that what
 was added is kept and how to try again.
 
+## Downloads PR 3: backup to a folder (2026-12-28)
+
+**Done:** `BACKUP_DIR`, the full path of a folder that is already there, makes `FolderBackup`
+(dhan-adapters) the server's `Offsite`: each copy is the same consistent snapshot the Drive
+backup uses, written under a temporary name and renamed, `dhanboard_backup_<UTC time>Z.db` (UTC
+so that name order stays time order across time zones and clock changes), and the newest 6 are
+kept, never the copy just made; only files with that exact name are deleted, and an old copy
+that cannot be removed is logged without failing the backup. It needs no sign-in, so the
+schedule runs it once `INBOX_SYNC_ENABLED=1`; a missing folder fails with a message naming
+`BACKUP_DIR` and is tried again a day later. With Google set too, the folder wins and the log
+says so. A request cannot choose the folder: `POST /api/backup?folder=` is refused for it.
+`GET /api/backup` and `POST /api/backup` answer `place` (`folder` or `google_drive`).
+
+**Changed on purpose:** the copy is the database file itself, not gzipped as in Drive, so that
+restoring is copying it over `dhanboard.db`. The job's name in notifications, the messages and
+the Imports page say "backup", not "Google Drive backup".
+
+## Downloads PR 4: Windows (2026-12-28)
+
+**Done:** CI builds and tests the workspace on `windows-latest` too (762 of the 770 tests; the rest
+check Unix file modes, links and the macOS login agent). A release adds
+`dhanboard-windows-x64.zip`, tried like the others by `smoke.sh` in Git's bash; then, on the same
+runner, `follow-guide-windows.ps1` follows `START-HERE-windows.txt` in Windows PowerShell:
+checksum, start, demo, own data, update. Fixed for Windows: the PDF workers' Unix-only limits
+(no core files, processor time) are skipped there, and the wait stops a worker as before; `~` in
+`ITR_ARCHIVE_DIR` and in quick-start paths is the user's profile folder; `dhan` opens a sign-in
+page with the system's URL handler; `.gitattributes` keeps every file's line endings as stored,
+so the recorded answers and CRLF data files read the same on every system. `/api/meta` answers
+`system`, and the empty overview gives PowerShell commands when the server runs on Windows.
+
+**Limit:** Windows has no Unix file modes, so the database, backups and ITR archive are as private
+as the folder they are in; the guide says to keep the folder inside the user folder.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matched Python until the owner decided.

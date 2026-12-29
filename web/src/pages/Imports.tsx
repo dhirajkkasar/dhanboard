@@ -7,7 +7,8 @@ import { useMembers } from '@/state/members'
 import { statementLabel } from '@/lib/labels'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { BatchRow, WaitingFile } from '@/components/domain/ImportRows'
-import { MailboxNote } from '@/components/domain/MailboxNote'
+import { MailboxNote, mailboxSet } from '@/components/domain/MailboxNote'
+import { Link } from '@/components/ui/Link'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
 import type { CheckResult, MissingStatement, PricesRefreshed } from '@/api/types'
@@ -96,9 +97,10 @@ export default function ImportsPage() {
               Prices updated {formatDateTime(status.prices.last_ok)}.{' '}
               <button className="lnk ml-1" onClick={updatePrices} disabled={updating}>{updating ? 'Updating the prices…' : 'Update now'}</button>
             </p>
-            {status.backup.last_ok && <p>Backed up to Google Drive {formatDateTime(status.backup.last_ok)}.</p>}
+            {status.backup.last_ok && <p>Backed up {formatDateTime(status.backup.last_ok)}.</p>}
+            {mailboxSet(settings) && <p><Link href="/imports/mailbox" className="lnk">Statements by email settings</Link></p>}
             {status.statements.last_error && <p className="text-warn">The last check failed: {status.statements.last_error}</p>}
-            {status.backup.last_error && <p className="text-warn">The last Google Drive backup failed: {status.backup.last_error}</p>}
+            {status.backup.last_error && <p className="text-warn">The last backup failed: {status.backup.last_error}</p>}
             {status.prices.last_error && <p className="text-warn">The last price update failed: {status.prices.last_error}</p>}
           </div>
           <MailboxNote settings={settings} settingsMessage={settingsMessage} />

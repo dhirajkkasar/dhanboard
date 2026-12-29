@@ -6,7 +6,7 @@ A personal, local-first investment portfolio tracker for an Indian household. Tr
 
 Import statements yourself, or have them arrive by email and be imported by themselves: Dhanboard can read a Gmail account that holds only statements, save what checks out, and ask you about the rest. Prices and net worth update daily.
 
-**[Download it](#setup)** for macOS or Linux and start it in two minutes; nothing else to install.
+**[Download it](#setup)** for macOS, Linux or Windows and start it in two minutes; nothing else to install.
 
 **[Website and tour](https://dhirajkkasar.github.io/dhanboard/)** | **[Wiki](https://github.com/dhirajkkasar/dhanboard/wiki)** | **[Setup](#setup)** | **[Try it with demo data](#try-the-demo-or-add-your-data)**
 
@@ -30,7 +30,7 @@ Every person and figure in them is made up.
 ## Features
 
 - **Statements by email** — CDSL, CAMS, MF Central, NPS, FD advices (HDFC, ICICI, SBI), EPF, PPF, Zerodha, Fidelity, IBKR and Paasa, read from a statements mailbox. Every file is tried on a copy first; only one that raises no doubt is saved, after a backup. See [Statements by Email](#statements-by-email)
-- **Runs by itself** — prices and net worth daily, the statement check monthly, then a summary email and a Google Drive backup; a Mac notification only when something needs you. See [Running by Itself](#running-by-itself)
+- **Runs by itself** — prices and net worth daily, the statement check monthly, then a summary email and a backup (to a folder of your choosing, or Google Drive); a notification on your computer only when something needs you. See [Running by Itself](#running-by-itself)
 - **Imports page** — what is waiting and why, statements that have not come, differences from the statements, and undo for any import
 - **Household** — members identified by PAN; one selector in the top bar filters Overview and Holdings, the Net Worth chart included; tax is per PAN
 - **Portfolio overview** — invested, current value, current P&L, all-time P&L, XIRR across all asset types, closed holdings included
@@ -124,6 +124,23 @@ Needs 64-bit Intel or AMD Linux with glibc 2.34 or newer, such as Ubuntu 22.04, 
    ./dhanboard-server
    ```
 
+### Two-minute start on Windows
+
+Needs 64-bit Windows 10 or 11.
+
+1. Download [dhanboard-windows-x64.zip](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-windows-x64.zip) from the [latest release](https://github.com/dhirajkkasar/dhanboard/releases/latest).
+2. In File Explorer, right-click it, choose **Extract All** and pick your own user folder, such as `C:\Users\you`. It
+   unpacks into a folder named `dhanboard`. Keep it inside your user folder: your data is only as private as the folder it is
+   in (see [Who can read Dhanboard's files](#settings)).
+3. Open the `dhanboard` folder, right-click an empty space in it and choose **Open in Terminal** (on Windows 10: Shift+right-click,
+   **Open PowerShell window here**).
+4. Start it, then open http://localhost:8000 in your browser. Control-C stops it.
+   ```powershell
+   .\dhanboard-server.exe
+   ```
+   The programs are not code-signed yet, so Windows may say "Windows protected your PC" when one is opened from File Explorer.
+   Started from the terminal as above, they usually open without it; `START-HERE.txt` says what to do if not.
+
 ### Try the demo, or add your data
 
 Each download has a `START-HERE.txt` with these steps too.
@@ -134,10 +151,17 @@ Each download has a `START-HERE.txt` with these steps too.
   ./dhan demo demo.db
   DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server
   ```
-- **Add your data:** with the server running, open a second terminal in the same folder and run `./dhan quick-start`. It adds the
-  people in your household, imports their statements and asks about the rest, one question at a time.
-- **Start at login (Mac):** `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents. See
-  [Running by Itself](#running-by-itself).
+  On Windows, in PowerShell:
+  ```powershell
+  .\dhan.exe demo demo.db
+  $env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe
+  ```
+- **Add your data:** with the server running, open a second terminal in the same folder and run `./dhan quick-start`
+  (`.\dhan.exe quick-start` on Windows). It adds the people in your household, imports their statements and asks about the rest,
+  one question at a time.
+- **Start at login:** on a Mac, `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents. Downloads
+  after v0.1.0 add the same on Linux (`./login_agent.sh install`, a systemd user service) and Windows (`login_task.ps1`, a Task
+  Scheduler entry); their `START-HERE.txt` says how. See [Running by Itself](#running-by-itself).
 
 ### Good to know
 
@@ -145,18 +169,20 @@ Each download has a `START-HERE.txt` with these steps too.
   starts, so started from another folder the app is empty. To keep it somewhere else, copy `.env.example` to `.env` in that
   folder and set `DHANBOARD_DB` to the database's full path.
 - **Back up `dhanboard.db` before you update.** Stop the server (`./login_agent.sh stop` if it starts at login), copy
-  `dhanboard.db` somewhere safe, unpack the new download and copy its programs over the old ones (on a Mac, `login_agent.sh` too,
+  `dhanboard.db` somewhere safe, unpack the new download and copy its programs over the old ones (and `login_agent.sh` or `login_task.ps1`,
   then allow them again as in step 4). Your `dhanboard.db` and `.env` are never in a download, so they stay as they are.
 - **Check a download** against `SHA256SUMS` from the same release: put both in one folder and run
   `shasum -a 256 -c SHA256SUMS --ignore-missing` on a Mac, or `sha256sum -c SHA256SUMS --ignore-missing` on Linux. It should
-  print `OK` beside the file you downloaded.
+  print `OK` beside the file you downloaded. On Windows, `(Get-FileHash dhanboard-windows-x64.zip -Algorithm SHA256).Hash` in
+  PowerShell should match the file's line in `SHA256SUMS`.
 - **What is optional,** and when you need it:
   - `API_TOKEN`: only when other computers should reach the server, as in [Docker](#docker). On your own computer, leave it empty.
   - [Statements by email](#statements-by-email): only if you want statements read from a Gmail mailbox by themselves. Its
-    passwords are kept in the macOS Keychain, so today it works on a Mac only. Without it, import files with `dhan import` or
+    passwords are kept in your system's secret store (see [Settings](#settings)). Without it, import files with `dhan import` or
     `dhan quick-start`. Once a mailbox is set up, the statements it reads come by email only.
-  - [Google Drive backup](#google-drive-backup): an advanced option that needs a Google Cloud project of your own. Copying
-    `dhanboard.db` yourself needs nothing.
+  - [Backup to a folder](#backup-to-a-folder), the recommended backup: set `BACKUP_DIR` to a folder that iCloud Drive, Dropbox or
+    OneDrive keeps in step. [Google Drive backup](#google-drive-backup) is an advanced option that needs a Google Cloud project
+    of your own.
 
 #### The macOS warning
 
@@ -250,26 +276,70 @@ All optional, in `.env`:
 | `HOST`, `PORT` | where the server listens; an address other computers can reach needs `API_TOKEN` | `127.0.0.1`, `8000` |
 | `API_TOKEN` | asked for on every `/api` route. Empty (or `changeme`) lets in requests from this computer's own pages and from `CORS_ORIGINS` only | empty |
 | `CORS_ORIGINS` | web pages from other addresses that may call the API, comma separated; `*` needs `API_TOKEN` | `http://localhost:3000` |
-| `INBOX_SYNC_ENABLED` | `1` runs the hourly schedule (prices daily, statements from the 20th) and shows macOS notifications | off |
+| `INBOX_SYNC_ENABLED` | `1` runs the hourly schedule (prices daily, statements from the 20th) and shows notifications on this computer | off |
 | `EPF_AUTOFILL_ON_STARTUP` | `1` adds the monthly EPF contribution by itself | off |
 | `ITR_ARCHIVE_DIR` | where filed returns and their papers are kept | off |
 | `ALLOW_MANUAL_ENTRY` | `1` lets you type entries the inbox would otherwise bring | off |
+| `BACKUP_DIR` | the full path of a folder that is already there, such as one in iCloud Drive, Dropbox or OneDrive, for copies of the database (`dhan backup`, and by the schedule); wins over Google Drive. See [Backup to a Folder](#backup-to-a-folder) | off |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | a Google OAuth client of the "Desktop app" kind, for copies of the database in Google Drive (`dhan backup`) | off |
 | `GOOGLE_DRIVE_BACKUP_FOLDER` | the Drive folder for those copies | `dhanboard-backup` |
 | `RUST_LOG` | how much the server logs | `info` |
 
-Mailbox and statement passwords are never in `.env`: they stay in the macOS Keychain. macOS may ask for your Mac login password the
-first time the server reads them, and again after a rebuild; choose **Always Allow**.
+Mailbox and statement passwords, and the Google Drive sign-in, are never in `.env`: they stay in the system's own secret
+store, under the name `fintrack-inbox`.
+
+- **macOS:** the login Keychain. macOS may ask for your Mac login password the first time the server reads them, and again
+  after a rebuild; choose **Always Allow**.
+- **Windows:** Windows Credential Manager (Control Panel > Credential Manager > Windows Credentials), kept on this computer
+  only. Start the server signed in to Windows as yourself.
+- **Linux:** the desktop keyring through the Secret Service: GNOME Keyring, KWallet or KeePassXC, unlocked when you sign in to
+  the desktop. A server with no desktop has none, so the statements mailbox and the Google Drive backup say they are not
+  available there; Dhanboard never keeps the passwords in a file instead. Everything else works.
+
+**Who can read Dhanboard's files.** On macOS and Linux, the database, the copies made before risky changes and the ITR archive
+are made readable by you alone. Windows has no such file modes, so there each file is as private as the folder it is in. Keep
+the Dhanboard folder, and any `BACKUP_DIR` or `ITR_ARCHIVE_DIR`, inside your own user folder (such as `C:\Users\you\dhanboard`),
+which Windows keeps to you and the computer's administrators. A folder elsewhere, such as `C:\` or a shared drive, may be
+readable by everyone who uses the computer.
+
+### Backup to a Folder
+
+The recommended backup. Set `BACKUP_DIR` in `.env` to the full path of a folder that is already there, such as one that iCloud
+Drive, Dropbox or OneDrive keeps in step (for example `BACKUP_DIR=/Users/you/Library/Mobile Documents/com~apple~CloudDocs/dhanboard`),
+and restart the server. `dhan backup` then makes a copy there, and with `INBOX_SYNC_ENABLED=1` the server makes one by itself
+(see [Running by Itself](#running-by-itself)). No sign-in is needed. Only `.env` chooses the folder; nothing the web app or
+`dhan` sends can.
+
+- Each copy is `dhanboard_backup_YYYY-MM-DDTHH-MM-SSZ.db` (the time in UTC), the whole database as it was. It is written under a temporary name
+  and renamed once complete, so the folder never holds half a copy.
+- The newest 6 are kept. Only files with that name are ever deleted (and a half-written `.dhanboard_backup_….db.part` left by
+  a server that was stopped mid-copy, once it is an hour old); anything else in the folder is left alone. An old copy that cannot
+  be removed is noted in the server's log and does not fail the backup.
+- If the folder is not there (a drive not mounted, say), the backup fails with a message naming `BACKUP_DIR`, and it is tried
+  again a day later, as a failed Drive backup is.
+- With `BACKUP_DIR` and Google both set, copies go to the folder only, and the server's log says so.
+
+**The copies are not encrypted.** They hold everything the database holds, including PANs, account numbers and balances, so
+anyone who can open the folder, or the account that keeps it in step, can read them. Choose the folder with that in mind.
+
+To restore one:
+
+1. Stop the server (`login_agent.sh stop` if it starts at login: `tools/login_agent.sh` in the repository, `./login_agent.sh`
+   in a download).
+2. Copy the backup over `dhanboard.db` in the folder the server starts in (or over the file `DHANBOARD_DB` names), keeping the
+   name `dhanboard.db`. If `dhanboard.db-wal` or `dhanboard.db-shm` are beside it, move them away first: they belong to the old
+   database.
+3. Start the server again (`login_agent.sh start`, if it starts at login).
 
 ### Google Drive Backup
 
-Optional, and for those at home in Google Cloud: it needs an OAuth client of your own. Copying `dhanboard.db` yourself needs
-nothing.
+An advanced option, for those at home in Google Cloud. A [folder backup](#backup-to-a-folder) needs none of this, and wins when
+both are set.
 
 1. In Google Cloud, create an OAuth client of the "Desktop app" kind and publish the app ("In production"): while it is "Testing",
    Google ends the sign-in after 7 days. The `drive.file` scope needs no review by Google.
 2. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` and restart the server.
-3. Run `dhan backup` once and sign in in the browser it opens. The sign-in is kept in the Keychain.
+3. Run `dhan backup` once and sign in in the browser it opens. The sign-in is kept in the system's secret store.
 
 With `INBOX_SYNC_ENABLED=1` the server then makes the copies by itself.
 
@@ -290,7 +360,7 @@ nothing in the mailbox is marked, moved or deleted, and links in emails are neve
 2. Add every household member with `dhan add-member`.
 3. Run `dhan inbox setup`. It asks for the mailbox address, its app password, the password you chose on the CAMS form,
    each member's birth date (NPS and Paasa use it in their PDF passwords) and the addresses each member forwards from.
-   Passwords go to the macOS Keychain, never to the database or `.env`.
+   Passwords go to the system's secret store (see above), never to the database or `.env`.
 4. In each member's own Gmail, add a filter that forwards provider mail to the statements mailbox:
 
 | Provider | Sender | Filter |
@@ -366,8 +436,8 @@ catches up when it is back:
 | Prices and a net worth snapshot | Once a day; **Update now** on the Imports page does the same at any time |
 | Statement check | Once a month, from the 20th (statements arrive between about the 3rd and the 20th). A missed month is caught up; **Check now** on the Imports page does the same at any time; from the 20th it also counts as the month's check |
 | Summary email | After every statement check, scheduled or **Check now** (each press sends one), from the statements mailbox to the default member: net worth and its change, progress of all goals together, invested amount, current value and XIRR by type, what came, what waits or is missing, FDs maturing in 45 days. Amounts are in, but not in the subject; PANs, account numbers and file names are not |
-| Google Drive backup | After each statement check, and after a file saved later, such as one you approve. Needs `dhan backup` run once by hand, to sign in |
-| Mac notification | Only when a file waits, a monthly statement has not come for 35 days, or a scheduled run failed. A failed run is tried again at the next hourly check, a failed backup a day later |
+| Backup | After each statement check, and after a file saved later, such as one you approve. To the folder in `BACKUP_DIR`, or to Google Drive once `dhan backup` has been run by hand to sign in |
+| Notification (macOS, Windows, or Linux with `notify-send`) | Only when a file waits, a monthly statement has not come for 35 days, or a scheduled run failed. A failed run is tried again at the next hourly check, a failed backup a day later |
 
 Saving a statement also takes a snapshot, so the Net Worth chart moves with it.
 
@@ -496,9 +566,9 @@ dhan list assets      # List all assets
 dhan refresh-prices   # Refresh prices for all market assets
 dhan snapshot         # Create a portfolio snapshot
 dhan fetch-corp-actions   # NSE bonus, split and dividend events
-dhan backup           # Copy the database to Google Drive; signs in the first time
-dhan backup --sign-in-again   # keep the copies in another Google account
-dhan backup --folder my-custom-folder
+dhan backup           # Back up now: to the folder in BACKUP_DIR, or to Google Drive (signs in the first time)
+dhan backup --sign-in-again   # Google Drive: keep the copies in another Google account
+dhan backup --folder my-custom-folder   # Google Drive only
 ```
 
 Run `dhan --help` for every command, and `--help` after any of them for its flags.
@@ -582,7 +652,7 @@ Open http://127.0.0.1:8080 and give the token from that file.
 - The container listens on all its addresses, so it refuses to start without an `API_TOKEN` of 32 characters or more; the
   `127.0.0.1:` in `-p` keeps it to this computer.
 - The database is `/data/dhanboard.db` in the volume, never in the image. Other settings go in the same `docker.env`.
-- The macOS Keychain and notifications are not in a container, so the statements mailbox and the Google Drive backup are not
+- No system secret store or notifications are in a container, so the statements mailbox and the Google Drive backup are not
   available there; everything else works.
 - A folder on the machine (`-v "$PWD/data:/data"`) works too if the container's user can write it: add `--user "$(id -u):$(id -g)"`.
 
@@ -649,7 +719,7 @@ crates/
   dhan-importers   statement importers, Form 26AS, AIS, challans
   dhan-store       SQLite storage: the 19-table schema, repositories, undo log
   dhan-services    use cases
-  dhan-adapters    price feeds, mail, Keychain, Google Drive
+  dhan-adapters    price feeds, mail, secret stores, Google Drive
   dhan-api         HTTP API
   dhan-testkit     test builders and fakes
 apps/

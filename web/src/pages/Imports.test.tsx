@@ -149,6 +149,7 @@ describe('imports', () => {
       await screen.findByRole('heading', { name: 'Recent imports' })
       expect(screen.queryByRole('region', { name: 'Set up statements by email' })).toBeNull()
       expect(screen.queryByRole('region', { name: 'Statements by email' })).toBeNull()
+      expect(screen.getByRole('link', { name: 'Statements by email settings' })).toHaveAttribute('href', '/imports/mailbox')
     })
 
     it('stays hidden once dismissed', async () => {
@@ -182,5 +183,15 @@ describe('imports', () => {
       // Nothing is kept that would hide the suggestion once the passwords can be kept.
       expect(localStorage.getItem('mailboxNoteDismissed')).toBeNull()
     })
+  })
+
+  it('says when the last backup was made, or why it failed, wherever it goes', async () => {
+    const inbox = structuredClone(fixtures.inboxAll)
+    inbox.status.backup = { last_ok: '2026-12-21T02:00:00', last_error: 'The backup folder in BACKUP_DIR is not there: /made-up/backups.' } as never
+    served.routes['/api/inbox'] = (q) => json(q.get('status') === 'waiting' ? fixtures.inbox : inbox)
+    openApp('/imports')
+    expect(await screen.findByText(/^Backed up 21 Dec 2026/)).toBeInTheDocument()
+    expect(screen.getByText('The last backup failed: The backup folder in BACKUP_DIR is not there: /made-up/backups.')).toBeInTheDocument()
+    expect(screen.queryByText(/Google Drive/)).toBeNull()
   })
 })

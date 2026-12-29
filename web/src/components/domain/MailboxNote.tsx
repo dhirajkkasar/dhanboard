@@ -1,9 +1,10 @@
 // Statements by email, suggested on the Imports page and never required: files can always be
 // imported by hand. The suggestion is hidden for good in this browser once dismissed; the reason
-// it cannot be set up here (which may pass, such as a locked Keychain) only until the page is left.
+// it cannot be set up here (which may pass, such as a locked secret store) only until the page is left.
 import { useId, useState } from 'react'
 import type { InboxPage } from '@/api/types'
 import { Command } from '@/components/ui/Command'
+import { Link } from '@/components/ui/Link'
 
 const DISMISSED_KEY = 'mailboxNoteDismissed'
 
@@ -46,8 +47,8 @@ export function MailboxNote({ settings, settingsMessage }: { settings: InboxPage
         {settings ? (
           <>
             <p className="mt-1 text-secondary">
-              Dhanboard can read your statements from a Gmail mailbox each month, so you need not import them yourself.
-              To set it up, run this in a terminal in the Dhanboard folder:
+              Dhanboard can read your statements from a Gmail mailbox each month, so you need not import them yourself.{' '}
+              <Link href="/imports/mailbox" className="lnk">Set it up</Link>, or run this in a terminal in the Dhanboard folder:
             </p>
             <Command>dhan inbox setup</Command>
             <p className="mt-2 text-sm text-secondary">

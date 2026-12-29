@@ -164,9 +164,10 @@ impl Term for Script {
     }
 }
 
-/// Google Drive, as a list of what was asked of it.
+/// Google Drive (or, with `place` a folder, a backup folder), as a list of what was asked of it.
 #[derive(Default)]
 struct Stand {
+    place: dhan_ports::OffsitePlace,
     signed_in: std::sync::Mutex<bool>,
     copies: std::sync::Mutex<Vec<Option<String>>>,
 }
@@ -174,6 +175,7 @@ struct Stand {
 impl dhan_ports::Offsite for Stand {
     fn status(&self) -> dhan_ports::OffsiteStatus {
         dhan_ports::OffsiteStatus {
+            place: self.place,
             configured: true,
             signed_in: *self.signed_in.lock().unwrap(),
             message: None,
@@ -205,7 +207,16 @@ impl dhan_ports::Offsite for Stand {
             ));
         }
         self.copies.lock().unwrap().push(folder.map(str::to_owned));
+        if self.place == dhan_ports::OffsitePlace::Folder {
+            return Ok(dhan_ports::OffsiteCopy {
+                place: self.place,
+                name: "dhanboard_backup_2026-12-20T12-00-00.db".into(),
+                folder: "/made-up/backups".into(),
+                file_id: "/made-up/backups/dhanboard_backup_2026-12-20T12-00-00.db".into(),
+            });
+        }
         Ok(dhan_ports::OffsiteCopy {
+            place: self.place,
             name: "dhanboard_backup_2026-12-20T12-00-00.db.gz".into(),
             folder: folder.unwrap_or("made-up-folder").into(),
             file_id: "file-1".into(),
@@ -223,7 +234,16 @@ fn reference(path: &str) -> String {
 
 /// Runs `line` (split on spaces; `~` stands for a space inside an argument).
 fn dhan(api: &Client, term: &mut Script, line: &str) -> Result<(), Stop> {
-    let args = line.split(' ').map(|a| a.replace('~', " "));
+    dhan_args(api, term, line.split(' ').map(|a| a.replace('~', " ")))
+}
+
+/// As `dhan`, with the arguments given one by one: for a path, which may hold spaces or `~`
+/// (a Windows short name such as `RUNNER~1`).
+fn dhan_args(
+    api: &Client,
+    term: &mut Script,
+    args: impl IntoIterator<Item = String>,
+) -> Result<(), Stop> {
     let cli = Cli::try_parse_from(std::iter::once("dhan".to_owned()).chain(args)).unwrap();
     dhan::run(cli.command, api, term)
 }
@@ -502,13 +522,24 @@ fn closed_lots_alone_are_imported() {
     let rates: Vec<String> = (2024..=2026)
         .flat_map(|y| (1..=12).map(move |m| format!("\"{y}-{m:02}\":85.0")))
         .collect();
-    let line = format!(
-        "import fidelity-lots --open {} --closed {closed} --ticker AMZN --pan {PAN} --member-name Ravi --exchange-rates {{{}}}",
-        header_only.display(),
-        rates.join(",")
-    );
+    let args = [
+        "import",
+        "fidelity-lots",
+        "--open",
+        &header_only.display().to_string(),
+        "--closed",
+        &closed,
+        "--ticker",
+        "AMZN",
+        "--pan",
+        PAN,
+        "--member-name",
+        "Ravi",
+        "--exchange-rates",
+        &format!("{{{}}}", rates.join(",")),
+    ];
     let mut term = Script::answering(&["y", "YES"]);
-    let result = dhan(&api, &mut term, &line);
+    let result = dhan_args(&api, &mut term, args.map(str::to_owned));
     let text = term.text();
     assert!(!text.contains("No lot rows found"), "{text}");
     assert!(text.contains("Closed lots: "), "{text} {result:?}");
@@ -953,10 +984,7 @@ fn a_backup_signs_in_the_first_time() {
     let plain = Server::open();
     let mut term = Script::default();
     let e = dhan(&plain.client(), &mut term, "backup").unwrap_err();
-    assert_eq!(
-        e.to_string(),
-        "Google Drive backup is not part of this server."
-    );
+    assert_eq!(e.to_string(), "Backup is not set up on this server.");
 }
 
 /// The wizard's answers for a new household that adds nothing: a member, then no to every kind.
@@ -1111,4 +1139,19 @@ fn a_mailbox_setup_that_fails_says_what_was_kept_and_how_to_try_again() {
     // The member made in the wizard is kept.
     let members = api.get::<Value>("/members", &[]).unwrap();
     assert_eq!(members.as_array().unwrap().len(), 1, "{members}");
+}
+
+#[test]
+fn a_backup_to_a_folder_says_where_the_copy_is() {
+    let folder = Arc::new(Stand {
+        place: dhan_ports::OffsitePlace::Folder,
+        signed_in: std::sync::Mutex::new(true),
+        ..Stand::default()
+    });
+    let s = Server::start_with(Options::default(), None, Some(folder));
+    let text = ok(&s.client(), "backup");
+    assert_eq!(
+        text,
+        "  → Saved dhanboard_backup_2026-12-20T12-00-00.db in /made-up/backups"
+    );
 }

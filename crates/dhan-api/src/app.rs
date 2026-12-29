@@ -1,4 +1,4 @@
-//! What the routes reach: the store, the outside world (clock, web, Keychain, mailbox,
+//! What the routes reach: the store, the outside world (clock, web, secret store, mailbox,
 //! notifications, backups) and the services built on them, put together as Python's
 //! `app/api/dependencies.py` does. Services are cheap to build: each holds only `Arc`s.
 
@@ -77,7 +77,7 @@ pub struct App<S> {
     pub(crate) streams: Arc<tokio::sync::Semaphore>,
     /// Where copies of the database are kept off this computer, when that is set up.
     offsite: Option<Arc<dyn Offsite>>,
-    /// A copy to Google Drive under way: a second one waits its turn.
+    /// A backup under way: a second one waits its turn.
     backing_up: std::sync::Mutex<()>,
 }
 
@@ -134,7 +134,8 @@ impl<S: Store + TrialCopy + 'static> App<S> {
         self.offsite.as_ref()
     }
 
-    /// A copy of the database to Google Drive now, one at a time. Once signed in it counts
+    /// A copy of the database now (to the backup folder or Google Drive), one at a time.
+    /// Once it can run by itself (a folder, or a kept Google sign-in) it counts
     /// as the schedule's backup, so the schedule does not make another straight after.
     ///
     /// # Errors
@@ -145,7 +146,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
     ) -> ServiceResult<Result<OffsiteCopy, OffsiteError>> {
         let Some(offsite) = &self.offsite else {
             return Ok(Err(OffsiteError::NotSetUp(
-                "Google Drive backup is not part of this server.".into(),
+                crate::routes::backup::NOT_HERE.into(),
             )));
         };
         let _running = alone(&self.backing_up, "A backup")?;
@@ -229,10 +230,10 @@ impl<S: Store + TrialCopy + 'static> App<S> {
     }
 
     /// What may be typed in: closed where a statement covers it, unless `ALLOW_MANUAL_ENTRY`.
-    /// The mailbox counts as set up once its address and password are in the Keychain.
+    /// The mailbox counts as set up once its address and password are in the secret store.
     pub fn entry_rules(&self) -> EntryRules {
         if self.options.allow_manual_entry {
-            // Open: the Keychain is not asked.
+            // Open: the secret store is not asked.
             return EntryRules {
                 mailbox_ready: false,
                 off: true,

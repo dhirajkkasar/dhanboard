@@ -43,12 +43,17 @@ fn the_server_reads_a_file_in_a_worker_as_in_itself() {
     }
 }
 
-/// A program standing in for a worker: a shell script.
-fn script(name: &str, body: &str) -> PathBuf {
+/// A program standing in for a worker: a shell script, or on Windows a batch file.
+fn script(name: &str, unix: &str, windows: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("dhan-workers-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
+    if cfg!(windows) {
+        let path = dir.join(format!("{name}.cmd"));
+        std::fs::write(&path, format!("@echo off\r\n{windows}\r\n")).unwrap();
+        return path;
+    }
     let path = dir.join(name);
-    std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+    std::fs::write(&path, format!("#!/bin/sh\n{unix}\n")).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -57,19 +62,24 @@ fn script(name: &str, body: &str) -> PathBuf {
     path
 }
 
-#[cfg(unix)]
+// On Windows no processor-time limit applies to a worker, so this wait is all that stops one.
 #[test]
 fn a_worker_that_takes_too_long_is_stopped() {
-    let workers = PdfWorkers::new(script("hangs", "sleep 30")).waiting(Duration::from_millis(300));
+    let hangs = script("hangs", "sleep 30", "ping -n 30 127.0.0.1 > nul");
+    let workers = PdfWorkers::new(hangs).waiting(Duration::from_millis(300));
     let started = Instant::now();
     assert!(workers.run(request("{}", b"%PDF")).is_err());
     assert!(started.elapsed() < Duration::from_secs(5));
 }
 
-#[cfg(unix)]
 #[test]
 fn a_worker_that_fails_gives_no_answer() {
-    let workers = PdfWorkers::new(script("fails", "cat >/dev/null; echo half; exit 9"));
+    let fails = script(
+        "fails",
+        "cat >/dev/null; echo half; exit 9",
+        "more > nul\r\necho half\r\nexit /b 9",
+    );
+    let workers = PdfWorkers::new(fails);
     assert!(workers.run(request("{}", b"%PDF")).is_err());
 }
 

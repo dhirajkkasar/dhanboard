@@ -18,7 +18,6 @@ dhan-pdf.workspace = true
 dhan-ports.workspace = true
 jiff.workspace = true
 regex.workspace = true
-rlimit.workspace = true
 rustls.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
@@ -27,8 +26,20 @@ ureq.workspace = true
 uuid.workspace = true
 webpki-roots.workspace = true
 
+# Limits for the PDF workers; Windows has no such limits (see pdf.rs).
+[target.'cfg(unix)'.dependencies]
+rlimit.workspace = true
+
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+keyring-core.workspace = true
+windows-native-keyring-store.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring-core.workspace = true
+zbus-secret-service-keyring-store.workspace = true
 
 [dev-dependencies]
 axum.workspace = true

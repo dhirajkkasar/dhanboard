@@ -2,11 +2,12 @@
 # Checks a download as a new user would meet it: unpacked into an empty folder, the demo household
 # made with `dhan demo`, the server started from that folder, its health, the web app and the CLI.
 #
-# Usage: tools/release/smoke.sh <dhanboard-PLATFORM.tar.gz> [port]
+# Usage: tools/release/smoke.sh <dhanboard-PLATFORM.tar.gz or .zip> [port]
 set -eu
-[ -f "${1:-}" ] || { echo "Usage: $0 <dhanboard-PLATFORM.tar.gz> [port]" >&2; exit 2; }
+[ -f "${1:-}" ] || { echo "Usage: $0 <dhanboard-PLATFORM.tar.gz or .zip> [port]" >&2; exit 2; }
 archive="$(CDPATH='' cd -- "$(dirname -- "$1")" && pwd)/$(basename -- "$1")"
 port="${2:-8765}"
+exe=""
 case "$(basename "$archive")" in
 dhanboard-macos-*.tar.gz) expected=".env.example
 LICENSE
@@ -18,7 +19,14 @@ dhanboard-linux-*.tar.gz) expected=".env.example
 LICENSE
 START-HERE.txt
 dhan
-dhanboard-server" ;;
+dhanboard-server
+login_agent.sh" ;;
+dhanboard-windows-*.zip) exe=".exe"; expected=".env.example
+LICENSE
+START-HERE.txt
+dhan.exe
+dhanboard-server.exe
+login_task.ps1" ;;
 *) echo "Not a Dhanboard download: $archive" >&2; exit 2 ;;
 esac
 
@@ -33,7 +41,17 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 cd "$work"
-tar -xzf "$archive"
+case "$archive" in
+*.zip)
+  python=""
+  # The first Python that runs: on Windows, python3 can be a stand-in that only opens the Store.
+  for candidate in python3 python; do
+    if "$candidate" -c "" > /dev/null 2>&1; then python="$candidate"; break; fi
+  done
+  [ -n "$python" ] || { echo "Python is needed for a .zip" >&2; exit 1; }
+  "$python" -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(".")' "$archive" ;;
+*) tar -xzf "$archive" ;;
+esac
 if [ "$(ls -A)" != dhanboard ]; then
   echo "The archive must hold one folder, dhanboard; it holds: $(ls -A | tr '\n' ' ')" >&2
   exit 1
@@ -45,11 +63,13 @@ if [ "$found" != "$(printf '%s\n' "$expected" | LC_ALL=C sort)" ]; then
   printf '%s\n' "$found" >&2
   exit 1
 fi
-for program in dhanboard-server dhan; do
+# A .zip keeps no Unix modes; Windows needs none (this is for trying a Windows zip elsewhere).
+[ -z "$exe" ] || chmod u+x "dhanboard-server$exe" "dhan$exe"
+for program in "dhanboard-server$exe" "dhan$exe"; do
   [ -x "$program" ] || { echo "$program is not executable" >&2; exit 1; }
 done
 [ ! -e login_agent.sh ] || [ -x login_agent.sh ] || { echo "login_agent.sh is not executable" >&2; exit 1; }
-file dhanboard-server dhan 2>/dev/null || true
+file "dhanboard-server$exe" "dhan$exe" 2>/dev/null || true
 
 # Another server on the port would answer for this one.
 if curl -s -o /dev/null "http://127.0.0.1:$port/"; then
@@ -57,11 +77,12 @@ if curl -s -o /dev/null "http://127.0.0.1:$port/"; then
   exit 1
 fi
 # Only what this check sets: no token, no mailbox, the scratch database in this folder.
-./dhan demo demo.db
+"./dhan$exe" demo demo.db
 env DHANBOARD_DB=demo.db PORT="$port" API_TOKEN= INBOX_SYNC_ENABLED=0 ITR_ARCHIVE_DIR= \
-  ./dhanboard-server > server.log 2>&1 &
+  "./dhanboard-server$exe" > server.log 2>&1 &
 server=$!
-base="http://127.0.0.1:$port"
+# As a person would type it: localhost, which may resolve to ::1 first.
+base="http://localhost:$port"
 ready=""
 for _ in $(seq 1 60); do
   if ! kill -0 "$server" 2>/dev/null; then break; fi
@@ -74,10 +95,16 @@ if [ -z "$ready" ] || ! kill -0 "$server" 2>/dev/null; then
   exit 1
 fi
 curl -fsS "$base/" | grep -q '<div id="root">' || { echo "/ does not serve the web app" >&2; exit 1; }
-assets="$(DHANBOARD_API="$base" ./dhan list assets)"
+assets="$(DHANBOARD_API="$base" "./dhan$exe" list assets)"
 [ -n "$assets" ] || { echo "dhan list assets printed nothing for the demo household" >&2; exit 1; }
 if [ -e login_agent.sh ]; then
   sh login_agent.sh where | grep -qxF "Server: $(pwd)/dhanboard-server" \
     || { echo "login_agent.sh does not find the server beside it" >&2; exit 1; }
+fi
+# On Windows itself, the task script finds the server beside it too.
+if [ -e login_task.ps1 ] && command -v powershell.exe > /dev/null 2>&1; then
+  powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File login_task.ps1 where \
+    | tr -d '\r' | grep -q '^Server: .*\\dhanboard-server\.exe$' \
+    || { echo "login_task.ps1 does not find the server beside it" >&2; exit 1; }
 fi
 echo "OK: $(basename "$archive") unpacks, makes the demo, serves /health and the app, and the CLI reads it."

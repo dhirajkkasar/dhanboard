@@ -16,6 +16,17 @@ pub(crate) struct Settings {
     /// `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_DRIVE_BACKUP_FOLDER`, for the
     /// Google Drive backup; `None` without the first two.
     pub google: Option<GoogleSettings>,
+    /// `BACKUP_DIR`: the full path of a folder for copies of the database. Only this setting
+    /// chooses it; nothing a web page sends can.
+    pub backup_dir: Option<PathBuf>,
+}
+
+/// Where copies of the database go.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum BackupTo {
+    Folder(PathBuf),
+    /// Google Drive, which says itself whether it is set up.
+    GoogleDrive,
 }
 
 /// The shortest token taken when other computers can reach the server.
@@ -99,8 +110,22 @@ impl Settings {
                         .into(),
                 ),
             };
+        let backup_dir = match get("BACKUP_DIR") {
+            Some(dir) => {
+                let dir = PathBuf::from(dir.trim());
+                if !dir.is_absolute() {
+                    return Err(
+                        "BACKUP_DIR must be a full path to a folder, such as /Users/you/Dropbox/dhanboard"
+                            .into(),
+                    );
+                }
+                Some(dir)
+            }
+            None => None,
+        };
         Ok(Settings {
             google,
+            backup_dir,
             database,
             listen: SocketAddr::new(host, port),
             http,
@@ -111,6 +136,23 @@ impl Settings {
                 scheduled: flag(get("INBOX_SYNC_ENABLED").as_deref()),
             },
         })
+    }
+}
+
+impl Settings {
+    /// Where copies go: the folder when `BACKUP_DIR` is set, even with Google set too (said
+    /// in the note to log), and Google Drive otherwise.
+    pub(crate) fn backup_to(&self) -> (BackupTo, Option<String>) {
+        match &self.backup_dir {
+            Some(dir) => (
+                BackupTo::Folder(dir.clone()),
+                self.google.is_some().then(|| {
+                    "BACKUP_DIR is set, so backups go to that folder and not to Google Drive"
+                        .to_owned()
+                }),
+            ),
+            None => (BackupTo::GoogleDrive, None),
+        }
     }
 }
 
@@ -129,6 +171,49 @@ mod tests {
                 .find(|(k, _)| k == name)
                 .map(|(_, v)| v.clone())
         })
+    }
+
+    #[test]
+    fn a_backup_folder_is_a_full_path() {
+        assert!(read(&[]).unwrap().backup_dir.is_none());
+        let folder = std::env::temp_dir().join("Dropbox").join("dhanboard");
+        let typed = format!(" {} ", folder.display());
+        let s = read(&[("BACKUP_DIR", &typed)]).unwrap();
+        assert_eq!(s.backup_dir, Some(folder));
+        // A relative path would depend on the folder the server starts in.
+        let e = read(&[("BACKUP_DIR", "backups")]).unwrap_err();
+        assert!(e.contains("BACKUP_DIR") && e.contains("full path"), "{e}");
+        assert!(!e.contains("backups\""), "{e}");
+    }
+
+    #[test]
+    fn a_backup_folder_wins_over_google_drive_and_says_so() {
+        let folder = std::env::temp_dir().join("backups");
+        let only_folder = read(&[("BACKUP_DIR", &folder.display().to_string())]).unwrap();
+        assert_eq!(
+            only_folder.backup_to(),
+            (BackupTo::Folder(folder.clone()), None)
+        );
+        let only_google =
+            read(&[("GOOGLE_CLIENT_ID", "id"), ("GOOGLE_CLIENT_SECRET", "s")]).unwrap();
+        assert_eq!(only_google.backup_to(), (BackupTo::GoogleDrive, None));
+        let both = read(&[
+            ("BACKUP_DIR", &folder.display().to_string()),
+            ("GOOGLE_CLIENT_ID", "id"),
+            ("GOOGLE_CLIENT_SECRET", "s"),
+        ])
+        .unwrap();
+        let (to, note) = both.backup_to();
+        assert_eq!(to, BackupTo::Folder(folder));
+        let note = note.unwrap();
+        assert!(
+            note.contains("BACKUP_DIR") && note.contains("Google Drive"),
+            "{note}"
+        );
+        assert_eq!(
+            read(&[]).unwrap().backup_to(),
+            (BackupTo::GoogleDrive, None)
+        );
     }
 
     #[test]

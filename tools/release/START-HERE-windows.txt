@@ -1,0 +1,83 @@
+Dhanboard for Windows
+=====================
+
+Dhanboard keeps your household's investments on this computer. It needs 64-bit Windows 10 or 11.
+This folder holds:
+
+  dhanboard-server.exe   the app: start it, then open http://localhost:8000 in your browser
+  dhan.exe               the command line; it talks to the running server
+  .env.example           settings, all optional: copy it to .env to change one
+  login_task.ps1         starts the server each time you sign in (optional)
+
+Keep this folder inside your own user folder, such as Documents or your home folder (not
+C:\ or a shared drive). Windows keeps your user folder private to you, and your data is only as
+private as the folder it is in.
+
+Start
+-----
+1. Open this folder in File Explorer, right-click an empty space in it and choose
+   "Open in Terminal" (on Windows 10: Shift+right-click, "Open PowerShell window here").
+2. Run:  .\dhanboard-server.exe
+3. Open http://localhost:8000 in your browser. Stop the server with Control-C.
+
+Always start the server from this folder: your data is kept in dhanboard.db in the folder where
+the server starts, so starting it somewhere else shows an empty app.
+
+To try the made-up demo household first, without touching your own data, stop the server and
+run these in the same window:
+
+  .\dhan.exe demo demo.db
+  $env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe
+
+To come back to your own data, close that window and start the server in a new one.
+
+To set up your household from the command line, start the server, then in a second terminal
+window in this folder run:  .\dhan.exe quick-start
+
+The Windows warning
+-------------------
+These programs are not code-signed yet, so Windows may show "Windows protected your PC" (the
+SmartScreen warning) when they are opened from File Explorer. That means Windows does not know
+who made them, not that anything was found. If you downloaded them from the project's GitHub
+page and the checksum matches (below), choose "More info", then "Run anyway". Started from the
+terminal as above, they usually open without the warning.
+
+On Windows 11 with Smart App Control turned on, programs that are not signed are blocked with
+no way to allow them one by one. Until Dhanboard is signed, it runs there only with Smart App
+Control turned off (Windows Security > App & browser control).
+
+Checking the download
+---------------------
+In PowerShell, in the folder where you saved the download:
+
+  (Get-FileHash dhanboard-windows-x64.zip -Algorithm SHA256).Hash
+
+It should match the line for dhanboard-windows-x64.zip in SHA256SUMS (the same letters, in
+capitals).
+
+Updating
+--------
+1. Stop the server: Control-C, or the login task's stop (below) if it starts at sign-in.
+2. Copy dhanboard.db somewhere safe.
+3. Unpack the new download, then copy its dhanboard-server.exe, dhan.exe and login_task.ps1 into
+   this folder, over the old ones. Your dhanboard.db and .env are never in a download.
+4. Start the server again: .\dhanboard-server.exe, or the login task's start.
+
+Start at sign-in
+----------------
+The server can start each time you sign in to Windows, as a Task Scheduler entry of your own.
+It then reads statements by email and shows notifications on its own. In PowerShell in this
+folder:
+
+  powershell -ExecutionPolicy Bypass -File .\login_task.ps1 install
+
+(-ExecutionPolicy Bypass lets Windows run this one script, which is not signed.) The server runs
+now and at every sign-in, with no window. The same line with stop, start or remove in place of
+install does just that.
+Its log: %LOCALAPPDATA%\Dhanboard\dhanboard.log
+
+Passwords
+---------
+The statements mailbox's passwords are kept in Windows Credential Manager, never in a file.
+
+More: https://github.com/dhirajkkasar/dhanboard

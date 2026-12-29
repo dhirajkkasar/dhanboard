@@ -7,13 +7,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dhan_adapters::{
-    GmailMailbox, GmailSender, GoogleDrive, HttpWeb, KeychainSecrets, MacNotifier, Snapshot,
-    SystemClock,
+    FolderBackup, GmailMailbox, GmailSender, GoogleDrive, HttpWeb, Snapshot, SystemClock,
+    SystemNotifier, SystemSecrets,
 };
 use dhan_api::{App, Ports};
-use dhan_ports::{Clock, Notifier, NullNotifier, SecretStore};
+use dhan_ports::{Clock, Notifier, NullNotifier, Offsite, SecretStore};
 use dhan_store::{Database, LocalBackup, SqliteStore};
-use settings::Settings;
+use settings::{BackupTo, Settings};
 
 /// The program's allocator: unlimited, but a PDF worker caps it (see `main`), so a file
 /// that would take too much memory stops the worker and nothing else.
@@ -81,10 +81,10 @@ async fn serve(settings: Settings) -> Result<(), String> {
     let db = Database::open(&settings.database)
         .map_err(|e| format!("cannot open {}: {e}", settings.database.display()))?;
     let store = Arc::new(SqliteStore::new(db, Arc::clone(&clock)));
-    let secrets: Arc<dyn SecretStore> = Arc::new(KeychainSecrets);
+    let secrets: Arc<dyn SecretStore> = Arc::new(SystemSecrets::new());
     // Notifications only from the server that runs the schedule, as in Python.
     let notifier: Arc<dyn Notifier> = if settings.options.scheduled {
-        Arc::new(MacNotifier)
+        Arc::new(SystemNotifier)
     } else {
         Arc::new(NullNotifier)
     };
@@ -92,12 +92,22 @@ async fn serve(settings: Settings) -> Result<(), String> {
         let copies = LocalBackup::new(Some(settings.database.clone()), Arc::clone(&clock));
         Arc::new(move || copies.snapshot())
     };
-    let drive = GoogleDrive::new(
-        settings.google.clone(),
-        Arc::clone(&secrets),
-        snapshot,
-        Arc::clone(&clock),
-    );
+    let (backup_to, note) = settings.backup_to();
+    if let Some(note) = note {
+        tracing::info!("{note}");
+    }
+    let offsite: Arc<dyn Offsite> = match backup_to {
+        BackupTo::Folder(dir) => {
+            tracing::info!(folder = %dir.display(), "backups go to the folder in BACKUP_DIR");
+            Arc::new(FolderBackup::new(dir, snapshot, Arc::clone(&clock)))
+        }
+        BackupTo::GoogleDrive => Arc::new(GoogleDrive::new(
+            settings.google.clone(),
+            Arc::clone(&secrets),
+            snapshot,
+            Arc::clone(&clock),
+        )),
+    };
     let ports = Ports {
         web: Arc::new(HttpWeb::new()),
         mailbox: Arc::new(GmailMailbox::new(Arc::clone(&secrets))),
@@ -110,8 +120,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
         notifier,
         clock,
     };
-    let app =
-        Arc::new(App::new(store, ports, settings.options.clone()).with_offsite(Arc::new(drive)));
+    let app = Arc::new(App::new(store, ports, settings.options.clone()).with_offsite(offsite));
     {
         let app = Arc::clone(&app);
         tokio::task::spawn_blocking(move || app.start_up())
