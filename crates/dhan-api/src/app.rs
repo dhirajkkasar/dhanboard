@@ -565,7 +565,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             }),
         );
         // As Python: the backup runs by itself once a sign-in is kept.
-        if self.offsite.as_ref().is_some_and(|o| o.status().signed_in) {
+        if self.offsite().is_some_and(|o| o.status().signed_in) {
             let app = Arc::clone(self);
             jobs.insert("backup", Arc::new(move || app.scheduled_back_up()));
         }

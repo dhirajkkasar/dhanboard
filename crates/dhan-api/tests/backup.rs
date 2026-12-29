@@ -90,6 +90,16 @@ fn router_with(
     peer: impl Into<std::net::IpAddr>,
     places: Vec<BackupPlace>,
 ) -> Router {
+    let config = HttpConfig {
+        token: token.map(str::to_owned),
+        hosts: None,
+        ..HttpConfig::default()
+    };
+    dhan_api::router(Arc::new(app_with(stand, places)), &config)
+        .layer(MockConnectInfo(SocketAddr::new(peer.into(), 50_000)))
+}
+
+fn app_with(stand: Option<Arc<Stand>>, places: Vec<BackupPlace>) -> App<SqliteStore> {
     let clock = Arc::new(FixedClock("2026-12-20T06:30:00Z".parse().unwrap()));
     let store = Arc::new(SqliteStore::new(
         Database::open_in_memory().unwrap(),
@@ -109,14 +119,7 @@ fn router_with(
     if let Some(s) = stand {
         app = app.with_offsite(s);
     }
-    app = app.with_backup_places(places);
-    let config = HttpConfig {
-        token: token.map(str::to_owned),
-        hosts: None,
-        ..HttpConfig::default()
-    };
-    dhan_api::router(Arc::new(app), &config)
-        .layer(MockConnectInfo(SocketAddr::new(peer.into(), 50_000)))
+    app.with_backup_places(places)
 }
 
 async fn call(
@@ -406,4 +409,23 @@ async fn a_place_is_chosen_by_its_key_never_by_a_path() {
     assert!(json(&body).get("places").is_none());
     let (s, _) = choose(&fixed, r#"{"place":"documents"}"#).await;
     assert_eq!(s, StatusCode::NOT_FOUND);
+}
+
+#[test]
+fn the_schedule_backs_up_to_the_place_chosen() {
+    let folder = Arc::new(Stand {
+        place: OffsitePlace::Folder,
+        signed_in: Mutex::new(true),
+        ..Stand::default()
+    });
+    let places = vec![BackupPlace {
+        key: "documents",
+        name: "Documents",
+        offsite: folder,
+    }];
+    // Google Drive is there, with no sign-in: nothing is backed up by itself yet.
+    let app = Arc::new(app_with(Some(Arc::new(Stand::default())), places));
+    assert!(app.scheduler().run("backup").is_err());
+    app.choose_backup_place("documents").unwrap();
+    assert_eq!(app.scheduler().run("backup").unwrap(), Ok(()));
 }
