@@ -6,6 +6,7 @@ mod drive;
 mod folder;
 mod imap;
 mod notify;
+mod offline;
 mod pdf;
 mod places;
 #[cfg(test)]
@@ -20,6 +21,7 @@ pub use drive::{DEFAULT_FOLDER, DRIVE_SIGN_IN, Endpoints, GoogleDrive, GoogleSet
 pub use folder::{FolderBackup, KEEP as BACKUPS_KEPT};
 pub use imap::GmailMailbox;
 pub use notify::SystemNotifier;
+pub use offline::Offline;
 pub use pdf::{
     PdfWorkers, WORKER as PDF_WORKER, read_in_workers as read_pdfs_in_workers, work as pdf_work,
 };

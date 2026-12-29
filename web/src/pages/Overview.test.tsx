@@ -164,22 +164,11 @@ describe('the overview', () => {
       served.routes['/api/holdings'] = () => json(empty)
       openApp('/')
       const start = (await screen.findByRole('heading', { name: 'Get started' })).closest('section')!
-      expect(within(start).getByRole('heading', { name: 'Try the demo' })).toBeInTheDocument()
-      expect(within(start).getByText('./dhan demo demo.db')).toBeInTheDocument()
-      expect(within(start).getByText('DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server')).toBeInTheDocument()
-      expect(within(start).getByRole('heading', { name: 'Add your data' })).toBeInTheDocument()
+      expect(within(start).getByRole('button', { name: 'Try the demo' })).toBeInTheDocument()
       expect(within(start).getByRole('link', { name: 'Start the setup' })).toHaveAttribute('href', '/setup')
+      expect(within(start).queryByText(/terminal|PowerShell|dhan demo/)).toBeNull()
       expect(screen.queryByRole('heading', { name: 'What each type returned' })).toBeNull()
-    })
-
-    it('gives the PowerShell commands when the server runs on Windows', async () => {
-      served.routes['/api/holdings'] = () => json(empty)
-      served.routes['/api/meta'] = () => json({ ...fixtures.meta, system: 'windows' })
-      openApp('/')
-      const start = (await screen.findByRole('heading', { name: 'Get started' })).closest('section')!
-      expect(await within(start).findByText('.\\dhan.exe demo demo.db')).toBeInTheDocument()
-      expect(within(start).getByText('$env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\\dhanboard-server.exe')).toBeInTheDocument()
-      expect(within(start).getAllByText(/PowerShell/).length).toBeGreaterThan(0)
+      expect(screen.queryByRole('region', { name: 'Demo' })).toBeNull()
     })
 
     it('is not offered when holdings are saved', async () => {

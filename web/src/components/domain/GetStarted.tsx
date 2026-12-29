@@ -1,39 +1,29 @@
 // The overview of a household with nothing saved yet: try the made-up demo, or add your own.
-// The commands are written as they are typed on the system the server runs on.
-import { Command } from '@/components/ui/Command'
+import { useState } from 'react'
+import { demo } from '@/api/demo'
+import { api } from '@/api/endpoints'
 import { Link } from '@/components/ui/Link'
-import { useServerSystem } from '@/hooks/data'
-
-const UNIX = {
-  terminal: 'a terminal',
-  demo: './dhan demo demo.db',
-  serveDemo: 'DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server',
-}
-
-const WINDOWS = {
-  terminal: 'PowerShell',
-  demo: '.\\dhan.exe demo demo.db',
-  serveDemo: '$env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\\dhanboard-server.exe',
-}
+import { openAfresh } from '@/lib/page'
 
 export function GetStarted() {
-  const c = useServerSystem() === 'windows' ? WINDOWS : UNIX
+  const [starting, setStarting] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  async function tryDemo() {
+    setStarting(true)
+    setProblem(null)
+    try {
+      await api.startDemo()
+      demo.enter()
+      openAfresh()
+    } catch (e) {
+      setProblem((e as Error).message)
+      setStarting(false)
+    }
+  }
   return (
     <section className="mt-12">
       <h2 className="mb-4">Get started</h2>
       <div className="grid gap-4 min-[821px]:grid-cols-2">
-        <div className="min-w-0 rounded-xl border border-border bg-card px-5 py-4">
-          <h3 className="text-xl">Try the demo</h3>
-          <p className="mt-2 text-secondary">
-            See Dhanboard with a made-up household first. Stop the server, then run these in {c.terminal} in the
-            Dhanboard folder:
-          </p>
-          <Command>{c.demo}</Command>
-          <Command>{c.serveDemo}</Command>
-          <p className="mt-2 text-sm text-secondary">
-            The demo is kept in demo.db, and the mailbox is not read for it. To come back to your own data, start the server as before.
-          </p>
-        </div>
         <div className="min-w-0 rounded-xl border border-border bg-card px-5 py-4">
           <h3 className="text-xl">Add your data</h3>
           <p className="mt-2 text-secondary">
@@ -41,6 +31,14 @@ export function GetStarted() {
             by email.
           </p>
           <p className="mt-4"><Link href="/setup" className="ctl ctl-main inline-flex">Start the setup</Link></p>
+        </div>
+        <div className="min-w-0 rounded-xl border border-border bg-card px-5 py-4">
+          <h3 className="text-xl">Try the demo</h3>
+          <p className="mt-2 text-secondary">
+            Look around with a made-up household first. It is kept apart from your own data, and you can leave it at any time.
+          </p>
+          <p className="mt-4"><button type="button" className="ctl" disabled={starting} onClick={() => void tryDemo()}>{starting ? 'Starting the demo…' : 'Try the demo'}</button></p>
+          {problem && <p role="alert" className="mt-3 text-loss">{problem}</p>}
         </div>
       </div>
     </section>

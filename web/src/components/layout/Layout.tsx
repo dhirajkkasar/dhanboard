@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { Header } from '@/components/layout/Header'
+import { DemoBar } from '@/components/domain/DemoBar'
 import { HistoryNotice } from '@/components/domain/HistoryNotice'
 import { useMembers } from '@/state/members'
 import { useLiveUpdates } from '@/state/live'
@@ -11,6 +12,7 @@ export function Layout() {
   useLiveUpdates()
   return (
     <WorkProvider>
+      <DemoBar />
       <Header />
       {error && !loading && (
         <div className="wrap pt-4">

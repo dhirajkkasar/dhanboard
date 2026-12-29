@@ -7,10 +7,10 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dhan_adapters::{
-    FolderBackup, GmailMailbox, GmailSender, GoogleDrive, HttpWeb, Snapshot, SystemClock,
+    FolderBackup, GmailMailbox, GmailSender, GoogleDrive, HttpWeb, Offline, Snapshot, SystemClock,
     SystemNotifier, SystemSecrets,
 };
-use dhan_api::{App, BackupPlace, Ports};
+use dhan_api::{App, BackupPlace, DemoMaker, Options, Ports};
 use dhan_ports::{Clock, Notifier, NullNotifier, Offsite, SecretStore};
 use dhan_store::{Database, LocalBackup, SqliteStore};
 use settings::{BackupTo, Settings};
@@ -93,6 +93,7 @@ async fn serve(settings: Settings) -> Result<(), String> {
         Arc::new(move || copies.snapshot())
     };
     let (offsite, places) = backups(&settings, &secrets, snapshot, &clock);
+    let demo = demo(&clock);
     let ports = Ports {
         web: Arc::new(HttpWeb::new()),
         mailbox: Arc::new(GmailMailbox::new(Arc::clone(&secrets))),
@@ -108,7 +109,8 @@ async fn serve(settings: Settings) -> Result<(), String> {
     let app = Arc::new(
         App::new(store, ports, settings.options.clone())
             .with_offsite(offsite)
-            .with_backup_places(places),
+            .with_backup_places(places)
+            .with_demo(demo),
     );
     {
         let app = Arc::clone(&app);
@@ -160,6 +162,25 @@ async fn serve(settings: Settings) -> Result<(), String> {
             Ok(())
         }
     }
+}
+
+/// The app over a made-up household kept in memory: no internet, mailbox, passwords or
+/// backup, and none of the person's own data or settings.
+fn demo(clock: &Arc<dyn Clock>) -> DemoMaker<SqliteStore> {
+    let clock = Arc::clone(clock);
+    Arc::new(move || {
+        let store = SqliteStore::demo(Arc::clone(&clock)).map_err(|e| e.to_string())?;
+        let ports = Ports {
+            web: Arc::new(Offline),
+            mailbox: Arc::new(Offline),
+            sender: Arc::new(Offline),
+            backup: Arc::new(Offline),
+            secrets: Arc::new(Offline),
+            notifier: Arc::new(NullNotifier),
+            clock: Arc::clone(&clock),
+        };
+        Ok(App::new(Arc::new(store), ports, Options::default()))
+    })
 }
 
 /// Where copies of the database go, and the places that can be chosen instead.

@@ -145,17 +145,9 @@ Needs 64-bit Windows 10 or 11.
 
 Each download has a `START-HERE.txt` with these steps too.
 
-- **Try the demo first:** stop the server, then in the `dhanboard` folder run the commands below. Your own data is not touched;
-  start the server without `DHANBOARD_DB` to come back to it.
-  ```bash
-  ./dhan demo demo.db
-  DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server
-  ```
-  On Windows, in PowerShell:
-  ```powershell
-  .\dhan.exe demo demo.db
-  $env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe
-  ```
+- **Try the demo first:** in downloads after v0.1.0, press **Try the demo** on the empty overview. It shows a made-up household that
+  is kept in memory, apart from your own data: change what you like, then press **Leave the demo**. It goes online for nothing and
+  reads no mailbox. (In v0.1.0, stop the server, run `./dhan demo demo.db`, and start it with `DHANBOARD_DB=demo.db`.)
 - **Add your data:** in downloads after v0.1.0, press **Start the setup** on the overview, add the people in your household,
   tick what each one owns, and choose their past statement files. The page lists which statements to download. You can finish it
   later: a reminder names what is still missing. Each file is recognised, shown before it is saved, and asks for its password when
@@ -252,7 +244,7 @@ The database is created on the first start. To begin:
 - **With demo data:** `./target/release/dhan demo ~/dhanboard-demo.db` writes a made-up household; point `DHANBOARD_DB` in `.env` at
   it and restart the server.
 
-Until something is saved, the Overview shows both ways in with their commands, and the Imports page suggests statements by email
+Until something is saved, the Overview offers the setup and the demo in the browser, and the Imports page suggests statements by email
 until a mailbox is set up (or says why it cannot be on this computer); either note can be dismissed.
 
 To have it start at every login, see [Running by Itself](#running-by-itself).

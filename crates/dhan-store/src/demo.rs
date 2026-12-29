@@ -1,14 +1,74 @@
 //! The demo household is a recorded database that must not change, so its history ends when
 //! it was recorded and its tax returns are placeholders. A new copy gets its own instead.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
+use dhan_ports::{Clock, TrialCopy as _};
 use jiff::ToSpan as _;
 use jiff::civil::Date;
 use rusqlite::params;
 
 use crate::time::format_utc;
-use crate::{Database, StoreError};
+use crate::{Database, MigrateReport, SqliteStore, StoreError, migrate_from_python};
+
+/// The made-up household the Python app's demo seed wrote, as its database.
+const DEMO: &[u8] = include_bytes!("../../../tools/parity/reference/store/demo.sqlite");
+
+/// A new folder of this user's alone, removed with what is in it when dropped.
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new() -> std::io::Result<Scratch> {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos());
+        let folder = std::env::temp_dir().join(format!("dhan-demo-{}-{stamp}", std::process::id()));
+        #[cfg_attr(not(unix), expect(unused_mut, reason = "only Unix sets the mode"))]
+        let mut maker = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut maker, 0o700);
+        // Refused when it is there already: it is never someone else's folder.
+        maker.create(&folder)?;
+        Ok(Scratch(folder))
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Writes the demo household to `target`, a new file: copied as `migrate` copies a Python
+/// database, with a net worth history that ends `today`.
+///
+/// # Errors
+/// When `target` is there already, or cannot be written.
+pub fn write_demo(target: &Path, today: Date) -> Result<MigrateReport, StoreError> {
+    let scratch = Scratch::new()?;
+    let source = scratch.0.join("demo.sqlite");
+    std::fs::write(&source, DEMO)?;
+    let report = migrate_from_python(&source, target)?;
+    renew_demo(target, today)?;
+    Ok(report)
+}
+
+impl SqliteStore {
+    /// The demo household in memory: what is changed in it is gone with it.
+    ///
+    /// # Errors
+    /// When it cannot be made.
+    pub fn demo(clock: Arc<dyn Clock>) -> Result<SqliteStore, StoreError> {
+        let scratch = Scratch::new()?;
+        let file = scratch.0.join("demo.db");
+        write_demo(&file, clock.today())?;
+        let on_disk = SqliteStore::new(Database::open(&file)?, clock);
+        on_disk
+            .trial_copy()
+            .map_err(|e| StoreError::Migrate(e.to_string()))
+    }
+}
 
 /// What each member's holdings are worth in the recorded demo, in paise.
 const WORTH: [(i64, i64); 2] = [(1, 2_019_849_500), (2, 88_602_300)];

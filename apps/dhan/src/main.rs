@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use clap::Parser;
 use dhan::cli::{Cli, Command};
 use dhan::{Client, Terminal, printable};
-use dhan_store::{migrate_from_python, renew_demo};
+use dhan_store::{MigrateReport, StoreError, migrate_from_python};
 
 /// Where the server listens unless `DHANBOARD_API` says otherwise.
 const DEFAULT_API: &str = "http://localhost:8000";
@@ -18,14 +18,21 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     match &cli.command {
         Command::Migrate { python_db, new_db } => {
-            return copy_in(
-                python_db,
+            return report(
+                migrate_from_python(python_db, new_db),
                 new_db,
                 "migrate",
                 "The Python database was only read; it is unchanged.",
             );
         }
-        Command::Demo { new_db } => return demo(new_db),
+        Command::Demo { new_db } => {
+            return report(
+                dhan_store::write_demo(new_db, dhan::today()),
+                new_db,
+                "demo",
+                "Point DHANBOARD_DB at it to try the app on the made-up household.",
+            );
+        }
         _ => {}
     }
     let base = std::env::var("DHANBOARD_API").unwrap_or_else(|_| DEFAULT_API.to_owned());
@@ -39,56 +46,15 @@ fn main() -> ExitCode {
     }
 }
 
-/// The made-up household the Python app's demo seed wrote, as its database.
-const DEMO: &[u8] = include_bytes!("../../../tools/parity/reference/store/demo.sqlite");
-
-/// `dhan demo`: the demo household, copied as `migrate` copies a Python database. The built-in
-/// file is written into a new folder of this user's alone, which is removed afterwards. The
-/// copy then gets a net worth history that ends today.
-fn demo(target: &Path) -> ExitCode {
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_nanos());
-    let folder = std::env::temp_dir().join(format!("dhan-demo-{}-{stamp}", std::process::id()));
-    #[cfg_attr(not(unix), expect(unused_mut, reason = "only Unix sets the mode"))]
-    let mut maker = std::fs::DirBuilder::new();
-    #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut maker, 0o700);
-    if let Err(e) = maker.create(&folder) {
-        eprintln!("dhan demo: {e}");
-        return ExitCode::FAILURE;
-    }
-    let source = folder.join("demo.sqlite");
-    let code = match std::fs::write(&source, DEMO) {
-        Ok(()) => {
-            let copied = copy_in(
-                &source,
-                target,
-                "demo",
-                "Point DHANBOARD_DB at it to try the app on the made-up household.",
-            );
-            if copied == ExitCode::SUCCESS
-                && let Err(e) = renew_demo(target, dhan::today())
-            {
-                eprintln!("dhan demo: the history could not be brought up to date: {e}");
-                ExitCode::FAILURE
-            } else {
-                copied
-            }
-        }
-        Err(e) => {
-            eprintln!("dhan demo: {e}");
-            ExitCode::FAILURE
-        }
-    };
-    let _ = std::fs::remove_dir_all(&folder);
-    code
-}
-
 /// A Python database copied into a new Dhanboard one: one table per line, what was read and
 /// what it became.
-fn copy_in(source: &Path, target: &Path, command: &str, closing: &str) -> ExitCode {
-    match migrate_from_python(source, target) {
+fn report(
+    copied: Result<MigrateReport, StoreError>,
+    target: &Path,
+    command: &str,
+    closing: &str,
+) -> ExitCode {
+    match copied {
         Ok(report) => {
             println!("Copied into {}:", target.display());
             for (from, read, to, written) in &report.tables {

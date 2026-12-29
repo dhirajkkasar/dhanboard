@@ -1,5 +1,6 @@
 // GET /api/events, read with fetch rather than EventSource, so the token goes in a header
 // and never in the address, where logs and history would keep it.
+import { base } from '@/api/demo'
 import { headers } from '@/api/client'
 import type { Change } from '@/api/types'
 
@@ -65,7 +66,7 @@ export async function listen(onChange: (c: Change) => void, onOpen: () => void, 
     }
     let opened = 0
     try {
-      const res = await fetch('/api/events', { headers: headers({ Accept: 'text/event-stream' }), signal: line.signal, credentials: 'same-origin' })
+      const res = await fetch(`${base()}/events`, { headers: headers({ Accept: 'text/event-stream' }), signal: line.signal, credentials: 'same-origin' })
       // A refusal (no token, too many tabs) waits like any break.
       if (!res.ok || !res.body) throw new Error(String(res.status))
       opened = Date.now()
