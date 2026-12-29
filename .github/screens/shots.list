@@ -1,0 +1,7 @@
+[{"name": "overview-index", "base": "http://127.0.0.1:8010", "path": "/", "wait": "The fund's XIRR", "selector": "section[aria-labelledby=index-fund]"},
+ {"name": "overview-full", "base": "http://127.0.0.1:8010", "path": "/", "wait": "The fund's XIRR"},
+ {"name": "holding-index", "base": "http://127.0.0.1:8010", "path": "/assets/detail?id=54", "wait": "The fund's XIRR", "selector": "section[aria-labelledby=index-fund]"},
+ {"name": "overview-index-offline", "base": "http://127.0.0.1:8010", "path": "/", "wait": "could not be fetched", "selector": "section[aria-labelledby=index-fund]",
+  "fake": {"**/api/benchmark*": {"fund": "UTI Nifty 50 Index Fund, Direct Plan, Growth", "scheme_code": "120716", "dividends_included": true, "compared": null, "message": "The index fund's prices could not be fetched. Try again later."}}},
+ {"name": "overview-index-error", "base": "http://127.0.0.1:8010", "path": "/", "wait": "Try again", "selector": "section[aria-labelledby=index-fund]",
+  "fake": {"**/api/benchmark*": {"error": {"code": "FAILED", "message": "Something went wrong"}}}}]
