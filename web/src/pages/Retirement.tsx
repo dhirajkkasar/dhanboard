@@ -111,7 +111,7 @@ export default function RetirementPage() {
   }
 
   return (
-    <>
+    <div className="wrap pt-8">
       <h1>Retirement</h1>
       <p className="mt-1.5 text-secondary">Whether everyone&apos;s money lasts, and how much more to save each month.</p>
       <SubTabs tabs={[{ label: 'Progress', href: '/goals', active: false }, { label: 'Assign holdings', href: '/goals?tab=assign', active: false }, { label: 'Retirement', href: '/goals/retirement', active: true }]} />
@@ -162,6 +162,6 @@ export default function RetirementPage() {
           )}
         </div>
       </div>
-    </>
+    </div>
   )
 }
