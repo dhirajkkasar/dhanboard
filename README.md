@@ -156,9 +156,9 @@ Each download has a `START-HERE.txt` with these steps too.
   .\dhan.exe demo demo.db
   $env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe
   ```
-- **Add your data:** with the server running, open a second terminal in the same folder and run `./dhan quick-start`
-  (`.\dhan.exe quick-start` on Windows). It adds the people in your household, imports their statements and asks about the rest,
-  one question at a time.
+- **Add your data:** in downloads after v0.1.0, press **Start the setup** on the overview and add the people in your household.
+  Then, with the server running, open a second terminal in the same folder and run `./dhan quick-start` (`.\dhan.exe quick-start`
+  on Windows). It imports their statements and asks about the rest, one question at a time. It can add the people too.
 - **Start at login:** on a Mac, `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents. Downloads
   after v0.1.0 add the same on Linux (`./login_agent.sh install`, a systemd user service) and Windows (`login_task.ps1`, a Task
   Scheduler entry); their `START-HERE.txt` says how. See [Running by Itself](#running-by-itself).
@@ -357,7 +357,7 @@ nothing in the mailbox is marked, moved or deleted, and links in emails are neve
 ### Setting it up
 
 1. Create a Gmail account for statements only, turn on 2-step verification and create an **app password**.
-2. Add every household member with `dhan add-member`.
+2. Add every household member: in the browser (**Imports**, then **Set up people and past statements**) or with `dhan add-member`.
 3. Run `dhan inbox setup`. It asks for the mailbox address, its app password, the password you chose on the CAMS form,
    each member's birth date (NPS and Paasa use it in their PDF passwords) and the addresses each member forwards from.
    Passwords go to the system's secret store (see above), never to the database or `.env`.

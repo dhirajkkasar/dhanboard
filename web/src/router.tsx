@@ -46,6 +46,7 @@ const tree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/personal-info', component: lazyRouteComponent(() => import('@/pages/FamilyInfo')) }),
   createRoute({ getParentRoute: () => root, path: '/imports', component: lazyRouteComponent(() => import('@/pages/Imports')) }),
   createRoute({ getParentRoute: () => root, path: '/imports/mailbox', component: lazyRouteComponent(() => import('@/pages/Mailbox')) }),
+  createRoute({ getParentRoute: () => root, path: '/setup', component: lazyRouteComponent(() => import('@/pages/Setup')) }),
   ...typePages,
 ])
 

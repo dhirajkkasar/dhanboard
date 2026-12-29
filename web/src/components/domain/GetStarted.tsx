@@ -1,20 +1,19 @@
 // The overview of a household with nothing saved yet: try the made-up demo, or add your own.
 // The commands are written as they are typed on the system the server runs on.
 import { Command } from '@/components/ui/Command'
+import { Link } from '@/components/ui/Link'
 import { useServerSystem } from '@/hooks/data'
 
 const UNIX = {
   terminal: 'a terminal',
   demo: './dhan demo demo.db',
   serveDemo: 'DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server',
-  quickStart: './dhan quick-start',
 }
 
 const WINDOWS = {
   terminal: 'PowerShell',
   demo: '.\\dhan.exe demo demo.db',
   serveDemo: '$env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\\dhanboard-server.exe',
-  quickStart: '.\\dhan.exe quick-start',
 }
 
 export function GetStarted() {
@@ -38,10 +37,10 @@ export function GetStarted() {
         <div className="min-w-0 rounded-xl border border-border bg-card px-5 py-4">
           <h3 className="text-xl">Add your data</h3>
           <p className="mt-2 text-secondary">
-            Add the people in your household, import their statements and type in the rest, one question at a time.
-            With the server running, run this in {c.terminal} in the Dhanboard folder:
+            Add the people in your household and bring in what they own. It is done once; after that, statements can come
+            by email.
           </p>
-          <Command>{c.quickStart}</Command>
+          <p className="mt-4"><Link href="/setup" className="ctl ctl-main inline-flex">Start the setup</Link></p>
         </div>
       </div>
     </section>
