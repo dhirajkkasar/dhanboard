@@ -3,11 +3,17 @@ import { useTransactions } from '@/hooks/data'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { TRANSACTION_LABELS } from '@/lib/labels'
 import { formatDate, formatUnits } from '@/lib/format'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { Pagination } from '@/components/ui/Pagination'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
+import type { Transaction } from '@/api/types'
 
-export function TransactionsTable({ assetId, showNotes }: { assetId: number; showNotes: boolean }) {
+export function TransactionsTable({ assetId, showNotes, onEdit, onDelete }: {
+  assetId: number; showNotes: boolean
+  /** Given for entries that were typed in, which can be corrected. */
+  onEdit?: (entry: Transaction) => void; onDelete?: (entry: Transaction) => Promise<unknown>
+}) {
   const [page, setPage] = useState(1)
   const { data, loading, error, reload } = useTransactions(assetId, page)
   const { formatINR, hideAmounts } = usePrivateMoney()
@@ -17,7 +23,7 @@ export function TransactionsTable({ assetId, showNotes }: { assetId: number; sho
   return (
     <>
       <table className="tbl">
-        <thead><tr><th>Date</th><th className="l">What</th><th className="only-wide">Units</th><th>Amount</th></tr></thead>
+        <thead><tr><th>Date</th><th className="l">What</th><th className="only-wide">Units</th><th>Amount</th>{onEdit && <th><span className="sr-only">Correct</span></th>}</tr></thead>
         <tbody>
           {data.items.map((t) => (
             <tr key={t.id}>
@@ -27,6 +33,12 @@ export function TransactionsTable({ assetId, showNotes }: { assetId: number; sho
               <td className="whitespace-nowrap">{t.amount_inr === 0 ? '' : (
                 <>{formatINR(Math.abs(t.amount_inr))}<small>{t.amount_inr < 0 ? 'out of your account' : 'to you'}</small></>
               )}</td>
+              {onEdit && onDelete && (
+                <td>
+                  <button type="button" className="lnk mr-4" aria-label={`Edit the entry of ${formatDate(t.date)}`} onClick={() => onEdit(t)}>Edit</button>
+                  <DeleteButton what={`the entry of ${formatDate(t.date)}`} onDelete={() => onDelete(t)} />
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

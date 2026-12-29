@@ -160,6 +160,25 @@ pub(crate) struct Confirm {
     pub confirm: bool,
 }
 
+/// For a transaction: also `?settle=true`, to close property or gold once all of it is sold
+/// and open it again when some is left.
+#[derive(Debug, Default, Deserialize)]
+pub(crate) struct Settle {
+    #[serde(default, deserialize_with = "py_bool")]
+    pub confirm: bool,
+    #[serde(default, deserialize_with = "py_bool")]
+    pub settle: bool,
+}
+
+/// For a holding: also `?delete=true`, to delete one typed in by mistake, not close it.
+#[derive(Debug, Default, Deserialize)]
+pub(crate) struct Remove {
+    #[serde(default, deserialize_with = "py_bool")]
+    pub confirm: bool,
+    #[serde(default, deserialize_with = "py_bool")]
+    pub delete: bool,
+}
+
 /// The most member IDs a filter takes.
 const MAX_MEMBERS: usize = 100;
 

@@ -8,10 +8,14 @@ What a user notices in each release. Dates are when it was published.
 - Set up Dhanboard in the browser: add the people of the household, and bring in past statement files. Each file is recognised, shown
   before it is saved, and asks for its password when it is locked
 - A list of which statement to download for each kind of investment, and where
+- Tick what each person owns in the setup: it lists only the statements you need, and a reminder names what is still missing
+- Add property and physical gold in the browser, record a sale, and correct or delete what you typed
+- A sign that a mailbox check or price update is running
 - Set up statements by email in the browser, on a Mac, Windows and Linux
 - Start at login, and notifications, on Windows and Linux too
 
 ### Changed
+- A statement in a name that is not in the household is saved only once you accept that
 - Files can be imported by hand with a statements mailbox set up
 - A holding with no price is named on the overview, because net worth leaves it out
 

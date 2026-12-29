@@ -1268,3 +1268,110 @@ async fn the_setup_is_kept_on_the_server() {
         assert!(!String::from_utf8_lossy(&body).contains("made-up"));
     }
 }
+
+/// Sends it with the risk accepted, and gives back the status and the answer.
+async fn typed(r: &Router, method: &str, path: &str, body: &str) -> (StatusCode, Value) {
+    let request = Request::builder()
+        .method(method)
+        .uri(path)
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_owned()))
+        .unwrap();
+    let (status, _, answer) = call(r, request).await;
+    (status, serde_json::from_slice(&answer).unwrap_or_default())
+}
+
+async fn with_asha() -> Router {
+    let r = router(None, &[]);
+    let asha = r#"{"pan": "ABCPE1234F", "name": "Asha"}"#;
+    assert_eq!(
+        typed(&r, "POST", "/api/members", asha).await.0,
+        StatusCode::CREATED
+    );
+    r
+}
+
+#[tokio::test]
+async fn a_property_is_saved_whole_or_not_at_all() {
+    let r = with_asha().await;
+    let flat = r#"{"name": "Flat", "member_id": 1, "asset_type": "REAL_ESTATE", "asset_class": "REAL_ESTATE",
+        "first_txn": {"type": "CONTRIBUTION", "date": "2020-01-15", "amount_inr": 7500000},
+        "valuation": {"date": "2026-01-01", "value_inr": 12000000}}"#;
+    // The risk is shown before anything is saved.
+    let (status, answer) = typed(&r, "POST", "/api/assets", flat).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(answer["error"]["code"], "CONFIRMATION_NEEDED");
+    // A value past the limit fails after the holding and its purchase are made.
+    let huge = flat.replace("12000000", "1e20");
+    let (status, _) = typed(&r, "POST", "/api/assets?confirm=true", &huge).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (_, none) = typed(&r, "GET", "/api/assets", "").await;
+    assert_eq!(none, serde_json::json!([]));
+
+    let (status, made) = typed(&r, "POST", "/api/assets?confirm=true", flat).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(made["valuations"][0]["value_inr"], 12_000_000.0);
+    let id = &made["id"];
+    let (_, txns) = typed(&r, "GET", &format!("/api/assets/{id}/transactions"), "").await;
+    assert_eq!(txns["items"][0]["amount_inr"], -7_500_000.0);
+}
+
+#[tokio::test]
+async fn gold_closes_when_all_is_sold_and_opens_when_that_is_corrected() {
+    let r = with_asha().await;
+    let gold = r#"{"name": "Coins", "member_id": 1, "asset_type": "GOLD", "asset_class": "GOLD", "identifier": "Gold24k",
+        "first_txn": {"type": "BUY", "date": "2024-01-15", "units": 10, "price_per_unit": 6000, "amount_inr": 60000}}"#;
+    let (status, _) = typed(&r, "POST", "/api/assets?confirm=true", gold).await;
+    assert_eq!(status, StatusCode::CREATED);
+    let active = async || typed(&r, "GET", "/api/assets/1", "").await.1["is_active"].clone();
+    let sale = r#"{"type": "SELL", "date": "2026-01-15", "units": 10, "price_per_unit": 9000, "amount_inr": 90000}"#;
+    let to = "/api/assets/1/transactions?confirm=true&settle=true";
+    let (status, sold) = typed(&r, "POST", to, sale).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(active().await, false);
+    // It was five grams, not ten.
+    let at = format!(
+        "/api/assets/1/transactions/{}?confirm=true&settle=true",
+        sold["id"]
+    );
+    let five = r#"{"units": 5, "amount_inr": 45000}"#;
+    assert_eq!(typed(&r, "PUT", &at, five).await.0, StatusCode::OK);
+    assert_eq!(active().await, true);
+    assert_eq!(
+        typed(&r, "PUT", &at, r#"{"units": 10}"#).await.0,
+        StatusCode::OK
+    );
+    assert_eq!(active().await, false);
+    assert_eq!(typed(&r, "DELETE", &at, "").await.0, StatusCode::NO_CONTENT);
+    assert_eq!(active().await, true);
+    // Left out, nothing is closed: as the command line has it.
+    let plain = "/api/assets/1/transactions?confirm=true";
+    assert_eq!(typed(&r, "POST", plain, sale).await.0, StatusCode::CREATED);
+    assert_eq!(active().await, true);
+}
+
+#[tokio::test]
+async fn only_what_was_typed_in_can_be_deleted() {
+    let r = with_asha().await;
+    let gold = r#"{"name": "Coins", "member_id": 1, "asset_type": "GOLD", "asset_class": "GOLD",
+        "first_txn": {"type": "BUY", "date": "2024-01-15", "units": 10, "price_per_unit": 6000, "amount_inr": 60000}}"#;
+    typed(&r, "POST", "/api/assets?confirm=true", gold).await;
+    let (status, _) = typed(&r, "DELETE", "/api/assets/1?delete=true", "").await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, _) = typed(&r, "DELETE", "/api/assets/1?delete=true&confirm=true", "").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        typed(&r, "GET", "/api/assets/1", "").await.0,
+        StatusCode::NOT_FOUND
+    );
+    // A deposit may be typed in, but is closed, never deleted.
+    let fd = r#"{"name": "FD", "member_id": 1, "asset_type": "FD", "asset_class": "DEBT",
+        "deposit": {"bank": "Co-op", "fd_type": "FD", "principal_amount": 1000, "interest_rate_pct": 7,
+        "compounding": "QUARTERLY", "start_date": "2026-01-01", "maturity_date": "2027-01-01"}}"#;
+    let (_, made) = typed(&r, "POST", "/api/assets?confirm=true", fd).await;
+    let at = format!("/api/assets/{}?delete=true&confirm=true", made["id"]);
+    assert_eq!(
+        typed(&r, "DELETE", &at, "").await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+}

@@ -175,6 +175,60 @@ pub fn close_asset(r: &mut dyn Repos, id: i64) -> ServiceResult<Stored<Asset>> {
     )
 }
 
+/// The kinds no statement brings, so the browser has forms for them.
+const fn typed_in(kind: AssetType) -> bool {
+    matches!(kind, AssetType::RealEstate | AssetType::Gold)
+}
+
+/// Deletes a holding typed in by mistake, with its entries. Any other is closed instead:
+/// its history counts for tax.
+///
+/// # Errors
+/// `NotFound` for an unknown holding, `Invalid` for a kind that statements bring.
+pub fn delete_asset(r: &mut dyn Repos, id: i64) -> ServiceResult<()> {
+    let a = r.asset(id)?.ok_or_else(|| not_found("Asset", id))?;
+    if !typed_in(a.asset_type) {
+        return Err(ServiceError::Invalid(
+            "Only property and physical gold can be deleted. Undo the import instead.".into(),
+        ));
+    }
+    Ok(r.delete_asset(id)?)
+}
+
+/// Marks property or gold closed once all of it is sold, and open again when a corrected
+/// entry leaves some.
+///
+/// # Errors
+/// `NotFound` for an unknown holding.
+pub fn settle(r: &mut dyn Repos, id: i64) -> ServiceResult<()> {
+    /// Less than this is what rounding leaves, not gold.
+    const NOTHING: f64 = 1e-6;
+    let mut a = r.asset(id)?.ok_or_else(|| not_found("Asset", id))?;
+    if !typed_in(a.asset_type) {
+        return Ok(());
+    }
+    let txns = r.txns_of_asset(id)?;
+    let is_sale = |k: TxnType| {
+        matches!(
+            k,
+            TxnType::Sell | TxnType::Redemption | TxnType::Withdrawal | TxnType::SwitchOut
+        )
+    };
+    let sold = txns.iter().any(|t| is_sale(t.kind));
+    let mut left = 0.0;
+    for t in &txns {
+        let units = t.units.unwrap_or(0.0).abs();
+        left += if is_sale(t.kind) { -units } else { units };
+    }
+    // A property is sold whole.
+    let open = !sold || (a.asset_type == AssetType::Gold && left > NOTHING);
+    if a.is_active != open {
+        a.row.is_active = open;
+        r.update_asset(&a.row)?;
+    }
+    Ok(())
+}
+
 /// A goal a holding counts towards.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct GoalRef {

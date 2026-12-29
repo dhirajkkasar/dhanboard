@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { ApiError, call, pathWith } from '@/api/client'
 import type {
-  AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot, PricesRefreshed,
 } from '@/api/types'
 
@@ -29,6 +29,17 @@ export const api = {
   meta: (signal?: Signal) => call<Meta>('/meta', { signal }),
   assets: {
     get: (id: number, signal?: Signal) => call<AssetPage>(pathWith('/assets/{id}', { id }), { signal }),
+    /** Property or gold, typed in. With `confirm`, the risk of typing was shown and accepted; so for each below. */
+    create: (what: NewTypedAsset, confirm: boolean) => call<AssetPage>('/assets', { method: 'POST', json: what, query: { confirm: confirm || undefined } }),
+    /** With its entries, for one typed in by mistake. */
+    delete: (id: number) => call<Asset>(pathWith('/assets/{id}', { id }), { method: 'DELETE', query: { delete: true, confirm: true } }),
+    /** The entries of property or gold; each change closes the holding once all is sold, and opens it when some is left. */
+    addEntry: (id: number, entry: NewEntry, confirm: boolean) =>
+      call<Transaction>(pathWith('/assets/{id}/transactions', { id }), { method: 'POST', json: entry, query: { settle: true, confirm: confirm || undefined } }),
+    changeEntry: (id: number, entryId: number, entry: NewEntry, confirm: boolean) =>
+      call<Transaction>(pathWith('/assets/{id}/transactions/{entryId}', { id, entryId }), { method: 'PUT', json: entry, query: { settle: true, confirm: confirm || undefined } }),
+    deleteEntry: (id: number, entryId: number) =>
+      call<undefined>(pathWith('/assets/{id}/transactions/{entryId}', { id, entryId }), { method: 'DELETE', query: { settle: true, confirm: true } }),
     transactions: (id: number, page: number, pageSize: number, signal?: Signal) =>
       call<PaginatedTransactions>(pathWith('/assets/{id}/transactions', { id }), { query: { page, page_size: pageSize }, signal }),
     /** Open lots and the sales matched to them, each a page. */
@@ -36,6 +47,8 @@ export const api = {
       call<LotsResponse>(pathWith('/assets/{id}/lots', { id }), { query: { open_page: openPage, matched_page: matchedPage, page_size: pageSize }, signal }),
   },
   valuations: {
+    delete: (assetId: number, id: number) =>
+      call<undefined>(pathWith('/assets/{assetId}/valuations/{id}', { assetId, id }), { method: 'DELETE', query: { confirm: true } }),
     /** With `confirm`, the risk of typing a value in was shown and accepted. */
     create: (assetId: number, body: { date: string; value_inr: number }, confirm: boolean) =>
       call<Valuation>(pathWith('/assets/{id}/valuations', { id: assetId }), { method: 'POST', json: body, query: { confirm: confirm || undefined } }),
