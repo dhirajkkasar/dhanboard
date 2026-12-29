@@ -8,6 +8,7 @@ import { useMembers } from '@/state/members'
 import { statementLabel } from '@/lib/labels'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { BatchRow, WaitingFile } from '@/components/domain/ImportRows'
+import { IgnoredEmails } from '@/components/domain/IgnoredEmails'
 import { MailboxNote, mailboxSet } from '@/components/domain/MailboxNote'
 import { Link } from '@/components/ui/Link'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
@@ -39,6 +40,7 @@ export default function ImportsPage() {
   const { hideAmounts } = usePrivateMoney()
   const { running, run } = useWork()
   const [message, setMessage] = useState<string | null>(null)
+  const [checked, setChecked] = useState<CheckResult | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const name = (id: number | null) => members.find((m) => m.id === id)?.name ?? 'Owner not known'
   // The header's status follows by itself: every change here reloads the inbox's data.
@@ -46,9 +48,12 @@ export default function ImportsPage() {
 
   async function checkNow() {
     setMessage(null)
+    setChecked(null)
     setProblem(null)
     try {
-      setMessage(summary(await run(CHECKING, api.inbox.check)))
+      const result = await run(CHECKING, api.inbox.check)
+      setMessage(summary(result))
+      setChecked(result)
     } catch (e) {
       setProblem((e as Error).message)
     } finally {
@@ -107,6 +112,7 @@ export default function ImportsPage() {
           </div>
           <MailboxNote settings={settings} settingsMessage={settingsMessage} />
           {message && <p role="status" className="mt-4 rounded-xl border border-border bg-card px-4 py-3">{message}</p>}
+          {checked && <IgnoredEmails result={checked} />}
           {problem && <p role="alert" className="mt-4 rounded-xl border border-loss/30 bg-loss-subtle px-4 py-3 text-loss">{problem}</p>}
 
           {waiting.length > 0 ? (

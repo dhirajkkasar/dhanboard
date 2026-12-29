@@ -835,6 +835,21 @@ export interface CheckResult {
   dry_run: boolean
   files: InboxFile[]
   ignored: number
+  /** Why emails were ignored, and which; both left out when none was. */
+  ignored_by?: { reason: string; count: number }[]
+  ignored_emails?: IgnoredEmail[]
+}
+
+/** An email a check did not use. Known only from the check's answer: it is not stored. */
+export interface IgnoredEmail {
+  reason: string
+  domain: string
+  subject: string
+  received_at: string | null
+  may_have_file: boolean
+  /** It reads like a statement; only then is the sender's full address given. */
+  likely_statement: boolean
+  sender?: string
 }
 
 /** What a refresh of every price did. */

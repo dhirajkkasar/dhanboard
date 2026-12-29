@@ -51,6 +51,8 @@ pub struct MessageHeader {
     pub dkim_domains: Vec<String>,
     /// Gmail has it under Sent: written by this account, not only claiming to be.
     pub sent_from_here: bool,
+    /// Its type says it carries a file. Only a hint: the email itself was not read.
+    pub may_have_file: bool,
 }
 
 /// Says only which email it is: a subject or sender can name a person or an account.
@@ -199,8 +201,8 @@ fn header_text(value: &[u8]) -> String {
 /// one plain address gives no sender.
 pub fn parse_header(key: &str, raw: &[u8], sent_from_here: bool) -> MessageHeader {
     let parsed = MessageParser::new().parse_headers(raw);
-    let (sender, subject, received_at, results) = parsed.as_ref().map_or_else(
-        || (String::new(), String::new(), None, Vec::new()),
+    let (sender, subject, received_at, results, may_have_file) = parsed.as_ref().map_or_else(
+        || (String::new(), String::new(), None, Vec::new(), false),
         |m| {
             let headers = m.headers();
             let first = |name: &str| headers.all(name).next();
@@ -225,7 +227,11 @@ pub fn parse_header(key: &str, raw: &[u8], sent_from_here: bool) -> MessageHeade
                     .map(|h| header_text(h.raw_value()))
                     .collect()
             };
-            (sender, subject, received, results)
+            let mixed = first("Content-Type").is_some_and(|h| {
+                dhan_pytext::lower(dhan_pytext::strip(&header_text(h.raw_value())))
+                    .starts_with("multipart/mixed")
+            });
+            (sender, subject, received, results, mixed)
         },
     );
     MessageHeader {
@@ -235,6 +241,7 @@ pub fn parse_header(key: &str, raw: &[u8], sent_from_here: bool) -> MessageHeade
         received_at,
         dkim_domains: dkim_domains(&results),
         sent_from_here,
+        may_have_file,
     }
 }
 

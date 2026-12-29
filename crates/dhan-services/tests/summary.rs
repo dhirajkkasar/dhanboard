@@ -145,6 +145,8 @@ fn the_email_goes_to_the_default_member_with_the_month_in_figures() {
     let check = CheckResponse {
         dry_run: false,
         ignored: 3,
+        ignored_by: Vec::new(),
+        ignored_emails: Vec::new(),
         files: vec![
             checked("saved", "hdfc_fd", 2, 2, &[]),
             checked(
@@ -189,6 +191,8 @@ fn without_an_address_nothing_is_sent_and_a_failed_send_is_told() {
     let check = CheckResponse {
         dry_run: false,
         ignored: 0,
+        ignored_by: Vec::new(),
+        ignored_emails: Vec::new(),
         files: Vec::new(),
     };
     assert!(!summary.send(&check).expect("nothing to send"));
