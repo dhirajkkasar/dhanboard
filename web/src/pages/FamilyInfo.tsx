@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useFamilyInfo } from '@/hooks/data'
+import { useFamilyInfo, useLoans } from '@/hooks/data'
 import { useMembers } from '@/state/members'
 import { usePrefs as usePrivateMode } from '@/state/prefs'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
@@ -16,6 +16,7 @@ const anchor = (title: string) => title.toLowerCase().replace(/\W+/g, '-')
 
 export default function FamilyInfoPage() {
   const { cards, gaps, loading, error, reload, save, remove } = useFamilyInfo()
+  const loans = useLoans()
   const { members, selectedMemberIds } = useMembers()
   const { isPrivate } = usePrivateMode()
   const { hideAmounts } = usePrivateMoney()
@@ -79,7 +80,7 @@ export default function FamilyInfoPage() {
               <section key={s.title} id={anchor(s.title)} className="mb-9 scroll-mt-24">
                 <h2 className="mb-2.5 break-after-avoid">{s.title}</h2>
                 {s.cards.map((card) => (
-                  <FamilyInfoCard key={card.id} card={card} owner={members.length > 1 ? ownerOf(card.member_id) : null}
+                  <FamilyInfoCard key={card.id} card={card} loan={loans.find((l) => l.card_id === card.id)} owner={members.length > 1 ? ownerOf(card.member_id) : null}
                     open={printing || query !== '' || open.includes(card.id)}
                     onToggle={() => setOpen(open.includes(card.id) ? open.filter((id) => id !== card.id) : [...open, card.id])}
                     onEdit={() => setDraft({ card, category: card.category, member_id: card.member_id })} />

@@ -48,7 +48,7 @@ Every person and figure in them is made up.
 - **ITR preparation** — offline ITR-1/ITR-2 JSON for the official Common Offline Utility, from the department's pre-filled file, Form 16 and your portfolio; on time, late or revised, under either regime
 - **Goals** — allocate assets to financial goals, with a projection from a monthly amount and expected growth
 - **Imports that never double** — statements can overlap, arrive in any order or twice; US trades are converted at SBI's published rate
-- **Family info** — one place for accounts, policies, loans, utilities, contacts and where documents are kept, per person or shared; editable, searchable, and printable as a PDF for the family. Never put passwords in it
+- **Family info** — one place for accounts, policies, loans, utilities, contacts and where documents are kept, per person or shared; editable, searchable, and printable as a PDF for the family; each open loan says about what is owed now and when it ends. Never put passwords in it
 
 ## Supported Providers
 
@@ -716,7 +716,7 @@ page shows (Goals use everyone's; Tax picks one PAN of its own).
 | Holdings | Every holding in one table, open or closed, grouped by type or asset class, with all-time P&L and XIRR per group. A holding opens its lots and transactions |
 | Goals | Progress of all goals together, then funding and projection of each: try a monthly amount and growth rate before saving. Share out all holdings on one screen; a closed holding drops out of its goals, and what replaces it is listed under "Not in any goal" |
 | Tax | **This year:** estimated tax, total income, payments. **Save tax:** gains to take tax-free and losses to use. **File a return:** five steps to the ITR file |
-| Family | Accounts, insurance, loans, property, utilities, contacts, documents and links |
+| Family | Accounts, insurance, loans, property, utilities, contacts, documents and links. An open loan with its balance, the date of that balance, its interest rate and EMI says about what is owed now and the month the EMI pays it off |
 
 The button in the top bar with the last update opens **Imports**: last and next check, Check now, the last price update, Update now, waiting files,
 missing statements, and recent imports with undo. The eye hides all amounts.

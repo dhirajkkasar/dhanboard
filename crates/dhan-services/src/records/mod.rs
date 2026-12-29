@@ -25,9 +25,9 @@ pub use holdings::{
     update_txn, valuations,
 };
 pub use rules::{
-    CardChange, CardInput, CardView, EntryRule, EntryRules, IMPORTABLE, NetWorthDay, card, cards,
-    create_card, delete_card, interest_rate_on, interest_rates, missing, net_worth, snapshot_day,
-    snapshots_for, update_card,
+    CardChange, CardInput, CardView, EntryRule, EntryRules, IMPORTABLE, LoanRow, NetWorthDay, card,
+    cards, create_card, delete_card, interest_rate_on, interest_rates, loans, missing, net_worth,
+    snapshot_day, snapshots_for, update_card,
 };
 
 use crate::error::ServiceResult;
