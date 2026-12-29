@@ -1,0 +1,2 @@
+[{"name": "site-mail-before", "base": "https://dhirajkkasar.github.io", "path": "/dhanboard/", "wait": "Statements come in by themselves", "selector": "#features"},
+ {"name": "site-mail-after", "base": "http://127.0.0.1:8020", "path": "/#features", "wait": "Statements by email", "selector": "#features"}]
