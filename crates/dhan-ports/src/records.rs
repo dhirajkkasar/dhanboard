@@ -306,6 +306,17 @@ pub struct InboxFile {
     pub updated_at: Timestamp,
 }
 
+/// What the household said in the first-time setup.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SetupChoices {
+    /// Who owns what, as ticked: (member, kind of holding).
+    pub owned: Vec<(i64, AssetType)>,
+    /// Past statements were put off.
+    pub skipped: bool,
+    /// Figures that may be wrong were accepted, so the banner stays away.
+    pub accepted: bool,
+}
+
 /// The targets of the asset allocation, in percent by class, and how far off is worth
 /// mentioning.
 #[derive(Clone, Debug, PartialEq, Eq)]

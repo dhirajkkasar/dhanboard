@@ -90,7 +90,7 @@ describe('events', () => {
     expect(staleAfter('prices')).toContain('tax')
     expect(staleAfter('itr')).toEqual(['itr', 'tax'])
     expect(staleAfter('something new')).toContain('inbox')
-    expect(staleAfter('all')).toHaveLength(12)
+    expect(staleAfter('all')).toHaveLength(13)
   })
 })
 

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { fixtures, json, openApp, serve, type Served } from '@/test/server'
-import type { Member } from '@/api/types'
+import type { Member, SetupChange, SetupState } from '@/api/types'
 
 let served: Served
 let people: Member[]
@@ -32,6 +32,8 @@ const fill = async (user: ReturnType<typeof userEvent.setup>, name: string, pan:
   await user.type(screen.getByLabelText('PAN', { exact: false }), pan)
   await user.click(screen.getByRole('button', { name: 'Add person' }))
 }
+
+const setupState = (more: Partial<SetupState> = {}): SetupState => ({ owned: [], missing: [], accepted: false, incomplete: false, banner: false, ...more })
 
 describe('setting up the household', () => {
   it('adds people, one after another', async () => {
@@ -89,12 +91,16 @@ describe('bringing in past statements', () => {
     served.routes['/api/imports/p1/commit'] = () => json({ inserted: 1, skipped: 2, errors: [] })
   })
 
-  it('says which statement to download for each kind of investment, and where', async () => {
+  it('says which statement to download for each kind of investment ticked, and where', async () => {
+    const all = (['MF', 'STOCK_IN', 'NPS', 'EPF', 'PPF', 'FD', 'STOCK_US'] as const).map((kind) => ({ member_id: 1, kind }))
+    served.routes['/api/setup'] = () => json(setupState({ owned: all, missing: all.slice(1), incomplete: true, banner: true }))
     openApp('/setup')
     const list = await screen.findByRole('list', { name: 'Statements to download' })
     for (const words of ['Mutual funds', 'Tradebook (CSV), one for each financial year', 'NPS', 'EPF', 'PPF', 'Fixed deposits', 'Interactive Brokers', 'Fidelity']) {
       expect(list).toHaveTextContent(words)
     }
+    expect(within(list).getAllByText('Added')).toHaveLength(1)
+    expect(within(list).getAllByText('To add for Asha Tester')).toHaveLength(7)
     for (const link of within(list).getAllByRole('link')) {
       expect(link).toHaveAttribute('href', expect.stringMatching(/^https:/))
       expect(link).toHaveAttribute('rel', 'noreferrer')
@@ -181,6 +187,80 @@ describe('bringing in past statements', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Not a statement.')
     expect(await screen.findByText('Everything in it is already here.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+  })
+})
+
+describe('what each person owns', () => {
+  let state: SetupState
+  const puts = () => served.calls.filter((c) => c.url === '/api/setup' && c.init.method === 'PUT').map((c) => JSON.parse(String(c.init.body)) as SetupChange)
+  const gap = { owned: [{ member_id: 1, kind: 'NPS' as const }], missing: [{ member_id: 1, kind: 'NPS' as const }], incomplete: true, banner: true }
+
+  beforeEach(() => {
+    people = [{ id: 1, pan: 'ABCPE1234F', name: 'Asha Tester', is_default: true }] as Member[]
+    state = setupState()
+    // As the server answers: ticks are kept, and accepting closes the banner only.
+    served.routes['/api/setup'] = (_q, init) => {
+      if (init.method === 'PUT') {
+        const { tick, skipped, accepted } = JSON.parse(String(init.body)) as SetupChange
+        if (tick) {
+          const one = { member_id: tick.member_id, kind: tick.kind }
+          state = setupState(tick.on ? { owned: [one], missing: [one], incomplete: true, banner: true } : {})
+        }
+        if (skipped) state = { ...state, incomplete: true, banner: true }
+        if (accepted) state = { ...state, accepted, banner: false }
+      }
+      return json(state)
+    }
+  })
+
+  it('is ticked, and only its statements are listed', async () => {
+    const user = userEvent.setup()
+    openApp('/setup')
+    expect(await screen.findByText(/^Tick what you have above/)).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('checkbox', { name: 'NPS' })).toBeEnabled())
+    await user.click(screen.getByRole('checkbox', { name: 'NPS' }))
+    const list = await screen.findByRole('list', { name: 'Statements to download' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+    expect(list).toHaveTextContent('Protean')
+    expect(puts()).toEqual([{ tick: { member_id: 1, kind: 'NPS', on: true } }])
+  })
+
+  it('warns before the setup is skipped, then reminds on the overview', async () => {
+    const user = userEvent.setup()
+    openApp('/setup')
+    await user.click(await screen.findByRole('button', { name: 'Skip for now' }))
+    expect(screen.getByRole('heading', { name: 'We recommend doing this now' })).toBeInTheDocument()
+    expect(puts()).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Skip anyway' }))
+    expect(await screen.findByRole('region', { name: 'Past statements' })).toHaveTextContent('Your past statements are not in yet.')
+    expect(puts()).toEqual([{ skipped: true }])
+  })
+
+  it('names what is missing, and the banner closes only by accepting the risk', async () => {
+    const user = userEvent.setup()
+    state = setupState(gap)
+    openApp('/goals')
+    const banner = await screen.findByRole('region', { name: 'Past statements' })
+    expect(banner).toHaveTextContent('Still to bring in: NPS.')
+    await user.click(within(banner).getByRole('button', { name: /^Close/ }))
+    expect(puts()).toEqual([])
+    await user.click(within(banner).getByRole('button', { name: 'I accept, close it' }))
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Past statements' })).toBeNull())
+    expect(puts()).toEqual([{ accepted: true }])
+    expect(screen.queryByText(/^History incomplete/)).toBeNull()
+  })
+
+  it.each(['/tax', '/itr'])('keeps one line on %s after that', async (path) => {
+    state = setupState({ ...gap, accepted: true, banner: false })
+    openApp(path)
+    expect(await screen.findByText(/^History incomplete: NPS not brought in/)).toBeInTheDocument()
+  })
+
+  it('says nothing in a household that never used the setup', async () => {
+    openApp('/tax')
+    await waitFor(() => expect(served.calls.some((c) => c.url === '/api/setup')).toBe(true))
+    expect(screen.queryByText(/History incomplete/)).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Past statements' })).toBeNull()
   })
 })
 

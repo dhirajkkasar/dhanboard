@@ -4,9 +4,9 @@
 /** Areas of data a screen reads, as the first part of its query key. */
 export type Area =
   | 'members' | 'meta' | 'portfolio' | 'holdings' | 'assets' | 'goals' | 'family-info' | 'snapshots'
-  | 'tax' | 'imports' | 'inbox' | 'itr'
+  | 'tax' | 'imports' | 'inbox' | 'itr' | 'setup'
 
-const ALL: readonly Area[] = ['members', 'meta', 'portfolio', 'holdings', 'assets', 'goals', 'family-info', 'snapshots', 'tax', 'imports', 'inbox', 'itr']
+const ALL: readonly Area[] = ['members', 'meta', 'portfolio', 'holdings', 'assets', 'goals', 'family-info', 'snapshots', 'tax', 'imports', 'inbox', 'itr', 'setup']
 const FIGURES: readonly Area[] = ['portfolio', 'holdings', 'assets', 'goals', 'snapshots', 'tax']
 
 /**
@@ -17,7 +17,7 @@ export function areasOfChange(path: string): string[] {
   const [route, query = ''] = path.replace(/^\/api\//, '').replace(/^\//, '').split('?')
   const first = route.split('/')[0]
   const dryRun = query.split('&').some((p) => p === 'dry_run=true' || p === 'dry_run=1')
-  if (route === 'imports/preview' || route === 'inbox/test' || (route === 'inbox/check' && dryRun)) return []
+  if (route === 'imports/preview' || route === 'imports/files' || route === 'inbox/test' || (route === 'inbox/check' && dryRun)) return []
   switch (first) {
     case 'corp-actions': return ['assets']
     case 'imports': return ['imports', 'assets']
@@ -35,7 +35,8 @@ export function staleAfter(area: string): readonly Area[] {
     case 'all':
       return ALL
     case 'assets':
-      return FIGURES
+      // A holding settles what the setup still misses.
+      return [...FIGURES, 'setup']
     case 'prices':
       // The header's status says when prices were last updated.
       return [...FIGURES, 'inbox']
@@ -55,6 +56,7 @@ export function staleAfter(area: string): readonly Area[] {
       return ['itr', 'tax']
     case 'family-info':
     case 'snapshots':
+    case 'setup':
       return [area]
     default:
       // A change this page does not know: load everything rather than show old figures.

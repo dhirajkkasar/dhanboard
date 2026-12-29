@@ -877,6 +877,23 @@ export interface ImportBatch {
   undone_at: string | null
 }
 
+export type OwnedKind = 'MF' | 'STOCK_IN' | 'NPS' | 'EPF' | 'PPF' | 'FD' | 'STOCK_US'
+export interface Owned { member_id: number; kind: OwnedKind }
+
+/** GET /api/setup: what the household ticked in the first-time setup, and what is not in yet. */
+export interface SetupState {
+  owned: Owned[]
+  missing: Owned[]
+  accepted: boolean
+  /** Something is known to be missing, so gains and tax may be wrong. */
+  incomplete: boolean
+  /** Whether to say so on every screen. */
+  banner: boolean
+}
+
+/** PUT /api/setup: anything left out stays. */
+export interface SetupChange { tick?: Owned & { on: boolean }; skipped?: boolean; accepted?: boolean }
+
 /** POST /api/imports/files: what a chosen file is, and what it would add. */
 export interface ChosenPreview {
   kind: string

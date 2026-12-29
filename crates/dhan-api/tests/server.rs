@@ -1232,3 +1232,39 @@ async fn a_chosen_file_is_told_by_its_content_and_a_locked_one_asks_for_a_passwo
         );
     }
 }
+
+#[tokio::test]
+async fn the_setup_is_kept_on_the_server() {
+    let r = router(None, &[]);
+    call(
+        &r,
+        post_json("/api/members", r#"{"pan": "ABCPE1234F", "name": "Asha"}"#),
+    )
+    .await;
+    let (status, _, body) = call(&r, get("/api/setup")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(json_of(&body)["banner"], false);
+    let tick = r#"{"tick": {"member_id": 1, "kind": "MF", "on": true}}"#;
+    let (status, _, body) = call(&r, put_json("/api/setup", tick)).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        json_of(&body)["missing"],
+        serde_json::json!([{"member_id": 1, "kind": "MF"}])
+    );
+    let (_, _, body) = call(&r, get("/api/setup")).await;
+    assert_eq!(json_of(&body)["banner"], true);
+    for (wrong, want) in [
+        (
+            r#"{"tick": {"member_id": 9, "kind": "MF", "on": true}}"#,
+            404,
+        ),
+        (
+            r#"{"tick": {"member_id": 1, "kind": "made-up", "on": true}}"#,
+            422,
+        ),
+    ] {
+        let (status, _, body) = call(&r, put_json("/api/setup", wrong)).await;
+        assert_eq!(status.as_u16(), want);
+        assert!(!String::from_utf8_lossy(&body).contains("made-up"));
+    }
+}

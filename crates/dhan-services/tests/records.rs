@@ -848,3 +848,92 @@ fn debug_output_leaves_out_what_a_card_says() {
     };
     assert!(!format!("{c:?}").contains("secret"));
 }
+
+// ── The first-time setup ─────────────────────────────────────────────────────
+
+#[test]
+fn the_setup_says_what_is_still_missing() {
+    use dhan_services::setup::{self, Change, Owned};
+    let s = store();
+    let me = write(&s, |r| records::create_member(r, "ABCPE1234F", "Asha"))
+        .expect("member")
+        .id;
+    let change = |c: Change| write(&s, |r| setup::change(r, &c));
+    let tick = |kind, on| Change {
+        tick: Some((
+            Owned {
+                member_id: me,
+                kind,
+            },
+            on,
+        )),
+        ..Change::default()
+    };
+    // Untouched: nothing to say, for a household from before the setup too.
+    let fresh = write(&s, |r| setup::state(r)).expect("state");
+    assert!(!fresh.incomplete && !fresh.banner && fresh.owned.is_empty());
+
+    let ticked = change(tick(AssetType::Nps, true)).expect("tick");
+    assert!(ticked.incomplete && ticked.banner);
+    assert_eq!(ticked.missing.len(), 1);
+    // Ticked twice is once.
+    let again = change(tick(AssetType::Nps, true)).expect("tick");
+    assert_eq!(again.owned.len(), 1);
+
+    // Accepting the risk closes the banner, not the gap.
+    let accept = change(Change {
+        accepted: Some(true),
+        ..Change::default()
+    })
+    .expect("accept");
+    assert!(accept.incomplete && !accept.banner && accept.accepted);
+    // Something new to bring in is worth a new word.
+    assert!(change(tick(AssetType::Epf, true)).expect("tick").banner);
+    change(tick(AssetType::Epf, false)).expect("untick");
+
+    // A holding of that kind, closed or not, settles it; another member's does not.
+    let mut nps = asset("NPS Tier I", AssetType::Nps);
+    write(&s, |r| records::create_asset(r, &nps)).expect("nobody's");
+    assert!(write(&s, |r| setup::state(r)).expect("state").incomplete);
+    nps.member_id = Some(me);
+    nps.name = "NPS Tier I of Asha".into();
+    write(&s, |r| records::create_asset(r, &nps)).expect("hers");
+    let done = write(&s, |r| setup::state(r)).expect("state");
+    assert!(!done.incomplete && !done.banner && done.missing.is_empty());
+
+    // Refused: a person who is not there, and a kind no statement brings.
+    let stranger = Change {
+        tick: Some((
+            Owned {
+                member_id: 99,
+                kind: AssetType::Mf,
+            },
+            true,
+        )),
+        ..Change::default()
+    };
+    assert!(matches!(change(stranger), Err(ServiceError::NotFound(_))));
+    assert!(matches!(
+        change(tick(AssetType::RealEstate, true)),
+        Err(ServiceError::Invalid(_))
+    ));
+}
+
+#[test]
+fn a_skipped_setup_is_incomplete_until_something_is_in() {
+    use dhan_services::setup::{self, Change};
+    let s = store();
+    let me = write(&s, |r| records::create_member(r, "ABCPE1234F", "Asha"))
+        .expect("member")
+        .id;
+    let skip = Change {
+        skipped: Some(true),
+        ..Change::default()
+    };
+    let skipped = write(&s, |r| setup::change(r, &skip)).expect("skip");
+    assert!(skipped.incomplete && skipped.banner && skipped.missing.is_empty());
+    let mut fund = asset("A fund", AssetType::Mf);
+    fund.member_id = Some(me);
+    write(&s, |r| records::create_asset(r, &fund)).expect("fund");
+    assert!(!write(&s, |r| setup::state(r)).expect("state").incomplete);
+}

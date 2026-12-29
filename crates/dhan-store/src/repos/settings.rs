@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use dhan_domain::{Instrument, InterestRate};
-use dhan_ports::{AllocationPlan, JobRun, RepoError, RepoResult, Settings};
+use dhan_ports::{AllocationPlan, JobRun, RepoError, RepoResult, Settings, SetupChoices};
 use indexmap::IndexMap;
 use jiff::civil::Date;
 use rusqlite::params;
@@ -92,6 +92,36 @@ impl Settings for Tx<'_> {
         }
         value.insert("band_pts".to_owned(), json!(plan.band_pts));
         self.put_setting("allocation_plan", &Value::Object(value))
+    }
+
+    fn setup_choices(&mut self) -> RepoResult<SetupChoices> {
+        let Some(kept) = self.setting("setup")? else {
+            return Ok(SetupChoices::default());
+        };
+        let owned = kept["owned"]
+            .as_array()
+            .ok_or_else(|| bad("setup"))?
+            .iter()
+            .map(|o| Some((o["member_id"].as_i64()?, o["kind"].as_str()?.parse().ok()?)))
+            .collect::<Option<Vec<_>>>()
+            .ok_or_else(|| bad("setup"))?;
+        Ok(SetupChoices {
+            owned,
+            skipped: kept["skipped"].as_bool().unwrap_or(false),
+            accepted: kept["accepted"].as_bool().unwrap_or(false),
+        })
+    }
+
+    fn save_setup_choices(&mut self, choices: &SetupChoices) -> RepoResult<()> {
+        let owned: Vec<Value> = choices
+            .owned
+            .iter()
+            .map(|(m, k)| json!({"member_id": m, "kind": k.as_str()}))
+            .collect();
+        self.put_setting(
+            "setup",
+            &json!({"owned": owned, "skipped": choices.skipped, "accepted": choices.accepted}),
+        )
     }
 
     fn last_job_run(&mut self, job: &str, ok_only: bool) -> RepoResult<Option<JobRun>> {

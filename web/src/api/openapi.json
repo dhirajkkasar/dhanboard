@@ -1904,6 +1904,56 @@
         }
       }
     },
+    "/api/setup": {
+      "get": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "page",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "change",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such member"
+          },
+          "422": {}
+        }
+      }
+    },
     "/api/snapshots": {
       "get": {
         "tags": [
@@ -3038,6 +3088,24 @@
           }
         }
       },
+      "OwnedView": {
+        "type": "object",
+        "description": "A kind of holding a member has.",
+        "required": [
+          "member_id",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "`MF`, `STOCK_IN`, `NPS`, `EPF`, `PPF`, `FD` or `STOCK_US`."
+          },
+          "member_id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "Payment": {
         "type": "object",
         "description": "Tax deducted by others or paid by the member.",
@@ -3278,6 +3346,71 @@
           }
         }
       },
+      "SetupChange": {
+        "type": "object",
+        "description": "What to change; anything left out stays.",
+        "properties": {
+          "accepted": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "skipped": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "tick": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Tick"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "SetupView": {
+        "type": "object",
+        "required": [
+          "owned",
+          "missing",
+          "accepted",
+          "incomplete",
+          "banner"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "description": "Figures that may be wrong were accepted."
+          },
+          "banner": {
+            "type": "boolean",
+            "description": "Whether to say so on every screen."
+          },
+          "incomplete": {
+            "type": "boolean",
+            "description": "Something is known to be missing, so gains and tax may be wrong."
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnedView"
+            },
+            "description": "Ticked, with no holding of that kind yet."
+          },
+          "owned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnedView"
+            }
+          }
+        }
+      },
       "ShareOut": {
         "type": "object",
         "required": [
@@ -3307,6 +3440,27 @@
           "targets": {
             "type": "object",
             "description": "Percent by class (`EQUITY`, `DEBT`, `GOLD`); a class left out has no target."
+          }
+        }
+      },
+      "Tick": {
+        "type": "object",
+        "required": [
+          "member_id",
+          "kind",
+          "on"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "member_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "on": {
+            "type": "boolean",
+            "description": "Whether they have it."
           }
         }
       },

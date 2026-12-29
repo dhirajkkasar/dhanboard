@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { ApiError, call, pathWith } from '@/api/client'
 import type {
-  AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
   PortfolioPage, PortfolioSnapshot, PricesRefreshed,
 } from '@/api/types'
 
@@ -130,6 +130,9 @@ export const api = {
     /** Undecided differences from the department's figures are a CONFIRMATION_NEEDED error until `confirm` is sent. */
     generate: (id: number, confirm = false) =>
       call<ItrReturnSummary>(pathWith('/itr/returns/{id}/generate', { id }), { method: 'POST', query: { confirm: confirm || undefined }, timeoutMs: 120_000 }),
+  },
+  setup: {
+    change: (what: SetupChange) => call<SetupState>('/setup', { method: 'PUT', json: what }),
   },
   imports: {
     /** What a statement file is and what it would add; nothing is saved. A password is used once. */
