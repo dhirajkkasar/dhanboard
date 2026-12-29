@@ -177,6 +177,12 @@ All optional, in `.env`:
 Mailbox and statement passwords are never in `.env`: they stay in the macOS Keychain. macOS may ask for your Mac login password the
 first time the server reads them, and again after a rebuild; choose **Always Allow**.
 
+**Who can read Dhanboard's files.** On macOS and Linux, the database, the copies made before risky changes and the ITR archive
+are made readable by you alone. Windows has no such file modes, so there each file is as private as the folder it is in. Keep
+the Dhanboard folder, and any `BACKUP_DIR` or `ITR_ARCHIVE_DIR`, inside your own user folder (such as `C:\Users\you\dhanboard`),
+which Windows keeps to you and the computer's administrators. A folder elsewhere, such as `C:\` or a shared drive, may be
+readable by everyone who uses the computer.
+
 ### Backup to a Folder
 
 The recommended backup. Set `BACKUP_DIR` in `.env` to the full path of a folder that is already there, such as one that iCloud
