@@ -39,8 +39,10 @@ pub trait Assets {
     fn asset_by_identifier(&mut self, identifier: &str) -> RepoResult<Option<Stored<Asset>>>;
     /// By ID.
     fn assets(&mut self, filter: &AssetFilter) -> RepoResult<Vec<Stored<Asset>>>;
-    /// Saves every field; marking it inactive is how an asset is removed.
+    /// Saves every field; a holding that ended is marked inactive, not deleted.
     fn update_asset(&mut self, asset: &Asset) -> RepoResult<()>;
+    /// Deletes it with all that belongs to it: only for one typed in by mistake.
+    fn delete_asset(&mut self, id: i64) -> RepoResult<()>;
     /// Active fixed and recurring deposits due on or before `today` and not yet marked
     /// matured.
     fn unmatured_past_maturity(&mut self, today: Date) -> RepoResult<Vec<Stored<Asset>>>;

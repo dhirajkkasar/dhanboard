@@ -190,11 +190,20 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "delete",
+            "in": "query",
+            "description": "Delete property or gold typed in by mistake, with its entries",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Closed: kept with its history, shown as inactive",
+            "description": "Closed: kept with its history, shown as inactive; or as it was, when deleted",
             "content": {
               "application/json": {
                 "schema": {
@@ -330,6 +339,15 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "settle",
+            "in": "query",
+            "description": "Close property or gold once all is sold, open it when some is left",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "requestBody": {
@@ -390,6 +408,15 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "settle",
+            "in": "query",
+            "description": "Close property or gold once all is sold, open it when some is left",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "requestBody": {
@@ -442,6 +469,15 @@
           {
             "name": "confirm",
             "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "settle",
+            "in": "query",
+            "description": "Close property or gold once all is sold, open it when some is left",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -2225,6 +2261,17 @@
               }
             ]
           },
+          "first_txn": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TxnBody",
+                "description": "Its first purchase, saved with it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "identifier": {
             "type": [
               "string",
@@ -2254,6 +2301,17 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "valuation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ValuationBody",
+                "description": "What it is worth, saved with it."
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }

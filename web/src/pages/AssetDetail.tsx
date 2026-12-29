@@ -1,6 +1,7 @@
 import { Suspense, useState } from 'react'
 import { Link } from '@/components/ui/Link'
-import { useSearchParams } from '@/lib/nav'
+import { useRouter, useSearchParams } from '@/lib/nav'
+import { api } from '@/api/endpoints'
 import { useAssetDetail, type AssetDetail } from '@/hooks/data'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { useMembers } from '@/state/members'
@@ -8,14 +9,17 @@ import { ASSET_TYPE_LABELS, holdingTypeOf, holdingsHref } from '@/lib/labels'
 import { formatDate, formatMFCategory, formatPoints, formatUnits, formatXIRR } from '@/lib/format'
 import { holdingWarning } from '@/lib/holdings'
 import { positiveInt } from '@/lib/params'
+import { isTyped } from '@/lib/typed'
+import { DeleteButton } from '@/components/ui/DeleteButton'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { Figure, tone } from '@/components/ui/Figure'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
 import { PensionNote } from '@/components/domain/PensionNote'
 import { TaxLotTable } from '@/components/domain/TaxLotTable'
 import { TransactionsTable } from '@/components/domain/TransactionsTable'
+import { TypedEntryForm } from '@/components/domain/TypedEntryForm'
 import { ValuationForm } from '@/components/domain/ValuationForm'
-import type { FDDetail } from '@/api/types'
+import type { FDDetail, Transaction } from '@/api/types'
 
 const HAS_LOTS = new Set(['STOCK_IN', 'STOCK_US', 'MF', 'GOLD', 'SGB', 'RSU', 'NPS'])
 
@@ -69,7 +73,8 @@ function AssetDetailOf({ id }: { id: number | null }) {
   const { members } = useMembers()
   const { formatINR, formatINR2, signed, hideAmounts } = usePrivateMoney()
   const [tab, setTab] = useState<'transactions' | 'lots'>('transactions')
-  const [valuing, setValuing] = useState(false)
+  const router = useRouter()
+  const [form, setForm] = useState<'value' | 'buy' | 'sell' | Transaction | null>(null)
   const [changes, setChanges] = useState(0)
 
   if (id === null) return <p>This link has no holding in it. <Link href="/holdings" className="lnk">Open Holdings</Link></p>
@@ -82,6 +87,8 @@ function AssetDetailOf({ id }: { id: number | null }) {
   const warning = h && holdingWarning(h)
   const hasLots = HAS_LOTS.has(asset.asset_type)
   const units = asset.is_active ? returns?.total_units : null
+  const typed = isTyped(asset)
+  const saved = () => { setForm(null); setChanges(changes + 1); reload() }
 
   return (
     <>
@@ -118,11 +125,11 @@ function AssetDetailOf({ id }: { id: number | null }) {
             )}
             {asset.asset_type === 'REAL_ESTATE' && (
               <Figure label={h?.valued_on ? `Last valued ${formatDate(h.valued_on)}` : 'Not valued yet'}>
-                <button className="ctl text-base font-normal" aria-expanded={valuing} onClick={() => setValuing(!valuing)}>Update value</button>
+                <button className="ctl text-base font-normal" aria-expanded={form === 'value'} onClick={() => setForm(form === 'value' ? null : 'value')}>Update value</button>
               </Figure>
             )}
           </div>
-          {valuing && <ValuationForm assetId={asset.id} onCancel={() => setValuing(false)} onSaved={() => { setValuing(false); setChanges(changes + 1); reload() }} />}
+          {form === 'value' && <ValuationForm assetId={asset.id} onCancel={() => setForm(null)} onSaved={saved} />}
         </>
       ) : (
         <>
@@ -136,13 +143,45 @@ function AssetDetailOf({ id }: { id: number | null }) {
       {deposit && <DepositTerm deposit={deposit} maturityAmount={returns?.maturity_amount ?? deposit.maturity_amount} />}
       <PensionNote amount={returns?.pension_contributed} />
 
+      {typed && asset.is_active && (
+        <div className="mt-8 flex flex-wrap gap-2">
+          <button type="button" className="ctl" aria-expanded={form === 'buy'} onClick={() => setForm('buy')}>{asset.asset_type === 'GOLD' ? 'Bought more' : 'Spent more on it'}</button>
+          <button type="button" className="ctl" aria-expanded={form === 'sell'} onClick={() => setForm('sell')}>Sold it</button>
+        </div>
+      )}
+      {typed && form !== null && form !== 'value' && (
+        <TypedEntryForm key={typeof form === 'string' ? form : form.id} asset={asset} sale={form === 'sell'} entry={typeof form === 'string' ? undefined : form}
+          held={asset.is_active ? returns?.total_units : 0} onSaved={saved} onCancel={() => setForm(null)} />
+      )}
+
       <div className="subtabs mb-6 mt-10" role="tablist">
         <button role="tab" aria-selected={tab === 'transactions'} onClick={() => setTab('transactions')}>Transactions</button>
         {hasLots && <button role="tab" aria-selected={tab === 'lots'} onClick={() => setTab('lots')}>Tax lots</button>}
       </div>
       {tab === 'lots' && hasLots
         ? <TaxLotTable key={asset.id} assetId={asset.id} />
-        : <TransactionsTable key={`${asset.id}-${changes}`} assetId={asset.id} showNotes={asset.asset_type === 'EPF'} />}
+        : <TransactionsTable key={`${asset.id}-${changes}`} assetId={asset.id} showNotes={asset.asset_type === 'EPF'}
+          onEdit={typed ? setForm : undefined} onDelete={typed ? (t) => api.assets.deleteEntry(asset.id, t.id).then(saved) : undefined} />}
+      {asset.asset_type === 'REAL_ESTATE' && asset.valuations.length > 0 && (
+        <section className="mt-10 max-w-xl" aria-labelledby="values">
+          <h2 id="values" className="mb-3">Values you gave</h2>
+          <ul>
+            {[...asset.valuations].sort((a, b) => b.date.localeCompare(a.date)).map((v) => (
+              <li key={v.id} className="ln">
+                <span>{formatDate(v.date)}</span>
+                <span className="flex flex-wrap items-center justify-end gap-x-4">{formatINR(v.value_inr)}
+                  <DeleteButton what={`the value of ${formatDate(v.date)}`} onDelete={() => api.valuations.delete(asset.id, v.id).then(saved)} /></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {typed && (
+        <p className="mt-10 text-sm text-secondary">
+          Added by mistake? <DeleteButton what="this holding" label="Delete this holding" warning="This deletes it with all its entries, and cannot be undone. If you sold it, record the sale instead."
+            onDelete={() => api.assets.delete(asset.id).then(() => router.push(holdingsHref(asset.asset_type)))} />
+        </p>
+      )}
     </>
   )
 }

@@ -20,8 +20,9 @@ pub use goals::{
 pub use holdings::{
     AssetChange, DepositChange, GoalRef, NewAsset, NewDeposit, NewTxn, PAGE_SIZES, TxnChange,
     asset_with_goals, check_stored_terms, close_asset, create_asset, create_deposit, create_member,
-    create_txn, create_valuation, delete_txn, delete_valuation, deposit, list_assets, mark_matured,
-    signed_paise, txn_id_for, txns_page, update_asset, update_deposit, update_txn, valuations,
+    create_txn, create_valuation, delete_asset, delete_txn, delete_valuation, deposit, list_assets,
+    mark_matured, settle, signed_paise, txn_id_for, txns_page, update_asset, update_deposit,
+    update_txn, valuations,
 };
 pub use rules::{
     CardChange, CardInput, CardView, EntryRule, EntryRules, IMPORTABLE, NetWorthDay, card, cards,

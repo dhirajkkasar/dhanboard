@@ -877,6 +877,23 @@ export interface ImportBatch {
   undone_at: string | null
 }
 
+/** What no statement brings, so it is typed in. */
+export type TypedKind = 'REAL_ESTATE' | 'GOLD'
+
+/** A purchase or sale typed in; the server gives the amount its sign. */
+export interface NewEntry { type: TransactionType; date: string; amount_inr: number; units?: number; price_per_unit?: number }
+
+/** POST /api/assets: the holding, its first purchase and its value, saved together. */
+export interface NewTypedAsset {
+  name: string
+  member_id: number
+  asset_type: TypedKind
+  asset_class: TypedKind
+  identifier?: string
+  first_txn: NewEntry
+  valuation?: { date: string; value_inr: number }
+}
+
 export type OwnedKind = 'MF' | 'STOCK_IN' | 'NPS' | 'EPF' | 'PPF' | 'FD' | 'STOCK_US'
 export interface Owned { member_id: number; kind: OwnedKind }
 

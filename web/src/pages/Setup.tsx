@@ -1,5 +1,6 @@
 // The first-time setup, done once and open again at any time from the Imports page.
 import { Link } from '@/components/ui/Link'
+import { AddByHand } from '@/components/domain/AddByHand'
 import { AddStatements } from '@/components/domain/AddStatements'
 import { SkipSetup } from '@/components/domain/SkipSetup'
 import { WhatToBring } from '@/components/domain/WhatToBring'
@@ -39,6 +40,11 @@ export default function SetupPage() {
               twice does no harm.
             </p>
             <AddStatements />
+          </section>
+          <section className="mt-12" aria-labelledby="setup-typed">
+            <h2 id="setup-typed" className="mb-2">Property and physical gold</h2>
+            <p className="mb-5 max-w-2xl text-secondary">No statement has these, so type them in if you own any.</p>
+            <AddByHand />
           </section>
           <section className="mt-12 max-w-2xl" aria-labelledby="setup-email">
             <h2 id="setup-email" className="mb-2">From now on, by email</h2>

@@ -824,6 +824,7 @@ export interface components {
             asset_type: string;
             currency?: string;
             deposit?: components["schemas"]["DepositBody"] | null;
+            first_txn?: components["schemas"]["TxnBody"] | null;
             identifier?: string | null;
             is_active?: boolean;
             /** Format: int64 */
@@ -831,6 +832,7 @@ export interface components {
             mfapi_scheme_code?: string | null;
             name: string;
             notes?: string | null;
+            valuation?: components["schemas"]["ValuationBody"] | null;
         };
         /** @description A holding with what is kept beside it. */
         AssetDetail: components["schemas"]["AssetView"] & {
@@ -1440,6 +1442,8 @@ export interface operations {
         parameters: {
             query?: {
                 confirm?: boolean;
+                /** @description Delete property or gold typed in by mistake, with its entries */
+                delete?: boolean;
             };
             header?: never;
             path: {
@@ -1449,7 +1453,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Closed: kept with its history, shown as inactive */
+            /** @description Closed: kept with its history, shown as inactive; or as it was, when deleted */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1517,6 +1521,8 @@ export interface operations {
         parameters: {
             query?: {
                 confirm?: boolean;
+                /** @description Close property or gold once all is sold, open it when some is left */
+                settle?: boolean;
             };
             header?: never;
             path: {
@@ -1551,6 +1557,8 @@ export interface operations {
         parameters: {
             query?: {
                 confirm?: boolean;
+                /** @description Close property or gold once all is sold, open it when some is left */
+                settle?: boolean;
             };
             header?: never;
             path: {
@@ -1585,6 +1593,8 @@ export interface operations {
         parameters: {
             query?: {
                 confirm?: boolean;
+                /** @description Close property or gold once all is sold, open it when some is left */
+                settle?: boolean;
             };
             header?: never;
             path: {

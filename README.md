@@ -66,7 +66,7 @@ What can be imported from a statement today. Anything not listed is entered by h
 | PPF | SBI only | Account statement CSV | Forward it yourself |
 
 **Not supported from a statement:** FDs of other banks, RDs, physical and digital gold, SGBs, real estate, and stock brokers other
-than Zerodha (Groww, Upstox, ICICI Direct and so on). Enter them with `dhan add`. Gold ETFs bought through Zerodha, or gold
+than Zerodha (Groww, Upstox, ICICI Direct and so on). Add property and physical gold on the Holdings page, and the rest with `dhan add`. Gold ETFs bought through Zerodha, or gold
 funds in a CAS, are imported like any other stock or fund.
 
 **Not imported from any provider:** dividends and withholding tax on US shares, options, the Paasa cash balance.
@@ -529,7 +529,10 @@ All imports are idempotent — re-importing the same file creates 0 new records.
 
 ### Add Assets Manually
 
-Only for what no statement covers: real estate, physical gold, SGBs, RDs, and FDs of banks whose advice is not read. Each command shows
+Add property and physical gold in the browser: **Holdings**, then **Add a property** or **Add physical gold**. On the holding's page you
+record more purchases or a sale, correct an entry, or delete a holding added by mistake. A property is sold whole; a part sale is not supported.
+
+The command line does the same, and more. Only for what no statement covers: real estate, physical gold, SGBs, RDs, and FDs of banks whose advice is not read. Each command shows
 the risk and asks you to type `YES`. Stocks, funds, NPS, EPF and PPF are refused. To repair data by hand, start the server with
 `ALLOW_MANUAL_ENTRY=1`, and restart it without afterwards.
 

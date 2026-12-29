@@ -67,7 +67,7 @@ export function WhatToBring() {
         ))}
       </ul>
       <p className="mt-2 max-w-3xl border-t border-border pt-4 text-sm text-secondary">
-        Not read from a file yet: property, physical gold, sovereign gold bonds, recurring deposits, and other banks and brokers. Your
+        Not read from a file yet: sovereign gold bonds, recurring deposits, and other banks and brokers. Your
         monthly CDSL or NSDL demat statement is not needed here: it lists what you hold, not what you paid.
       </p>
     </>

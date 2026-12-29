@@ -6,7 +6,7 @@
 )]
 
 use dhan_domain::{AssetClass, AssetType, Compounding, DepositType, TxnType};
-use dhan_ports::{AssetFilter, Repos, Store, TrialCopy};
+use dhan_ports::{AssetFilter, Repos, Store, Stored, TrialCopy, Valuation};
 use dhan_services::records::{
     self, AssetChange, DepositChange, EntryRules, NewAsset, NewDeposit, NewTxn, TxnChange,
 };
@@ -17,7 +17,7 @@ use utoipa::{IntoParams, ToSchema};
 
 use super::{Answer, Done, Made, Shared, made, run};
 use crate::App;
-use crate::extract::{Body, Confirm, Ids, Params, member_ids};
+use crate::extract::{Body, Confirm, Ids, Params, Remove, Settle, member_ids};
 use crate::views::{
     AssetDetail, AssetView, DepositView, TxnPage, TxnView, ValuationView, price_json, returns_json,
 };
@@ -88,6 +88,10 @@ pub(crate) struct AssetBody {
     is_active: bool,
     notes: Option<String>,
     deposit: Option<DepositBody>,
+    /// Its first purchase, saved with it.
+    first_txn: Option<TxnBody>,
+    /// What it is worth, saved with it.
+    valuation: Option<ValuationBody>,
 }
 
 /// What changes in a deposit's terms: only what is sent. A holding with no terms yet needs
@@ -253,11 +257,18 @@ pub(crate) async fn create<S: Store + TrialCopy + 'static>(
             notes: b.notes,
         };
         let deposit = b.deposit.map(NewDeposit::from);
-        // The holding and its terms are saved together, or neither is.
+        let (first, value) = (b.first_txn.map(NewTxn::from), b.valuation);
+        // The holding and what comes with it are saved together, or not at all.
         let made = app.store.write(|r| {
             let asset = records::create_asset(r, &new)?;
             if let Some(d) = &deposit {
                 records::create_deposit(r, asset.id, d)?;
+            }
+            if let Some(t) = &first {
+                records::create_txn(r, asset.id, t)?;
+            }
+            if let Some(v) = &value {
+                v.save(r, asset.id)?;
             }
             detail(r, asset.id)
         })?;
@@ -379,17 +390,23 @@ pub(crate) async fn update<S: Store + TrialCopy + 'static>(
 }
 
 #[utoipa::path(delete, path = "/api/assets/{asset_id}", tag = "records",
-    params(("asset_id" = i64, Path), ("confirm" = Option<bool>, Query)),
-    responses((status = 200, body = AssetView, description = "Closed: kept with its history, shown as inactive")))]
+    params(("asset_id" = i64, Path), ("confirm" = Option<bool>, Query),
+        ("delete" = Option<bool>, Query, description = "Delete property or gold typed in by mistake, with its entries")),
+    responses((status = 200, body = AssetView, description = "Closed: kept with its history, shown as inactive; or as it was, when deleted")))]
 pub(crate) async fn close<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Ids(id): Ids<i64>,
-    Params(c): Params<Confirm>,
+    Params(c): Params<Remove>,
 ) -> Answer<AssetView> {
     let done = run(app.0, move |app| {
         let rules = app.entry_rules();
         app.store.write(|r| {
             rules.allow_change(r, id, c.confirm, None)?;
+            if c.delete {
+                let (asset, goals) = records::asset_with_goals(r, id)?;
+                records::delete_asset(r, id)?;
+                return Ok(AssetView::new(&asset, &goals));
+            }
             let asset = records::close_asset(r, id)?;
             let (_, goals) = records::asset_with_goals(r, id)?;
             Ok(AssetView::new(&asset, &goals))
@@ -462,32 +479,56 @@ pub(crate) struct TxnBody {
     notes: Option<String>,
 }
 
+impl From<TxnBody> for NewTxn {
+    fn from(t: TxnBody) -> NewTxn {
+        NewTxn {
+            kind: t.kind,
+            date: t.date,
+            units: t.units,
+            price_per_unit: t.price_per_unit,
+            forex_rate: t.forex_rate,
+            amount_inr: t.amount_inr,
+            charges_inr: t.charges_inr,
+            txn_id: t.txn_id,
+            lot_id: t.lot_id,
+            notes: t.notes,
+        }
+    }
+}
+
+/// Runs a change to a holding's transactions, then closes or opens the holding if asked.
+fn txn_change<T>(
+    r: &mut dyn Repos,
+    rules: EntryRules,
+    asset_id: i64,
+    c: &Settle,
+    work: impl FnOnce(&mut dyn Repos) -> ServiceResult<T>,
+) -> ServiceResult<T> {
+    rules.allow_change(r, asset_id, c.confirm, None)?;
+    let done = work(r)?;
+    if c.settle {
+        records::settle(r, asset_id)?;
+    }
+    Ok(done)
+}
+
 #[utoipa::path(post, path = "/api/assets/{asset_id}/transactions", tag = "records", request_body = TxnBody,
-    params(("asset_id" = i64, Path), ("confirm" = Option<bool>, Query)),
+    params(("asset_id" = i64, Path), ("confirm" = Option<bool>, Query),
+        ("settle" = Option<bool>, Query, description = "Close property or gold once all is sold, open it when some is left")),
     responses((status = 201, body = TxnView), (status = 409, description = "DUPLICATE or CONFIRMATION_NEEDED")))]
 pub(crate) async fn add_txn<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Ids(asset_id): Ids<i64>,
-    Params(c): Params<Confirm>,
+    Params(c): Params<Settle>,
     Body(t): Body<TxnBody>,
 ) -> Made<TxnView> {
-    let new = NewTxn {
-        kind: t.kind,
-        date: t.date,
-        units: t.units,
-        price_per_unit: t.price_per_unit,
-        forex_rate: t.forex_rate,
-        amount_inr: t.amount_inr,
-        charges_inr: t.charges_inr,
-        txn_id: t.txn_id,
-        lot_id: t.lot_id,
-        notes: t.notes,
-    };
+    let new = NewTxn::from(t);
     let done = run(app.0, move |app| {
         let rules = app.entry_rules();
         app.store.write(|r| {
-            rules.allow_change(r, asset_id, c.confirm, None)?;
-            records::create_txn(r, asset_id, &new)
+            txn_change(r, rules, asset_id, &c, |r| {
+                records::create_txn(r, asset_id, &new)
+            })
         })
     })
     .await?;
@@ -510,12 +551,13 @@ pub(crate) struct TxnPatch {
 }
 
 #[utoipa::path(put, path = "/api/assets/{asset_id}/transactions/{txn_id}", tag = "records", request_body = TxnPatch,
-    params(("asset_id" = i64, Path), ("txn_id" = i64, Path), ("confirm" = Option<bool>, Query)),
+    params(("asset_id" = i64, Path), ("txn_id" = i64, Path), ("confirm" = Option<bool>, Query),
+        ("settle" = Option<bool>, Query, description = "Close property or gold once all is sold, open it when some is left")),
     responses((status = 200, body = TxnView), (status = 404)))]
 pub(crate) async fn change_txn<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Ids((asset_id, id)): Ids<(i64, i64)>,
-    Params(c): Params<Confirm>,
+    Params(c): Params<Settle>,
     Body(t): Body<TxnPatch>,
 ) -> Answer<TxnView> {
     let change = TxnChange {
@@ -531,8 +573,9 @@ pub(crate) async fn change_txn<S: Store + TrialCopy + 'static>(
     let done = run(app.0, move |app| {
         let rules = app.entry_rules();
         app.store.write(|r| {
-            rules.allow_change(r, asset_id, c.confirm, None)?;
-            records::update_txn(r, asset_id, id, &change)
+            txn_change(r, rules, asset_id, &c, |r| {
+                records::update_txn(r, asset_id, id, &change)
+            })
         })
     })
     .await?;
@@ -540,18 +583,20 @@ pub(crate) async fn change_txn<S: Store + TrialCopy + 'static>(
 }
 
 #[utoipa::path(delete, path = "/api/assets/{asset_id}/transactions/{txn_id}", tag = "records",
-    params(("asset_id" = i64, Path), ("txn_id" = i64, Path), ("confirm" = Option<bool>, Query)),
+    params(("asset_id" = i64, Path), ("txn_id" = i64, Path), ("confirm" = Option<bool>, Query),
+        ("settle" = Option<bool>, Query, description = "Close property or gold once all is sold, open it when some is left")),
     responses((status = 204), (status = 404)))]
 pub(crate) async fn delete_txn<S: Store + TrialCopy + 'static>(
     app: Shared<S>,
     Ids((asset_id, id)): Ids<(i64, i64)>,
-    Params(c): Params<Confirm>,
+    Params(c): Params<Settle>,
 ) -> Done {
     run(app.0, move |app| {
         let rules = app.entry_rules();
         app.store.write(|r| {
-            rules.allow_change(r, asset_id, c.confirm, None)?;
-            records::delete_txn(r, asset_id, id)
+            txn_change(r, rules, asset_id, &c, |r| {
+                records::delete_txn(r, asset_id, id)
+            })
         })
     })
     .await?;
@@ -574,6 +619,13 @@ pub(crate) struct ValuationBody {
     notes: Option<String>,
 }
 
+impl ValuationBody {
+    fn save(&self, r: &mut dyn Repos, asset_id: i64) -> ServiceResult<Stored<Valuation>> {
+        let notes = self.notes.as_deref();
+        records::create_valuation(r, asset_id, self.date, self.value_inr, &self.source, notes)
+    }
+}
+
 #[utoipa::path(post, path = "/api/assets/{asset_id}/valuations", tag = "records", request_body = ValuationBody,
     params(("asset_id" = i64, Path), ("confirm" = Option<bool>, Query)),
     responses((status = 201, body = ValuationView), (status = 404)))]
@@ -587,14 +639,7 @@ pub(crate) async fn add_valuation<S: Store + TrialCopy + 'static>(
         let rules = app.entry_rules();
         app.store.write(|r| {
             rules.allow_change(r, asset_id, c.confirm, None)?;
-            records::create_valuation(
-                r,
-                asset_id,
-                v.date,
-                v.value_inr,
-                &v.source,
-                v.notes.as_deref(),
-            )
+            v.save(r, asset_id)
         })
     })
     .await?;

@@ -7,6 +7,7 @@ import { useMembers } from '@/state/members'
 import { ASSET_CLASS_LABELS, HOLDING_TYPES, TYPE_OF_PAGE, assetHref, holdingTypeOf } from '@/lib/labels'
 import { formatDate, formatPoints, formatXIRR } from '@/lib/format'
 import { holdingWarning, sumOf, maturesSoon } from '@/lib/holdings'
+import { AddByHand } from '@/components/domain/AddByHand'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { tone } from '@/components/ui/Figure'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
@@ -245,6 +246,12 @@ export function HoldingsView() {
             </p>
           )}
         </div>
+      )}
+      {now && !query && (!type || type.types.includes('REAL_ESTATE') || type.types.includes('GOLD')) && (
+        <section className="mt-10" aria-label="Property and physical gold">
+          <p className="mb-3 text-secondary">Property and physical gold have no statement to read, so you add them here.</p>
+          <AddByHand kinds={(['REAL_ESTATE', 'GOLD'] as const).filter((k) => !type || type.types.includes(k))} />
+        </section>
       )}
     </div>
   )

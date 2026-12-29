@@ -241,6 +241,14 @@ impl Assets for Tx<'_> {
         found(n, "asset", a.id)
     }
 
+    fn delete_asset(&mut self, id: i64) -> RepoResult<()> {
+        let n = self
+            .sql
+            .execute("DELETE FROM assets WHERE id = ?1", [id])
+            .sql()?;
+        found(n, "asset", id)
+    }
+
     fn unmatured_past_maturity(&mut self, today: Date) -> RepoResult<Vec<Stored<Asset>>> {
         let columns = ASSET
             .split(", ")

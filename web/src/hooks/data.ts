@@ -1,6 +1,6 @@
 // The data each screen reads, with the old app's hook names, so screens moved over read alike.
 import { api } from '@/api/endpoints'
-import type { HarvestResponse, TaxSummaryResponse, FamilyCardInput, GoalProjection, AssetType, FDDetail, Goal, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, Asset } from '@/api/types'
+import type { HarvestResponse, TaxSummaryResponse, FamilyCardInput, GoalProjection, AssetType, FDDetail, Goal, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, AssetPage } from '@/api/types'
 import { currentFy } from '@/lib/fy'
 import { useCallback, useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -63,7 +63,7 @@ export function useStatus() {
 }
 
 export interface AssetDetail {
-  asset: Asset
+  asset: AssetPage
   holding: HoldingRow | null      // the same row, and so the same figures, as on the Holdings page
   returns: ReturnResult | null    // units, prices and the pension share
   deposit: FDDetail | null
