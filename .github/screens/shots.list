@@ -1,0 +1,3 @@
+[{"name": "site-tax-before", "base": "https://dhirajkkasar.github.io", "path": "/dhanboard/", "wait": "Tax, while you can", "selector": "section.part:has(h2:has-text('Tax, while you can'))"},
+ {"name": "site-tax-after", "base": "http://127.0.0.1:8020", "path": "/", "wait": "Tax, while you can", "selector": "section.part:has(h2:has-text('Tax, while you can'))"},
+ {"name": "site-return-after", "base": "http://127.0.0.1:8020", "path": "/#tax-return", "wait": "Your tax return, as a file", "selector": "#tax-return"}]
