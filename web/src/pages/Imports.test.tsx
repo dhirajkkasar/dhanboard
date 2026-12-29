@@ -119,6 +119,38 @@ describe('imports', () => {
     await waitFor(() => expect(served.calls.slice(post + 1).some((c) => c.url === '/api/inbox')).toBe(true))
   })
 
+  it('covers the page while it works, and lets the person carry on in the background', async () => {
+    const user = userEvent.setup()
+    let finish: (r: Response) => void = () => {}
+    served.routes['/api/prices/refresh'] = () => new Promise<Response>((done) => { finish = done })
+    openApp('/imports')
+    const start = await screen.findByRole('button', { name: 'Update now' })
+    await user.click(start)
+    const cover = await screen.findByRole('dialog', { name: /Updating the prices/ })
+    expect(cover).toHaveTextContent('0:00 so far')
+    expect(start.closest('[inert]')).not.toBeNull()
+    await user.click(within(cover).getByRole('button', { name: 'Continue in background' }))
+    // The page is back, nothing can be started twice, and the header says it goes on.
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(start.closest('[inert]')).toBeNull()
+    expect(start).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Check now' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Updating the prices/ })).toBeInTheDocument()
+    finish(json({ refreshed: 3, skipped: 0, failed: 0 }))
+    expect(await screen.findByText('3 prices updated.')).toBeInTheDocument()
+    expect(start).toBeEnabled()
+  })
+
+  it('updates the prices from the header too, and says there when it cannot', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/prices/refresh'] = () => json({ error: { code: 'CONFLICT', message: 'A price refresh is already running.' } }, 409)
+    openApp('/goals')
+    await user.click(await screen.findByRole('button', { name: /^(Updated|Not updated)/ }))
+    await user.click(await screen.findByRole('button', { name: 'Update prices now' }))
+    expect(await screen.findByText('A price refresh is already running.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('says why the prices could not be updated', async () => {
     const user = userEvent.setup()
     served.routes['/api/prices/refresh'] = () => json({ error: { code: 'CONFLICT', message: 'A price refresh is already running.' } }, 409)
