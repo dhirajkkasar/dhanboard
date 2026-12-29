@@ -1,0 +1,43 @@
+name: Something is wrong
+description: A screen, figure, import or command does not do what it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach a real statement, or type a real PAN, account number or amount.** Issues are public, and blacking out a PDF often leaves the text underneath.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Made-up figures are fine.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be seen again?
+      description: Step by step. Say whether it happens in the demo household too.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "0.1.0, from dhan --version"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Mac (Apple silicon), Mac (Intel), Windows, Linux, Docker]
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: Nothing here, screenshots included, shows a real PAN, account number, name or amount
+          required: true
