@@ -4,9 +4,11 @@
 
 A personal, local-first investment portfolio tracker for an Indian household. Tracks equities, mutual funds, fixed deposits, PPF/EPF/NPS, US stocks, gold, real estate, and RSUs — with accurate XIRR, FIFO tax lot tracking, goal funding and tax preparation.
 
-Statements arrive by email and are imported by themselves: Dhanboard reads a Gmail account that holds only statements, saves what checks out, and asks you about the rest. Prices and net worth update daily.
+Import statements yourself, or have them arrive by email and be imported by themselves: Dhanboard can read a Gmail account that holds only statements, save what checks out, and ask you about the rest. Prices and net worth update daily.
 
-**[Website and tour](https://dhirajkkasar.github.io/dhanboard/)** | **[Wiki](https://github.com/dhirajkkasar/dhanboard/wiki)** | **[Setup](#setup)** | **[Try it with demo data](#3-build-and-start)**
+**[Download it](#setup)** for macOS, Linux or Windows and start it in two minutes; nothing else to install.
+
+**[Website and tour](https://dhirajkkasar.github.io/dhanboard/)** | **[Wiki](https://github.com/dhirajkkasar/dhanboard/wiki)** | **[Setup](#setup)** | **[Try it with demo data](#try-the-demo-or-add-your-data)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
@@ -88,7 +90,113 @@ US trades is SBI's published TT buying rate.
 
 ## Setup
 
-### Prerequisites (macOS)
+The quickest way in is a download: one archive for your system, with nothing else to install. No Rust, Node, Docker, token or
+Google project is needed. [Building from source](#build-from-source) comes after.
+
+### Two-minute start on a Mac
+
+Needs macOS 11 or newer.
+
+1. Download the archive for your Mac from the [latest release](https://github.com/dhirajkkasar/dhanboard/releases/latest):
+   [Apple silicon (M1 and later)](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-macos-arm64.tar.gz) or
+   [Intel](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-macos-x64.tar.gz).
+2. Double-click it in Finder. It unpacks into a folder named `dhanboard`. Keep that folder where you want your data to live,
+   such as your home folder (see [Good to know](#good-to-know)).
+3. Open Terminal, type `cd ` (with a space), drag the `dhanboard` folder onto the window and press Return.
+4. Allow the programs once. They are not signed by Apple yet; [the macOS warning](#the-macos-warning) explains what that means.
+   ```bash
+   xattr -dr com.apple.quarantine .
+   ```
+5. Start it, then open http://localhost:8000 in your browser. Control-C stops it.
+   ```bash
+   ./dhanboard-server
+   ```
+
+### Two-minute start on Linux
+
+Needs 64-bit Intel or AMD Linux with glibc 2.34 or newer, such as Ubuntu 22.04, Debian 12 or Fedora 35 and later.
+
+1. Download [dhanboard-linux-x64.tar.gz](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-linux-x64.tar.gz) from the [latest release](https://github.com/dhirajkkasar/dhanboard/releases/latest).
+2. Unpack it and start the server, then open http://localhost:8000 in your browser. Control-C stops it.
+   ```bash
+   tar -xzf dhanboard-linux-x64.tar.gz
+   cd dhanboard
+   ./dhanboard-server
+   ```
+
+### Two-minute start on Windows
+
+Needs 64-bit Windows 10 or 11.
+
+1. Download [dhanboard-windows-x64.zip](https://github.com/dhirajkkasar/dhanboard/releases/latest/download/dhanboard-windows-x64.zip) from the [latest release](https://github.com/dhirajkkasar/dhanboard/releases/latest).
+2. In File Explorer, right-click it, choose **Extract All** and pick your own user folder, such as `C:\Users\you`. It
+   unpacks into a folder named `dhanboard`. Keep it inside your user folder: your data is only as private as the folder it is
+   in (see [Who can read Dhanboard's files](#settings)).
+3. Open the `dhanboard` folder, right-click an empty space in it and choose **Open in Terminal** (on Windows 10: Shift+right-click,
+   **Open PowerShell window here**).
+4. Start it, then open http://localhost:8000 in your browser. Control-C stops it.
+   ```powershell
+   .\dhanboard-server.exe
+   ```
+   The programs are not code-signed yet, so Windows may say "Windows protected your PC" when one is opened from File Explorer.
+   Started from the terminal as above, they usually open without it; `START-HERE.txt` says what to do if not.
+
+### Try the demo, or add your data
+
+Each download has a `START-HERE.txt` with these steps too.
+
+- **Try the demo first:** stop the server, then in the `dhanboard` folder run the commands below. Your own data is not touched;
+  start the server without `DHANBOARD_DB` to come back to it.
+  ```bash
+  ./dhan demo demo.db
+  DHANBOARD_DB=demo.db INBOX_SYNC_ENABLED=0 ./dhanboard-server
+  ```
+  On Windows, in PowerShell:
+  ```powershell
+  .\dhan.exe demo demo.db
+  $env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe
+  ```
+- **Add your data:** with the server running, open a second terminal in the same folder and run `./dhan quick-start`
+  (`.\dhan.exe quick-start` on Windows). It adds the people in your household, imports their statements and asks about the rest,
+  one question at a time.
+- **Start at login:** on a Mac, `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents. Downloads
+  after v0.1.0 add the same on Linux (`./login_agent.sh install`, a systemd user service) and Windows (`login_task.ps1`, a Task
+  Scheduler entry); their `START-HERE.txt` says how. See [Running by Itself](#running-by-itself).
+
+### Good to know
+
+- **Always start the server from the same folder.** The database, `dhanboard.db`, is created in the folder where the server
+  starts, so started from another folder the app is empty. To keep it somewhere else, copy `.env.example` to `.env` in that
+  folder and set `DHANBOARD_DB` to the database's full path.
+- **Back up `dhanboard.db` before you update.** Stop the server (`./login_agent.sh stop` if it starts at login), copy
+  `dhanboard.db` somewhere safe, unpack the new download and copy its programs over the old ones (and `login_agent.sh` or `login_task.ps1`,
+  then allow them again as in step 4). Your `dhanboard.db` and `.env` are never in a download, so they stay as they are.
+- **Check a download** against `SHA256SUMS` from the same release: put both in one folder and run
+  `shasum -a 256 -c SHA256SUMS --ignore-missing` on a Mac, or `sha256sum -c SHA256SUMS --ignore-missing` on Linux. It should
+  print `OK` beside the file you downloaded. On Windows, `(Get-FileHash dhanboard-windows-x64.zip -Algorithm SHA256).Hash` in
+  PowerShell should match the file's line in `SHA256SUMS`.
+- **What is optional,** and when you need it:
+  - `API_TOKEN`: only when other computers should reach the server, as in [Docker](#docker). On your own computer, leave it empty.
+  - [Statements by email](#statements-by-email): only if you want statements read from a Gmail mailbox by themselves. Its
+    passwords are kept in your system's secret store (see [Settings](#settings)). Without it, import files with `dhan import` or
+    `dhan quick-start`. Once a mailbox is set up, the statements it reads come by email only.
+  - [Backup to a folder](#backup-to-a-folder), the recommended backup: set `BACKUP_DIR` to a folder that iCloud Drive, Dropbox or
+    OneDrive keeps in step. [Google Drive backup](#google-drive-backup) is an advanced option that needs a Google Cloud project
+    of your own.
+
+#### The macOS warning
+
+The downloads are not code-signed yet, so the first time you open them macOS may say that it cannot check them for malicious
+software, and refuse. That means Apple has not checked who made them; it does not mean anything was found. Check the download
+against `SHA256SUMS` first. Then allow the programs once, either with `xattr -dr com.apple.quarantine .` in the `dhanboard` folder,
+or after the warning in **System Settings > Privacy & Security**, with **Open Anyway** (once for each program). After an update,
+allow the new programs the same way.
+
+### Build from source
+
+For working on Dhanboard, or on a system without a download.
+
+#### Prerequisites (macOS)
 
 1. Xcode command line tools: `xcode-select --install`
 2. Rust, through rustup (not Homebrew's `rust`, which ignores the pinned version; run
@@ -103,7 +211,7 @@ US trades is SBI's published TT buying rate.
    `brew install node`
 4. `jq` and `cargo-deny`, used by the checks: `brew install jq cargo-deny`
 
-### 1. Get the code
+#### 1. Get the code
 
 ```bash
 git clone https://github.com/dhirajkkasar/dhanboard.git
@@ -111,13 +219,16 @@ cd dhanboard
 git config core.hooksPath .githooks   # stops any commit that would publish personal data
 ```
 
-### 2. Configure
+#### 2. Configure
 
 ```bash
-cp .env.example .env                  # then set API_TOKEN to the output of: openssl rand -hex 32
+cp .env.example .env                  # optional: every setting has a default
 ```
 
-### 3. Build and start
+`API_TOKEN` is needed only when other computers should reach the server (see [Settings](#settings)); on your own computer
+leave it empty.
+
+#### 3. Build and start
 
 The server has the web app built into it, so build the web app first:
 
@@ -143,7 +254,7 @@ until a mailbox is set up (or says why it cannot be on this computer); either no
 
 To have it start at every login, see [Running by Itself](#running-by-itself).
 
-### Updating
+#### Updating a source build
 
 Stop the server, then:
 
@@ -235,6 +346,10 @@ With `INBOX_SYNC_ENABLED=1` the server then makes the copies by itself.
 ---
 
 ## Statements by Email
+
+Optional: files can always be imported by hand (`dhan import`, `dhan quick-start`), and `dhan quick-start` offers this at the end.
+It needs the macOS Keychain for its passwords, so today it works on a Mac only. Once a mailbox is set up, the statements it
+reads come by email only.
 
 Dhanboard reads a Gmail account that receives nothing but statements. It opens it read-only over IMAP with an app password:
 nothing in the mailbox is marked, moved or deleted, and links in emails are never opened.
@@ -329,7 +444,7 @@ Saving a statement also takes a snapshot, so the Net Worth chart moves with it.
 EPF has no monthly statement, so `EPF_AUTOFILL_ON_STARTUP=1` adds each month's contribution with the last month's amounts.
 When the passbook is imported, its row takes the place of the estimate for the same month; nothing is doubled.
 
-A login agent starts the server with both set, now and at every login. Build the server first (see [Setup](#setup)):
+A login agent starts the server with both set, now and at every login. From a source build, build the server first (see [Build from source](#build-from-source)):
 
 ```bash
 tools/login_agent.sh install   # log in ~/Library/Logs/dhanboard.log
