@@ -27,6 +27,8 @@ What a user notices in each release. Dates are when it was published.
 - A statement in a name that is not in the household is saved only once you accept that
 - The README, website and wiki start with the double-click and the browser; the terminal steps come after, for
   v0.1.0 and for those who prefer them
+- The website and README open with "Statements in by email. Tax return out as a file.", and the website shows the app on its
+  first screen
 - Files can be imported by hand with a statements mailbox set up
 - A holding with no price is named on the overview, because net worth leaves it out
 
