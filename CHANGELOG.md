@@ -29,6 +29,8 @@ What a user notices in each release. Dates are when it was published.
   v0.1.0 and for those who prefer them
 - The website and README open with "Statements in by email. Tax return out as a file.", and the website shows the app on its
   first screen
+- The website has a section on the tax return: its five steps, the comparison with the department's figures, foreign shares, and
+  its limits
 - Files can be imported by hand with a statements mailbox set up
 - A holding with no price is named on the overview, because net worth leaves it out
 
