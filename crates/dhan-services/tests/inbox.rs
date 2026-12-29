@@ -190,6 +190,13 @@ fn world() -> World {
     }
 }
 
+/// A program runs one check at a time, so the tests that run one take turns.
+fn turn() -> std::sync::MutexGuard<'static, ()> {
+    static TURN: Mutex<()> = Mutex::new(());
+    TURN.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 fn says_what_was_ignored(dry: &dhan_services::inbox::CheckResponse) {
     assert_eq!(
         (dry.ignored_by[0].reason, dry.ignored_by[0].count),
@@ -213,6 +220,7 @@ fn says_what_was_ignored(dry: &dhan_services::inbox::CheckResponse) {
 
 #[test]
 fn a_check_saves_what_raises_no_doubt() {
+    let _turn = turn();
     let w = world();
     {
         let mut m = w.mail.0.lock().expect("lock");
@@ -317,6 +325,42 @@ fn a_check_saves_what_raises_no_doubt() {
     ));
     let last = w.check.check(false).expect("last");
     assert!(last.files.is_empty(), "every email is read now");
+}
+
+#[test]
+fn a_dismissed_file_can_be_brought_back() {
+    let _turn = turn();
+    let w = world();
+    w.mail.0.lock().expect("lock").insert(
+        "7:1".into(),
+        (
+            email(
+                "asha@example.com",
+                "odd",
+                &[("odd.csv", b"nothing,here\n1,2\n")],
+            ),
+            true,
+        ),
+    );
+    let checked = || w.check.check(false).expect("check").files;
+    let id = checked()[0].id.expect("id");
+    assert!(matches!(
+        w.check.restore(id),
+        Err(ServiceError::Conflict(_))
+    ));
+    w.check.dismiss(id).expect("dismiss");
+    assert!(checked().is_empty(), "its email is read");
+    assert_eq!(w.check.restore(id).expect("restore").status, "waiting");
+    // Its email is read again, and the file tried again.
+    let again = checked();
+    assert_eq!(
+        (again[0].id, again[0].status.as_str()),
+        (Some(id), "waiting")
+    );
+    assert!(matches!(
+        w.check.restore(99),
+        Err(ServiceError::NotFound(_))
+    ));
 }
 
 #[test]

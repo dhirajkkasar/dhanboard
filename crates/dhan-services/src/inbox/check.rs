@@ -718,6 +718,27 @@ impl<S: Store + TrialCopy> StatementCheckService<S> {
         self.finish(&key)?;
         Ok(saved.into())
     }
+
+    /// Puts a dismissed file back among those waiting. Its email is read again at the next
+    /// check, which saves the file if nothing is wrong with it by then.
+    ///
+    /// # Errors
+    /// `NotFound`, or `Conflict` when it is not dismissed.
+    pub fn restore(&self, file_id: i64) -> ServiceResult<CheckedFile> {
+        let _running = one_at_a_time()?;
+        self.store.write(|r| {
+            let mut file = r
+                .inbox_file(file_id)?
+                .ok_or_else(|| ServiceError::NotFound("File not found".into()))?
+                .row;
+            if file.status != "dismissed" {
+                return Err(ServiceError::Conflict("This file is not dismissed.".into()));
+            }
+            file.status = "waiting".into();
+            r.forget_message(&file.message_key)?;
+            Ok(r.save_inbox_file(&file)?.into())
+        })
+    }
 }
 
 /// Monthly statements that have not come for a member who gets them, less those the user

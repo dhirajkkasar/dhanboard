@@ -86,6 +86,23 @@ describe('imports', () => {
     expect(JSON.parse(String(sent('/api/inbox/files/2', 'POST')[0].init.body))).toEqual({ action: 'dismiss' })
   })
 
+  it('brings dismissed files back, one or all', async () => {
+    const user = userEvent.setup()
+    const inbox = structuredClone(fixtures.inboxAll)
+    const file = (id: number) => ({ ...inbox.files[1], id, filename: `nps-${id}.pdf`, status: 'dismissed' as never })
+    served.routes['/api/inbox'] = () => json({ ...inbox, files: [file(7), file(8)] })
+    served.routes['/api/inbox/files/7'] = () => json({ ...file(7), status: 'waiting' })
+    served.routes['/api/inbox/files/8'] = () => json({ error: { code: 'CONFLICT', message: 'A check is already running.' } }, 409)
+    openApp('/imports')
+    await user.click(await screen.findByText('Dismissed files (2)'))
+    await user.click(screen.getByRole('button', { name: 'Bring back nps-7.pdf' }))
+    await waitFor(() => expect(sent('/api/inbox/files/7', 'POST')).toHaveLength(1))
+    expect(JSON.parse(String(sent('/api/inbox/files/7', 'POST')[0].init.body))).toEqual({ action: 'restore' })
+    await user.click(await screen.findByRole('button', { name: 'Bring all back' }))
+    expect(await screen.findByText('A check is already running.')).toBeInTheDocument()
+    expect(sent('/api/inbox/files/7', 'POST')).toHaveLength(2)
+  })
+
   it('undoes an import after asking', async () => {
     const user = userEvent.setup()
     served.routes['/api/imports/batches/1/undo'] = () => json({ ...fixtures.importBatches[0], undone_at: '2026-12-27T10:00:00Z' })

@@ -7,7 +7,7 @@ import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { useMembers } from '@/state/members'
 import { statementLabel } from '@/lib/labels'
 import { formatDate, formatDateTime } from '@/lib/format'
-import { BatchRow, WaitingFile } from '@/components/domain/ImportRows'
+import { BatchRow, DismissedFiles, WaitingFile } from '@/components/domain/ImportRows'
 import { IgnoredEmails } from '@/components/domain/IgnoredEmails'
 import { MailboxNote, mailboxSet } from '@/components/domain/MailboxNote'
 import { Link } from '@/components/ui/Link'
@@ -34,7 +34,7 @@ const CHECKING = {
 }
 
 export default function ImportsPage() {
-  const { status, settings, settingsMessage, waiting, recentFiles, missing, batches, batchesFailed, loading, error, reload } = useImports()
+  const { status, settings, settingsMessage, waiting, dismissed, recentFiles, missing, batches, batchesFailed, loading, error, reload } = useImports()
   const client = useQueryClient()
   const { members } = useMembers()
   const { hideAmounts } = usePrivateMoney()
@@ -121,6 +121,7 @@ export default function ImportsPage() {
               {waiting.map((f) => <WaitingFile key={f.id} file={f} owner={name(f.member_id)} members={members} onDone={changed} />)}
             </section>
           ) : <p className="mt-8">No statement is waiting for you.</p>}
+          <DismissedFiles files={dismissed} ownerOf={name} onDone={changed} />
 
           {missing.length > 0 && (
             <section className="mt-12">

@@ -103,6 +103,13 @@ impl Inbox for Tx<'_> {
         )
     }
 
+    fn forget_message(&mut self, key: &str) -> RepoResult<()> {
+        self.sql
+            .execute("DELETE FROM inbox_messages WHERE message_key = ?1", [key])
+            .sql()?;
+        Ok(())
+    }
+
     fn add_message(&mut self, key: &str, status: &str, reason: Option<&str>) -> RepoResult<()> {
         self.sql
             .execute(
