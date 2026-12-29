@@ -191,6 +191,8 @@ pub(crate) enum Action {
     /// Save it in spite of its reasons.
     Approve,
     Dismiss,
+    /// Put a dismissed file back among those waiting.
+    Restore,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -213,6 +215,7 @@ pub(crate) async fn file<S: Store + TrialCopy + 'static>(
     let done = crate::error::blocking(move || match body.action {
         Action::Approve => app.statement_check().approve(id, body.member_id),
         Action::Dismiss => app.statement_check().dismiss(id),
+        Action::Restore => app.statement_check().restore(id),
     })
     .await?;
     Ok(axum::Json(done))

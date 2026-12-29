@@ -58,13 +58,47 @@ export function WaitingFile({ file, owner, members, onDone }: { file: InboxFile;
       </div>
       {asking && (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <span>{asking === 'save' ? 'Save it although something does not match? You can undo it below.' : 'Never offer this file again?'}</span>
+          <span>{asking === 'save' ? 'Save it although something does not match? You can undo it below.' : 'Set it aside? You can bring it back from Dismissed files.'}</span>
           <button className="ctl ctl-main" disabled={busy} onClick={confirm}>{busy ? 'Working…' : asking === 'save' ? 'Yes, save' : 'Yes, dismiss'}</button>
           <button className="ctl" disabled={busy} onClick={() => setAsking(null)}>Cancel</button>
         </div>
       )}
       {problem && <p role="alert" className="mt-2 text-loss">{hideAmounts(problem)}</p>}
     </div>
+  )
+}
+
+/** Files set aside, folded away; each can be brought back, or all at once. */
+export function DismissedFiles({ files, ownerOf, onDone }: { files: InboxFile[]; ownerOf: (id: number | null) => string; onDone: () => void }) {
+  // One of several can fail, so the page loads again either way.
+  const { busy, problem, act } = useAction(() => {})
+  const { hideAmounts } = usePrivateMoney()
+  if (files.length === 0) return null
+  const restore = (some: InboxFile[]) => act(async () => {
+    try {
+      for (const f of some) await api.inbox.restore(f.id!)
+    } finally {
+      onDone()
+    }
+  })
+  return (
+    <details className="mt-6">
+      <summary className="cursor-pointer text-secondary">Dismissed files ({files.length})</summary>
+      <p className="mt-3 max-w-2xl text-sm text-secondary">
+        Later checks skip these. A file you bring back waits for you above, and the next check tries it again: it is saved if the earlier
+        statements it needed are in by then.
+      </p>
+      {files.length > 1 && <button type="button" className="ctl mt-3" disabled={busy} onClick={() => restore(files)}>{busy ? 'Working…' : 'Bring all back'}</button>}
+      {problem && <p role="alert" className="mt-2 text-loss">{hideAmounts(problem)}</p>}
+      <ul aria-label="Dismissed files" className="mt-3">
+        {files.map((f) => (
+          <li key={f.id} className="ln">
+            <span className="min-w-0 break-words"><b className="font-medium">{statementLabel(f.kind)}</b> <span className="ml-1 text-sm text-secondary">{ownerOf(f.member_id)}, {f.filename}</span></span>
+            <button type="button" className="lnk shrink-0" disabled={busy} aria-label={`Bring back ${f.filename}`} onClick={() => restore([f])}>Bring back</button>
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 

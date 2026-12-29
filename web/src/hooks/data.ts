@@ -189,6 +189,7 @@ export function useImports() {
     settings: inbox.data?.settings ?? null,
     settingsMessage: inbox.data?.settings_message ?? null,
     waiting: files.filter((f) => f.status === 'waiting'),
+    dismissed: files.filter((f) => f.status === 'dismissed'),
     recentFiles: files.filter((f) => f.status === 'saved' || f.status === 'matched'),
     missing: inbox.data?.missing ?? [],
     batches: batches.data,

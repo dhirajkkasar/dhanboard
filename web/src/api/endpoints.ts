@@ -165,6 +165,7 @@ export const api = {
     check: () => call<CheckResult>('/inbox/check', { method: 'POST', timeoutMs: 300_000 }),
     approve: (fileId: number, memberId?: number) =>
       call<InboxFile>(pathWith('/inbox/files/{id}', { id: fileId }), { method: 'POST', json: { action: 'approve', member_id: memberId ?? null } }),
+    restore: (fileId: number) => call<InboxFile>(pathWith('/inbox/files/{id}', { id: fileId }), { method: 'POST', json: { action: 'restore' } }),
     dismiss: (fileId: number) => call<InboxFile>(pathWith('/inbox/files/{id}', { id: fileId }), { method: 'POST', json: { action: 'dismiss' } }),
     remindLater: (memberId: number, kind: string) =>
       call<{ hidden_until: string }>('/inbox/missing/later', { method: 'POST', json: { member_id: memberId, kind } }),

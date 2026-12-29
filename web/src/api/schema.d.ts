@@ -817,7 +817,7 @@ export interface components {
          * @description What to do with a waiting file.
          * @enum {string}
          */
-        Action: "approve" | "dismiss";
+        Action: "approve" | "dismiss" | "restore";
         /** @description A holding as typed in, with a deposit's terms for a deposit. */
         AssetBody: {
             asset_class: string;

@@ -301,6 +301,8 @@ pub trait Inbox {
     fn save_inbox_file(&mut self, file: &InboxFile) -> RepoResult<Stored<InboxFile>>;
     /// The keys of every email read.
     fn message_keys(&mut self) -> RepoResult<Vec<String>>;
+    /// Forgets that an email was read, so that the next check reads it again.
+    fn forget_message(&mut self, key: &str) -> RepoResult<()>;
     /// Marks an email read, once.
     fn add_message(&mut self, key: &str, status: &str, reason: Option<&str>) -> RepoResult<()>;
 }
