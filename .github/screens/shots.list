@@ -1,0 +1,6 @@
+[{"name": "loans-home", "base": "http://127.0.0.1:8010", "path": "/personal-info", "click": ["Home Loan"], "wait": "owed now", "selector": "#loans"},
+ {"name": "loans-car", "base": "http://127.0.0.1:8010", "path": "/personal-info", "click": ["Car Loan"], "wait": "to work out what is owed now", "selector": "#loans"},
+ {"name": "loans-page", "base": "http://127.0.0.1:8010", "path": "/personal-info", "click": ["Home Loan", "Car Loan"], "wait": "owed now"},
+ {"name": "loans-error", "base": "http://127.0.0.1:8010", "path": "/personal-info", "click": ["Home Loan"], "wait": "Lender", "selector": "#loans",
+  "fake": {"**/api/loans": {"error": {"code": "FAILED", "message": "Something went wrong"}}}},
+ {"name": "family-empty", "base": "http://127.0.0.1:8011", "path": "/personal-info", "wait": "Nothing here yet"}]
