@@ -12,7 +12,7 @@ There is no Dhanboard account or cloud: it runs on your own computer.
 
 **[Download it](#setup)** for macOS, Linux or Windows and start it in two minutes; nothing else to install.
 
-**[Website and tour](https://dhirajkkasar.github.io/dhanboard/)** | **[Wiki](https://github.com/dhirajkkasar/dhanboard/wiki)** | **[Setup](#setup)** | **[Try it with demo data](#try-the-demo-or-add-your-data)**
+**[Website and tour](https://dhirajkkasar.github.io/dhanboard/)** | **[Wiki](https://github.com/dhirajkkasar/dhanboard/wiki)** | **[Setup](#setup)** | **[Try it with demo data](#try-the-demo-or-add-your-data)** | **[How it compares](https://dhirajkkasar.github.io/dhanboard/compare.html)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">

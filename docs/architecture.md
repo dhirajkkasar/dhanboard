@@ -89,7 +89,7 @@ pages whose background is not known, such as the README). The same shape is in `
 
 ## The project's page
 
-`site/` is a plain HTML page, published to GitHub Pages by `.github/workflows/site.yml` when it
+`site/` is plain HTML (the project's page and `compare.html`, the comparison with other apps), published to GitHub Pages by `.github/workflows/site.yml` when it
 changes on `main`. It uses the screenshots in `docs/images`, as the README and the wiki do. Take new
 ones only from a made-up household (`dhan demo`), and check that no mailbox address shows.
 

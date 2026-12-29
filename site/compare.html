@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dhanboard compared with Wealthfolio, Paisa, ArthSaarthi and a spreadsheet</title>
+  <meta name="description" content="An honest comparison of Dhanboard with Wealthfolio, Paisa, ArthSaarthi and a spreadsheet, including what each does better, with a source for every claim.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="wrap top">
+  <a href="./">
+    <picture>
+      <source srcset="images/logo-dark.svg" media="(prefers-color-scheme: dark)">
+      <img src="images/logo.svg" alt="Dhanboard" width="222" height="34">
+    </picture>
+  </a>
+  <nav aria-label="Main">
+    <a href="./#features">Features</a>
+    <a href="./#install">Install</a>
+    <a href="compare.html" aria-current="page">Compare</a>
+    <a href="https://github.com/dhirajkkasar/dhanboard/wiki">Wiki</a>
+    <a href="https://github.com/dhirajkkasar/dhanboard">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap compare-top">
+    <h1>How Dhanboard compares</h1>
+    <p>Dhanboard is one of several free, open-source ways to keep your investments on your own computer. Here is how it stands beside three others and a spreadsheet, including where they do more. Every claim about another app comes from that app&rsquo;s own README or documentation, linked under <a href="#sources">Sources</a>, as it read on 29 December 2026. If something here is out of date, please <a href="https://github.com/dhirajkkasar/dhanboard/issues">say so</a>.</p>
+  </section>
+
+  <section class="part" aria-labelledby="short">
+    <div class="wrap">
+      <h2 id="short">In short</h2>
+      <dl class="facts">
+        <div><dt>Choose Dhanboard</dt><dd>if you are an Indian household that wants statements read from email and an ITR-1 or ITR-2 file at the end of the year, without typing your trades.</dd></div>
+        <div><dt>Choose another</dt><dd>for a phone app, spending and budgets, loans in your net worth, or broker accounts synced directly. The table says which app has which.</dd></div>
+        <div><dt>Choose a spreadsheet</dt><dd>if you want to shape everything yourself and do not mind entering it. It is still the most flexible of all.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="table">
+    <div class="wrap">
+      <h2 id="table">Side by side</h2>
+      <p class="note">&ldquo;Not described&rdquo; means the app&rsquo;s own README and documentation do not mention it, not that it is impossible.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Dhanboard, Wealthfolio, Paisa, ArthSaarthi and a spreadsheet, side by side">
+        <table class="compare">
+          <thead><tr><th scope="col"></th><th scope="col">Dhanboard</th><th scope="col">Wealthfolio</th><th scope="col">Paisa</th><th scope="col">ArthSaarthi</th><th scope="col">A spreadsheet</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Runs on</th>
+              <td>A download for Mac, Windows and Linux, used in the browser on the same computer</td>
+              <td class="better">Desktop on Windows, Mac and Linux; iOS and Android apps; self-hosted Docker <a href="#s-wf">[1]</a></td>
+              <td>Desktop app and command line for Linux, Mac and Windows <a href="#s-paisa-install">[3]</a></td>
+              <td>Single-user desktop app, multi-user Docker server, Android app <a href="#s-as">[5]</a></td>
+              <td>Wherever your spreadsheet app runs</td></tr>
+            <tr><th scope="row">Your data</th>
+              <td>One SQLite file on your computer; no account</td>
+              <td>Stored on your device, &ldquo;no account required&rdquo;; optional database encryption <a href="#s-wf">[1]</a></td>
+              <td class="better">Plain-text ledger files on your computer, easy to keep under version control <a href="#s-paisa-home">[2]</a></td>
+              <td>Encrypted SQLite on the desktop, PostgreSQL on a server <a href="#s-as">[5]</a></td>
+              <td>Wherever you keep the file</td></tr>
+            <tr><th scope="row">Getting data in</th>
+              <td class="better">Reads statements from CAMS and KFintech, CDSL, MF Central, NPS, EPFO, SBI PPF, three banks&rsquo; FD advices, Zerodha, Fidelity, Interactive Brokers and Paasa</td>
+              <td>Manual entry and CSV import; read-only sync of 30+ brokerages with the paid Wealthfolio Connect <a href="#s-wf">[1]</a></td>
+              <td>Ledger entries; CSV, Excel and PDF files converted with templates you write (PDF experimental) <a href="#s-paisa-import">[4]</a></td>
+              <td class="better">Parsers for Zerodha, ICICI Direct, MF Central, CAMS, KFintech and three banks&rsquo; FD PDFs; Zerodha Kite and ICICI Breeze accounts synced directly <a href="#s-as">[5]</a></td>
+              <td>Typed or pasted by you</td></tr>
+            <tr><th scope="row">Statements by email</th>
+              <td class="better">Reads a Gmail account kept for statements, read-only, and saves a file only when its balances check out</td>
+              <td>Not described</td>
+              <td>Not described</td>
+              <td>Not described</td>
+              <td>No</td></tr>
+            <tr><th scope="row">Indian tax</th>
+              <td class="better">Gains from first-in-first-out lots, the &#8377;1.25 lakh exemption and what to sell to use it, a yearly estimate for each PAN, and an ITR-1 or ITR-2 file for the department&rsquo;s utility (assessment year 2026-27)</td>
+              <td>Cost basis methods; no Indian tax described <a href="#s-wf">[1]</a></td>
+              <td>Capital gains by financial year with grandfathering and indexation, tax harvesting, and Schedule AL figures <a href="#s-paisa-tax">[6]</a></td>
+              <td class="better">Gains with loss set-off, the 112A exemption, Schedule FA and Schedule 112A reports, HRA, and the old and new regimes compared <a href="#s-as">[5]</a></td>
+              <td>What you build</td></tr>
+            <tr><th scope="row">Compared with an index</th>
+              <td>A Nifty 50 index fund bought and sold with the same money on the same days, with its XIRR</td>
+              <td class="better">Benchmark comparison <a href="#s-wf">[1]</a></td>
+              <td>Not described</td>
+              <td class="better">Nifty 50 and Sensex <a href="#s-as">[5]</a></td>
+              <td>What you build</td></tr>
+            <tr><th scope="row">Loans and net worth</th>
+              <td>Each open loan on the Family page says about what is owed now and when it ends, but loans are not taken off net worth</td>
+              <td class="better">Liabilities, loans and mortgages beside your investments <a href="#s-wf">[1]</a></td>
+              <td>Not described</td>
+              <td>Not described</td>
+              <td>What you build</td></tr>
+            <tr><th scope="row">Goals and retirement</th>
+              <td>Goals with a projection and how much more a month closes the gap; a retirement planner that knows when EPF, NPS and PPF can be spent</td>
+              <td class="better">Goals, save-up simulations, retirement and FIRE planning <a href="#s-wf">[1]</a></td>
+              <td class="better">Goals and retirement planning <a href="#s-paisa-home">[2]</a></td>
+              <td>Goals with a projection and the monthly amount needed <a href="#s-as">[5]</a></td>
+              <td>What you build</td></tr>
+            <tr><th scope="row">Spending and budgets</th>
+              <td>No</td>
+              <td class="better">Spending rules and budgets <a href="#s-wf">[1]</a></td>
+              <td class="better">Expenses, budgets and credit card bills <a href="#s-paisa-home">[2]</a></td>
+              <td>Not described</td>
+              <td>What you build</td></tr>
+            <tr><th scope="row">Prices</th>
+              <td>Fund and NPS NAVs, Indian and US shares and gold, daily and on demand</td>
+              <td>Market data providers; none are named <a href="#s-wf">[1]</a></td>
+              <td>Mutual fund, NPS and share prices <a href="#s-paisa-home">[2]</a></td>
+              <td>Exchange bhavcopies and other public sources <a href="#s-as">[5]</a></td>
+              <td>Google Sheets&rsquo; GOOGLEFINANCE: delayed up to 20 minutes, no mutual funds <a href="#s-sheets-gf">[7]</a></td></tr>
+            <tr><th scope="row">Licence</th>
+              <td>Apache 2.0, free</td>
+              <td>AGPL-3.0, free; Connect is a paid option <a href="#s-wf">[1]</a></td>
+              <td>AGPL 3 or later, free <a href="#s-paisa-readme">[8]</a></td>
+              <td>MIT, free <a href="#s-as">[5]</a></td>
+              <td>Depends on the app</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">A shaded cell marks where an app does clearly more than the rest of its row.</p>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="sources">
+    <div class="wrap">
+      <h2 id="sources">Sources</h2>
+      <p>Read on 29 December 2026, except the two Google help pages, which were read as stored on 19 and 20 December 2026. Dhanboard&rsquo;s own column is from its <a href="https://github.com/dhirajkkasar/dhanboard#readme">README</a>.</p>
+      <ol class="sources">
+        <li id="s-wf">Wealthfolio, <a href="https://github.com/afadil/wealthfolio#readme">README on GitHub</a>: Introduction and Key Features</li>
+        <li id="s-paisa-home">Paisa, <a href="https://github.com/ananthakumaran/paisa/blob/HEAD/docs/index.md">documentation home page</a> (the source of <a href="https://paisa.fyi/">paisa.fyi</a>)</li>
+        <li id="s-paisa-install">Paisa, <a href="https://github.com/ananthakumaran/paisa/blob/HEAD/docs/getting-started/installation.md">Installation</a></li>
+        <li id="s-paisa-import">Paisa, <a href="https://github.com/ananthakumaran/paisa/blob/HEAD/docs/reference/import.md">Import</a></li>
+        <li id="s-as">ArthSaarthi, <a href="https://github.com/aashishbhanawat/ArthSaarthi#readme">README on GitHub</a>: Core Features and Data Sources</li>
+        <li id="s-paisa-tax">Paisa, <a href="https://github.com/ananthakumaran/paisa/blob/HEAD/docs/reference/tax/capital-gains.md">Capital Gains</a>, <a href="https://github.com/ananthakumaran/paisa/blob/HEAD/docs/reference/tax/tax-harvesting.md">Tax Harvesting</a> and <a href="https://github.com/ananthakumaran/paisa/blob/HEAD/docs/reference/tax/schedule-al.md">Schedule AL</a></li>
+        <li id="s-sheets-gf">Google Docs Editors Help, <a href="https://support.google.com/docs/answer/3093281">GOOGLEFINANCE</a>, and <a href="https://support.google.com/docs/answer/3093266">XIRR</a> for returns in a spreadsheet</li>
+        <li id="s-paisa-readme">Paisa, <a href="https://github.com/ananthakumaran/paisa#readme">README on GitHub</a>: License</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Dhanboard is open source under the <a href="https://github.com/dhirajkkasar/dhanboard/blob/main/LICENSE">Apache 2.0 licence</a>. Report a problem on <a href="https://github.com/dhirajkkasar/dhanboard/issues">GitHub</a>.</p>
+    <p>It keeps records and makes estimates. It is not investment or tax advice.</p>
+  </div>
+</footer>
+</body>
+</html>
