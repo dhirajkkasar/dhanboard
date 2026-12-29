@@ -93,6 +93,14 @@ export function demoRoutes(): Routes {
     '/api/itr/returns/3/input': () => json(itrReturn3),
     '/api/itr/returns/3/assemble': () => json(itrAssemble3),
     '/api/events': () => json({ error: { code: 'TOO_MANY_STREAMS', message: 'busy' } }, 503),
+    // Made up by hand: the server fetches the fund's prices from the web, which these tests do not reach.
+    // The holdings' own figures are the overview's.
+    '/api/benchmark': (q) => json({
+      fund: 'UTI Nifty 50 Index Fund, Direct Plan, Growth', scheme_code: '120716', dividends_included: true, message: null,
+      compared: q.get('member_ids') === '2'
+        ? { from: '2021-06-01', priced_on: '2026-12-24', your_value: portfolio2.overview.total_current_value, your_xirr: portfolio2.overview.xirr, fund_value: 950000, fund_xirr: 0.112 }
+        : { from: '2019-04-01', priced_on: '2026-12-24', your_value: portfolio.overview.total_current_value, your_xirr: portfolio.overview.xirr, fund_value: 19700000, fund_xirr: 0.081 },
+    }),
   }
 }
 

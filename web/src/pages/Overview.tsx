@@ -8,6 +8,7 @@ import { assetHref, holdingTypeOf, holdingsHref } from '@/lib/labels'
 import { formatAbsolutePct, formatPoints } from '@/lib/format'
 import { AllocationSection } from '@/components/domain/AllocationSection'
 import { GetStarted } from '@/components/domain/GetStarted'
+import { HouseholdIndexComparison } from '@/components/domain/IndexComparison'
 import { NeedsAttention } from '@/components/domain/NeedsAttention'
 import { NetWorthHero } from '@/components/domain/NetWorthHero'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
@@ -58,6 +59,8 @@ export default function OverviewPage() {
             )
           })}
         </section>}
+
+        {!empty && <HouseholdIndexComparison />}
 
         {best.length + worst.length > 0 && (
           <section className="mt-12">

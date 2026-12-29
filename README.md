@@ -38,6 +38,7 @@ Every person and figure in them is made up.
 - **Imports page** — what is waiting and why, statements that have not come, differences from the statements, and undo for any import
 - **Household** — members identified by PAN; one selector in the top bar filters Overview and Holdings, the Net Worth chart included; tax is per PAN
 - **Portfolio overview** — invested, current value, current P&L, all-time P&L, XIRR across all asset types, closed holdings included
+- **Against an index fund** — what the same money, put in and taken out on the same days, would be worth in a Nifty 50 index fund, for all holdings or one
 - **Asset allocation** — equity, debt, gold and real estate against your targets, and what it takes to get back to them
 - **Asset types** — Indian stocks, US stocks, mutual funds, FD/RD, PPF, EPF, NPS, gold, SGBs, real estate, RSUs
 - **Live price feeds** — MF NAV (mfapi.in), NPS NAV (npsnav.in), stocks and gold (Yahoo Finance), refreshed daily and on demand
@@ -674,6 +675,7 @@ unanswered, so a fund that got no price is asked once more. A holding whose pric
 | US stocks + forex | Yahoo Finance | 6 hours |
 | Physical and digital gold | [GoodReturns](https://www.goodreturns.in/gold-rates/) | 6 hours |
 | SGBs | NSE | 6 hours |
+| The index fund to compare with | mfapi.in, its whole NAV history | read once a day, when the comparison is shown |
 
 ---
 
@@ -710,7 +712,7 @@ page shows (Goals use everyone's; Tax picks one PAN of its own).
 
 | Tab | What it shows |
 |---|---|
-| Overview | Net worth, split into money added and growth; progress of all goals together; what needs attention; asset allocation against your targets; what each type returned |
+| Overview | Net worth, split into money added and growth; progress of all goals together; what needs attention; asset allocation against your targets; what each type returned; the same money in a Nifty 50 index fund |
 | Holdings | Every holding in one table, open or closed, grouped by type or asset class, with all-time P&L and XIRR per group. A holding opens its lots and transactions |
 | Goals | Progress of all goals together, then funding and projection of each: try a monthly amount and growth rate before saving. Share out all holdings on one screen; a closed holding drops out of its goals, and what replaces it is listed under "Not in any goal" |
 | Tax | **This year:** estimated tax, total income, payments. **Save tax:** gains to take tax-free and losses to use. **File a return:** five steps to the ITR file |
@@ -721,6 +723,12 @@ missing statements, and recent imports with undo. The eye hides all amounts.
 
 **Asset allocation.** Shares are of everything you hold, real estate included. Set a target for equity, debt or gold with **Edit targets**,
 and the range you accept; outside it, Overview says how much to move or add. Real estate takes no target.
+
+**Against an index fund.** The Overview, and each holding's page, put the holdings beside the UTI Nifty 50 Index Fund (direct plan,
+growth option): every payment into them buys the fund's units at that day's price, every payment out of them sells some, and
+what the fund would hold is valued at its latest price, with its XIRR beside yours. The fund's price has the dividends of its
+shares in it, and its costs taken off. It is an estimate of what might have been, not advice. Its prices come from mfapi.in, so
+without the internet, or for payments from before the fund's prices start, it says so instead.
 
 **Tax for each person.** Each PAN is taxed separately. With nothing else entered, interest, dividends and gains are the whole income, so a small
 income falls in the low slabs. Under **Total income** add a rough salary, rent and other income; a Form 16 added under **File a return** takes the place

@@ -32,7 +32,7 @@ describe('the overview', () => {
     expect(screen.getByText('+₹23.4 L')).toBeInTheDocument()                // gain on what is held
     expect(screen.getByText('+12.4%')).toBeInTheDocument()
     expect(screen.getByText('+₹40.3 L')).toBeInTheDocument()                // all-time P&L
-    expect(screen.getByText('+4.0%')).toBeInTheDocument()                   // XIRR
+    await waitFor(() => expect(screen.getAllByText('+4.0%')).toHaveLength(2)) // XIRR, and again beside the index fund
     expect(errors).not.toHaveBeenCalled()
   })
 
@@ -101,7 +101,8 @@ describe('the overview', () => {
     await user.click(screen.getByRole('button', { name: 'Only Ravi Tester' }))
     expect(await screen.findByRole('heading', { name: 'Net worth, Ravi Tester' })).toBeInTheDocument()
     // Ravi's own figures, and none of everyone's.
-    expect(await screen.findByText(formatINRShort(fixtures.holdings2.total.current_value))).toBeInTheDocument()
+    // In the hero, and again beside the index fund.
+    await waitFor(() => expect(screen.getAllByText(formatINRShort(fixtures.holdings2.total.current_value))).toHaveLength(2))
     expect(screen.queryByText('₹2.11 Cr')).toBeNull()
     expect(served.calls.some((c) => c.url.startsWith('/api/holdings?member_ids=2'))).toBe(true)
     expect(served.calls.some((c) => c.url.startsWith('/api/portfolio?member_ids=2'))).toBe(true)
