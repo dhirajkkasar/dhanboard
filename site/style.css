@@ -100,3 +100,15 @@ pre { margin: 0; padding: 18px 20px; border-radius: 8px; background: #1a1a18; co
   .facts { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .part { padding-block: 60px; }
 }
+
+/* The comparison page. */
+.compare-top { padding-block: 48px 64px; }
+.compare-top p { font-size: 19px; margin-top: 20px; max-width: 46em; }
+table.compare { min-width: 980px; font-size: 16px; }
+table.compare tbody th { width: 14%; }
+table.compare td { width: 17.2%; }
+table.compare .better { background: var(--soft); padding-left: 10px; }
+.compare a { white-space: nowrap; }
+ol.sources { padding-left: 1.4em; margin: 16px 0 0; }
+ol.sources li { margin-top: 6px; }
+
