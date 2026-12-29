@@ -190,6 +190,25 @@ fn world() -> World {
     }
 }
 
+fn says_what_was_ignored(dry: &dhan_services::inbox::CheckResponse) {
+    assert_eq!(
+        (dry.ignored_by[0].reason, dry.ignored_by[0].count),
+        ("sender is not on the list", 1)
+    );
+    let left = &dry.ignored_emails[0];
+    assert_eq!(
+        (
+            left.domain.as_str(),
+            left.subject.as_str(),
+            left.may_have_file
+        ),
+        ("example.com", "hello", true)
+    );
+    // Not the address, and nothing of it in what a log line would hold.
+    let shown = format!("{left:?}");
+    assert!(!shown.contains("hello") && !shown.contains("example.com"));
+}
+
 #[test]
 fn a_check_saves_what_raises_no_doubt() {
     let w = world();
@@ -238,6 +257,7 @@ fn a_check_saves_what_raises_no_doubt() {
     let dry = w.check.check(true).expect("dry run");
     assert!(dry.dry_run);
     assert_eq!(dry.ignored, 1);
+    says_what_was_ignored(&dry);
     let statuses: Vec<&str> = dry.files.iter().map(|f| f.status.as_str()).collect();
     assert_eq!(statuses, ["saved", "duplicate", "waiting"]);
     assert!(

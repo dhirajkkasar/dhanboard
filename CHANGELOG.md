@@ -10,6 +10,7 @@ What a user notices in each release. Dates are when it was published.
 - A list of which statement to download for each kind of investment, and where
 - Tick what each person owns in the setup: it lists only the statements you need, and a reminder names what is still missing
 - Add property and physical gold in the browser, record a sale, and correct or delete what you typed
+- A mailbox check says why emails were ignored, and which of them may hold a statement
 - A sign that a mailbox check or price update is running
 - Set up statements by email in the browser, on a Mac, Windows and Linux
 - Start at login, and notifications, on Windows and Linux too

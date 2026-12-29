@@ -486,6 +486,7 @@ impl<S: Store> InboxService<S> {
                 received_at: row.received_at,
                 dkim_domains: Vec::new(),
                 sent_from_here: false,
+                may_have_file: true,
             },
             digest: row.digest.clone(),
             filename: row.filename.clone(),

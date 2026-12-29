@@ -16,7 +16,7 @@ use jiff::civil::Date;
 use serde::Serialize;
 
 use super::expected::{MONTHLY, Missing, missing_statements, one_month_after};
-use super::service::{InboxService, OpenedFile};
+use super::service::{InboxService, OpenedFile, OpenedMessage};
 use crate::error::{ServiceError, ServiceResult};
 use crate::imports::commit::{TxnPreview, preview_of};
 use crate::imports::{FileToRead, ImportService, format_of};
@@ -86,6 +86,68 @@ pub struct CheckResponse {
     pub files: Vec<CheckedFile>,
     /// Emails from others, or without a statement.
     pub ignored: usize,
+    /// Why, with a count for each. Left out when none was.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub ignored_by: Vec<IgnoredBy>,
+    /// Which: those that may carry a file first, then the newest. Only in this answer; never
+    /// stored or logged.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub ignored_emails: Vec<IgnoredEmail>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct IgnoredBy {
+    pub reason: &'static str,
+    pub count: usize,
+}
+
+/// An email that was not used, to tell a missed statement from the rest.
+#[derive(Clone, PartialEq, Eq, Serialize)]
+pub struct IgnoredEmail {
+    pub reason: &'static str,
+    /// The sender's domain, not the address.
+    pub domain: String,
+    pub subject: String,
+    pub received_at: Option<Timestamp>,
+    pub may_have_file: bool,
+}
+
+/// Says only why: a subject or sender can name a person or an account.
+impl std::fmt::Debug for IgnoredEmail {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("IgnoredEmail")
+            .field("reason", &self.reason)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The most ignored emails an answer lists; the counts are of all.
+const MAX_IGNORED_LISTED: usize = 200;
+
+/// The ignored emails, by reason and one by one.
+fn ignored(messages: &[OpenedMessage]) -> (Vec<IgnoredBy>, Vec<IgnoredEmail>) {
+    let mut by: Vec<IgnoredBy> = Vec::new();
+    let mut emails = Vec::new();
+    for m in messages {
+        let Some(reason) = m.reason else { continue };
+        match by.iter_mut().find(|b| b.reason == reason) {
+            Some(b) => b.count += 1,
+            None => by.push(IgnoredBy { reason, count: 1 }),
+        }
+        let h = &m.header;
+        let domain = h.sender.rsplit_once('@').map_or("", |(_, d)| d);
+        emails.push(IgnoredEmail {
+            reason,
+            domain: dhan_pytext::lower(domain),
+            subject: h.subject.chars().take(200).collect(),
+            received_at: h.received_at,
+            may_have_file: h.may_have_file,
+        });
+    }
+    by.sort_by_key(|b| std::cmp::Reverse(b.count));
+    emails.sort_by_key(|e| std::cmp::Reverse((e.may_have_file, e.received_at)));
+    emails.truncate(MAX_IGNORED_LISTED);
+    (by, emails)
 }
 
 /// What a trial import showed.
@@ -475,10 +537,13 @@ impl<S: Store + TrialCopy> StatementCheckService<S> {
                 r.batch_id = None;
             }
         }
+        let (ignored_by, ignored_emails) = ignored(&messages);
         Ok(CheckResponse {
             dry_run,
             files: found,
             ignored: messages.iter().filter(|m| m.reason.is_some()).count(),
+            ignored_by,
+            ignored_emails,
         })
     }
 

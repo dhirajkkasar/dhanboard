@@ -96,6 +96,28 @@ describe('imports', () => {
     await waitFor(() => expect(sent('/api/imports/batches/1/undo', 'POST')).toHaveLength(1))
   })
 
+  it('says why emails were ignored, and which may hold a statement', async () => {
+    const user = userEvent.setup()
+    served.routes['/api/inbox/check'] = () => json({
+      dry_run: false, files: [], ignored: 3,
+      ignored_by: [{ reason: 'sender is not on the list', count: 2 }, { reason: 'no PDF or CSV attached', count: 1 }],
+      ignored_emails: [
+        { reason: 'sender is not on the list', domain: 'broker.example', subject: 'Your statement', received_at: '2026-12-19T04:30:00Z', may_have_file: true },
+        { reason: 'sender is not on the list', domain: 'shop.example', subject: 'Offers', received_at: null, may_have_file: false },
+        { reason: 'no PDF or CSV attached', domain: 'camsonline.com', subject: '', received_at: null, may_have_file: false },
+      ],
+    })
+    openApp('/imports')
+    await user.click(await screen.findByRole('button', { name: 'Check now' }))
+    expect(await screen.findByText(/3 emails were ignored/)).toHaveTextContent('1 may have a file attached')
+    expect(screen.getByText('2 from senders Dhanboard does not read')).toBeInTheDocument()
+    const rows = within(screen.getByRole('list', { name: 'Ignored emails', hidden: true })).getAllByRole('listitem', { hidden: true })
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toHaveTextContent('Your statement')
+    expect(rows[0]).toHaveTextContent('broker.example')
+    expect(rows[2]).toHaveTextContent('No subject')
+  })
+
   it('checks the mailbox and says what came of it', async () => {
     const user = userEvent.setup()
     served.routes['/api/inbox/check'] = () => json({ error: { code: 'MAILBOX_UNAVAILABLE', message: 'Set the mailbox address and app password first.' } }, 503)

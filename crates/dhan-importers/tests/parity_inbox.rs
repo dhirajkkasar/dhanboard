@@ -221,6 +221,7 @@ fn addresses_texts_and_members() {
         received_at: None,
         dkim_domains: Vec::new(),
         sent_from_here: false,
+        may_have_file: false,
     };
 }
 

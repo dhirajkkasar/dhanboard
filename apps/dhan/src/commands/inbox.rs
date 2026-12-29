@@ -30,6 +30,15 @@ struct File {
 struct Checked {
     files: Vec<File>,
     ignored: usize,
+    #[serde(default)]
+    ignored_by: Vec<IgnoredBy>,
+}
+
+/// How many emails were ignored for one reason.
+#[derive(Debug, Deserialize)]
+struct IgnoredBy {
+    reason: String,
+    count: usize,
 }
 
 #[derive(Debug, Deserialize)]
@@ -139,6 +148,9 @@ fn check(api: &Client, term: &mut dyn Term, dry_run: bool) -> Result<(), Stop> {
             ""
         }
     ));
+    for by in &result.ignored_by {
+        term.say(&format!("            {} {}", by.count, by.reason));
+    }
     if !dry_run && result.files.iter().any(|f| f.status == "waiting") {
         term.say("Waiting files: dhan inbox approve <number>, or dhan inbox dismiss <number>");
     }

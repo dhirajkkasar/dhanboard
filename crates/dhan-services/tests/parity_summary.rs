@@ -104,6 +104,8 @@ fn check(c: &Value) -> CheckResponse {
     CheckResponse {
         dry_run: false,
         ignored: 0,
+        ignored_by: Vec::new(),
+        ignored_emails: Vec::new(),
         files: c["files"]
             .as_array()
             .expect("files")
