@@ -1,6 +1,7 @@
 // The first-time setup, done once and open again at any time from the Imports page.
 import { Link } from '@/components/ui/Link'
 import { AddStatements } from '@/components/domain/AddStatements'
+import { WhatToBring } from '@/components/domain/WhatToBring'
 import { People } from '@/components/domain/People'
 import { useMembers } from '@/state/members'
 
@@ -21,9 +22,14 @@ export default function SetupPage() {
           <section className="mt-12" aria-labelledby="setup-files">
             <h2 id="setup-files" className="mb-2">Bring in past statements</h2>
             <p className="mb-5 max-w-2xl text-secondary">
-              Download each statement from its first day to today, not only the latest month: gains, losses and tax are worked out from
-              what you paid. Choose the PDF or CSV files as the provider gives them. You see what each would add before it is saved,
-              and a file added twice counts once.
+              Download the statements below for what you own, and skip the rest. Get every year since you began, not only the latest:
+              tax and returns are worked out from what you first paid.
+            </p>
+            <WhatToBring />
+            <h3 id="setup-add" className="mb-2 mt-8">Add the files</h3>
+            <p className="mb-5 max-w-2xl text-secondary">
+              Choose them all together or a few at a time, oldest first. You see what each one adds before you save it. Adding the same file
+              twice does no harm.
             </p>
             <AddStatements />
           </section>

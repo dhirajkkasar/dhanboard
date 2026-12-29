@@ -89,6 +89,18 @@ describe('bringing in past statements', () => {
     served.routes['/api/imports/p1/commit'] = () => json({ inserted: 1, skipped: 2, errors: [] })
   })
 
+  it('says which statement to download for each kind of investment, and where', async () => {
+    openApp('/setup')
+    const list = await screen.findByRole('list', { name: 'Statements to download' })
+    for (const words of ['Mutual funds', 'Tradebook (CSV), one for each financial year', 'NPS', 'EPF', 'PPF', 'Fixed deposits', 'Interactive Brokers', 'Fidelity']) {
+      expect(list).toHaveTextContent(words)
+    }
+    for (const link of within(list).getAllByRole('link')) {
+      expect(link).toHaveAttribute('href', expect.stringMatching(/^https:/))
+      expect(link).toHaveAttribute('rel', 'noreferrer')
+    }
+  })
+
   it('shows what a file is and adds, and saves it only when told to', async () => {
     const user = userEvent.setup()
     served.routes['/api/imports/files'] = () => json(found())
