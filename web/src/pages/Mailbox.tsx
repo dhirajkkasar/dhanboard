@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/endpoints'
 import { useImports } from '@/hooks/data'
 import { useMembers } from '@/state/members'
+import { EmailsToTurnOn } from '@/components/domain/EmailsToTurnOn'
 import { People } from '@/components/domain/People'
 import { Field } from '@/components/ui/Field'
 import { Link } from '@/components/ui/Link'
@@ -175,13 +176,13 @@ export default function MailboxPage() {
               <li>Create a Gmail account for statements only.</li>
               <li>In its Google Account, under Security, turn on 2-Step Verification.</li>
               <li>Then open App passwords (search for it in the Google Account), create one named Dhanboard, and copy its 16 letters.</li>
-              <li>In each person’s own Gmail, add a filter that forwards statement emails to this mailbox (the README lists the senders).</li>
             </ol>
             <p role="note" aria-labelledby={warning} className="mt-4 rounded-xl border border-warn/40 bg-gold-subtle px-4 py-3">
               <b id={warning} className="font-medium">Never enter the normal password of a Google account here.</b>{' '}
               Dhanboard needs only the app password, which reads this one mailbox and can be removed in the Google Account at any time.
             </p>
           </section>
+          <EmailsToTurnOn />
           {members.length === 0 && !membersError ? (
             <section className="mt-8" aria-labelledby="mailbox-people">
               <h2 id="mailbox-people" className="mb-2">Whose statements are these?</h2>

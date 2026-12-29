@@ -1,6 +1,8 @@
 // The first-time setup, done once and open again at any time from the Imports page.
 import { Link } from '@/components/ui/Link'
 import { AddByHand } from '@/components/domain/AddByHand'
+import { useImports } from '@/hooks/data'
+import { DematGaps } from '@/components/domain/DematGaps'
 import { AddStatements } from '@/components/domain/AddStatements'
 import { SkipSetup } from '@/components/domain/SkipSetup'
 import { WhatToBring } from '@/components/domain/WhatToBring'
@@ -10,6 +12,7 @@ import { useMembers } from '@/state/members'
 
 export default function SetupPage() {
   const { members } = useMembers()
+  const { recentFiles } = useImports()
   return (
     <div className="wrap pt-8">
       <h1>Set up Dhanboard</h1>
@@ -40,6 +43,7 @@ export default function SetupPage() {
               twice does no harm.
             </p>
             <AddStatements />
+            <DematGaps files={recentFiles} />
           </section>
           <section className="mt-12" aria-labelledby="setup-typed">
             <h2 id="setup-typed" className="mb-2">Property and physical gold</h2>

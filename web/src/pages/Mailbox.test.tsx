@@ -48,6 +48,28 @@ describe('statements by email', () => {
     expect(screen.getByRole('note')).toHaveTextContent('Never enter the normal password of a Google account here')
   })
 
+  it('says which emails to turn on for what was ticked, with the filters to paste', async () => {
+    withSettings(NOTHING_SAVED)
+    served.routes['/api/setup'] = () => json({ owned: [{ member_id: 1, kind: 'NPS' }, { member_id: 1, kind: 'FD' }], missing: [], accepted: false, incomplete: false, banner: false })
+    openApp('/imports/mailbox')
+    await page()
+    const list = screen.getByRole('list', { name: 'Emails to turn on' })
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(1))
+    expect(list).toHaveTextContent('Protean')
+    expect(screen.getByText(/^from:\(cdslstatement\.com OR/)).toHaveTextContent('has:attachment')
+    expect(screen.queryByText('from:(paasa.co)')).toBeNull()
+    expect(screen.getByText(/A filter does not work for these/)).toHaveTextContent('Forward fixed deposit advices yourself')
+  })
+
+  it('lists every email when nothing was ticked', async () => {
+    withSettings(NOTHING_SAVED)
+    openApp('/imports/mailbox')
+    await page()
+    expect(within(screen.getByRole('list', { name: 'Emails to turn on' })).getAllByRole('listitem')).toHaveLength(5)
+    // An order email has no attachment, so its filter must not ask for one.
+    expect(screen.getByText('from:(paasa.co)')).toBeInTheDocument()
+  })
+
   it('shows saved passwords only as saved, never their value', async () => {
     withSettings(SAVED)
     openApp('/imports/mailbox')

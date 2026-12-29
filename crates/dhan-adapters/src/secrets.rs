@@ -78,26 +78,72 @@ mod system {
     /// `errSecItemNotFound`: no secret by that name yet.
     const NOT_FOUND: i32 = -25300;
 
-    fn refused() -> SecretError {
-        SecretError("The Keychain refused access. Unlock it, choose Allow, and try again.".into())
+    /// What went wrong, and what to do about it. The code names a kind of failure, never a
+    /// secret, so it is logged.
+    fn failed(code: i32) -> SecretError {
+        tracing::warn!(code, "the Keychain could not be used");
+        SecretError(why(code).into())
     }
+
+    const fn why(code: i32) -> &'static str {
+        match code {
+            // errSecNoSuchKeychain, errSecInvalidKeychain, errSecNoDefaultKeychain
+            -25294 | -25295 | -25307 => {
+                "This macOS account has no login Keychain, so passwords cannot be kept or read. If macOS offers \
+                 to reset the Keychain, choose Cancel. Start Dhanboard from your own account, not \
+                 with sudo or as another user, and try again."
+            }
+            // errSecInteractionNotAllowed: locked, with nobody to ask.
+            -25308 => {
+                "The Keychain is locked, so nothing was saved or read. Sign in to this Mac, or \
+                 unlock the login Keychain in Keychain Access, and try again."
+            }
+            // errSecUserCanceled, errSecAuthFailed
+            -128 | -25293 => {
+                "macOS was not allowed to give Dhanboard its passwords. Try again, enter your Mac \
+                 login password when macOS asks, and choose Always Allow."
+            }
+            _ => {
+                "The Keychain could not be used. Unlock the login Keychain in Keychain Access, \
+                 and try again. If macOS asks, choose Always Allow."
+            }
+        }
+    }
+
+    /// The code of a secret that is not text, which this app never saves.
+    const NOT_TEXT: i32 = 0;
 
     pub(super) fn get(service: &str, name: &str) -> Result<Option<String>, SecretError> {
         match get_generic_password(service, name) {
-            Ok(bytes) => String::from_utf8(bytes).map(Some).map_err(|_| refused()),
+            Ok(bytes) => String::from_utf8(bytes)
+                .map(Some)
+                .map_err(|_| failed(NOT_TEXT)),
             Err(e) if e.code() == NOT_FOUND => Ok(None),
-            Err(_) => Err(refused()),
+            Err(e) => Err(failed(e.code())),
         }
     }
 
     pub(super) fn set(service: &str, name: &str, value: &str) -> Result<(), SecretError> {
-        set_generic_password(service, name, value.as_bytes()).map_err(|_| refused())
+        set_generic_password(service, name, value.as_bytes()).map_err(|e| failed(e.code()))
     }
 
     pub(super) fn remove(service: &str, name: &str) -> Result<(), SecretError> {
         match delete_generic_password(service, name) {
-            Err(e) if e.code() != NOT_FOUND => Err(refused()),
+            Err(e) if e.code() != NOT_FOUND => Err(failed(e.code())),
             _ => Ok(()),
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::why;
+
+        #[test]
+        fn each_failure_says_what_to_do() {
+            assert!(why(-25307).contains("choose Cancel"));
+            assert!(why(-25308).contains("locked"));
+            assert!(why(-128).contains("Always Allow"));
+            assert!(why(-1).contains("Keychain Access"));
         }
     }
 }
