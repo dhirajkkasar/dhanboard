@@ -188,6 +188,7 @@ fn records<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
             "/family-info/{card_id}",
             put(family::update::<S>).delete(family::delete::<S>),
         )
+        .route("/loans", get(family::loans::<S>))
         .route(
             "/snapshots",
             get(snapshots::list::<S>).post(snapshots::take::<S>),
@@ -201,6 +202,7 @@ fn portfolio<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
         .route("/portfolio/targets", put(portfolio::targets::<S>))
         .route("/holdings", get(portfolio::holdings::<S>))
         .route("/benchmark", get(portfolio::benchmark::<S>))
+        .route("/retirement", get(portfolio::retirement::<S>))
         .route("/assets/{asset_id}/lots", get(portfolio::lots::<S>))
         .route("/prices/refresh", post(market::refresh::<S>))
         .route("/corp-actions/fetch", post(market::corp_actions::<S>))

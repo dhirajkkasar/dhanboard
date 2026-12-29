@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { ApiError, call, pathWith, send } from '@/api/client'
 import type {
-  BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, Retirement, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Loan, Member, Meta,
   Benchmark, PortfolioPage, PortfolioSnapshot, PricesRefreshed,
 } from '@/api/types'
 
@@ -59,6 +59,9 @@ export const api = {
       call<PortfolioPage>('/portfolio', { query: { member_ids: who(memberIds), n }, signal }),
     holdings: (types: readonly AssetType[] | undefined, memberIds: readonly number[] | undefined, signal?: Signal) =>
       call<HoldingsResponse>('/holdings', { query: { types, member_ids: who(memberIds) }, signal }),
+    /** A retirement plan from everyone's open holdings; an assumption left out takes the default. */
+    retirement: (asked: Record<string, number | undefined>, signal?: Signal) =>
+      call<Retirement>('/retirement', { query: asked, signal }),
     saveTargets: (targets: AllocationTargets, band: number) =>
       call<AllocationResponse>('/portfolio/targets', { method: 'PUT', json: { targets, band } }),
     /** The same money in a Nifty 50 index fund: the members' holdings, or one holding. Reads the fund's prices from the web. */
@@ -92,6 +95,8 @@ export const api = {
     create: (data: FamilyCardInput) => call<FamilyCard>('/family-info', { method: 'POST', json: data }),
     update: (id: number, data: FamilyCardInput) => call<FamilyCard>(pathWith('/family-info/{id}', { id }), { method: 'PUT', json: data }),
     delete: (id: number) => call<undefined>(pathWith('/family-info/{id}', { id }), { method: 'DELETE' }),
+    /** The open loans: about what is owed today, and when the EMI pays each off. */
+    loans: (signal?: Signal) => call<{ loans: Loan[] }>('/loans', { signal }),
   },
   tax: {
     /** The year's tax page: the summary, and for the year under way the gains not yet booked and the chances to save. */

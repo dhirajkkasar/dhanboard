@@ -1,6 +1,6 @@
 // The data each screen reads, with the old app's hook names, so screens moved over read alike.
 import { api } from '@/api/endpoints'
-import type { HarvestResponse, TaxSummaryResponse, FamilyCardInput, GoalProjection, AssetType, FDDetail, Goal, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, AssetPage } from '@/api/types'
+import type { HarvestResponse, TaxSummaryResponse, FamilyCardInput, GoalProjection, AssetType, FDDetail, Goal, HoldingRow, LotsResponse, PaginatedTransactions, PortfolioSnapshot, ReturnResult, AssetPage, Retirement } from '@/api/types'
 import { currentFy } from '@/lib/fy'
 import { useCallback, useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -116,6 +116,33 @@ export function useTriedProjection(goalId: number, monthly: string, returnPct: s
   return { valid, projection: result?.key === key ? result.projection : null }
 }
 
+/** The assumptions a retirement plan is asked with; one left out takes the default. */
+export type RetirementAsked = Partial<Record<
+  'age_now' | 'retire_at' | 'plan_to' | 'monthly_spending' | 'monthly_saving' | 'inflation_pct' | 'return_before_pct'
+  | 'return_after_pct' | 'epf_pct' | 'ppf_pct' | 'nps_annuity_pct' | 'annuity_rate_pct', number>>
+
+/** The retirement plan for `asked`, asked a moment after the typing stops; the last answer stays while the next comes. */
+export function useRetirement(asked: RetirementAsked) {
+  const key = JSON.stringify(asked)
+  const [answer, setAnswer] = useState<{ data: Retirement | null; error: string | null }>({ data: null, error: null })
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    const stop = new AbortController()
+    const timer = setTimeout(() => {
+      api.portfolio.retirement(JSON.parse(key) as RetirementAsked, stop.signal)
+        .then((data) => setAnswer({ data, error: null }))
+        .catch((e: unknown) => {
+          if (!stop.signal.aborted) setAnswer((a) => ({ data: a.data, error: (e as Error).message }))
+        })
+    }, 250)
+    return () => {
+      stop.abort()
+      clearTimeout(timer)
+    }
+  }, [key, attempt])
+  return { ...answer, retry: () => setAttempt((n) => n + 1) }
+}
+
 /** The family's cards and the holdings none of them mention, loaded again after each change. */
 export function useFamilyInfo() {
   const client = useQueryClient()
@@ -134,6 +161,12 @@ export function useFamilyInfo() {
   }, [refresh])
 
   return { cards: data?.cards ?? [], gaps: data?.gaps ?? [], loading, error, reload, save, remove }
+}
+
+/** The Family page's open loans today, kept with its cards so that a change to one reloads both. */
+export function useLoans() {
+  const { data } = useApi(['family-info', 'loans'], (signal) => api.familyInfo.loans(signal), null)
+  return data?.loans ?? []
 }
 
 /** The years the tax rules cover. */

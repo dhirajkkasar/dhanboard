@@ -38,7 +38,8 @@ SQLite side files; there is no other store.
   values. `dhan-domain` holds the types (assets, transactions, `Paise`, `Pan`, `Fy`);
   `dhan-pytext` holds the text and number rules the stored IDs and the recorded answers
   depend on; `dhan-rules` compiles in the tax rates, ITR schemas, SBI TT rates and the AMFI scheme
-  list; `dhan-engine` is the maths (FIFO lots, XIRR, capital gains, slab tax, deposits, goals);
+  list; `dhan-engine` is the maths (FIFO lots, XIRR, capital gains, slab tax, deposits, goals,
+  retirement);
   `dhan-itr` builds the ITR-1 and ITR-2 files; `dhan-importers` reads the statements, with
   `dhan-pdf` for PDF text and tables.
 - **`dhan-ports`** names what the services need from outside as traits: the store and its
@@ -88,7 +89,7 @@ pages whose background is not known, such as the README). The same shape is in `
 
 ## The project's page
 
-`site/` is a plain HTML page, published to GitHub Pages by `.github/workflows/site.yml` when it
+`site/` is plain HTML (the project's page and `compare.html`, the comparison with other apps), published to GitHub Pages by `.github/workflows/site.yml` when it
 changes on `main`. It uses the screenshots in `docs/images`, as the README and the wiki do. Take new
 ones only from a made-up household (`dhan demo`), and check that no mailbox address shows.
 

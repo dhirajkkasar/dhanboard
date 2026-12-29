@@ -181,3 +181,48 @@ pub(crate) async fn delete<S: Store + TrialCopy + 'static>(
     .await?;
     Ok(axum::http::StatusCode::NO_CONTENT)
 }
+
+/// An open loan on the Family page, today.
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct LoanView {
+    /// The card it comes from.
+    card_id: i64,
+    member_id: Option<i64>,
+    label: String,
+    /// About what is owed today, in rupees: the card's balance brought to this month at its
+    /// interest rate and EMI.
+    owed: Option<f64>,
+    /// The first day of the month its last EMI would be paid in, `YYYY-MM-DD`.
+    #[schema(value_type = Option<String>)]
+    paid_off: Option<jiff::civil::Date>,
+    /// What the card lacks, or why there is no end.
+    note: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub(crate) struct Loans {
+    loans: Vec<LoanView>,
+}
+
+#[utoipa::path(get, path = "/api/loans", tag = "records",
+    responses((status = 200, body = Loans, description = "The open loans on the Family page, in the order of their cards; closed, paid and repaid ones are left out")))]
+pub(crate) async fn loans<S: Store + TrialCopy + 'static>(app: Shared<S>) -> Answer<Loans> {
+    let rows = run(app.0, move |app| {
+        let today = app.clock().today();
+        app.store.read(|r| records::loans(r, today))
+    })
+    .await?;
+    Ok(axum::Json(Loans {
+        loans: rows
+            .into_iter()
+            .map(|l| LoanView {
+                card_id: l.card_id,
+                member_id: l.member_id,
+                label: l.label,
+                owed: l.owed,
+                paid_off: l.paid_off,
+                note: l.note,
+            })
+            .collect(),
+    }))
+}

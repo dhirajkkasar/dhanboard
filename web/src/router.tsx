@@ -40,6 +40,7 @@ const tree = root.addChildren([
   holdings,
   createRoute({ getParentRoute: () => root, path: '/assets/detail', validateSearch: idSearch, component: lazyRouteComponent(() => import('@/pages/AssetDetail')) }),
   createRoute({ getParentRoute: () => root, path: '/goals', component: lazyRouteComponent(() => import('@/pages/Goals')) }),
+  createRoute({ getParentRoute: () => root, path: '/goals/retirement', component: lazyRouteComponent(() => import('@/pages/Retirement')) }),
   createRoute({ getParentRoute: () => root, path: '/goals/detail', validateSearch: idSearch, component: lazyRouteComponent(() => import('@/pages/GoalDetail')) }),
   createRoute({ getParentRoute: () => root, path: '/tax', component: lazyRouteComponent(() => import('@/pages/Tax')) }),
   createRoute({ getParentRoute: () => root, path: '/itr', component: lazyRouteComponent(() => import('@/pages/Itr')) }),

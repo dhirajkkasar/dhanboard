@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import type { FamilyCard } from '@/api/types'
+import type { FamilyCard, Loan } from '@/api/types'
+import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { cardSummary, isIdentifier, isLink, maskDigits, missingFields } from '@/lib/familyInfo'
 import { usePrefs as usePrivateMode } from '@/state/prefs'
 
@@ -41,9 +42,25 @@ function FieldValue({ name, value }: { name: string; value: string }) {
   return isIdentifier(name, value) ? <Hidden name={name} value={value} /> : <>{value}</>
 }
 
+/** The month a loan's last EMI falls in, as `Jun 2037`. */
+const month = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** What an open loan comes to today, worked out by the server from the card's own fields. */
+function LoanToday({ loan }: { loan: Loan }) {
+  const { formatINR } = usePrivateMoney()
+  return (
+    <p className="mt-3 max-w-[70ch]">
+      {loan.owed != null && <>About {formatINR(loan.owed)} owed now{loan.paid_off ? `, paid off in ${month(loan.paid_off)} at this EMI` : ''}. </>}
+      {loan.note && <span className="text-secondary">{loan.note}</span>}
+    </p>
+  )
+}
+
 /** One line that opens into its details. `open` is controlled, so printing can open them all. */
-export function FamilyInfoCard({ card, owner, open, onToggle, onEdit }: {
+export function FamilyInfoCard({ card, loan, owner, open, onToggle, onEdit }: {
   card: FamilyCard
+  /** For an open loan: what it comes to today. */
+  loan?: Loan
   owner: string | null        // null when there is nobody to tell apart
   open: boolean
   onToggle: () => void
@@ -67,6 +84,7 @@ export function FamilyInfoCard({ card, owner, open, onToggle, onEdit }: {
               <div key={name} className="contents"><dt className="text-secondary">{plain(name)}</dt><dd className="break-words"><FieldValue name={name} value={String(value)} /></dd></div>
             ))}
           </dl>
+          {loan && <LoanToday loan={loan} />}
           {card.notes && <p className="mt-3 max-w-[70ch] whitespace-pre-wrap text-secondary">{plain(card.notes)}</p>}
           <p className="mt-3 text-sm text-secondary print:hidden"><button onClick={onEdit} aria-label={`Edit ${plain(card.label)}`} className="lnk">Edit</button>{toAdd.length > 0 && <span className="ml-4">Not filled in: {toAdd.join(', ')}</span>}</p>
         </div>
