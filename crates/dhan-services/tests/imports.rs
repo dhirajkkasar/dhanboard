@@ -9,7 +9,7 @@ use dhan_importers::ImportOptions;
 use dhan_ports::{Backup, Clock, CorpActionFeed, CorpNotice, Store};
 use dhan_services::ServiceError;
 use dhan_services::corp_actions::{CorpAction, looks_like_symbol, parse_notices};
-use dhan_services::imports::{FileToRead, ImportService};
+use dhan_services::imports::{ChosenFile, FileToRead, ImportService};
 use dhan_store::{Database, SqliteStore};
 use jiff::Timestamp;
 use jiff::civil::{Date, date};
@@ -275,4 +275,146 @@ fn a_file_for_nobody_never_fills_a_members_holding() {
     assert!(for_nobody.iter().all(|a| a.member_id.is_none()));
     let for_asha = dhan_services::imports::holdings_for(&p, Some(1));
     assert_eq!(for_asha.iter().map(|a| a.id).collect::<Vec<_>>(), [asha]);
+}
+
+// ── Files chosen in the browser: what each one is comes from its content ─────
+
+const LOCKED_NPS: &[u8] = include_bytes!("../../../tools/parity/reference/inbox/rc4.pdf");
+
+fn chosen<'a>(filename: &'a str, content: &'a [u8]) -> ChosenFile<'a> {
+    ChosenFile {
+        filename,
+        content,
+        member_id: 1,
+        password: None,
+        share: None,
+    }
+}
+
+fn add_member(svc: &ImportService<SqliteStore>, pan: &str, name: &str) -> i64 {
+    svc.store()
+        .write(|r| {
+            r.create_member(&Member {
+                id: 0,
+                pan: pan.parse::<Pan>().expect("pan"),
+                name: name.into(),
+                is_default: false,
+            })
+        })
+        .expect("member")
+        .id
+}
+
+#[test]
+fn a_chosen_file_is_recognised_and_previewed_then_saved_once() {
+    let (svc, ..) = service(true);
+    let found = svc
+        .preview_chosen(&chosen("anything.CSV", TRADEBOOK))
+        .expect("preview");
+    assert_eq!(found.kind, "zerodha");
+    assert!(found.preview.new_count > 0);
+    svc.commit(&found.preview.preview_id, true)
+        .expect("commit")
+        .expect("kept");
+    let again = svc
+        .preview_chosen(&chosen("anything.CSV", TRADEBOOK))
+        .expect("preview");
+    assert_eq!(again.preview.new_count, 0, "the same file adds nothing");
+}
+
+#[test]
+fn a_chosen_file_nobody_knows_is_refused_in_plain_words() {
+    let (svc, ..) = service(true);
+    for (name, content) in [
+        ("notes.csv", &b"a,b\n1,2\n"[..]),
+        ("photo.pdf", &b"not a pdf"[..]),
+        ("sheet.xlsx", &b"PK\x03\x04"[..]),
+    ] {
+        let refused = svc.preview_chosen(&chosen(name, content));
+        assert!(
+            matches!(&refused, Err(ServiceError::Invalid(m)) if !m.contains(name)),
+            "{name}: {refused:?}"
+        );
+    }
+    assert!(matches!(
+        svc.preview_chosen(&ChosenFile {
+            member_id: 99,
+            ..chosen("t.csv", TRADEBOOK)
+        }),
+        Err(ServiceError::NotFound(_))
+    ));
+}
+
+#[test]
+fn a_locked_pdf_asks_for_its_password_and_never_repeats_it() {
+    let (svc, ..) = service(true);
+    let file = chosen("nps.pdf", LOCKED_NPS);
+    assert!(matches!(
+        svc.preview_chosen(&file),
+        Err(ServiceError::PasswordNeeded(_))
+    ));
+    let wrong = ChosenFile {
+        password: Some("made-up-wrong"),
+        ..file
+    };
+    match svc.preview_chosen(&wrong) {
+        Err(ServiceError::PasswordNeeded(m)) => assert!(!m.contains("made-up-wrong"), "{m}"),
+        other => panic!("{other:?}"),
+    }
+    assert!(!format!("{wrong:?}").contains("made-up-wrong"));
+    // Opened: from here on it is read like any other file. This made-up one has no rows.
+    let opened = svc.preview_chosen(&ChosenFile {
+        password: Some("asha0101"),
+        ..file
+    });
+    assert!(
+        matches!(&opened, Err(ServiceError::Invalid(m)) if m.contains("NPS")),
+        "{opened:?}"
+    );
+}
+
+#[test]
+fn a_statement_of_someone_else_is_refused() {
+    let (svc, ..) = service(true);
+    let ravi = add_member(&svc, "ABCPF1234G", "Ravi Example");
+    let of = |holder: &str| {
+        format!("NPS Transaction Statement for Tier I Account\nSubscriber Name : {holder}\n")
+    };
+    let read = |text: &str, member_id| {
+        svc.preview_chosen(&ChosenFile {
+            member_id,
+            ..chosen("nps.csv", text.as_bytes())
+        })
+    };
+    let ravis = of("Ravi Example");
+    match read(&ravis, 1) {
+        Err(ServiceError::Invalid(m)) => assert!(m.contains("Ravi Example's"), "{m}"),
+        other => panic!("{other:?}"),
+    }
+    let own = read(&ravis, ravi);
+    assert!(!format!("{own:?}").contains("Choose"), "{own:?}");
+    let stranger = format!("{}PAN : ZZZPZ9999Z\n", of("Nobody Here"));
+    match read(&stranger, 1) {
+        Err(ServiceError::Invalid(m)) => {
+            assert!(m.contains("not here") && !m.contains("ZZZPZ9999Z"), "{m}");
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn a_fidelity_file_asks_which_share_it_is_about() {
+    let (svc, ..) = service(true);
+    let lots = b"Date acquired,Quantity,Cost Basis,Share Source\nJan-01-2024,1,100,RS\n";
+    assert!(matches!(
+        svc.preview_chosen(&chosen("lots.csv", lots)),
+        Err(ServiceError::ShareNeeded(_))
+    ));
+    assert!(!matches!(
+        svc.preview_chosen(&ChosenFile {
+            share: Some("amzn"),
+            ..chosen("lots.csv", lots)
+        }),
+        Err(ServiceError::ShareNeeded(_))
+    ));
 }

@@ -2,6 +2,7 @@
 //! undo. Ported from `app/services/imports/`.
 
 pub mod cas;
+mod chosen;
 pub mod commit;
 mod post;
 mod service;
@@ -9,6 +10,8 @@ pub mod statements;
 pub mod trial;
 pub mod us;
 
+pub(crate) use chosen::format_of;
+pub use chosen::{ChosenFile, ChosenPreview};
 pub use commit::{Committed, Preview, PreviewStore};
 pub use dhan_importers::{ImportOptions, MAX_FILE_BYTES, MAX_USER_INPUTS};
 pub use service::{FileToRead, ImportService};

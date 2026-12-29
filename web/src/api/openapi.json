@@ -1063,6 +1063,46 @@
         }
       }
     },
+    "/api/imports/files": {
+      "post": {
+        "tags": [
+          "imports"
+        ],
+        "operationId": "preview_file",
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "description": "Whose statement it is.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "`file`; `password` for a locked PDF (used once, not kept); `share` for Fidelity lots",
+          "content": {
+            "multipart/form-data": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What kind of statement it is, what it would add, and the risks to accept before saving"
+          },
+          "404": {
+            "description": "No such member"
+          },
+          "409": {
+            "description": "`PASSWORD_NEEDED` or `SHARE_NEEDED`: send it again with that"
+          },
+          "422": {
+            "description": "Not a statement the app reads, or someone else's"
+          }
+        }
+      }
+    },
     "/api/imports/preview": {
       "post": {
         "tags": [

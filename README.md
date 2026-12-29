@@ -156,9 +156,10 @@ Each download has a `START-HERE.txt` with these steps too.
   .\dhan.exe demo demo.db
   $env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe
   ```
-- **Add your data:** in downloads after v0.1.0, press **Start the setup** on the overview and add the people in your household.
-  Then, with the server running, open a second terminal in the same folder and run `./dhan quick-start` (`.\dhan.exe quick-start`
-  on Windows). It imports their statements and asks about the rest, one question at a time. It can add the people too.
+- **Add your data:** in downloads after v0.1.0, press **Start the setup** on the overview, add the people in your household,
+  and choose their past statement files: each is recognised, shown before it is saved, and asks for its password when it is locked.
+  For what has no statement, open a second terminal in the same folder with the server running and run `./dhan quick-start`
+  (`.\dhan.exe quick-start` on Windows). It asks one question at a time.
 - **Start at login:** on a Mac, `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents. Downloads
   after v0.1.0 add the same on Linux (`./login_agent.sh install`, a systemd user service) and Windows (`login_task.ps1`, a Task
   Scheduler entry); their `START-HERE.txt` says how. See [Running by Itself](#running-by-itself).
@@ -178,8 +179,8 @@ Each download has a `START-HERE.txt` with these steps too.
 - **What is optional,** and when you need it:
   - `API_TOKEN`: only when other computers should reach the server, as in [Docker](#docker). On your own computer, leave it empty.
   - [Statements by email](#statements-by-email): only if you want statements read from a Gmail mailbox by themselves. Its
-    passwords are kept in your system's secret store (see [Settings](#settings)). Without it, import files with `dhan import` or
-    `dhan quick-start`. Once a mailbox is set up, the statements it reads come by email only.
+    passwords are kept in your system's secret store (see [Settings](#settings)). Without it, import files in the
+    browser or with `dhan import`; that works with a mailbox set up too.
   - [Backup to a folder](#backup-to-a-folder), the recommended backup: set `BACKUP_DIR` to a folder that iCloud Drive, Dropbox or
     OneDrive keeps in step. [Google Drive backup](#google-drive-backup) is an advanced option that needs a Google Cloud project
     of your own.
@@ -349,7 +350,7 @@ With `INBOX_SYNC_ENABLED=1` the server then makes the copies by itself.
 
 Optional: files can always be imported by hand (`dhan import`, `dhan quick-start`), and `dhan quick-start` offers this at the end.
 It works on a Mac, Windows and Linux; its passwords are kept in the system's secret store. Set it up in the browser (**Imports**,
-then **Set it up**) or with `dhan inbox setup`. Once a mailbox is set up, the statements it reads come by email only.
+then **Set it up**) or with `dhan inbox setup`. Files can still be imported by hand, and one that also came by email counts once.
 
 Dhanboard reads a Gmail account that receives nothing but statements. It opens it read-only over IMAP with an app password:
 nothing in the mailbox is marked, moved or deleted, and links in emails are never opened.
@@ -407,7 +408,7 @@ and is tried again at every check, so a statement waiting for an earlier one is 
 (or `dhan inbox waiting`) you can approve a waiting file in spite of its reason, or dismiss it. Every saved file is an
 import batch that can be undone, unless a later import changed the same holdings.
 
-Once the mailbox is set up, uploading files by hand is refused: everything that comes by email must come that way.
+Uploading files by hand still works once the mailbox is set up, for past statements.
 
 ### Downloading by hand
 

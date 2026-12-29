@@ -38,6 +38,12 @@ pub const IMPORTABLE: [&str; 15] = [
 #[error("{0}")]
 pub struct CannotRead(pub &'static str);
 
+/// The file prints the PAN of someone who is not in the household.
+pub const NOT_A_MEMBER: &str = "it belongs to a PAN that is not in the tracker";
+
+/// The file is locked, and no password tried opens it.
+pub const LOCKED: CannotRead = CannotRead("no saved password opens it");
+
 const DAMAGED: CannotRead = CannotRead("the file is damaged or not a real PDF");
 
 /// A member, as the inbox needs them: what statements are locked with and addressed to.
@@ -142,7 +148,7 @@ pub fn open_file(
     let candidates: Vec<&str> = found.keys().map(String::as_str).collect();
     let (pdf, which) = match Pdf::open_with_any(content, &candidates) {
         Ok(opened) => opened,
-        Err(PdfError::WrongPassword) => return Err(CannotRead("no saved password opens it")),
+        Err(PdfError::WrongPassword) => return Err(LOCKED),
         Err(_) => return Err(DAMAGED),
     };
     let text = pdf.texts().join("\n");
@@ -402,7 +408,7 @@ pub fn find_member(
         !people.iter().any(|p| p.pan.as_str() == pan)
     });
     if certain.is_empty() && strangers {
-        return Err("it belongs to a PAN that is not in the tracker");
+        return Err(NOT_A_MEMBER);
     }
     certain.extend(&opened.password_owners);
     if certain.len() > 1 {
@@ -412,7 +418,7 @@ pub fn find_member(
         return Ok(id);
     }
     if PAN_LABEL.is_match(&view) {
-        return Err("it belongs to a PAN that is not in the tracker");
+        return Err(NOT_A_MEMBER);
     }
 
     let mut holders: Vec<&str> = HOLDER

@@ -3,7 +3,8 @@ import { ItrWork } from '@/hooks/useItrReturn'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { BANK_COLUMNS, num, taxPaid } from '@/lib/itr'
 import { maskPan } from '@/lib/format'
-import { Choice, Fields, FileButton, Input, Notes, Part, RowsEditor, StateField } from '@/components/domain/itr/fields'
+import { FileButton } from '@/components/ui/FileButton'
+import { Choice, Fields, Input, Notes, Part, RowsEditor, StateField } from '@/components/domain/itr/fields'
 import type { FilingInput, ItrAddressInput, ItrInput } from '@/api/types'
 
 function Document({ title, note, children }: { title: string; note: string; children: ReactNode }) {
