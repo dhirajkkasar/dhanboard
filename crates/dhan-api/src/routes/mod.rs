@@ -12,6 +12,7 @@ pub(crate) mod market;
 pub(crate) mod members;
 pub(crate) mod meta;
 pub(crate) mod portfolio;
+pub(crate) mod setup;
 pub(crate) mod snapshots;
 pub(crate) mod tax;
 
@@ -97,7 +98,7 @@ fn areas(path: &str, query: &str) -> Vec<&'static str> {
 }
 
 /// Every area a route can change.
-const AREAS: [&str; 11] = [
+const AREAS: [&str; 12] = [
     "members",
     "assets",
     "goals",
@@ -109,6 +110,7 @@ const AREAS: [&str; 11] = [
     "imports",
     "inbox",
     "itr",
+    "setup",
 ];
 
 /// After a change that worked, tells the screens listening which areas changed.
@@ -227,6 +229,12 @@ fn tax_and_imports<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
             post(imports::preview_file::<S>).layer(DefaultBodyLimit::max(imports::MOST_FORM)),
         )
         .route("/imports/{preview_id}/commit", post(imports::commit::<S>))
+        .route(
+            "/setup",
+            get(setup::page::<S>)
+                .put(setup::change::<S>)
+                .layer(DefaultBodyLimit::max(SMALL_BODY)),
+        )
         .route("/imports/batches", get(imports::batches::<S>))
         .route("/imports/batches/{batch_id}/undo", post(imports::undo::<S>))
         .route("/inbox", get(inbox::page::<S>))

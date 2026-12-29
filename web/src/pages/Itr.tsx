@@ -7,7 +7,6 @@ import { useItrReturns, useItrYears, useStoredReturn } from '@/hooks/useItrRetur
 import { useTaxPerson } from '@/hooks/data'
 import { lastCompletedFy } from '@/lib/fy'
 import { FileButton } from '@/components/ui/FileButton'
-import {  } from '@/components/domain/itr/fields'
 import { ReturnSteps } from '@/components/domain/itr/ReturnSteps'
 import { NoPerson, TaxHeader } from '@/components/domain/tax/TaxHeader'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'

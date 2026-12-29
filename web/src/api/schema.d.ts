@@ -696,6 +696,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["page"];
+        put: operations["change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/snapshots": {
         parameters: {
             query?: never;
@@ -1071,6 +1087,13 @@ export interface components {
             name: string;
             pan: string;
         };
+        /** @description A kind of holding a member has. */
+        OwnedView: {
+            /** @description `MF`, `STOCK_IN`, `NPS`, `EPF`, `PPF`, `FD` or `STOCK_US`. */
+            kind: string;
+            /** Format: int64 */
+            member_id: number;
+        };
         /** @description Tax deducted by others or paid by the member. */
         Payment: {
             /** Format: double */
@@ -1154,6 +1177,23 @@ export interface components {
             /** @description `ours`, `theirs` or `typed`. */
             use: components["schemas"]["Using"];
         };
+        /** @description What to change; anything left out stays. */
+        SetupChange: {
+            accepted?: boolean | null;
+            skipped?: boolean | null;
+            tick?: components["schemas"]["Tick"] | null;
+        };
+        SetupView: {
+            /** @description Figures that may be wrong were accepted. */
+            accepted: boolean;
+            /** @description Whether to say so on every screen. */
+            banner: boolean;
+            /** @description Something is known to be missing, so gains and tax may be wrong. */
+            incomplete: boolean;
+            /** @description Ticked, with no holding of that kind yet. */
+            missing: components["schemas"]["OwnedView"][];
+            owned: components["schemas"]["OwnedView"][];
+        };
         ShareOut: {
             /** @description A holding left out keeps its shares. */
             holdings: components["schemas"]["HoldingSharesBody"][];
@@ -1166,6 +1206,13 @@ export interface components {
             band?: number;
             /** @description Percent by class (`EQUITY`, `DEBT`, `GOLD`); a class left out has no target. */
             targets: Record<string, never>;
+        };
+        Tick: {
+            kind: string;
+            /** Format: int64 */
+            member_id: number;
+            /** @description Whether they have it. */
+            on: boolean;
         };
         TxnBody: {
             /** Format: double */
@@ -2943,6 +2990,61 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupView"];
+                };
+            };
+        };
+    };
+    change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupView"];
+                };
+            };
+            /** @description No such member */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

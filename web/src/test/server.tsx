@@ -84,6 +84,7 @@ export function demoRoutes(): Routes {
     '/api/tax/2/2026-27': () => json(tax2),
     '/api/tax/1/2025-26': () => json(tax1Last),
     '/api/meta': () => json(meta),
+    '/api/setup': () => json({ owned: [], missing: [], accepted: false, incomplete: false, banner: false }),
     '/api/inbox': (q) => json(q.get('status') === 'waiting' ? inbox : inboxAll),
     '/api/imports/batches': () => json(importBatches),
     '/api/itr/returns': (q) => json(q.get('member_id') === '2' ? itrReturns2 : itrReturns1),

@@ -13,8 +13,8 @@ use crate::error::RepoResult;
 use crate::records::{
     AllocationPlan, AssetFilter, CasSnapshot, Deposit, FamilyCategory, FamilyInfo, Goal,
     GoalAllocation, ImportBatch, InboxFile, ItrReturn, JobRun, LossCarryforward, LossType,
-    NewImportBatch, Portfolio, PortfolioSnapshot, Price, RowChange, SnapshotTotal, Stored,
-    TaxPayment, TaxYear, Valuation,
+    NewImportBatch, Portfolio, PortfolioSnapshot, Price, RowChange, SetupChoices, SnapshotTotal,
+    Stored, TaxPayment, TaxYear, Valuation,
 };
 
 pub trait Members {
@@ -306,6 +306,8 @@ pub trait Inbox {
 pub trait Settings {
     fn allocation_plan(&mut self) -> RepoResult<AllocationPlan>;
     fn save_allocation_plan(&mut self, plan: &AllocationPlan) -> RepoResult<()>;
+    fn setup_choices(&mut self) -> RepoResult<SetupChoices>;
+    fn save_setup_choices(&mut self, choices: &SetupChoices) -> RepoResult<()>;
     /// The job's last finished run, or its last successful one.
     fn last_job_run(&mut self, job: &str, ok_only: bool) -> RepoResult<Option<JobRun>>;
     fn record_job_run(&mut self, job: &str, run: &JobRun) -> RepoResult<()>;

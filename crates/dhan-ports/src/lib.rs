@@ -23,8 +23,8 @@ pub use offsite::{Offsite, OffsiteCopy, OffsiteError, OffsitePlace, OffsiteStatu
 pub use records::{
     AllocationPlan, AssetFilter, CasSnapshot, Deposit, FamilyCategory, FamilyInfo, Goal,
     GoalAllocation, ImportBatch, InboxFile, ItrReturn, JobRun, LossCarryforward, LossType,
-    NewImportBatch, Portfolio, PortfolioSnapshot, Price, RowChange, SnapshotTotal, Stored,
-    TaxPayment, TaxYear, Valuation,
+    NewImportBatch, Portfolio, PortfolioSnapshot, Price, RowChange, SetupChoices, SnapshotTotal,
+    Stored, TaxPayment, TaxYear, Valuation,
 };
 pub use repos::{
     Assets, CasSnapshots, Deposits, FamilyInfos, Goals, ImportBatches, Inbox, ItrReturns, Losses,

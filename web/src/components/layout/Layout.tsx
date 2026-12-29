@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { Header } from '@/components/layout/Header'
+import { HistoryNotice } from '@/components/domain/HistoryNotice'
 import { useMembers } from '@/state/members'
 import { useLiveUpdates } from '@/state/live'
 import { WorkProvider } from '@/state/work'
@@ -22,6 +23,7 @@ export function Layout() {
           </div>
         </div>
       )}
+      <HistoryNotice />
       <main className="pb-24 min-[821px]:pb-16"><Outlet /></main>
     </WorkProvider>
   )

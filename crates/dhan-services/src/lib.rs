@@ -11,6 +11,7 @@ pub mod pytime;
 pub mod records;
 pub mod returns;
 pub mod scheduler;
+pub mod setup;
 pub mod tax;
 
 pub use error::{ServiceError, ServiceResult};

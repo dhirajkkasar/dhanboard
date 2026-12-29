@@ -1,7 +1,9 @@
 // The first-time setup, done once and open again at any time from the Imports page.
 import { Link } from '@/components/ui/Link'
 import { AddStatements } from '@/components/domain/AddStatements'
+import { SkipSetup } from '@/components/domain/SkipSetup'
 import { WhatToBring } from '@/components/domain/WhatToBring'
+import { WhatYouOwn } from '@/components/domain/WhatYouOwn'
 import { People } from '@/components/domain/People'
 import { useMembers } from '@/state/members'
 
@@ -19,10 +21,15 @@ export default function SetupPage() {
       </section>
       {members.length > 0 && (
         <>
+          <section className="mt-12" aria-labelledby="setup-own">
+            <h2 id="setup-own" className="mb-2">What do you own?</h2>
+            <p className="mb-5 max-w-2xl text-secondary">Tick everything each person has, even if you sold all of it: past sales matter for tax.</p>
+            <WhatYouOwn />
+          </section>
           <section className="mt-12" aria-labelledby="setup-files">
             <h2 id="setup-files" className="mb-2">Bring in past statements</h2>
             <p className="mb-5 max-w-2xl text-secondary">
-              Download the statements below for what you own, and skip the rest. Get every year since you began, not only the latest:
+              Download these statements. Get every year since you began, not only the latest:
               tax and returns are worked out from what you first paid.
             </p>
             <WhatToBring />
@@ -39,6 +46,7 @@ export default function SetupPage() {
               New statements can come by themselves each month. <Link href="/imports/mailbox" className="lnk">Set up statements by email</Link>
             </p>
           </section>
+          <section className="mt-12" aria-label="Finish the setup"><SkipSetup /></section>
         </>
       )}
     </div>

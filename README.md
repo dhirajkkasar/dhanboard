@@ -157,7 +157,9 @@ Each download has a `START-HERE.txt` with these steps too.
   $env:DHANBOARD_DB = "demo.db"; $env:INBOX_SYNC_ENABLED = "0"; .\dhanboard-server.exe
   ```
 - **Add your data:** in downloads after v0.1.0, press **Start the setup** on the overview, add the people in your household,
-  and choose their past statement files: each is recognised, shown before it is saved, and asks for its password when it is locked.
+  tick what each one owns, and choose their past statement files. The page lists which statements to download. You can finish it
+  later: a reminder names what is still missing. Each file is recognised, shown before it is saved, and asks for its password when
+  it is locked.
   For what has no statement, open a second terminal in the same folder with the server running and run `./dhan quick-start`
   (`.\dhan.exe quick-start` on Windows). It asks one question at a time.
 - **Start at login:** on a Mac, `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents. Downloads
