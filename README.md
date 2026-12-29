@@ -364,7 +364,8 @@ nothing in the mailbox is marked, moved or deleted, and links in emails are neve
 3. Run `dhan inbox setup`. It asks for the mailbox address, its app password, the password you chose on the CAMS form,
    each member's birth date (NPS and Paasa use it in their PDF passwords) and the addresses each member forwards from.
    Passwords go to the system's secret store (see above), never to the database or `.env`.
-4. In each member's own Gmail, add a filter that forwards provider mail to the statements mailbox:
+4. In each member's own Gmail, add a filter that forwards provider mail to the statements mailbox. The page **Statements by
+   email** (from **Imports**) says which emails to turn on for what you own, and has the filters to paste:
 
 | Provider | Sender | Filter |
 |---|---|---|
@@ -379,7 +380,8 @@ nothing in the mailbox is marked, moved or deleted, and links in emails are neve
 5. `dhan inbox test` confirms the mailbox can be read.
 
 Mail is trusted only when Gmail's own DKIM check passed for the provider's domain, or when it comes from an address of the
-household. Statements without an email of their own are sent by hand: FD advices, the EPF passbook, the PPF statement, the
+household. Statements without an email of their own are sent by hand, with Gmail's Forward button (a filter keeps the bank as
+the sender, which is not trusted): FD advices, the EPF passbook, the PPF statement, the
 Zerodha tradebook (past trades) and Fidelity's lot files. Put the ticker in the subject of a Fidelity email if you hold more than one.
 
 ### What is read

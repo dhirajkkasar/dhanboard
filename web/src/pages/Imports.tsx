@@ -8,6 +8,7 @@ import { useMembers } from '@/state/members'
 import { statementLabel } from '@/lib/labels'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { BatchRow, DismissedFiles, WaitingFile } from '@/components/domain/ImportRows'
+import { DematGaps, dematNotes } from '@/components/domain/DematGaps'
 import { IgnoredEmails } from '@/components/domain/IgnoredEmails'
 import { MailboxNote, mailboxSet } from '@/components/domain/MailboxNote'
 import { Link } from '@/components/ui/Link'
@@ -87,7 +88,8 @@ export default function ImportsPage() {
     }
   }
 
-  const notes = recentFiles.filter((f) => f.reasons.length > 0).slice(0, 10)
+  // What the demat statement differs on has its own place above.
+  const notes = recentFiles.map((f) => ({ ...f, reasons: f.reasons.filter((r) => !dematNotes(f).includes(r)) })).filter((f) => f.reasons.length > 0).slice(0, 10)
   return (
     <div className="wrap pt-8">
       <h1>Imports</h1>
@@ -121,6 +123,7 @@ export default function ImportsPage() {
               {waiting.map((f) => <WaitingFile key={f.id} file={f} owner={name(f.member_id)} members={members} onDone={changed} />)}
             </section>
           ) : <p className="mt-8">No statement is waiting for you.</p>}
+          <DematGaps files={recentFiles} />
           <DismissedFiles files={dismissed} ownerOf={name} onDone={changed} />
 
           {missing.length > 0 && (

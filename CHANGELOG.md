@@ -11,6 +11,8 @@ What a user notices in each release. Dates are when it was published.
 - Tick what each person owns in the setup: it lists only the statements you need, and a reminder names what is still missing
 - Add property and physical gold in the browser, record a sale, and correct or delete what you typed
 - A mailbox check says why emails were ignored, and which of them may hold a statement
+- Which emails to turn on for what you own, with the Gmail filters to paste
+- Shares in your demat account that are missing here are shown on the Imports and setup pages
 - Bring back a statement file you dismissed
 - A sign that a mailbox check or price update is running
 - Set up statements by email in the browser, on a Mac, Windows and Linux
@@ -22,6 +24,7 @@ What a user notices in each release. Dates are when it was published.
 - A holding with no price is named on the overview, because net worth leaves it out
 
 ### Fixed
+- On a Mac, a Keychain problem says what went wrong and what to do
 - Dhanboard opens from a link on another site
 - The demo's tax return can be opened, and its net worth history reaches today
 - `dhan add goal` ends with an error when a holding could not be given its share

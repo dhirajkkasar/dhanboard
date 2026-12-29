@@ -86,6 +86,24 @@ describe('imports', () => {
     expect(JSON.parse(String(sent('/api/inbox/files/2', 'POST')[0].init.body))).toEqual({ action: 'dismiss' })
   })
 
+  it('puts forward what the latest demat statement differs on, once', async () => {
+    const inbox = structuredClone(fixtures.inboxAll)
+    const file = (id: number, received_at: string, reasons: string[]) =>
+      ({ ...inbox.files[1], id, kind: 'cdsl', member_id: 1, status: 'matched', filename: `cas-${id}.pdf`, received_at, reasons })
+    const gap = 'TEST PAINTS LIMITED (INE000A00000): 12 in the demat account, none in the tracker under this ISIN, on 31 Oct 2026. Import the tradebook if trades are missing.'
+    served.routes['/api/inbox'] = () => json({ ...inbox, files: [
+      file(1, '2026-10-10T10:00:00Z', ['OLD LIMITED: 5 in the demat account, 4 in the tracker, on 30 Sep 2026.']), file(2, '2026-11-10T10:00:00Z', [gap, 'Another note']),
+    ] })
+    openApp('/imports')
+    const box = await screen.findByRole('region', { name: 'Your demat account does not match' })
+    expect(box).toHaveTextContent('1 difference for')
+    expect(box).toHaveTextContent('TEST PAINTS LIMITED')
+    expect(box).not.toHaveTextContent('OLD LIMITED')
+    expect(box).not.toHaveTextContent('Another note')
+    expect(screen.getAllByText(gap)).toHaveLength(1)
+    expect(screen.getByText('Another note')).toBeInTheDocument()
+  })
+
   it('brings dismissed files back, one or all', async () => {
     const user = userEvent.setup()
     const inbox = structuredClone(fixtures.inboxAll)
