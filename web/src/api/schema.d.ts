@@ -632,6 +632,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["loans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/members": {
         parameters: {
             query?: never;
@@ -1118,6 +1134,30 @@ export interface components {
             kind: string;
             /** Format: int64 */
             member_id: number;
+        };
+        /** @description An open loan on the Family page, today. */
+        LoanView: {
+            /**
+             * Format: int64
+             * @description The card it comes from.
+             */
+            card_id: number;
+            label: string;
+            /** Format: int64 */
+            member_id?: number | null;
+            /** @description What the card lacks, or why there is no end. */
+            note?: string | null;
+            /**
+             * Format: double
+             * @description About what is owed today, in rupees: the card's balance brought to this month at its
+             *     interest rate and EMI.
+             */
+            owed?: number | null;
+            /** @description The first day of the month its last EMI would be paid in, `YYYY-MM-DD`. */
+            paid_off?: string | null;
+        };
+        Loans: {
+            loans: components["schemas"]["LoanView"][];
         };
         MemberView: {
             created_at: string;
@@ -2961,6 +3001,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    loans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The open loans on the Family page, in the order of their cards; closed, paid and repaid ones are left out */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Loans"];
+                };
             };
         };
     };

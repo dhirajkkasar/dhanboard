@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { ApiError, call, pathWith, send } from '@/api/client'
 import type {
-  BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Member, Meta,
+  BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Loan, Member, Meta,
   Benchmark, PortfolioPage, PortfolioSnapshot, PricesRefreshed,
 } from '@/api/types'
 
@@ -92,6 +92,8 @@ export const api = {
     create: (data: FamilyCardInput) => call<FamilyCard>('/family-info', { method: 'POST', json: data }),
     update: (id: number, data: FamilyCardInput) => call<FamilyCard>(pathWith('/family-info/{id}', { id }), { method: 'PUT', json: data }),
     delete: (id: number) => call<undefined>(pathWith('/family-info/{id}', { id }), { method: 'DELETE' }),
+    /** The open loans: about what is owed today, and when the EMI pays each off. */
+    loans: (signal?: Signal) => call<{ loans: Loan[] }>('/loans', { signal }),
   },
   tax: {
     /** The year's tax page: the summary, and for the year under way the gains not yet booked and the chances to save. */
