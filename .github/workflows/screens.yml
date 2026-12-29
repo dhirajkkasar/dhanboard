@@ -1,0 +1,45 @@
+name: Screens (temporary)
+
+# A throwaway check: screenshots of the screens a pull request changes, on GitHub's Chrome.
+on:
+  push:
+    branches: ["ci-screens/**"]
+    paths-ignore: ["screenshots/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - working-directory: web
+        run: npm ci --no-audit --no-fund --ignore-scripts && npm run build
+      - run: rustup toolchain install && cargo build --release --locked -p dhanboard-server -p dhan
+      - name: Servers on made-up data
+        run: |
+          mkdir -p "$RUNNER_TEMP/s"
+          target/release/dhan demo "$RUNNER_TEMP/s/demo.db"
+          (DHANBOARD_DB="$RUNNER_TEMP/s/demo.db" PORT=8010 API_TOKEN= INBOX_SYNC_ENABLED=0 target/release/dhanboard-server > "$RUNNER_TEMP/s/demo.log" 2>&1 &)
+          (DHANBOARD_DB="$RUNNER_TEMP/s/empty.db" PORT=8011 API_TOKEN= INBOX_SYNC_ENABLED=0 target/release/dhanboard-server > "$RUNNER_TEMP/s/empty.log" 2>&1 &)
+          cp -R site "$RUNNER_TEMP/site" && cp -R docs/images "$RUNNER_TEMP/site/images" && cp web/public/favicon.svg "$RUNNER_TEMP/site/"
+          (cd "$RUNNER_TEMP/site" && python3 -m http.server 8020 --bind 127.0.0.1 > /dev/null 2>&1 &)
+          up() { for _ in $(seq 1 30); do curl -fsS -o /dev/null "http://127.0.0.1:$1$2" && return; sleep 1; done; }
+          up 8010 /health
+          up 8011 /health
+          up 8020 /
+      - name: Screenshots
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q playwright==1.66.1
+          SHOTS="$(cat .github/screens/shots.list)" "$RUNNER_TEMP/venv/bin/python" -I .github/screens/shots.py screens
+      - name: The pictures, in the log (base64)
+        run: |
+          for f in screens/*; do echo "=== $(basename "$f")"; base64 -w0 "$f"; echo; done

@@ -1,0 +1,3 @@
+[
+  {"name": "site-install", "base": "http://127.0.0.1:8020", "path": "/#install", "wait": "Install it in two minutes", "selector": "#install"}
+]
