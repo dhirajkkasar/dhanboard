@@ -152,7 +152,7 @@ fn file_name(path: &Path) -> String {
 }
 
 /// Today in India, the app's day.
-fn today() -> jiff::civil::Date {
+pub fn today() -> jiff::civil::Date {
     jiff::Timestamp::now()
         .to_zoned_datetime(dhan_domain::india())
         .date()

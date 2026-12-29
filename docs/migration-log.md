@@ -1915,6 +1915,8 @@ as the folder they are in; the guide says to keep the folder inside the user fol
   printed it and reported success). The goal is still made.
 - `dhan add sgb` warns when the name is not an NSE symbol, by which a bond's price is found.
 - The overview names each current holding with no value, which net worth leaves out.
+- `dhan demo` gives its copy a net worth history that ends on the day it is made, and leaves out
+  the recorded placeholder tax returns. The recorded database itself is unchanged.
 
 ## Python behaviour to confirm with the owner
 
