@@ -360,3 +360,26 @@ fn a_lots_sales_dividends_and_cost_are_its_own() {
     let none = value_lots(&outside, FY, &history, &days(80.0, &[])).unwrap();
     assert_eq!(none.lots, []);
 }
+
+#[test]
+fn shares_sold_for_tax_the_day_they_vest_are_not_in_the_accounts_balance() {
+    let sale = |day: &str, units: f64| Txn {
+        price_per_unit: Some(100.0),
+        forex_rate: Some(80.0),
+        ..t(day, TxnType::Sell, units, units * 8_000.0)
+    };
+    let txns = [
+        vest("2025-03-15", 10.0, 100.0),
+        sale("2025-03-15", 4.0),
+        sale("2025-06-02", 6.0),
+    ];
+    let v = value_lots(&txns, FY, &market(days(100.0, &[])), &days(87.0, &[])).unwrap();
+    let on = |day: &str| v.days.iter().find(|x| x.0 == d(day)).unwrap().1;
+    assert_eq!(on("2025-03-15"), 6.0 * 8_700.0);
+    assert_eq!(on("2025-06-01"), 6.0 * 8_700.0);
+    assert_eq!(on("2025-06-02"), 0.0);
+    let lot = &v.lots[0];
+    assert_eq!((lot.initial_inr, lot.peak_inr), (87_000.0, 87_000.0));
+    // At SBI's rate of the day, not the 80 of the statement.
+    assert_eq!((lot.closing_inr, lot.proceeds_inr), (0.0, 87_000.0));
+}

@@ -414,7 +414,11 @@ fn fill_foreign_account(
             return "The figures of your foreign accounts could not be worked out from the shares: enter them from the broker's statements".into();
         }
     };
-    let peak = days.values().copied().fold(0.0, f64::max);
+    let mut peak = days.values().copied().fold(0.0, f64::max);
+    if peak == 0.0 {
+        // Everything was sold on the day it came.
+        peak = lots.iter().map(|l| l.peak_inr).fold(0.0, f64::max);
+    }
     let closing = py_sum(lots.iter().map(|l| l.closing_inr));
     let sold = py_sum(lots.iter().map(|l| l.proceeds_inr));
     let paid = py_sum(lots.iter().map(|l| l.dividends_inr));

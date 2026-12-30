@@ -242,7 +242,8 @@ fn working_it_out_again_keeps_what_was_typed() {
     let r = rows(&inp);
     assert_eq!(r.len(), 3);
     assert_eq!(r[0]["closing"], 99_999);
-    assert_eq!(r[0]["gross_proceeds"], 84_000);
+    // SBI's 87 of that day, not the 80 the sale was recorded at.
+    assert_eq!(r[0]["gross_proceeds"], 91_350);
     assert_eq!(r[1]["address"], "9 Typed Rd");
     assert_eq!(r[2]["acquire_date"], "2025-12-01");
     let a = &inp["foreign_accounts"][0];
@@ -250,7 +251,7 @@ fn working_it_out_again_keeps_what_was_typed() {
     assert_eq!(a["closing"], json!(13.0 * 105.0 * 87.0));
     assert_eq!(
         (&a["gross_paid"], &a["nature"]),
-        (&json!(84_000.0), &json!("S"))
+        (&json!(91_350.0), &json!("S"))
     );
 }
 

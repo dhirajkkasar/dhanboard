@@ -503,7 +503,7 @@ pub struct LotValue {
     pub proceeds_inr: f64,
 }
 
-/// A holding's lots, and what they were worth together on each day of the window.
+/// A holding's lots, and what was left of them was worth at the end of each day of the window.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ValuedLots {
     pub lots: Vec<LotValue>,
@@ -532,9 +532,33 @@ fn dollar_costs(txns: &[&Txn]) -> HashMap<String, Option<f64>> {
     costs
 }
 
+/// What turns a day's recorded sales into dollars at SBI's rate of that day, where every sale
+/// of the day has its price in dollars and the rate is known; 1 for the other days.
+fn sale_rates(txns: &[&Txn], rate: &Series) -> HashMap<Date, f64> {
+    let mut days: HashMap<Date, Option<(f64, f64)>> = HashMap::new();
+    for t in txns.iter().filter(|t| t.kind.sells_units()) {
+        let recorded = t.amount.to_rupees_f64().abs();
+        let sale = match (t.units, t.price_per_unit, t.forex_rate) {
+            (Some(u), Some(p), Some(_)) if u.abs() * p > 0.0 && recorded > 0.0 => {
+                Some((u.abs() * p, recorded))
+            }
+            _ => None,
+        };
+        days.entry(t.date)
+            .and_modify(|d| *d = d.zip(sale).map(|(a, b)| (a.0 + b.0, a.1 + b.1)))
+            .or_insert(sale);
+    }
+    days.into_iter()
+        .filter_map(|(day, d)| {
+            let (dollars, recorded) = d?;
+            Some((day, dollars * rate.on(day).ok()? / recorded))
+        })
+        .collect()
+}
+
 /// Table A3's figures for each lot held in the window. The initial value is the lot's price
 /// in dollars at SBI's TT buying rate of the day it was acquired, or its recorded cost in
-/// rupees where either is not known. Peak and closing are as in [`value_holding`]; a lot
+/// rupees where either is not known; the proceeds of a sale likewise. Peak and closing are as in [`value_holding`]; a lot
 /// acquired in the window was worth at least its cost on that day. Sales are matched to lots
 /// as the gains are: the lot a sale names, else the earliest first.
 pub fn value_lots<'a>(
@@ -548,11 +572,13 @@ pub fn value_lots<'a>(
     refuse_split(market, start)?;
     let txns: Vec<&Txn> = txns.into_iter().filter(|t| t.date <= end).collect();
     let costs = dollar_costs(&txns);
-    let (lots, sells) = build_lots_sells(txns).map_err(|e| ItrError::Refused(e.to_string()))?;
+    let (lots, sells) =
+        build_lots_sells(txns.iter().copied()).map_err(|e| ItrError::Refused(e.to_string()))?;
     let matches = match_lots(&lots, &sells, 365);
     let dividends_on: IndexMap<Date, f64> = market.dividends.iter().copied().collect();
     let price = Series::new(&market.closes, "share price");
     let rate = Series::new(usd_rates, "SBI exchange rate");
+    let sale_rate = sale_rates(&txns, &rate);
     let mut days: Vec<(Date, f64)> = Vec::new();
     let mut day = start;
     while day <= end {
@@ -598,12 +624,17 @@ pub fn value_lots<'a>(
             if *day == lot.buy_date && initial > value {
                 value = initial;
             }
-            *together += value;
             if value > peak {
                 peak = value;
             }
             let today = *day;
-            held -= sold(&|d| d == today);
+            let left = held - sold(&|d| d == today);
+            // An account's balance is what the day ended with: shares sold the day they came,
+            // as for tax, were never in it.
+            if left > EPS {
+                *together += value / held * left;
+            }
+            held = left;
         }
         let closing = if held > EPS {
             held * price.on(end)? * rate.on(end)?
@@ -614,7 +645,11 @@ pub fn value_lots<'a>(
             matches
                 .iter()
                 .filter(|m| m.lot_id == lot.lot_id && m.sell_date >= start)
-                .map(|m| m.units_sold * m.sell_price_per_unit),
+                .map(|m| {
+                    m.units_sold
+                        * m.sell_price_per_unit
+                        * sale_rate.get(&m.sell_date).unwrap_or(&1.0)
+                }),
         );
         if ![initial, peak, closing, dividends, proceeds]
             .iter()
