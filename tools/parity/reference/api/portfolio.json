@@ -21,18 +21,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 0.11946729581927527,
-      "alltime_pnl": 4027647.13,
-      "current_pnl": 2938168.1,
-      "lt_realised_gain": 982239.0623871621,
-      "lt_unrealised_gain": 439038.43459999986,
-      "st_realised_gain": 18446.48420482685,
-      "st_unrealised_gain": 24772.95989999962,
-      "total_current_value": 25845391.099786576,
-      "total_invested": 23087223.0,
-      "total_potential_tax": 164815.44,
-      "total_taxable_interest": 549384.8198948224,
-      "xirr": 0.039338
+      "absolute_return": 0.17044465986566573,
+      "alltime_pnl": 4798489.8,
+      "current_pnl": 3710630.77,
+      "lt_realised_gain": 982184.9443849712,
+      "lt_unrealised_gain": 1209155.7873,
+      "st_realised_gain": 15746.410150390097,
+      "st_unrealised_gain": 7646.8568,
+      "total_current_value": 24442635.77312997,
+      "total_invested": 20883205.0,
+      "total_potential_tax": 143195.54,
+      "total_taxable_interest": 477318.4953271758,
+      "xirr": 0.046916
      },
      "status": 200
     }
@@ -64,18 +64,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": -0.22608036729144843,
-      "alltime_pnl": 659651.04,
-      "current_pnl": -202880.0,
+      "absolute_return": 0.6919975537384765,
+      "alltime_pnl": 1471931.04,
+      "current_pnl": 611020.0,
       "lt_realised_gain": 852438.8231127366,
-      "lt_unrealised_gain": -202880.0,
+      "lt_unrealised_gain": 611020.0,
       "st_realised_gain": 1571.040486902365,
       "st_unrealised_gain": 0.0,
-      "total_current_value": 694500.0,
-      "total_invested": 897380.0,
+      "total_current_value": 1494000.0,
+      "total_invested": 882980.0,
       "total_potential_tax": null,
       "total_taxable_interest": null,
-      "xirr": 0.185337
+      "xirr": 0.290965
      },
      "status": 200
     }
@@ -117,28 +117,36 @@
         "xirr": 0.022125
        },
        {
-        "alltime_pnl": 434537.4,
-        "asset_type": "STOCK_US",
-        "current_pnl": 432125.4,
-        "total_current_value": 5451560.4,
-        "total_invested": 5019435.0,
-        "xirr": 0.051339
-       },
-       {
-        "alltime_pnl": 646870.81,
-        "asset_type": "FD",
-        "current_pnl": 549384.82,
-        "total_current_value": 4280384.819894822,
-        "total_invested": 3731000.0,
-        "xirr": 0.060818
-       },
-       {
-        "alltime_pnl": 374500.0,
+        "alltime_pnl": 464380.0,
         "asset_type": "EPF",
-        "current_pnl": 374500.0,
-        "total_current_value": 4057142.0,
-        "total_invested": 3682642.0,
-        "xirr": 0.030796
+        "current_pnl": 464380.0,
+        "total_current_value": 4849416.0,
+        "total_invested": 4385036.0,
+        "xirr": 0.032548
+       },
+       {
+        "alltime_pnl": 574804.48,
+        "asset_type": "FD",
+        "current_pnl": 477318.5,
+        "total_current_value": 3829318.495327176,
+        "total_invested": 3352000.0,
+        "xirr": 0.060286
+       },
+       {
+        "alltime_pnl": 410419.0,
+        "asset_type": "STOCK_US",
+        "current_pnl": 408007.0,
+        "total_current_value": 2985696.0,
+        "total_invested": 2577689.0,
+        "xirr": 0.072172
+       },
+       {
+        "alltime_pnl": 666186.5,
+        "asset_type": "GOLD",
+        "current_pnl": 611020.0,
+        "total_current_value": 1494000.0,
+        "total_invested": 882980.0,
+        "xirr": 0.132071
        },
        {
         "alltime_pnl": 250000.0,
@@ -149,36 +157,28 @@
         "xirr": 0.047964
        },
        {
-        "alltime_pnl": 245141.0,
+        "alltime_pnl": 197979.64,
         "asset_type": "NPS",
-        "current_pnl": 245141.0,
-        "total_current_value": 1036332.0,
-        "total_invested": 971191.0,
-        "xirr": 0.122228
+        "current_pnl": 197979.64,
+        "total_current_value": 942715.64,
+        "total_invested": 895936.0,
+        "xirr": 0.107104
        },
        {
-        "alltime_pnl": -146093.5,
-        "asset_type": "GOLD",
-        "current_pnl": -202880.0,
-        "total_current_value": 694500.0,
-        "total_invested": 897380.0,
-        "xirr": -0.040241
-       },
-       {
-        "alltime_pnl": 50471.88,
+        "alltime_pnl": 52129.64,
         "asset_type": "RD",
-        "current_pnl": 50471.88,
-        "total_current_value": 530471.8798917539,
-        "total_invested": 480000.0,
-        "xirr": 0.044426
+        "current_pnl": 52129.64,
+        "total_current_value": 556129.6378027939,
+        "total_invested": 504000.0,
+        "xirr": 0.044891
        },
        {
-        "alltime_pnl": 116475.0,
+        "alltime_pnl": 126846.0,
         "asset_type": "STOCK_IN",
-        "current_pnl": -10575.0,
-        "total_current_value": 45000.0,
-        "total_invested": 55575.0,
-        "xirr": 0.067783
+        "current_pnl": -204.0,
+        "total_current_value": 35360.0,
+        "total_invested": 35564.0,
+        "xirr": 0.073119
        },
        {
         "alltime_pnl": 805744.54,
@@ -223,23 +223,23 @@
       "allocations": [
        {
         "asset_class": "DEBT",
-        "pct_of_total": 40.6371,
-        "value_inr": 10502807.489786578
+        "pct_of_total": 44.8068,
+        "value_inr": 10951967.833129968
        },
        {
         "asset_class": "REAL_ESTATE",
-        "pct_of_total": 32.8879,
+        "pct_of_total": 34.7753,
         "value_inr": 8500000.0
        },
        {
         "asset_class": "EQUITY",
-        "pct_of_total": 23.6138,
-        "value_inr": 6103083.61
+        "pct_of_total": 14.1609,
+        "value_inr": 3461307.94
        },
        {
         "asset_class": "GOLD",
-        "pct_of_total": 2.8612,
-        "value_inr": 739500.0
+        "pct_of_total": 6.2569,
+        "value_inr": 1529360.0
        }
       ],
       "plan": {
@@ -247,23 +247,23 @@
        "classes": [
         {
          "asset_class": "EQUITY",
-         "drift_pts": -36.39,
-         "move_inr": 9404151.05,
-         "new_money_inr": 23510377.62,
+         "drift_pts": -45.84,
+         "move_inr": 11204273.52,
+         "new_money_inr": 28010683.81,
          "outside_range": true,
-         "pct": 23.61,
+         "pct": 14.16,
          "target_pct": 60,
-         "value_inr": 6103083.61
+         "value_inr": 3461307.94
         },
         {
          "asset_class": "DEBT",
-         "drift_pts": 10.64,
-         "move_inr": -2749190.16,
-         "new_money_inr": 9163967.2,
+         "drift_pts": 14.81,
+         "move_inr": -3619177.1,
+         "new_money_inr": 12063923.67,
          "outside_range": true,
-         "pct": 40.64,
+         "pct": 44.81,
          "target_pct": 30,
-         "value_inr": 10502807.489786578
+         "value_inr": 10951967.833129968
         },
         {
          "asset_class": "GOLD",
@@ -271,9 +271,9 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 2.86,
+         "pct": 6.26,
          "target_pct": null,
-         "value_inr": 739500.0
+         "value_inr": 1529360.0
         },
         {
          "asset_class": "REAL_ESTATE",
@@ -281,14 +281,14 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 32.89,
+         "pct": 34.78,
          "target_pct": null,
          "value_inr": 8500000.0
         }
        ],
        "targets_apply": true
       },
-      "total_value": 25845391.09978658
+      "total_value": 24442635.77312997
      },
      "status": 200
     }
@@ -322,13 +322,22 @@
      "body": {
       "gainers": [
        {
-        "absolute_return_pct": 98.24707846410683,
+        "absolute_return_pct": 99.02591435397905,
+        "asset_id": 6,
+        "asset_type": "STOCK_US",
+        "current_value": 259896.0,
+        "name": "Alphabet Inc",
+        "total_invested": 130584.0,
+        "xirr": 0.170045
+       },
+       {
+        "absolute_return_pct": 98.32985386221294,
         "asset_id": 56,
         "asset_type": "GOLD",
-        "current_value": 142500.0,
-        "name": "SGBJUN29II",
-        "total_invested": 71880.0,
-        "xirr": 0.150208
+        "current_value": 114000.0,
+        "name": "SGBAUG29V",
+        "total_invested": 57480.0,
+        "xirr": 0.154516
        },
        {
         "absolute_return_pct": 88.91170431211499,
@@ -338,35 +347,17 @@
         "name": "SGB Series XI (2021-27)",
         "total_invested": 243500.0,
         "xirr": 0.152672
-       },
-       {
-        "absolute_return_pct": 57.72199384357988,
-        "asset_id": 6,
-        "asset_type": "STOCK_US",
-        "current_value": 241332.0,
-        "name": "Apple Inc",
-        "total_invested": 153011.0,
-        "xirr": 0.102264
        }
       ],
       "losers": [
        {
-        "absolute_return_pct": -84.19243986254295,
-        "asset_id": 8,
-        "asset_type": "GOLD",
-        "current_value": 92000.0,
-        "name": "Digital Gold (Augmont)",
-        "total_invested": 582000.0,
-        "xirr": -0.399775
-       },
-       {
-        "absolute_return_pct": -19.02834008097166,
+        "absolute_return_pct": -0.5736137667304015,
         "asset_id": 55,
         "asset_type": "STOCK_IN",
-        "current_value": 45000.0,
-        "name": "GOLDBEES",
-        "total_invested": 55575.0,
-        "xirr": -0.195083
+        "current_value": 35360.0,
+        "name": "SETFGOLD",
+        "total_invested": 35564.0,
+        "xirr": -0.005197
        },
        {
         "absolute_return_pct": 0.0,
@@ -376,6 +367,15 @@
         "name": "EPF Account",
         "total_invested": 756000.0,
         "xirr": 0.0
+       },
+       {
+        "absolute_return_pct": 3.7344398340248963,
+        "asset_id": 7,
+        "asset_type": "STOCK_US",
+        "current_value": 73500.0,
+        "name": "Infosys RSU",
+        "total_invested": 70854.0,
+        "xirr": 0.015711
        }
       ]
      },
@@ -412,7 +412,7 @@
       "groups": {
        "asset_class": [
         {
-         "alltime_pnl": 1355989.48,
+         "alltime_pnl": 1385266.82,
          "closed": {
           "alltime_pnl": 97486.0,
           "cashed_out": 897486.0,
@@ -420,15 +420,15 @@
           "xirr": 0.072901
          },
          "closed_count": 2,
-         "current_pnl": 1258503.49,
-         "current_value": 10502807.489786576,
-         "invested": 9244304.0,
+         "current_pnl": 1287780.83,
+         "current_value": 10951967.83312997,
+         "invested": 9664187.0,
          "key": "DEBT",
          "open_count": 17,
-         "xirr": 0.045323
+         "xirr": 0.044524
         },
         {
-         "alltime_pnl": 1578326.15,
+         "alltime_pnl": 1497240.48,
          "closed": {
           "alltime_pnl": 932794.54,
           "cashed_out": 2442794.54,
@@ -436,15 +436,15 @@
           "xirr": 0.369903
          },
          "closed_count": 6,
-         "current_pnl": 643119.61,
-         "current_value": 6103083.61,
-         "invested": 5639964.0,
+         "current_pnl": 562033.94,
+         "current_value": 3461307.94,
+         "invested": 3050474.0,
          "key": "EQUITY",
          "open_count": 26,
-         "xirr": 0.154591
+         "xirr": 0.198016
         },
         {
-         "alltime_pnl": -156668.5,
+         "alltime_pnl": 665982.5,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -452,12 +452,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": -213455.0,
-         "current_value": 739500.0,
-         "invested": 952955.0,
+         "current_pnl": 610816.0,
+         "current_value": 1529360.0,
+         "invested": 918544.0,
          "key": "GOLD",
          "open_count": 4,
-         "xirr": -0.04273
+         "xirr": 0.131229
         },
         {
          "alltime_pnl": 1250000.0,
@@ -478,7 +478,7 @@
        ],
        "asset_type": [
         {
-         "alltime_pnl": 697342.69,
+         "alltime_pnl": 626934.12,
          "closed": {
           "alltime_pnl": 97486.0,
           "cashed_out": 897486.0,
@@ -486,12 +486,12 @@
           "xirr": 0.072901
          },
          "closed_count": 2,
-         "current_pnl": 599856.7,
-         "current_value": 4810856.699786576,
-         "invested": 4211000.0,
+         "current_pnl": 529448.13,
+         "current_value": 4385448.13312997,
+         "invested": 3856000.0,
          "key": "FD",
          "open_count": 10,
-         "xirr": 0.05927
+         "xirr": 0.058657
         },
         {
          "alltime_pnl": 250000.0,
@@ -510,7 +510,7 @@
          "xirr": 0.047964
         },
         {
-         "alltime_pnl": 374500.0,
+         "alltime_pnl": 464380.0,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -518,15 +518,15 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 374500.0,
-         "current_value": 4057142.0,
-         "invested": 3682642.0,
+         "current_pnl": 464380.0,
+         "current_value": 4849416.0,
+         "invested": 4385036.0,
          "key": "EPF",
          "open_count": 2,
-         "xirr": 0.030796
+         "xirr": 0.032548
         },
         {
-         "alltime_pnl": 245141.0,
+         "alltime_pnl": 197979.64,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -534,15 +534,15 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 245141.0,
-         "current_value": 1036332.0,
-         "invested": 971191.0,
+         "current_pnl": 197979.64,
+         "current_value": 942715.64,
+         "invested": 895936.0,
          "key": "NPS",
          "open_count": 6,
-         "xirr": 0.122228
+         "xirr": 0.107104
         },
         {
-         "alltime_pnl": 434537.4,
+         "alltime_pnl": 410419.0,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -550,15 +550,15 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 432125.4,
-         "current_value": 5451560.4,
-         "invested": 5019435.0,
+         "current_pnl": 408007.0,
+         "current_value": 2985696.0,
+         "invested": 2577689.0,
          "key": "STOCK_US",
          "open_count": 3,
-         "xirr": 0.051339
+         "xirr": 0.072172
         },
         {
-         "alltime_pnl": -146093.5,
+         "alltime_pnl": 666186.5,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -566,12 +566,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": -202880.0,
-         "current_value": 694500.0,
-         "invested": 897380.0,
+         "current_pnl": 611020.0,
+         "current_value": 1494000.0,
+         "invested": 882980.0,
          "key": "GOLD",
          "open_count": 3,
-         "xirr": -0.040241
+         "xirr": 0.132071
         },
         {
          "alltime_pnl": 1250000.0,
@@ -590,7 +590,7 @@
          "xirr": 0.022125
         },
         {
-         "alltime_pnl": 116475.0,
+         "alltime_pnl": 126846.0,
          "closed": {
           "alltime_pnl": 127050.0,
           "cashed_out": 1067050.0,
@@ -598,12 +598,12 @@
           "xirr": 0.074567
          },
          "closed_count": 3,
-         "current_pnl": -10575.0,
-         "current_value": 45000.0,
-         "invested": 55575.0,
+         "current_pnl": -204.0,
+         "current_value": 35360.0,
+         "invested": 35564.0,
          "key": "STOCK_IN",
          "open_count": 16,
-         "xirr": 0.067783
+         "xirr": 0.073119
         },
         {
          "alltime_pnl": 805744.54,
@@ -624,7 +624,7 @@
        ],
        "member": [
         {
-         "alltime_pnl": 3618794.43,
+         "alltime_pnl": 3698951.36,
          "closed": {
           "alltime_pnl": 813119.91,
           "cashed_out": 2337119.91,
@@ -632,15 +632,15 @@
           "xirr": 0.305075
          },
          "closed_count": 5,
-         "current_pnl": 2754562.53,
-         "current_value": 21627376.52501837,
-         "invested": 18872814.0,
+         "current_pnl": 2834719.46,
+         "current_value": 19976659.455718603,
+         "invested": 17141940.0,
          "key": "1",
          "open_count": 32,
-         "xirr": 0.039573
+         "xirr": 0.040646
         },
         {
-         "alltime_pnl": 408852.7,
+         "alltime_pnl": 1099538.44,
          "closed": {
           "alltime_pnl": 217160.63,
           "cashed_out": 1003160.63,
@@ -648,12 +648,12 @@
           "xirr": 0.17133
          },
          "closed_count": 3,
-         "current_pnl": 183605.57,
-         "current_value": 4218014.574768206,
-         "invested": 4214409.0,
+         "current_pnl": 875911.32,
+         "current_value": 4465976.317411368,
+         "invested": 3741265.0,
          "key": "2",
          "open_count": 16,
-         "xirr": 0.037276
+         "xirr": 0.104675
         }
        ]
       },
@@ -779,28 +779,28 @@
         "xirr": null
        },
        {
-        "alltime_pnl": 88321.0,
+        "alltime_pnl": 129312.0,
         "asset_class": "EQUITY",
         "asset_id": 6,
         "asset_type": "STOCK_US",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 88321.0,
-        "current_value": 241332.0,
+        "current_pnl": 129312.0,
+        "current_value": 259896.0,
         "days_to_maturity": null,
-        "invested": 153011.0,
+        "invested": 130584.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Apple Inc",
+        "name": "Alphabet Inc",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 153011.0,
+        "put_in": 130584.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.102264
+        "xirr": 0.170045
        },
        {
         "alltime_pnl": 5058.0,
@@ -827,14 +827,14 @@
         "xirr": 0.015711
        },
        {
-        "alltime_pnl": -490000.0,
+        "alltime_pnl": 338000.0,
         "asset_class": "GOLD",
         "asset_id": 8,
         "asset_type": "GOLD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": -490000.0,
-        "current_value": 92000.0,
+        "current_pnl": 338000.0,
+        "current_value": 920000.0,
         "days_to_maturity": null,
         "invested": 582000.0,
         "is_active": true,
@@ -848,7 +848,7 @@
         "put_in": 582000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": -0.399775
+        "xirr": 0.115909
        },
        {
         "alltime_pnl": 265200.0,
@@ -914,7 +914,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "RELIANCE",
+        "name": "TITAN",
         "opened_on": null,
         "price_is_stale": null,
         "put_in": 366000.0,
@@ -1130,7 +1130,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "HDFC Multi Cap Fund Direct Growth",
+        "name": "SBI Contra Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1154,7 +1154,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Multicap Fund Direct Plan - Growth",
+        "name": "Motilal Oswal Midcap Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1178,7 +1178,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Small Cap Fund - Direct Plan - Growth",
+        "name": "Tata Digital India Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1202,7 +1202,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "Parag Parikh Flexi Cap Fund - Direct Plan Growth (formerly Parag Parikh Long Term Value Fund)",
+        "name": "ICICI Prudential Nifty Next 50 Index Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1226,7 +1226,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty 50 Index Fund - Direct Plan",
+        "name": "Edelweiss Balanced Advantage Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1250,7 +1250,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty Next 50 Index Fund - Direct Plan",
+        "name": "Franklin India Prima Fund - Direct - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1274,7 +1274,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "TCS",
+        "name": "HINDUNILVR",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1298,7 +1298,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "PIDILITIND",
+        "name": "BRITANNIA",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1322,7 +1322,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UNITDSPR",
+        "name": "WIPRO",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1346,7 +1346,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "ADANIENT",
+        "name": "MARUTI",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1370,7 +1370,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "INFY",
+        "name": "HCLTECH",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1394,7 +1394,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "PVRINOX",
+        "name": "HAVELLS",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1418,7 +1418,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "SUNPHARMA",
+        "name": "CIPLA",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1442,7 +1442,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HDFCBANK",
+        "name": "ICICIBANK",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1466,7 +1466,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "ASIANPAINT",
+        "name": "NESTLEIND",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1490,7 +1490,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "CROMPTON",
+        "name": "DABUR",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1514,7 +1514,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HDFCAMC",
+        "name": "ULTRACEMCO",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1538,7 +1538,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "CDSL",
+        "name": "TECHM",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1562,7 +1562,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "CAMS",
+        "name": "LT",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1586,7 +1586,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HAPPSTMNDS",
+        "name": "COFORGE",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1610,7 +1610,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "ITC",
+        "name": "BHARTIARTL",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -1619,76 +1619,76 @@
         "xirr": null
        },
        {
-        "alltime_pnl": 210994.21,
+        "alltime_pnl": 154026.94,
         "asset_class": "EQUITY",
         "asset_id": 41,
         "asset_type": "NPS",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 210994.20999999996,
-        "current_value": 651523.21,
+        "current_pnl": 154026.94,
+        "current_value": 475611.94,
         "days_to_maturity": null,
-        "invested": 440529.0,
+        "invested": 321585.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "NPS - DFC Scheme E Tier I",
+        "name": "NPS - ICICI Scheme E Tier I",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 440529.0,
+        "put_in": 321585.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.168473
+        "xirr": 0.169056
        },
        {
-        "alltime_pnl": 6142.66,
+        "alltime_pnl": 8029.72,
         "asset_class": "DEBT",
         "asset_id": 42,
         "asset_type": "NPS",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 6142.6600000000035,
-        "current_value": 63706.66,
+        "current_pnl": 8029.720000000001,
+        "current_value": 83455.72,
         "days_to_maturity": null,
-        "invested": 57564.0,
+        "invested": 75426.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "NPS - HDFC Scheme G Tier I",
+        "name": "NPS - ICICI Scheme G Tier I",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 57564.0,
+        "put_in": 75426.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.043504
+        "xirr": 0.043557
        },
        {
-        "alltime_pnl": 12782.39,
+        "alltime_pnl": 20701.24,
         "asset_class": "DEBT",
         "asset_id": 43,
         "asset_type": "NPS",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 12782.39,
-        "current_value": 100880.39,
+        "current_pnl": 20701.23999999999,
+        "current_value": 163426.24,
         "days_to_maturity": null,
-        "invested": 88098.0,
+        "invested": 142725.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "NPS - SBI Scheme C Tier I",
+        "name": "NPS - ICICI Scheme C Tier I",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 88098.0,
+        "put_in": 142725.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.056364
+        "xirr": 0.056537
        },
        {
         "alltime_pnl": null,
@@ -1700,7 +1700,7 @@
         "current_pnl": null,
         "current_value": null,
         "days_to_maturity": null,
-        "invested": 180000.0,
+        "invested": 151200.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
@@ -1739,272 +1739,272 @@
         "xirr": 0.038839
        },
        {
-        "alltime_pnl": 374500.0,
+        "alltime_pnl": 464380.0,
         "asset_class": "DEBT",
         "asset_id": 46,
         "asset_type": "EPF",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 374500.0,
-        "current_value": 3301142.0,
+        "current_pnl": 464380.0,
+        "current_value": 4093416.0,
         "days_to_maturity": null,
-        "invested": 2926642.0,
+        "invested": 3629036.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "EPF - TechCorp",
+        "name": "EPF - Example Industries",
         "opened_on": null,
         "price_is_stale": null,
-        "put_in": 2926642.0,
+        "put_in": 3629036.0,
         "scheme_category": null,
         "valued_on": null,
         "xirr": 0.042765
        },
        {
-        "alltime_pnl": 311514.3,
+        "alltime_pnl": 233977.61,
         "asset_class": "DEBT",
         "asset_id": 47,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 311514.3031558101,
-        "current_value": 2571514.30315581,
+        "current_pnl": 233977.61474269093,
+        "current_value": 2083977.614742691,
         "days_to_maturity": 0,
-        "invested": 2260000.0,
+        "invested": 1850000.0,
         "is_active": true,
-        "matures_on": "2026-12-10",
-        "maturity_amount": 2571514.30315581,
+        "matures_on": "2026-12-18",
+        "maturity_amount": 2083977.614742691,
         "member_id": 2,
         "message": null,
-        "name": "SBI FD \u2014 Family 2026",
-        "opened_on": "2025-01-10",
+        "name": "Canara Bank FD 2026",
+        "opened_on": "2025-03-18",
         "price_is_stale": null,
-        "put_in": 2260000.0,
+        "put_in": 1850000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.069754
+        "xirr": 0.07028
        },
        {
-        "alltime_pnl": 19970.65,
+        "alltime_pnl": 16128.66,
         "asset_class": "DEBT",
         "asset_id": 48,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 19970.653311333823,
-        "current_value": 195970.65331133382,
+        "current_pnl": 16128.66151016744,
+        "current_value": 161128.66151016744,
         "days_to_maturity": 0,
-        "invested": 176000.0,
+        "invested": 145000.0,
         "is_active": true,
-        "matures_on": "2026-05-05",
-        "maturity_amount": 195970.65331133382,
+        "matures_on": "2026-04-14",
+        "maturity_amount": 161128.66151016744,
         "member_id": 1,
         "message": null,
-        "name": "HDFC FD \u2014 Self 2026",
-        "opened_on": "2024-11-05",
+        "name": "Axis Bank FD 2026",
+        "opened_on": "2024-10-14",
         "price_is_stale": null,
-        "put_in": 176000.0,
+        "put_in": 145000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.074495
+        "xirr": 0.072913
        },
        {
-        "alltime_pnl": 11330.47,
+        "alltime_pnl": 13794.07,
         "asset_class": "DEBT",
         "asset_id": 49,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 11330.466467620732,
-        "current_value": 111330.46646762073,
+        "current_pnl": 13794.072219072114,
+        "current_value": 133794.0722190721,
         "days_to_maturity": 0,
-        "invested": 100000.0,
+        "invested": 120000.0,
         "is_active": true,
-        "matures_on": "2026-01-04",
-        "maturity_amount": 111330.46646762073,
+        "matures_on": "2026-02-20",
+        "maturity_amount": 133794.0722190721,
         "member_id": 1,
         "message": null,
-        "name": "ICICI FD \u2014 HUF",
-        "opened_on": "2024-07-04",
+        "name": "Federal Bank FD 2026",
+        "opened_on": "2024-08-20",
         "price_is_stale": null,
-        "put_in": 100000.0,
+        "put_in": 120000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.073967
+        "xirr": 0.075023
        },
        {
-        "alltime_pnl": 30005.18,
+        "alltime_pnl": 41257.12,
         "asset_class": "DEBT",
         "asset_id": 50,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 30005.181720642053,
-        "current_value": 230005.18172064205,
+        "current_pnl": 41257.124865882855,
+        "current_value": 316257.12486588286,
         "days_to_maturity": 0,
-        "invested": 200000.0,
+        "invested": 275000.0,
         "is_active": true,
-        "matures_on": "2026-01-11",
-        "maturity_amount": 230005.18172064205,
+        "matures_on": "2026-02-26",
+        "maturity_amount": 316257.12486588286,
         "member_id": 2,
         "message": null,
-        "name": "SBI FD \u2014 Self",
-        "opened_on": "2024-01-11",
+        "name": "Union Bank FD 2026",
+        "opened_on": "2024-02-26",
         "price_is_stale": null,
-        "put_in": 200000.0,
+        "put_in": 275000.0,
         "scheme_category": null,
         "valued_on": null,
         "xirr": 0.07229
        },
        {
-        "alltime_pnl": 22693.92,
+        "alltime_pnl": 17997.19,
         "asset_class": "DEBT",
         "asset_id": 51,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 22693.924217424792,
-        "current_value": 222693.9242174248,
+        "current_pnl": 17997.192982548935,
+        "current_value": 177997.19298254894,
         "days_to_maturity": 0,
-        "invested": 200000.0,
+        "invested": 160000.0,
         "is_active": true,
-        "matures_on": "2026-08-22",
-        "maturity_amount": 222693.9242174248,
+        "matures_on": "2026-09-12",
+        "maturity_amount": 177997.19298254894,
         "member_id": 1,
         "message": null,
-        "name": "HDFC FD \u2014 Self 2027",
-        "opened_on": "2025-02-22",
+        "name": "Kotak Bank FD 2026",
+        "opened_on": "2025-03-12",
         "price_is_stale": null,
-        "put_in": 200000.0,
+        "put_in": 160000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.074495
+        "xirr": 0.07344
        },
        {
-        "alltime_pnl": 4902.04,
+        "alltime_pnl": 5195.58,
         "asset_class": "DEBT",
         "asset_id": 52,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 4902.042342034918,
-        "current_value": 49902.04234203492,
-        "days_to_maturity": 162,
-        "invested": 45000.0,
+        "current_pnl": 5195.5803268576055,
+        "current_value": 57195.580326857606,
+        "days_to_maturity": 199,
+        "invested": 52000.0,
         "is_active": true,
-        "matures_on": "2027-05-31",
-        "maturity_amount": 51395.602596905206,
+        "matures_on": "2027-07-07",
+        "maturity_amount": 59273.750455867936,
         "member_id": 1,
         "message": null,
-        "name": "SBI FD \u2014 Family 2027",
-        "opened_on": "2025-05-31",
+        "name": "Canara Bank FD 2027",
+        "opened_on": "2025-07-07",
         "price_is_stale": null,
-        "put_in": 45000.0,
+        "put_in": 52000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.068702
+        "xirr": 0.067652
        },
        {
-        "alltime_pnl": 9098.9,
+        "alltime_pnl": 10756.66,
         "asset_class": "DEBT",
         "asset_id": 53,
         "asset_type": "RD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 9098.904780246667,
-        "current_value": 129098.90478024667,
+        "current_pnl": 10756.662691286649,
+        "current_value": 154756.66269128665,
         "days_to_maturity": 0,
-        "invested": 120000.0,
+        "invested": 144000.0,
         "is_active": true,
-        "matures_on": "2026-06-01",
-        "maturity_amount": 129098.90478024667,
+        "matures_on": "2026-07-05",
+        "maturity_amount": 154756.66269128665,
         "member_id": 2,
         "message": null,
-        "name": "SBI RD \u2014 Monthly \u20b95k",
-        "opened_on": "2024-06-01",
+        "name": "Canara Bank RD \u2014 Monthly \u20b96k",
+        "opened_on": "2024-07-05",
         "price_is_stale": null,
-        "put_in": 120000.0,
+        "put_in": 144000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.071915
+        "xirr": 0.07094
        },
        {
-        "alltime_pnl": 341158.4,
+        "alltime_pnl": 276049.0,
         "asset_class": "EQUITY",
         "asset_id": 54,
         "asset_type": "STOCK_US",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 341158.4000000004,
-        "current_value": 5136728.4,
+        "current_pnl": 276049.0,
+        "current_value": 2652300.0,
         "days_to_maturity": null,
-        "invested": 4795570.0,
+        "invested": 2376251.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "AMZN",
+        "name": "MSFT",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 4795570.0,
+        "put_in": 2376251.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.046565
+        "xirr": 0.059248
        },
        {
-        "alltime_pnl": -10575.0,
+        "alltime_pnl": -204.0,
         "asset_class": "GOLD",
         "asset_id": 55,
         "asset_type": "STOCK_IN",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": -10575.0,
-        "current_value": 45000.0,
+        "current_pnl": -204.0,
+        "current_value": 35360.0,
         "days_to_maturity": null,
-        "invested": 55575.0,
+        "invested": 35564.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "GOLDBEES",
+        "name": "SETFGOLD",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 55575.0,
+        "put_in": 35564.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": -0.195083
+        "xirr": -0.005197
        },
        {
-        "alltime_pnl": 78706.5,
+        "alltime_pnl": 62986.5,
         "asset_class": "GOLD",
         "asset_id": 56,
         "asset_type": "GOLD",
-        "cashed_out": 8086.5,
+        "cashed_out": 6466.5,
         "closed_on": null,
-        "current_pnl": 70620.0,
-        "current_value": 142500.0,
+        "current_pnl": 56520.0,
+        "current_value": 114000.0,
         "days_to_maturity": null,
-        "invested": 71880.0,
+        "invested": 57480.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "SGBJUN29II",
+        "name": "SGBAUG29V",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 71880.0,
+        "put_in": 57480.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.150208
+        "xirr": 0.154516
        }
       ],
       "total": {
-       "alltime_pnl": 4027647.13,
+       "alltime_pnl": 4798489.8,
        "closed": {
         "alltime_pnl": 1030280.54,
         "cashed_out": 3340280.54,
@@ -2012,11 +2012,11 @@
         "xirr": 0.267975
        },
        "closed_count": 8,
-       "current_pnl": 2938168.1,
-       "current_value": 25845391.099786576,
-       "invested": 23087223.0,
+       "current_pnl": 3710630.77,
+       "current_value": 24442635.77312997,
+       "invested": 20883205.0,
        "open_count": 48,
-       "xirr": 0.039338
+       "xirr": 0.046916
       }
      },
      "status": 200
@@ -2052,7 +2052,7 @@
       "groups": {
        "asset_class": [
         {
-         "alltime_pnl": -146093.5,
+         "alltime_pnl": 666186.5,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -2060,12 +2060,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": -202880.0,
-         "current_value": 694500.0,
-         "invested": 897380.0,
+         "current_pnl": 611020.0,
+         "current_value": 1494000.0,
+         "invested": 882980.0,
          "key": "GOLD",
          "open_count": 3,
-         "xirr": -0.040241
+         "xirr": 0.132071
         },
         {
          "alltime_pnl": 805744.54,
@@ -2086,7 +2086,7 @@
        ],
        "asset_type": [
         {
-         "alltime_pnl": -146093.5,
+         "alltime_pnl": 666186.5,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -2094,12 +2094,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": -202880.0,
-         "current_value": 694500.0,
-         "invested": 897380.0,
+         "current_pnl": 611020.0,
+         "current_value": 1494000.0,
+         "invested": 882980.0,
          "key": "GOLD",
          "open_count": 3,
-         "xirr": -0.040241
+         "xirr": 0.132071
         },
         {
          "alltime_pnl": 805744.54,
@@ -2120,7 +2120,7 @@
        ],
        "member": [
         {
-         "alltime_pnl": -372868.87,
+         "alltime_pnl": 439411.13,
          "closed": {
           "alltime_pnl": 38424.63,
           "cashed_out": 158424.63,
@@ -2128,12 +2128,12 @@
           "xirr": 0.172207
          },
          "closed_count": 1,
-         "current_pnl": -419380.0,
-         "current_value": 234500.0,
-         "invested": 653880.0,
+         "current_pnl": 394520.0,
+         "current_value": 1034000.0,
+         "invested": 639480.0,
          "key": "2",
          "open_count": 4,
-         "xirr": -0.189944
+         "xirr": 0.124554
         },
         {
          "alltime_pnl": 1032519.91,
@@ -2155,14 +2155,14 @@
       },
       "holdings": [
        {
-        "alltime_pnl": -490000.0,
+        "alltime_pnl": 338000.0,
         "asset_class": "GOLD",
         "asset_id": 8,
         "asset_type": "GOLD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": -490000.0,
-        "current_value": 92000.0,
+        "current_pnl": 338000.0,
+        "current_value": 920000.0,
         "days_to_maturity": null,
         "invested": 582000.0,
         "is_active": true,
@@ -2176,7 +2176,7 @@
         "put_in": 582000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": -0.399775
+        "xirr": 0.115909
        },
        {
         "alltime_pnl": 265200.0,
@@ -2290,7 +2290,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "HDFC Multi Cap Fund Direct Growth",
+        "name": "SBI Contra Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -2314,7 +2314,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Multicap Fund Direct Plan - Growth",
+        "name": "Motilal Oswal Midcap Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -2338,7 +2338,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Small Cap Fund - Direct Plan - Growth",
+        "name": "Tata Digital India Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -2362,7 +2362,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "Parag Parikh Flexi Cap Fund - Direct Plan Growth (formerly Parag Parikh Long Term Value Fund)",
+        "name": "ICICI Prudential Nifty Next 50 Index Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -2386,7 +2386,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty 50 Index Fund - Direct Plan",
+        "name": "Edelweiss Balanced Advantage Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -2410,7 +2410,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty Next 50 Index Fund - Direct Plan",
+        "name": "Franklin India Prima Fund - Direct - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -2419,32 +2419,32 @@
         "xirr": null
        },
        {
-        "alltime_pnl": 78706.5,
+        "alltime_pnl": 62986.5,
         "asset_class": "GOLD",
         "asset_id": 56,
         "asset_type": "GOLD",
-        "cashed_out": 8086.5,
+        "cashed_out": 6466.5,
         "closed_on": null,
-        "current_pnl": 70620.0,
-        "current_value": 142500.0,
+        "current_pnl": 56520.0,
+        "current_value": 114000.0,
         "days_to_maturity": null,
-        "invested": 71880.0,
+        "invested": 57480.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "SGBJUN29II",
+        "name": "SGBAUG29V",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 71880.0,
+        "put_in": 57480.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.150208
+        "xirr": 0.154516
        }
       ],
       "total": {
-       "alltime_pnl": 659651.04,
+       "alltime_pnl": 1471931.04,
        "closed": {
         "alltime_pnl": 805744.54,
         "cashed_out": 1375744.54,
@@ -2452,11 +2452,11 @@
         "xirr": 0.64606
        },
        "closed_count": 3,
-       "current_pnl": -202880.0,
-       "current_value": 694500.0,
-       "invested": 897380.0,
+       "current_pnl": 611020.0,
+       "current_value": 1494000.0,
+       "invested": 882980.0,
        "open_count": 9,
-       "xirr": 0.185337
+       "xirr": 0.290965
       }
      },
      "status": 200
@@ -2489,18 +2489,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 0.14595399101683362,
-      "alltime_pnl": 3618794.43,
-      "current_pnl": 2754562.53,
+      "absolute_return": 0.16536748207720964,
+      "alltime_pnl": 3698951.36,
+      "current_pnl": 2834719.46,
       "lt_realised_gain": 790179.4168778838,
-      "lt_unrealised_gain": 647651.7785999998,
+      "lt_unrealised_gain": 660775.0464999999,
       "st_realised_gain": -2032.1832782449628,
-      "st_unrealised_gain": 24545.40949999962,
-      "total_current_value": 21627376.52501837,
-      "total_invested": 18872814.0,
-      "total_potential_tax": 62359.600000000006,
-      "total_taxable_interest": 207865.3350183702,
-      "xirr": 0.039573
+      "st_unrealised_gain": 7480.655199999999,
+      "total_current_value": 19976659.455718603,
+      "total_invested": 17141940.0,
+      "total_potential_tax": 60625.12,
+      "total_taxable_interest": 202083.75571860204,
+      "xirr": 0.040646
      },
      "status": 200
     }
@@ -2585,28 +2585,28 @@
         "xirr": 0.022125
        },
        {
-        "alltime_pnl": 434537.4,
-        "asset_type": "STOCK_US",
-        "current_pnl": 432125.4,
-        "total_current_value": 5451560.4,
-        "total_invested": 5019435.0,
-        "xirr": 0.051339
-       },
-       {
-        "alltime_pnl": 374500.0,
+        "alltime_pnl": 464380.0,
         "asset_type": "EPF",
-        "current_pnl": 374500.0,
-        "total_current_value": 4057142.0,
-        "total_invested": 3682642.0,
-        "xirr": 0.030796
+        "current_pnl": 464380.0,
+        "total_current_value": 4849416.0,
+        "total_invested": 4385036.0,
+        "xirr": 0.032548
        },
        {
-        "alltime_pnl": 283515.33,
+        "alltime_pnl": 410419.0,
+        "asset_type": "STOCK_US",
+        "current_pnl": 408007.0,
+        "total_current_value": 2985696.0,
+        "total_invested": 2577689.0,
+        "xirr": 0.072172
+       },
+       {
+        "alltime_pnl": 277733.75,
         "asset_type": "FD",
-        "current_pnl": 207865.34,
-        "total_current_value": 1478865.3350183703,
-        "total_invested": 1271000.0,
-        "xirr": 0.055058
+        "current_pnl": 202083.76,
+        "total_current_value": 1429083.755718602,
+        "total_invested": 1227000.0,
+        "xirr": 0.055026
        },
        {
         "alltime_pnl": 250000.0,
@@ -2617,6 +2617,14 @@
         "xirr": 0.047964
        },
        {
+        "alltime_pnl": 43952.7,
+        "asset_type": "NPS",
+        "current_pnl": 43952.7,
+        "total_current_value": 467103.69999999995,
+        "total_invested": 423151.0,
+        "xirr": 0.046681
+       },
+       {
         "alltime_pnl": 265200.0,
         "asset_type": "GOLD",
         "current_pnl": 216500.0,
@@ -2625,20 +2633,12 @@
         "xirr": 0.152672
        },
        {
-        "alltime_pnl": 34146.79,
-        "asset_type": "NPS",
-        "current_pnl": 34146.79,
-        "total_current_value": 384808.79,
-        "total_invested": 350662.0,
-        "xirr": 0.044976
-       },
-       {
-        "alltime_pnl": -40425.0,
+        "alltime_pnl": -30054.0,
         "asset_type": "STOCK_IN",
-        "current_pnl": -10575.0,
-        "total_current_value": 45000.0,
-        "total_invested": 55575.0,
-        "xirr": -0.040805
+        "current_pnl": -204.0,
+        "total_current_value": 35360.0,
+        "total_invested": 35564.0,
+        "xirr": -0.029854
        },
        {
         "alltime_pnl": 767319.91,
@@ -2683,23 +2683,23 @@
       "allocations": [
        {
         "asset_class": "REAL_ESTATE",
-        "pct_of_total": 39.302,
+        "pct_of_total": 42.5497,
         "value_inr": 8500000.0
        },
        {
         "asset_class": "DEBT",
-        "pct_of_total": 33.1562,
-        "value_inr": 7170816.12501837
+        "pct_of_total": 40.0247,
+        "value_inr": 7995603.455718603
        },
        {
         "asset_class": "EQUITY",
-        "pct_of_total": 25.2068,
-        "value_inr": 5451560.4
+        "pct_of_total": 14.9459,
+        "value_inr": 2985696.0
        },
        {
         "asset_class": "GOLD",
-        "pct_of_total": 2.335,
-        "value_inr": 505000.0
+        "pct_of_total": 2.4797,
+        "value_inr": 495360.0
        }
       ],
       "plan": {
@@ -2711,9 +2711,9 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 25.21,
+         "pct": 14.95,
          "target_pct": null,
-         "value_inr": 5451560.4
+         "value_inr": 2985696.0
         },
         {
          "asset_class": "DEBT",
@@ -2721,9 +2721,9 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 33.16,
+         "pct": 40.02,
          "target_pct": null,
-         "value_inr": 7170816.12501837
+         "value_inr": 7995603.455718603
         },
         {
          "asset_class": "GOLD",
@@ -2731,9 +2731,9 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 2.34,
+         "pct": 2.48,
          "target_pct": null,
-         "value_inr": 505000.0
+         "value_inr": 495360.0
         },
         {
          "asset_class": "REAL_ESTATE",
@@ -2741,14 +2741,14 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 39.3,
+         "pct": 42.55,
          "target_pct": null,
          "value_inr": 8500000.0
         }
        ],
        "targets_apply": false
       },
-      "total_value": 21627376.52501837
+      "total_value": 19976659.455718603
      },
      "status": 200
     }
@@ -2782,6 +2782,15 @@
      "body": {
       "gainers": [
        {
+        "absolute_return_pct": 99.02591435397905,
+        "asset_id": 6,
+        "asset_type": "STOCK_US",
+        "current_value": 259896.0,
+        "name": "Alphabet Inc",
+        "total_invested": 130584.0,
+        "xirr": 0.170045
+       },
+       {
         "absolute_return_pct": 88.91170431211499,
         "asset_id": 9,
         "asset_type": "GOLD",
@@ -2789,15 +2798,6 @@
         "name": "SGB Series XI (2021-27)",
         "total_invested": 243500.0,
         "xirr": 0.152672
-       },
-       {
-        "absolute_return_pct": 57.72199384357988,
-        "asset_id": 6,
-        "asset_type": "STOCK_US",
-        "current_value": 241332.0,
-        "name": "Apple Inc",
-        "total_invested": 153011.0,
-        "xirr": 0.102264
        },
        {
         "absolute_return_pct": 25.0,
@@ -2811,13 +2811,13 @@
       ],
       "losers": [
        {
-        "absolute_return_pct": -19.02834008097166,
+        "absolute_return_pct": -0.5736137667304015,
         "asset_id": 55,
         "asset_type": "STOCK_IN",
-        "current_value": 45000.0,
-        "name": "GOLDBEES",
-        "total_invested": 55575.0,
-        "xirr": -0.195083
+        "current_value": 35360.0,
+        "name": "SETFGOLD",
+        "total_invested": 35564.0,
+        "xirr": -0.005197
        },
        {
         "absolute_return_pct": 0.0,
@@ -2872,7 +2872,7 @@
       "groups": {
        "asset_class": [
         {
-         "alltime_pnl": 942162.12,
+         "alltime_pnl": 1036066.45,
          "closed": {
           "alltime_pnl": 75650.0,
           "cashed_out": 575650.0,
@@ -2880,15 +2880,15 @@
           "xirr": 0.072986
          },
          "closed_count": 1,
-         "current_pnl": 866512.13,
-         "current_value": 7170816.12501837,
-         "invested": 6304304.0,
+         "current_pnl": 960416.46,
+         "current_value": 7995603.455718602,
+         "invested": 7035187.0,
          "key": "DEBT",
          "open_count": 12,
-         "xirr": 0.040578
+         "xirr": 0.040785
         },
         {
-         "alltime_pnl": 1172007.31,
+         "alltime_pnl": 1147888.91,
          "closed": {
           "alltime_pnl": 737469.91,
           "cashed_out": 1761469.91,
@@ -2896,15 +2896,15 @@
           "xirr": 0.447583
          },
          "closed_count": 4,
-         "current_pnl": 432125.4,
-         "current_value": 5451560.4,
-         "invested": 5019435.0,
+         "current_pnl": 408007.0,
+         "current_value": 2985696.0,
+         "invested": 2577689.0,
          "key": "EQUITY",
          "open_count": 17,
-         "xirr": 0.145236
+         "xirr": 0.20177
         },
         {
-         "alltime_pnl": 254625.0,
+         "alltime_pnl": 264996.0,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -2912,12 +2912,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 205925.0,
-         "current_value": 505000.0,
-         "invested": 299075.0,
+         "current_pnl": 216296.0,
+         "current_value": 495360.0,
+         "invested": 279064.0,
          "key": "GOLD",
          "open_count": 2,
-         "xirr": 0.144807
+         "xirr": 0.150074
         },
         {
          "alltime_pnl": 1250000.0,
@@ -2938,7 +2938,7 @@
        ],
        "asset_type": [
         {
-         "alltime_pnl": 283515.33,
+         "alltime_pnl": 277733.75,
          "closed": {
           "alltime_pnl": 75650.0,
           "cashed_out": 575650.0,
@@ -2946,12 +2946,12 @@
           "xirr": 0.072986
          },
          "closed_count": 1,
-         "current_pnl": 207865.34,
-         "current_value": 1478865.3350183703,
-         "invested": 1271000.0,
+         "current_pnl": 202083.76,
+         "current_value": 1429083.755718602,
+         "invested": 1227000.0,
          "key": "FD",
          "open_count": 6,
-         "xirr": 0.055058
+         "xirr": 0.055026
         },
         {
          "alltime_pnl": 250000.0,
@@ -2970,7 +2970,7 @@
          "xirr": 0.047964
         },
         {
-         "alltime_pnl": 374500.0,
+         "alltime_pnl": 464380.0,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -2978,15 +2978,15 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 374500.0,
-         "current_value": 4057142.0,
-         "invested": 3682642.0,
+         "current_pnl": 464380.0,
+         "current_value": 4849416.0,
+         "invested": 4385036.0,
          "key": "EPF",
          "open_count": 2,
-         "xirr": 0.030796
+         "xirr": 0.032548
         },
         {
-         "alltime_pnl": 434537.4,
+         "alltime_pnl": 410419.0,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -2994,12 +2994,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 432125.4,
-         "current_value": 5451560.4,
-         "invested": 5019435.0,
+         "current_pnl": 408007.0,
+         "current_value": 2985696.0,
+         "invested": 2577689.0,
          "key": "STOCK_US",
          "open_count": 3,
-         "xirr": 0.051339
+         "xirr": 0.072172
         },
         {
          "alltime_pnl": 265200.0,
@@ -3034,7 +3034,7 @@
          "xirr": 0.022125
         },
         {
-         "alltime_pnl": -40425.0,
+         "alltime_pnl": -30054.0,
          "closed": {
           "alltime_pnl": -29850.0,
           "cashed_out": 544150.0,
@@ -3042,12 +3042,12 @@
           "xirr": -0.030953
          },
          "closed_count": 2,
-         "current_pnl": -10575.0,
-         "current_value": 45000.0,
-         "invested": 55575.0,
+         "current_pnl": -204.0,
+         "current_value": 35360.0,
+         "invested": 35564.0,
          "key": "STOCK_IN",
          "open_count": 11,
-         "xirr": -0.040805
+         "xirr": -0.029854
         },
         {
          "alltime_pnl": 767319.91,
@@ -3066,7 +3066,7 @@
          "xirr": 0.695552
         },
         {
-         "alltime_pnl": 34146.79,
+         "alltime_pnl": 43952.7,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -3074,17 +3074,17 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 34146.79,
-         "current_value": 384808.79,
-         "invested": 350662.0,
+         "current_pnl": 43952.7,
+         "current_value": 467103.69999999995,
+         "invested": 423151.0,
          "key": "NPS",
          "open_count": 3,
-         "xirr": 0.044976
+         "xirr": 0.046681
         }
        ],
        "member": [
         {
-         "alltime_pnl": 3618794.43,
+         "alltime_pnl": 3698951.36,
          "closed": {
           "alltime_pnl": 813119.91,
           "cashed_out": 2337119.91,
@@ -3092,12 +3092,12 @@
           "xirr": 0.305075
          },
          "closed_count": 5,
-         "current_pnl": 2754562.53,
-         "current_value": 21627376.52501837,
-         "invested": 18872814.0,
+         "current_pnl": 2834719.46,
+         "current_value": 19976659.455718603,
+         "invested": 17141940.0,
          "key": "1",
          "open_count": 32,
-         "xirr": 0.039573
+         "xirr": 0.040646
         }
        ]
       },
@@ -3175,28 +3175,28 @@
         "xirr": 0.0
        },
        {
-        "alltime_pnl": 88321.0,
+        "alltime_pnl": 129312.0,
         "asset_class": "EQUITY",
         "asset_id": 6,
         "asset_type": "STOCK_US",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 88321.0,
-        "current_value": 241332.0,
+        "current_pnl": 129312.0,
+        "current_value": 259896.0,
         "days_to_maturity": null,
-        "invested": 153011.0,
+        "invested": 130584.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Apple Inc",
+        "name": "Alphabet Inc",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 153011.0,
+        "put_in": 130584.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.102264
+        "xirr": 0.170045
        },
        {
         "alltime_pnl": 5058.0,
@@ -3430,7 +3430,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Multicap Fund Direct Plan - Growth",
+        "name": "Motilal Oswal Midcap Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3454,7 +3454,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Small Cap Fund - Direct Plan - Growth",
+        "name": "Tata Digital India Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3478,7 +3478,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty 50 Index Fund - Direct Plan",
+        "name": "Edelweiss Balanced Advantage Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3502,7 +3502,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty Next 50 Index Fund - Direct Plan",
+        "name": "Franklin India Prima Fund - Direct - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3526,7 +3526,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "PIDILITIND",
+        "name": "BRITANNIA",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3550,7 +3550,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UNITDSPR",
+        "name": "WIPRO",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3574,7 +3574,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "INFY",
+        "name": "HCLTECH",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3598,7 +3598,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "PVRINOX",
+        "name": "HAVELLS",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3622,7 +3622,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HDFCBANK",
+        "name": "ICICIBANK",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3646,7 +3646,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "ASIANPAINT",
+        "name": "NESTLEIND",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3670,7 +3670,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HDFCAMC",
+        "name": "ULTRACEMCO",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3694,7 +3694,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "CDSL",
+        "name": "TECHM",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3718,7 +3718,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HAPPSTMNDS",
+        "name": "COFORGE",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3742,7 +3742,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "ITC",
+        "name": "BHARTIARTL",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -3751,52 +3751,52 @@
         "xirr": null
        },
        {
-        "alltime_pnl": 6142.66,
+        "alltime_pnl": 8029.72,
         "asset_class": "DEBT",
         "asset_id": 42,
         "asset_type": "NPS",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 6142.6600000000035,
-        "current_value": 63706.66,
+        "current_pnl": 8029.720000000001,
+        "current_value": 83455.72,
         "days_to_maturity": null,
-        "invested": 57564.0,
+        "invested": 75426.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "NPS - HDFC Scheme G Tier I",
+        "name": "NPS - ICICI Scheme G Tier I",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 57564.0,
+        "put_in": 75426.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.043504
+        "xirr": 0.043557
        },
        {
-        "alltime_pnl": 12782.39,
+        "alltime_pnl": 20701.24,
         "asset_class": "DEBT",
         "asset_id": 43,
         "asset_type": "NPS",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 12782.39,
-        "current_value": 100880.39,
+        "current_pnl": 20701.23999999999,
+        "current_value": 163426.24,
         "days_to_maturity": null,
-        "invested": 88098.0,
+        "invested": 142725.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "NPS - SBI Scheme C Tier I",
+        "name": "NPS - ICICI Scheme C Tier I",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 88098.0,
+        "put_in": 142725.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.056364
+        "xirr": 0.056537
        },
        {
         "alltime_pnl": 15221.74,
@@ -3823,176 +3823,176 @@
         "xirr": 0.038839
        },
        {
-        "alltime_pnl": 374500.0,
+        "alltime_pnl": 464380.0,
         "asset_class": "DEBT",
         "asset_id": 46,
         "asset_type": "EPF",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 374500.0,
-        "current_value": 3301142.0,
+        "current_pnl": 464380.0,
+        "current_value": 4093416.0,
         "days_to_maturity": null,
-        "invested": 2926642.0,
+        "invested": 3629036.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "EPF - TechCorp",
+        "name": "EPF - Example Industries",
         "opened_on": null,
         "price_is_stale": null,
-        "put_in": 2926642.0,
+        "put_in": 3629036.0,
         "scheme_category": null,
         "valued_on": null,
         "xirr": 0.042765
        },
        {
-        "alltime_pnl": 19970.65,
+        "alltime_pnl": 16128.66,
         "asset_class": "DEBT",
         "asset_id": 48,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 19970.653311333823,
-        "current_value": 195970.65331133382,
+        "current_pnl": 16128.66151016744,
+        "current_value": 161128.66151016744,
         "days_to_maturity": 0,
-        "invested": 176000.0,
+        "invested": 145000.0,
         "is_active": true,
-        "matures_on": "2026-05-05",
-        "maturity_amount": 195970.65331133382,
+        "matures_on": "2026-04-14",
+        "maturity_amount": 161128.66151016744,
         "member_id": 1,
         "message": null,
-        "name": "HDFC FD \u2014 Self 2026",
-        "opened_on": "2024-11-05",
+        "name": "Axis Bank FD 2026",
+        "opened_on": "2024-10-14",
         "price_is_stale": null,
-        "put_in": 176000.0,
+        "put_in": 145000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.074495
+        "xirr": 0.072913
        },
        {
-        "alltime_pnl": 11330.47,
+        "alltime_pnl": 13794.07,
         "asset_class": "DEBT",
         "asset_id": 49,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 11330.466467620732,
-        "current_value": 111330.46646762073,
+        "current_pnl": 13794.072219072114,
+        "current_value": 133794.0722190721,
         "days_to_maturity": 0,
-        "invested": 100000.0,
+        "invested": 120000.0,
         "is_active": true,
-        "matures_on": "2026-01-04",
-        "maturity_amount": 111330.46646762073,
+        "matures_on": "2026-02-20",
+        "maturity_amount": 133794.0722190721,
         "member_id": 1,
         "message": null,
-        "name": "ICICI FD \u2014 HUF",
-        "opened_on": "2024-07-04",
+        "name": "Federal Bank FD 2026",
+        "opened_on": "2024-08-20",
         "price_is_stale": null,
-        "put_in": 100000.0,
+        "put_in": 120000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.073967
+        "xirr": 0.075023
        },
        {
-        "alltime_pnl": 22693.92,
+        "alltime_pnl": 17997.19,
         "asset_class": "DEBT",
         "asset_id": 51,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 22693.924217424792,
-        "current_value": 222693.9242174248,
+        "current_pnl": 17997.192982548935,
+        "current_value": 177997.19298254894,
         "days_to_maturity": 0,
-        "invested": 200000.0,
+        "invested": 160000.0,
         "is_active": true,
-        "matures_on": "2026-08-22",
-        "maturity_amount": 222693.9242174248,
+        "matures_on": "2026-09-12",
+        "maturity_amount": 177997.19298254894,
         "member_id": 1,
         "message": null,
-        "name": "HDFC FD \u2014 Self 2027",
-        "opened_on": "2025-02-22",
+        "name": "Kotak Bank FD 2026",
+        "opened_on": "2025-03-12",
         "price_is_stale": null,
-        "put_in": 200000.0,
+        "put_in": 160000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.074495
+        "xirr": 0.07344
        },
        {
-        "alltime_pnl": 4902.04,
+        "alltime_pnl": 5195.58,
         "asset_class": "DEBT",
         "asset_id": 52,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 4902.042342034918,
-        "current_value": 49902.04234203492,
-        "days_to_maturity": 162,
-        "invested": 45000.0,
+        "current_pnl": 5195.5803268576055,
+        "current_value": 57195.580326857606,
+        "days_to_maturity": 199,
+        "invested": 52000.0,
         "is_active": true,
-        "matures_on": "2027-05-31",
-        "maturity_amount": 51395.602596905206,
+        "matures_on": "2027-07-07",
+        "maturity_amount": 59273.750455867936,
         "member_id": 1,
         "message": null,
-        "name": "SBI FD \u2014 Family 2027",
-        "opened_on": "2025-05-31",
+        "name": "Canara Bank FD 2027",
+        "opened_on": "2025-07-07",
         "price_is_stale": null,
-        "put_in": 45000.0,
+        "put_in": 52000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.068702
+        "xirr": 0.067652
        },
        {
-        "alltime_pnl": 341158.4,
+        "alltime_pnl": 276049.0,
         "asset_class": "EQUITY",
         "asset_id": 54,
         "asset_type": "STOCK_US",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 341158.4000000004,
-        "current_value": 5136728.4,
+        "current_pnl": 276049.0,
+        "current_value": 2652300.0,
         "days_to_maturity": null,
-        "invested": 4795570.0,
+        "invested": 2376251.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "AMZN",
+        "name": "MSFT",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 4795570.0,
+        "put_in": 2376251.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.046565
+        "xirr": 0.059248
        },
        {
-        "alltime_pnl": -10575.0,
+        "alltime_pnl": -204.0,
         "asset_class": "GOLD",
         "asset_id": 55,
         "asset_type": "STOCK_IN",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": -10575.0,
-        "current_value": 45000.0,
+        "current_pnl": -204.0,
+        "current_value": 35360.0,
         "days_to_maturity": null,
-        "invested": 55575.0,
+        "invested": 35564.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "GOLDBEES",
+        "name": "SETFGOLD",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 55575.0,
+        "put_in": 35564.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": -0.195083
+        "xirr": -0.005197
        }
       ],
       "total": {
-       "alltime_pnl": 3618794.43,
+       "alltime_pnl": 3698951.36,
        "closed": {
         "alltime_pnl": 813119.91,
         "cashed_out": 2337119.91,
@@ -4000,11 +4000,11 @@
         "xirr": 0.305075
        },
        "closed_count": 5,
-       "current_pnl": 2754562.53,
-       "current_value": 21627376.52501837,
-       "invested": 18872814.0,
+       "current_pnl": 2834719.46,
+       "current_value": 19976659.455718603,
+       "invested": 17141940.0,
        "open_count": 32,
-       "xirr": 0.039573
+       "xirr": 0.040646
       }
      },
      "status": 200
@@ -4214,7 +4214,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Multicap Fund Direct Plan - Growth",
+        "name": "Motilal Oswal Midcap Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -4238,7 +4238,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Small Cap Fund - Direct Plan - Growth",
+        "name": "Tata Digital India Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -4262,7 +4262,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty 50 Index Fund - Direct Plan",
+        "name": "Edelweiss Balanced Advantage Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -4286,7 +4286,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty Next 50 Index Fund - Direct Plan",
+        "name": "Franklin India Prima Fund - Direct - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -4341,18 +4341,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 0.11946729581927527,
-      "alltime_pnl": 4027647.13,
-      "current_pnl": 2938168.1,
-      "lt_realised_gain": 982239.0623871621,
-      "lt_unrealised_gain": 439038.43459999986,
-      "st_realised_gain": 18446.48420482685,
-      "st_unrealised_gain": 24772.95989999962,
-      "total_current_value": 25845391.099786576,
-      "total_invested": 23087223.0,
-      "total_potential_tax": 164815.44,
-      "total_taxable_interest": 549384.8198948224,
-      "xirr": 0.039338
+      "absolute_return": 0.17044465986566573,
+      "alltime_pnl": 4798489.8,
+      "current_pnl": 3710630.77,
+      "lt_realised_gain": 982184.9443849712,
+      "lt_unrealised_gain": 1209155.7873,
+      "st_realised_gain": 15746.410150390097,
+      "st_unrealised_gain": 7646.8568,
+      "total_current_value": 24442635.77312997,
+      "total_invested": 20883205.0,
+      "total_potential_tax": 143195.54,
+      "total_taxable_interest": 477318.4953271758,
+      "xirr": 0.046916
      },
      "status": 200
     }
@@ -4384,18 +4384,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": -0.22608036729144843,
-      "alltime_pnl": 659651.04,
-      "current_pnl": -202880.0,
+      "absolute_return": 0.6919975537384765,
+      "alltime_pnl": 1471931.04,
+      "current_pnl": 611020.0,
       "lt_realised_gain": 852438.8231127366,
-      "lt_unrealised_gain": -202880.0,
+      "lt_unrealised_gain": 611020.0,
       "st_realised_gain": 1571.040486902365,
       "st_unrealised_gain": 0.0,
-      "total_current_value": 694500.0,
-      "total_invested": 897380.0,
+      "total_current_value": 1494000.0,
+      "total_invested": 882980.0,
       "total_potential_tax": null,
       "total_taxable_interest": null,
-      "xirr": 0.185337
+      "xirr": 0.290965
      },
      "status": 200
     }
@@ -4437,28 +4437,36 @@
         "xirr": 0.022125
        },
        {
-        "alltime_pnl": 434537.4,
-        "asset_type": "STOCK_US",
-        "current_pnl": 432125.4,
-        "total_current_value": 5451560.4,
-        "total_invested": 5019435.0,
-        "xirr": 0.051339
-       },
-       {
-        "alltime_pnl": 646870.81,
-        "asset_type": "FD",
-        "current_pnl": 549384.82,
-        "total_current_value": 4280384.819894822,
-        "total_invested": 3731000.0,
-        "xirr": 0.060818
-       },
-       {
-        "alltime_pnl": 374500.0,
+        "alltime_pnl": 464380.0,
         "asset_type": "EPF",
-        "current_pnl": 374500.0,
-        "total_current_value": 4057142.0,
-        "total_invested": 3682642.0,
-        "xirr": 0.030796
+        "current_pnl": 464380.0,
+        "total_current_value": 4849416.0,
+        "total_invested": 4385036.0,
+        "xirr": 0.032548
+       },
+       {
+        "alltime_pnl": 574804.48,
+        "asset_type": "FD",
+        "current_pnl": 477318.5,
+        "total_current_value": 3829318.495327176,
+        "total_invested": 3352000.0,
+        "xirr": 0.060286
+       },
+       {
+        "alltime_pnl": 410419.0,
+        "asset_type": "STOCK_US",
+        "current_pnl": 408007.0,
+        "total_current_value": 2985696.0,
+        "total_invested": 2577689.0,
+        "xirr": 0.072172
+       },
+       {
+        "alltime_pnl": 666186.5,
+        "asset_type": "GOLD",
+        "current_pnl": 611020.0,
+        "total_current_value": 1494000.0,
+        "total_invested": 882980.0,
+        "xirr": 0.132071
        },
        {
         "alltime_pnl": 250000.0,
@@ -4469,36 +4477,28 @@
         "xirr": 0.047964
        },
        {
-        "alltime_pnl": 245141.0,
+        "alltime_pnl": 197979.64,
         "asset_type": "NPS",
-        "current_pnl": 245141.0,
-        "total_current_value": 1036332.0,
-        "total_invested": 971191.0,
-        "xirr": 0.122228
+        "current_pnl": 197979.64,
+        "total_current_value": 942715.64,
+        "total_invested": 895936.0,
+        "xirr": 0.107104
        },
        {
-        "alltime_pnl": -146093.5,
-        "asset_type": "GOLD",
-        "current_pnl": -202880.0,
-        "total_current_value": 694500.0,
-        "total_invested": 897380.0,
-        "xirr": -0.040241
-       },
-       {
-        "alltime_pnl": 50471.88,
+        "alltime_pnl": 52129.64,
         "asset_type": "RD",
-        "current_pnl": 50471.88,
-        "total_current_value": 530471.8798917539,
-        "total_invested": 480000.0,
-        "xirr": 0.044426
+        "current_pnl": 52129.64,
+        "total_current_value": 556129.6378027939,
+        "total_invested": 504000.0,
+        "xirr": 0.044891
        },
        {
-        "alltime_pnl": 116475.0,
+        "alltime_pnl": 126846.0,
         "asset_type": "STOCK_IN",
-        "current_pnl": -10575.0,
-        "total_current_value": 45000.0,
-        "total_invested": 55575.0,
-        "xirr": 0.067783
+        "current_pnl": -204.0,
+        "total_current_value": 35360.0,
+        "total_invested": 35564.0,
+        "xirr": 0.073119
        },
        {
         "alltime_pnl": 805744.54,
@@ -4543,23 +4543,23 @@
       "allocations": [
        {
         "asset_class": "DEBT",
-        "pct_of_total": 40.6371,
-        "value_inr": 10502807.489786578
+        "pct_of_total": 44.8068,
+        "value_inr": 10951967.833129968
        },
        {
         "asset_class": "REAL_ESTATE",
-        "pct_of_total": 32.8879,
+        "pct_of_total": 34.7753,
         "value_inr": 8500000.0
        },
        {
         "asset_class": "EQUITY",
-        "pct_of_total": 23.6138,
-        "value_inr": 6103083.61
+        "pct_of_total": 14.1609,
+        "value_inr": 3461307.94
        },
        {
         "asset_class": "GOLD",
-        "pct_of_total": 2.8612,
-        "value_inr": 739500.0
+        "pct_of_total": 6.2569,
+        "value_inr": 1529360.0
        }
       ],
       "plan": {
@@ -4567,23 +4567,23 @@
        "classes": [
         {
          "asset_class": "EQUITY",
-         "drift_pts": -36.39,
-         "move_inr": 9404151.05,
-         "new_money_inr": 23510377.62,
+         "drift_pts": -45.84,
+         "move_inr": 11204273.52,
+         "new_money_inr": 28010683.81,
          "outside_range": true,
-         "pct": 23.61,
+         "pct": 14.16,
          "target_pct": 60,
-         "value_inr": 6103083.61
+         "value_inr": 3461307.94
         },
         {
          "asset_class": "DEBT",
-         "drift_pts": 10.64,
-         "move_inr": -2749190.16,
-         "new_money_inr": 9163967.2,
+         "drift_pts": 14.81,
+         "move_inr": -3619177.1,
+         "new_money_inr": 12063923.67,
          "outside_range": true,
-         "pct": 40.64,
+         "pct": 44.81,
          "target_pct": 30,
-         "value_inr": 10502807.489786578
+         "value_inr": 10951967.833129968
         },
         {
          "asset_class": "GOLD",
@@ -4591,9 +4591,9 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 2.86,
+         "pct": 6.26,
          "target_pct": null,
-         "value_inr": 739500.0
+         "value_inr": 1529360.0
         },
         {
          "asset_class": "REAL_ESTATE",
@@ -4601,14 +4601,14 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 32.89,
+         "pct": 34.78,
          "target_pct": null,
          "value_inr": 8500000.0
         }
        ],
        "targets_apply": true
       },
-      "total_value": 25845391.09978658
+      "total_value": 24442635.77312997
      },
      "status": 200
     }
@@ -4642,13 +4642,22 @@
      "body": {
       "gainers": [
        {
-        "absolute_return_pct": 98.24707846410683,
+        "absolute_return_pct": 99.02591435397905,
+        "asset_id": 6,
+        "asset_type": "STOCK_US",
+        "current_value": 259896.0,
+        "name": "Alphabet Inc",
+        "total_invested": 130584.0,
+        "xirr": 0.170045
+       },
+       {
+        "absolute_return_pct": 98.32985386221294,
         "asset_id": 56,
         "asset_type": "GOLD",
-        "current_value": 142500.0,
-        "name": "SGBJUN29II",
-        "total_invested": 71880.0,
-        "xirr": 0.150208
+        "current_value": 114000.0,
+        "name": "SGBAUG29V",
+        "total_invested": 57480.0,
+        "xirr": 0.154516
        },
        {
         "absolute_return_pct": 88.91170431211499,
@@ -4658,35 +4667,17 @@
         "name": "SGB Series XI (2021-27)",
         "total_invested": 243500.0,
         "xirr": 0.152672
-       },
-       {
-        "absolute_return_pct": 57.72199384357988,
-        "asset_id": 6,
-        "asset_type": "STOCK_US",
-        "current_value": 241332.0,
-        "name": "Apple Inc",
-        "total_invested": 153011.0,
-        "xirr": 0.102264
        }
       ],
       "losers": [
        {
-        "absolute_return_pct": -84.19243986254295,
-        "asset_id": 8,
-        "asset_type": "GOLD",
-        "current_value": 92000.0,
-        "name": "Digital Gold (Augmont)",
-        "total_invested": 582000.0,
-        "xirr": -0.399775
-       },
-       {
-        "absolute_return_pct": -19.02834008097166,
+        "absolute_return_pct": -0.5736137667304015,
         "asset_id": 55,
         "asset_type": "STOCK_IN",
-        "current_value": 45000.0,
-        "name": "GOLDBEES",
-        "total_invested": 55575.0,
-        "xirr": -0.195083
+        "current_value": 35360.0,
+        "name": "SETFGOLD",
+        "total_invested": 35564.0,
+        "xirr": -0.005197
        },
        {
         "absolute_return_pct": 0.0,
@@ -4696,6 +4687,15 @@
         "name": "EPF Account",
         "total_invested": 756000.0,
         "xirr": 0.0
+       },
+       {
+        "absolute_return_pct": 3.7344398340248963,
+        "asset_id": 7,
+        "asset_type": "STOCK_US",
+        "current_value": 73500.0,
+        "name": "Infosys RSU",
+        "total_invested": 70854.0,
+        "xirr": 0.015711
        }
       ]
      },
@@ -4732,7 +4732,7 @@
       "groups": {
        "asset_class": [
         {
-         "alltime_pnl": 1355989.48,
+         "alltime_pnl": 1385266.82,
          "closed": {
           "alltime_pnl": 97486.0,
           "cashed_out": 897486.0,
@@ -4740,15 +4740,15 @@
           "xirr": 0.072901
          },
          "closed_count": 2,
-         "current_pnl": 1258503.49,
-         "current_value": 10502807.489786576,
-         "invested": 9244304.0,
+         "current_pnl": 1287780.83,
+         "current_value": 10951967.83312997,
+         "invested": 9664187.0,
          "key": "DEBT",
          "open_count": 17,
-         "xirr": 0.045323
+         "xirr": 0.044524
         },
         {
-         "alltime_pnl": 1578326.15,
+         "alltime_pnl": 1497240.48,
          "closed": {
           "alltime_pnl": 932794.54,
           "cashed_out": 2442794.54,
@@ -4756,15 +4756,15 @@
           "xirr": 0.369903
          },
          "closed_count": 6,
-         "current_pnl": 643119.61,
-         "current_value": 6103083.61,
-         "invested": 5639964.0,
+         "current_pnl": 562033.94,
+         "current_value": 3461307.94,
+         "invested": 3050474.0,
          "key": "EQUITY",
          "open_count": 26,
-         "xirr": 0.154591
+         "xirr": 0.198016
         },
         {
-         "alltime_pnl": -156668.5,
+         "alltime_pnl": 665982.5,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -4772,12 +4772,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": -213455.0,
-         "current_value": 739500.0,
-         "invested": 952955.0,
+         "current_pnl": 610816.0,
+         "current_value": 1529360.0,
+         "invested": 918544.0,
          "key": "GOLD",
          "open_count": 4,
-         "xirr": -0.04273
+         "xirr": 0.131229
         },
         {
          "alltime_pnl": 1250000.0,
@@ -4798,7 +4798,7 @@
        ],
        "asset_type": [
         {
-         "alltime_pnl": 697342.69,
+         "alltime_pnl": 626934.12,
          "closed": {
           "alltime_pnl": 97486.0,
           "cashed_out": 897486.0,
@@ -4806,12 +4806,12 @@
           "xirr": 0.072901
          },
          "closed_count": 2,
-         "current_pnl": 599856.7,
-         "current_value": 4810856.699786576,
-         "invested": 4211000.0,
+         "current_pnl": 529448.13,
+         "current_value": 4385448.13312997,
+         "invested": 3856000.0,
          "key": "FD",
          "open_count": 10,
-         "xirr": 0.05927
+         "xirr": 0.058657
         },
         {
          "alltime_pnl": 250000.0,
@@ -4830,7 +4830,7 @@
          "xirr": 0.047964
         },
         {
-         "alltime_pnl": 374500.0,
+         "alltime_pnl": 464380.0,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -4838,15 +4838,15 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 374500.0,
-         "current_value": 4057142.0,
-         "invested": 3682642.0,
+         "current_pnl": 464380.0,
+         "current_value": 4849416.0,
+         "invested": 4385036.0,
          "key": "EPF",
          "open_count": 2,
-         "xirr": 0.030796
+         "xirr": 0.032548
         },
         {
-         "alltime_pnl": 245141.0,
+         "alltime_pnl": 197979.64,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -4854,15 +4854,15 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 245141.0,
-         "current_value": 1036332.0,
-         "invested": 971191.0,
+         "current_pnl": 197979.64,
+         "current_value": 942715.64,
+         "invested": 895936.0,
          "key": "NPS",
          "open_count": 6,
-         "xirr": 0.122228
+         "xirr": 0.107104
         },
         {
-         "alltime_pnl": 434537.4,
+         "alltime_pnl": 410419.0,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -4870,15 +4870,15 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": 432125.4,
-         "current_value": 5451560.4,
-         "invested": 5019435.0,
+         "current_pnl": 408007.0,
+         "current_value": 2985696.0,
+         "invested": 2577689.0,
          "key": "STOCK_US",
          "open_count": 3,
-         "xirr": 0.051339
+         "xirr": 0.072172
         },
         {
-         "alltime_pnl": -146093.5,
+         "alltime_pnl": 666186.5,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -4886,12 +4886,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": -202880.0,
-         "current_value": 694500.0,
-         "invested": 897380.0,
+         "current_pnl": 611020.0,
+         "current_value": 1494000.0,
+         "invested": 882980.0,
          "key": "GOLD",
          "open_count": 3,
-         "xirr": -0.040241
+         "xirr": 0.132071
         },
         {
          "alltime_pnl": 1250000.0,
@@ -4910,7 +4910,7 @@
          "xirr": 0.022125
         },
         {
-         "alltime_pnl": 116475.0,
+         "alltime_pnl": 126846.0,
          "closed": {
           "alltime_pnl": 127050.0,
           "cashed_out": 1067050.0,
@@ -4918,12 +4918,12 @@
           "xirr": 0.074567
          },
          "closed_count": 3,
-         "current_pnl": -10575.0,
-         "current_value": 45000.0,
-         "invested": 55575.0,
+         "current_pnl": -204.0,
+         "current_value": 35360.0,
+         "invested": 35564.0,
          "key": "STOCK_IN",
          "open_count": 16,
-         "xirr": 0.067783
+         "xirr": 0.073119
         },
         {
          "alltime_pnl": 805744.54,
@@ -4944,7 +4944,7 @@
        ],
        "member": [
         {
-         "alltime_pnl": 3618794.43,
+         "alltime_pnl": 3698951.36,
          "closed": {
           "alltime_pnl": 813119.91,
           "cashed_out": 2337119.91,
@@ -4952,15 +4952,15 @@
           "xirr": 0.305075
          },
          "closed_count": 5,
-         "current_pnl": 2754562.53,
-         "current_value": 21627376.52501837,
-         "invested": 18872814.0,
+         "current_pnl": 2834719.46,
+         "current_value": 19976659.455718603,
+         "invested": 17141940.0,
          "key": "1",
          "open_count": 32,
-         "xirr": 0.039573
+         "xirr": 0.040646
         },
         {
-         "alltime_pnl": 408852.7,
+         "alltime_pnl": 1099538.44,
          "closed": {
           "alltime_pnl": 217160.63,
           "cashed_out": 1003160.63,
@@ -4968,12 +4968,12 @@
           "xirr": 0.17133
          },
          "closed_count": 3,
-         "current_pnl": 183605.57,
-         "current_value": 4218014.574768206,
-         "invested": 4214409.0,
+         "current_pnl": 875911.32,
+         "current_value": 4465976.317411368,
+         "invested": 3741265.0,
          "key": "2",
          "open_count": 16,
-         "xirr": 0.037276
+         "xirr": 0.104675
         }
        ]
       },
@@ -5099,28 +5099,28 @@
         "xirr": null
        },
        {
-        "alltime_pnl": 88321.0,
+        "alltime_pnl": 129312.0,
         "asset_class": "EQUITY",
         "asset_id": 6,
         "asset_type": "STOCK_US",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 88321.0,
-        "current_value": 241332.0,
+        "current_pnl": 129312.0,
+        "current_value": 259896.0,
         "days_to_maturity": null,
-        "invested": 153011.0,
+        "invested": 130584.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Apple Inc",
+        "name": "Alphabet Inc",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 153011.0,
+        "put_in": 130584.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.102264
+        "xirr": 0.170045
        },
        {
         "alltime_pnl": 5058.0,
@@ -5147,14 +5147,14 @@
         "xirr": 0.015711
        },
        {
-        "alltime_pnl": -490000.0,
+        "alltime_pnl": 338000.0,
         "asset_class": "GOLD",
         "asset_id": 8,
         "asset_type": "GOLD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": -490000.0,
-        "current_value": 92000.0,
+        "current_pnl": 338000.0,
+        "current_value": 920000.0,
         "days_to_maturity": null,
         "invested": 582000.0,
         "is_active": true,
@@ -5168,7 +5168,7 @@
         "put_in": 582000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": -0.399775
+        "xirr": 0.115909
        },
        {
         "alltime_pnl": 265200.0,
@@ -5234,7 +5234,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "RELIANCE",
+        "name": "TITAN",
         "opened_on": null,
         "price_is_stale": null,
         "put_in": 366000.0,
@@ -5450,7 +5450,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "HDFC Multi Cap Fund Direct Growth",
+        "name": "SBI Contra Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5474,7 +5474,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Multicap Fund Direct Plan - Growth",
+        "name": "Motilal Oswal Midcap Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5498,7 +5498,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Small Cap Fund - Direct Plan - Growth",
+        "name": "Tata Digital India Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5522,7 +5522,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "Parag Parikh Flexi Cap Fund - Direct Plan Growth (formerly Parag Parikh Long Term Value Fund)",
+        "name": "ICICI Prudential Nifty Next 50 Index Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5546,7 +5546,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty 50 Index Fund - Direct Plan",
+        "name": "Edelweiss Balanced Advantage Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5570,7 +5570,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty Next 50 Index Fund - Direct Plan",
+        "name": "Franklin India Prima Fund - Direct - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5594,7 +5594,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "TCS",
+        "name": "HINDUNILVR",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5618,7 +5618,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "PIDILITIND",
+        "name": "BRITANNIA",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5642,7 +5642,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UNITDSPR",
+        "name": "WIPRO",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5666,7 +5666,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "ADANIENT",
+        "name": "MARUTI",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5690,7 +5690,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "INFY",
+        "name": "HCLTECH",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5714,7 +5714,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "PVRINOX",
+        "name": "HAVELLS",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5738,7 +5738,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "SUNPHARMA",
+        "name": "CIPLA",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5762,7 +5762,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HDFCBANK",
+        "name": "ICICIBANK",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5786,7 +5786,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "ASIANPAINT",
+        "name": "NESTLEIND",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5810,7 +5810,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "CROMPTON",
+        "name": "DABUR",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5834,7 +5834,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HDFCAMC",
+        "name": "ULTRACEMCO",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5858,7 +5858,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "CDSL",
+        "name": "TECHM",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5882,7 +5882,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "CAMS",
+        "name": "LT",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5906,7 +5906,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "HAPPSTMNDS",
+        "name": "COFORGE",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5930,7 +5930,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "ITC",
+        "name": "BHARTIARTL",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -5939,76 +5939,76 @@
         "xirr": null
        },
        {
-        "alltime_pnl": 210994.21,
+        "alltime_pnl": 154026.94,
         "asset_class": "EQUITY",
         "asset_id": 41,
         "asset_type": "NPS",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 210994.20999999996,
-        "current_value": 651523.21,
+        "current_pnl": 154026.94,
+        "current_value": 475611.94,
         "days_to_maturity": null,
-        "invested": 440529.0,
+        "invested": 321585.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "NPS - DFC Scheme E Tier I",
+        "name": "NPS - ICICI Scheme E Tier I",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 440529.0,
+        "put_in": 321585.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.168473
+        "xirr": 0.169056
        },
        {
-        "alltime_pnl": 6142.66,
+        "alltime_pnl": 8029.72,
         "asset_class": "DEBT",
         "asset_id": 42,
         "asset_type": "NPS",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 6142.6600000000035,
-        "current_value": 63706.66,
+        "current_pnl": 8029.720000000001,
+        "current_value": 83455.72,
         "days_to_maturity": null,
-        "invested": 57564.0,
+        "invested": 75426.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "NPS - HDFC Scheme G Tier I",
+        "name": "NPS - ICICI Scheme G Tier I",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 57564.0,
+        "put_in": 75426.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.043504
+        "xirr": 0.043557
        },
        {
-        "alltime_pnl": 12782.39,
+        "alltime_pnl": 20701.24,
         "asset_class": "DEBT",
         "asset_id": 43,
         "asset_type": "NPS",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 12782.39,
-        "current_value": 100880.39,
+        "current_pnl": 20701.23999999999,
+        "current_value": 163426.24,
         "days_to_maturity": null,
-        "invested": 88098.0,
+        "invested": 142725.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "NPS - SBI Scheme C Tier I",
+        "name": "NPS - ICICI Scheme C Tier I",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 88098.0,
+        "put_in": 142725.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.056364
+        "xirr": 0.056537
        },
        {
         "alltime_pnl": null,
@@ -6020,7 +6020,7 @@
         "current_pnl": null,
         "current_value": null,
         "days_to_maturity": null,
-        "invested": 180000.0,
+        "invested": 151200.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
@@ -6059,272 +6059,272 @@
         "xirr": 0.038839
        },
        {
-        "alltime_pnl": 374500.0,
+        "alltime_pnl": 464380.0,
         "asset_class": "DEBT",
         "asset_id": 46,
         "asset_type": "EPF",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 374500.0,
-        "current_value": 3301142.0,
+        "current_pnl": 464380.0,
+        "current_value": 4093416.0,
         "days_to_maturity": null,
-        "invested": 2926642.0,
+        "invested": 3629036.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "EPF - TechCorp",
+        "name": "EPF - Example Industries",
         "opened_on": null,
         "price_is_stale": null,
-        "put_in": 2926642.0,
+        "put_in": 3629036.0,
         "scheme_category": null,
         "valued_on": null,
         "xirr": 0.042765
        },
        {
-        "alltime_pnl": 311514.3,
+        "alltime_pnl": 233977.61,
         "asset_class": "DEBT",
         "asset_id": 47,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 311514.3031558101,
-        "current_value": 2571514.30315581,
+        "current_pnl": 233977.61474269093,
+        "current_value": 2083977.614742691,
         "days_to_maturity": 0,
-        "invested": 2260000.0,
+        "invested": 1850000.0,
         "is_active": true,
-        "matures_on": "2026-12-10",
-        "maturity_amount": 2571514.30315581,
+        "matures_on": "2026-12-18",
+        "maturity_amount": 2083977.614742691,
         "member_id": 2,
         "message": null,
-        "name": "SBI FD \u2014 Family 2026",
-        "opened_on": "2025-01-10",
+        "name": "Canara Bank FD 2026",
+        "opened_on": "2025-03-18",
         "price_is_stale": null,
-        "put_in": 2260000.0,
+        "put_in": 1850000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.069754
+        "xirr": 0.07028
        },
        {
-        "alltime_pnl": 19970.65,
+        "alltime_pnl": 16128.66,
         "asset_class": "DEBT",
         "asset_id": 48,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 19970.653311333823,
-        "current_value": 195970.65331133382,
+        "current_pnl": 16128.66151016744,
+        "current_value": 161128.66151016744,
         "days_to_maturity": 0,
-        "invested": 176000.0,
+        "invested": 145000.0,
         "is_active": true,
-        "matures_on": "2026-05-05",
-        "maturity_amount": 195970.65331133382,
+        "matures_on": "2026-04-14",
+        "maturity_amount": 161128.66151016744,
         "member_id": 1,
         "message": null,
-        "name": "HDFC FD \u2014 Self 2026",
-        "opened_on": "2024-11-05",
+        "name": "Axis Bank FD 2026",
+        "opened_on": "2024-10-14",
         "price_is_stale": null,
-        "put_in": 176000.0,
+        "put_in": 145000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.074495
+        "xirr": 0.072913
        },
        {
-        "alltime_pnl": 11330.47,
+        "alltime_pnl": 13794.07,
         "asset_class": "DEBT",
         "asset_id": 49,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 11330.466467620732,
-        "current_value": 111330.46646762073,
+        "current_pnl": 13794.072219072114,
+        "current_value": 133794.0722190721,
         "days_to_maturity": 0,
-        "invested": 100000.0,
+        "invested": 120000.0,
         "is_active": true,
-        "matures_on": "2026-01-04",
-        "maturity_amount": 111330.46646762073,
+        "matures_on": "2026-02-20",
+        "maturity_amount": 133794.0722190721,
         "member_id": 1,
         "message": null,
-        "name": "ICICI FD \u2014 HUF",
-        "opened_on": "2024-07-04",
+        "name": "Federal Bank FD 2026",
+        "opened_on": "2024-08-20",
         "price_is_stale": null,
-        "put_in": 100000.0,
+        "put_in": 120000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.073967
+        "xirr": 0.075023
        },
        {
-        "alltime_pnl": 30005.18,
+        "alltime_pnl": 41257.12,
         "asset_class": "DEBT",
         "asset_id": 50,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 30005.181720642053,
-        "current_value": 230005.18172064205,
+        "current_pnl": 41257.124865882855,
+        "current_value": 316257.12486588286,
         "days_to_maturity": 0,
-        "invested": 200000.0,
+        "invested": 275000.0,
         "is_active": true,
-        "matures_on": "2026-01-11",
-        "maturity_amount": 230005.18172064205,
+        "matures_on": "2026-02-26",
+        "maturity_amount": 316257.12486588286,
         "member_id": 2,
         "message": null,
-        "name": "SBI FD \u2014 Self",
-        "opened_on": "2024-01-11",
+        "name": "Union Bank FD 2026",
+        "opened_on": "2024-02-26",
         "price_is_stale": null,
-        "put_in": 200000.0,
+        "put_in": 275000.0,
         "scheme_category": null,
         "valued_on": null,
         "xirr": 0.07229
        },
        {
-        "alltime_pnl": 22693.92,
+        "alltime_pnl": 17997.19,
         "asset_class": "DEBT",
         "asset_id": 51,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 22693.924217424792,
-        "current_value": 222693.9242174248,
+        "current_pnl": 17997.192982548935,
+        "current_value": 177997.19298254894,
         "days_to_maturity": 0,
-        "invested": 200000.0,
+        "invested": 160000.0,
         "is_active": true,
-        "matures_on": "2026-08-22",
-        "maturity_amount": 222693.9242174248,
+        "matures_on": "2026-09-12",
+        "maturity_amount": 177997.19298254894,
         "member_id": 1,
         "message": null,
-        "name": "HDFC FD \u2014 Self 2027",
-        "opened_on": "2025-02-22",
+        "name": "Kotak Bank FD 2026",
+        "opened_on": "2025-03-12",
         "price_is_stale": null,
-        "put_in": 200000.0,
+        "put_in": 160000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.074495
+        "xirr": 0.07344
        },
        {
-        "alltime_pnl": 4902.04,
+        "alltime_pnl": 5195.58,
         "asset_class": "DEBT",
         "asset_id": 52,
         "asset_type": "FD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 4902.042342034918,
-        "current_value": 49902.04234203492,
-        "days_to_maturity": 162,
-        "invested": 45000.0,
+        "current_pnl": 5195.5803268576055,
+        "current_value": 57195.580326857606,
+        "days_to_maturity": 199,
+        "invested": 52000.0,
         "is_active": true,
-        "matures_on": "2027-05-31",
-        "maturity_amount": 51395.602596905206,
+        "matures_on": "2027-07-07",
+        "maturity_amount": 59273.750455867936,
         "member_id": 1,
         "message": null,
-        "name": "SBI FD \u2014 Family 2027",
-        "opened_on": "2025-05-31",
+        "name": "Canara Bank FD 2027",
+        "opened_on": "2025-07-07",
         "price_is_stale": null,
-        "put_in": 45000.0,
+        "put_in": 52000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.068702
+        "xirr": 0.067652
        },
        {
-        "alltime_pnl": 9098.9,
+        "alltime_pnl": 10756.66,
         "asset_class": "DEBT",
         "asset_id": 53,
         "asset_type": "RD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 9098.904780246667,
-        "current_value": 129098.90478024667,
+        "current_pnl": 10756.662691286649,
+        "current_value": 154756.66269128665,
         "days_to_maturity": 0,
-        "invested": 120000.0,
+        "invested": 144000.0,
         "is_active": true,
-        "matures_on": "2026-06-01",
-        "maturity_amount": 129098.90478024667,
+        "matures_on": "2026-07-05",
+        "maturity_amount": 154756.66269128665,
         "member_id": 2,
         "message": null,
-        "name": "SBI RD \u2014 Monthly \u20b95k",
-        "opened_on": "2024-06-01",
+        "name": "Canara Bank RD \u2014 Monthly \u20b96k",
+        "opened_on": "2024-07-05",
         "price_is_stale": null,
-        "put_in": 120000.0,
+        "put_in": 144000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.071915
+        "xirr": 0.07094
        },
        {
-        "alltime_pnl": 341158.4,
+        "alltime_pnl": 276049.0,
         "asset_class": "EQUITY",
         "asset_id": 54,
         "asset_type": "STOCK_US",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": 341158.4000000004,
-        "current_value": 5136728.4,
+        "current_pnl": 276049.0,
+        "current_value": 2652300.0,
         "days_to_maturity": null,
-        "invested": 4795570.0,
+        "invested": 2376251.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "AMZN",
+        "name": "MSFT",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 4795570.0,
+        "put_in": 2376251.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.046565
+        "xirr": 0.059248
        },
        {
-        "alltime_pnl": -10575.0,
+        "alltime_pnl": -204.0,
         "asset_class": "GOLD",
         "asset_id": 55,
         "asset_type": "STOCK_IN",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": -10575.0,
-        "current_value": 45000.0,
+        "current_pnl": -204.0,
+        "current_value": 35360.0,
         "days_to_maturity": null,
-        "invested": 55575.0,
+        "invested": 35564.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "GOLDBEES",
+        "name": "SETFGOLD",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 55575.0,
+        "put_in": 35564.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": -0.195083
+        "xirr": -0.005197
        },
        {
-        "alltime_pnl": 78706.5,
+        "alltime_pnl": 62986.5,
         "asset_class": "GOLD",
         "asset_id": 56,
         "asset_type": "GOLD",
-        "cashed_out": 8086.5,
+        "cashed_out": 6466.5,
         "closed_on": null,
-        "current_pnl": 70620.0,
-        "current_value": 142500.0,
+        "current_pnl": 56520.0,
+        "current_value": 114000.0,
         "days_to_maturity": null,
-        "invested": 71880.0,
+        "invested": 57480.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "SGBJUN29II",
+        "name": "SGBAUG29V",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 71880.0,
+        "put_in": 57480.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.150208
+        "xirr": 0.154516
        }
       ],
       "total": {
-       "alltime_pnl": 4027647.13,
+       "alltime_pnl": 4798489.8,
        "closed": {
         "alltime_pnl": 1030280.54,
         "cashed_out": 3340280.54,
@@ -6332,11 +6332,11 @@
         "xirr": 0.267975
        },
        "closed_count": 8,
-       "current_pnl": 2938168.1,
-       "current_value": 25845391.099786576,
-       "invested": 23087223.0,
+       "current_pnl": 3710630.77,
+       "current_value": 24442635.77312997,
+       "invested": 20883205.0,
        "open_count": 48,
-       "xirr": 0.039338
+       "xirr": 0.046916
       }
      },
      "status": 200
@@ -6372,7 +6372,7 @@
       "groups": {
        "asset_class": [
         {
-         "alltime_pnl": -146093.5,
+         "alltime_pnl": 666186.5,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -6380,12 +6380,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": -202880.0,
-         "current_value": 694500.0,
-         "invested": 897380.0,
+         "current_pnl": 611020.0,
+         "current_value": 1494000.0,
+         "invested": 882980.0,
          "key": "GOLD",
          "open_count": 3,
-         "xirr": -0.040241
+         "xirr": 0.132071
         },
         {
          "alltime_pnl": 805744.54,
@@ -6406,7 +6406,7 @@
        ],
        "asset_type": [
         {
-         "alltime_pnl": -146093.5,
+         "alltime_pnl": 666186.5,
          "closed": {
           "alltime_pnl": null,
           "cashed_out": 0.0,
@@ -6414,12 +6414,12 @@
           "xirr": null
          },
          "closed_count": 0,
-         "current_pnl": -202880.0,
-         "current_value": 694500.0,
-         "invested": 897380.0,
+         "current_pnl": 611020.0,
+         "current_value": 1494000.0,
+         "invested": 882980.0,
          "key": "GOLD",
          "open_count": 3,
-         "xirr": -0.040241
+         "xirr": 0.132071
         },
         {
          "alltime_pnl": 805744.54,
@@ -6440,7 +6440,7 @@
        ],
        "member": [
         {
-         "alltime_pnl": -372868.87,
+         "alltime_pnl": 439411.13,
          "closed": {
           "alltime_pnl": 38424.63,
           "cashed_out": 158424.63,
@@ -6448,12 +6448,12 @@
           "xirr": 0.172207
          },
          "closed_count": 1,
-         "current_pnl": -419380.0,
-         "current_value": 234500.0,
-         "invested": 653880.0,
+         "current_pnl": 394520.0,
+         "current_value": 1034000.0,
+         "invested": 639480.0,
          "key": "2",
          "open_count": 4,
-         "xirr": -0.189944
+         "xirr": 0.124554
         },
         {
          "alltime_pnl": 1032519.91,
@@ -6475,14 +6475,14 @@
       },
       "holdings": [
        {
-        "alltime_pnl": -490000.0,
+        "alltime_pnl": 338000.0,
         "asset_class": "GOLD",
         "asset_id": 8,
         "asset_type": "GOLD",
         "cashed_out": 0.0,
         "closed_on": null,
-        "current_pnl": -490000.0,
-        "current_value": 92000.0,
+        "current_pnl": 338000.0,
+        "current_value": 920000.0,
         "days_to_maturity": null,
         "invested": 582000.0,
         "is_active": true,
@@ -6496,7 +6496,7 @@
         "put_in": 582000.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": -0.399775
+        "xirr": 0.115909
        },
        {
         "alltime_pnl": 265200.0,
@@ -6610,7 +6610,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "HDFC Multi Cap Fund Direct Growth",
+        "name": "SBI Contra Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -6634,7 +6634,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Multicap Fund Direct Plan - Growth",
+        "name": "Motilal Oswal Midcap Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -6658,7 +6658,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "Kotak Small Cap Fund - Direct Plan - Growth",
+        "name": "Tata Digital India Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -6682,7 +6682,7 @@
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "Parag Parikh Flexi Cap Fund - Direct Plan Growth (formerly Parag Parikh Long Term Value Fund)",
+        "name": "ICICI Prudential Nifty Next 50 Index Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -6706,7 +6706,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty 50 Index Fund - Direct Plan",
+        "name": "Edelweiss Balanced Advantage Fund - Direct Plan - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -6730,7 +6730,7 @@
         "maturity_amount": null,
         "member_id": 1,
         "message": null,
-        "name": "UTI Nifty Next 50 Index Fund - Direct Plan",
+        "name": "Franklin India Prima Fund - Direct - Growth",
         "opened_on": null,
         "price_is_stale": false,
         "put_in": null,
@@ -6739,32 +6739,32 @@
         "xirr": null
        },
        {
-        "alltime_pnl": 78706.5,
+        "alltime_pnl": 62986.5,
         "asset_class": "GOLD",
         "asset_id": 56,
         "asset_type": "GOLD",
-        "cashed_out": 8086.5,
+        "cashed_out": 6466.5,
         "closed_on": null,
-        "current_pnl": 70620.0,
-        "current_value": 142500.0,
+        "current_pnl": 56520.0,
+        "current_value": 114000.0,
         "days_to_maturity": null,
-        "invested": 71880.0,
+        "invested": 57480.0,
         "is_active": true,
         "matures_on": null,
         "maturity_amount": null,
         "member_id": 2,
         "message": null,
-        "name": "SGBJUN29II",
+        "name": "SGBAUG29V",
         "opened_on": null,
         "price_is_stale": false,
-        "put_in": 71880.0,
+        "put_in": 57480.0,
         "scheme_category": null,
         "valued_on": null,
-        "xirr": 0.150208
+        "xirr": 0.154516
        }
       ],
       "total": {
-       "alltime_pnl": 659651.04,
+       "alltime_pnl": 1471931.04,
        "closed": {
         "alltime_pnl": 805744.54,
         "cashed_out": 1375744.54,
@@ -6772,11 +6772,11 @@
         "xirr": 0.64606
        },
        "closed_count": 3,
-       "current_pnl": -202880.0,
-       "current_value": 694500.0,
-       "invested": 897380.0,
+       "current_pnl": 611020.0,
+       "current_value": 1494000.0,
+       "invested": 882980.0,
        "open_count": 9,
-       "xirr": 0.185337
+       "xirr": 0.290965
       }
      },
      "status": 200
@@ -7519,18 +7519,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 88321.0,
+      "absolute_return": 129312.0,
       "accrued_value_today": null,
-      "alltime_pnl": 88321.0,
+      "alltime_pnl": 129312.0,
       "asset_id": 6,
       "asset_type": "STOCK_US",
-      "avg_price": 11770.076923076924,
-      "cagr": 0.08105440625902749,
+      "avg_price": 9327.42857142857,
+      "cagr": 0.12631054618393378,
       "current_price": 18564.0,
-      "current_value": 241332.0,
+      "current_value": 259896.0,
       "days_to_maturity": null,
       "lt_realised_gain": null,
-      "lt_unrealised_gain": 88321.0,
+      "lt_unrealised_gain": 129312.0,
       "maturity_amount": null,
       "message": null,
       "pension_contributed": null,
@@ -7540,9 +7540,9 @@
       "st_realised_gain": null,
       "st_unrealised_gain": 0.0,
       "taxable_interest": null,
-      "total_invested": 153011.0,
-      "total_units": 13.0,
-      "xirr": 0.102264
+      "total_invested": 130584.0,
+      "total_units": 14.0,
+      "xirr": 0.170045
      },
      "status": 200
     }
@@ -7620,43 +7620,43 @@
       "open_lots": {
        "items": [
         {
-         "buy_amount_inr": 53705.0,
-         "buy_date": "2021-02-15",
-         "buy_price_per_unit": 10741.0,
+         "buy_amount_inr": 30000.0,
+         "buy_date": "2021-03-09",
+         "buy_price_per_unit": 7500.0,
          "current_price": 18564.0,
-         "current_value": 92820.0,
-         "holding_days": 2134,
+         "current_value": 74256.0,
+         "holding_days": 2112,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000096",
-         "units_remaining": 5.0,
-         "unrealised_gain": 39115.0,
-         "unrealised_gain_pct": 72.83306954659714
+         "units_remaining": 4.0,
+         "unrealised_gain": 44256.0,
+         "unrealised_gain_pct": 147.52
         },
         {
-         "buy_amount_inr": 56088.0,
-         "buy_date": "2022-06-20",
-         "buy_price_per_unit": 11217.6,
+         "buy_amount_inr": 54691.0,
+         "buy_date": "2022-07-12",
+         "buy_price_per_unit": 9115.166666666666,
          "current_price": 18564.0,
-         "current_value": 92820.0,
-         "holding_days": 1644,
+         "current_value": 111384.0,
+         "holding_days": 1622,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000097",
-         "units_remaining": 5.0,
-         "unrealised_gain": 36732.0,
-         "unrealised_gain_pct": 65.48994437312794
+         "units_remaining": 6.0,
+         "unrealised_gain": 56693.0,
+         "unrealised_gain_pct": 103.66056572379367
         },
         {
-         "buy_amount_inr": 43218.0,
-         "buy_date": "2023-09-10",
-         "buy_price_per_unit": 14406.0,
+         "buy_amount_inr": 45893.0,
+         "buy_date": "2023-10-18",
+         "buy_price_per_unit": 11473.25,
          "current_price": 18564.0,
-         "current_value": 55692.0,
-         "holding_days": 1197,
+         "current_value": 74256.0,
+         "holding_days": 1159,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000098",
-         "units_remaining": 3.0,
-         "unrealised_gain": 12474.0,
-         "unrealised_gain_pct": 28.86297376093295
+         "units_remaining": 4.0,
+         "unrealised_gain": 28363.0,
+         "unrealised_gain_pct": 61.80245353321857
         }
        ],
        "page": 1,
@@ -7870,18 +7870,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": -490000.0,
+      "absolute_return": 338000.0,
       "accrued_value_today": null,
-      "alltime_pnl": -490000.0,
+      "alltime_pnl": 338000.0,
       "asset_id": 8,
       "asset_type": "GOLD",
-      "avg_price": 58200.0,
-      "cagr": -0.257936370020722,
+      "avg_price": 5820.0,
+      "cagr": 0.07686247271514812,
       "current_price": 9200.0,
-      "current_value": 92000.0,
+      "current_value": 920000.0,
       "days_to_maturity": null,
       "lt_realised_gain": null,
-      "lt_unrealised_gain": -490000.0,
+      "lt_unrealised_gain": 338000.0,
       "maturity_amount": null,
       "message": null,
       "pension_contributed": null,
@@ -7892,8 +7892,8 @@
       "st_unrealised_gain": 0.0,
       "taxable_interest": null,
       "total_invested": 582000.0,
-      "total_units": 10.0,
-      "xirr": -0.399775
+      "total_units": 100.0,
+      "xirr": 0.115909
      },
      "status": 200
     }
@@ -7973,54 +7973,54 @@
         {
          "buy_amount_inr": 103600.0,
          "buy_date": "2020-10-15",
-         "buy_price_per_unit": 51800.0,
+         "buy_price_per_unit": 5180.0,
          "current_price": 9200.0,
-         "current_value": 18400.0,
+         "current_value": 184000.0,
          "holding_days": 2257,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000009c",
-         "units_remaining": 2.0,
-         "unrealised_gain": -85200.0,
-         "unrealised_gain_pct": -82.23938223938224
+         "units_remaining": 20.0,
+         "unrealised_gain": 80400.0,
+         "unrealised_gain_pct": 77.60617760617761
         },
         {
          "buy_amount_inr": 142500.0,
          "buy_date": "2021-11-05",
-         "buy_price_per_unit": 47500.0,
+         "buy_price_per_unit": 4750.0,
          "current_price": 9200.0,
-         "current_value": 27600.0,
+         "current_value": 276000.0,
          "holding_days": 1871,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000009d",
-         "units_remaining": 3.0,
-         "unrealised_gain": -114900.0,
-         "unrealised_gain_pct": -80.63157894736842
+         "units_remaining": 30.0,
+         "unrealised_gain": 133500.0,
+         "unrealised_gain_pct": 93.6842105263158
         },
         {
          "buy_amount_inr": 118400.0,
          "buy_date": "2023-03-18",
-         "buy_price_per_unit": 59200.0,
+         "buy_price_per_unit": 5920.0,
          "current_price": 9200.0,
-         "current_value": 18400.0,
+         "current_value": 184000.0,
          "holding_days": 1373,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000009e",
-         "units_remaining": 2.0,
-         "unrealised_gain": -100000.0,
-         "unrealised_gain_pct": -84.45945945945947
+         "units_remaining": 20.0,
+         "unrealised_gain": 65600.0,
+         "unrealised_gain_pct": 55.4054054054054
         },
         {
          "buy_amount_inr": 217500.0,
          "buy_date": "2024-06-10",
-         "buy_price_per_unit": 72500.0,
+         "buy_price_per_unit": 7250.0,
          "current_price": 9200.0,
-         "current_value": 27600.0,
+         "current_value": 276000.0,
          "holding_days": 923,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000009f",
-         "units_remaining": 3.0,
-         "unrealised_gain": -189900.0,
-         "unrealised_gain_pct": -87.3103448275862
+         "units_remaining": 30.0,
+         "unrealised_gain": 58500.0,
+         "unrealised_gain_pct": 26.89655172413793
         }
        ],
        "page": 1,
@@ -10822,7 +10822,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 3850.0,
+      "current_price": 2310.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -10873,7 +10873,7 @@
       "asset_id": 26,
       "fetched_at": "2026-12-26T14:26:20.381411",
       "is_stale": false,
-      "price_inr": 3850.0,
+      "price_inr": 2310.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -10958,7 +10958,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 2980.0,
+      "current_price": 5870.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -11009,7 +11009,7 @@
       "asset_id": 27,
       "fetched_at": "2026-12-26T14:26:20.382527",
       "is_stale": false,
-      "price_inr": 2980.0,
+      "price_inr": 5870.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -11094,7 +11094,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 1020.0,
+      "current_price": 246.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -11145,7 +11145,7 @@
       "asset_id": 28,
       "fetched_at": "2026-12-26T14:26:20.383870",
       "is_stale": false,
-      "price_inr": 1020.0,
+      "price_inr": 246.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -11230,7 +11230,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 2250.0,
+      "current_price": 14900.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -11281,7 +11281,7 @@
       "asset_id": 29,
       "fetched_at": "2026-12-26T14:26:20.385422",
       "is_stale": false,
-      "price_inr": 2250.0,
+      "price_inr": 14900.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -11366,7 +11366,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 1820.0,
+      "current_price": 1560.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -11417,7 +11417,7 @@
       "asset_id": 30,
       "fetched_at": "2026-12-26T14:26:20.386690",
       "is_stale": false,
-      "price_inr": 1820.0,
+      "price_inr": 1560.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -11502,7 +11502,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 1540.0,
+      "current_price": 1420.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -11553,7 +11553,7 @@
       "asset_id": 31,
       "fetched_at": "2026-12-26T14:26:20.387837",
       "is_stale": false,
-      "price_inr": 1540.0,
+      "price_inr": 1420.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -11638,7 +11638,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 1870.0,
+      "current_price": 1505.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -11689,7 +11689,7 @@
       "asset_id": 32,
       "fetched_at": "2026-12-26T14:26:20.388908",
       "is_stale": false,
-      "price_inr": 1870.0,
+      "price_inr": 1505.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -11774,7 +11774,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 1820.0,
+      "current_price": 1385.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -11825,7 +11825,7 @@
       "asset_id": 33,
       "fetched_at": "2026-12-26T14:26:20.389963",
       "is_stale": false,
-      "price_inr": 1820.0,
+      "price_inr": 1385.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -11910,7 +11910,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 2310.0,
+      "current_price": 1240.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -11961,7 +11961,7 @@
       "asset_id": 34,
       "fetched_at": "2026-12-26T14:26:20.391113",
       "is_stale": false,
-      "price_inr": 2310.0,
+      "price_inr": 1240.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -12046,7 +12046,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 265.0,
+      "current_price": 505.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -12097,7 +12097,7 @@
       "asset_id": 35,
       "fetched_at": "2026-12-26T14:26:20.392290",
       "is_stale": false,
-      "price_inr": 265.0,
+      "price_inr": 505.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -12182,7 +12182,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 5100.0,
+      "current_price": 11750.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -12233,7 +12233,7 @@
       "asset_id": 36,
       "fetched_at": "2026-12-26T14:26:20.393915",
       "is_stale": false,
-      "price_inr": 5100.0,
+      "price_inr": 11750.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -12318,7 +12318,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 1950.0,
+      "current_price": 1490.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -12369,7 +12369,7 @@
       "asset_id": 37,
       "fetched_at": "2026-12-26T14:26:20.395157",
       "is_stale": false,
-      "price_inr": 1950.0,
+      "price_inr": 1490.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -12454,7 +12454,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 5050.0,
+      "current_price": 3980.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -12505,7 +12505,7 @@
       "asset_id": 38,
       "fetched_at": "2026-12-26T14:26:20.396243",
       "is_stale": false,
-      "price_inr": 5050.0,
+      "price_inr": 3980.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -12590,7 +12590,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 620.0,
+      "current_price": 1735.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -12641,7 +12641,7 @@
       "asset_id": 39,
       "fetched_at": "2026-12-26T14:26:20.397307",
       "is_stale": false,
-      "price_inr": 620.0,
+      "price_inr": 1735.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -12726,7 +12726,7 @@
       "asset_type": "STOCK_IN",
       "avg_price": null,
       "cagr": null,
-      "current_price": 440.0,
+      "current_price": 2080.0,
       "current_value": null,
       "days_to_maturity": null,
       "lt_realised_gain": null,
@@ -12777,7 +12777,7 @@
       "asset_id": 40,
       "fetched_at": "2026-12-26T14:26:20.398321",
       "is_stale": false,
-      "price_inr": 440.0,
+      "price_inr": 2080.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -12855,18 +12855,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 210994.20999999996,
+      "absolute_return": 154026.94,
       "accrued_value_today": null,
-      "alltime_pnl": 210994.21,
+      "alltime_pnl": 154026.94,
       "asset_id": 41,
       "asset_type": "NPS",
-      "avg_price": 43.2737555977254,
-      "cagr": 0.10427939842442813,
+      "avg_price": 43.273598001226304,
+      "cagr": 0.10450911888602832,
       "current_price": 64.0,
-      "current_value": 651523.21,
+      "current_value": 475611.94,
       "days_to_maturity": null,
       "lt_realised_gain": null,
-      "lt_unrealised_gain": 210766.656,
+      "lt_unrealised_gain": 153860.7408,
       "maturity_amount": null,
       "message": null,
       "pension_contributed": null,
@@ -12874,11 +12874,11 @@
       "price_fetched_at": "2026-12-26T14:26:20.411081",
       "price_is_stale": false,
       "st_realised_gain": null,
-      "st_unrealised_gain": 227.55040000000008,
+      "st_unrealised_gain": 166.20160000000033,
       "taxable_interest": null,
-      "total_invested": 440529.0,
-      "total_units": 10180.0501,
-      "xirr": 0.168473
+      "total_invested": 321585.0,
+      "total_units": 7431.4366,
+      "xirr": 0.169056
      },
      "status": 200
     }
@@ -12956,134 +12956,134 @@
       "open_lots": {
        "items": [
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-01-10",
-         "buy_price_per_unit": 28.723758109825773,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-01-13",
+         "buy_price_per_unit": 28.723614272735862,
          "current_price": 64.0,
-         "current_value": 18740.7232,
-         "holding_days": 1440,
+         "current_value": 13680.7296,
+         "holding_days": 1437,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000d8",
-         "units_remaining": 292.8238,
-         "unrealised_gain": 10329.7232,
-         "unrealised_gain_pct": 122.81206990845321
+         "units_remaining": 213.7614,
+         "unrealised_gain": 7540.729600000001,
+         "unrealised_gain_pct": 122.81318566775245
         },
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-02-10",
-         "buy_price_per_unit": 29.49447018133962,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-02-13",
+         "buy_price_per_unit": 29.494330747695695,
          "current_price": 64.0,
-         "current_value": 18251.0144,
-         "holding_days": 1409,
+         "current_value": 13323.2384,
+         "holding_days": 1406,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000d9",
-         "units_remaining": 285.1721,
-         "unrealised_gain": 9840.0144,
-         "unrealised_gain_pct": 116.9898276067055
+         "units_remaining": 208.1756,
+         "unrealised_gain": 7183.2384,
+         "unrealised_gain_pct": 116.99085342019544
         },
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-03-10",
-         "buy_price_per_unit": 30.190605341199422,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-03-13",
+         "buy_price_per_unit": 30.190460502862933,
          "current_price": 64.0,
-         "current_value": 17830.1824,
-         "holding_days": 1381,
+         "current_value": 13016.032,
+         "holding_days": 1378,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000da",
-         "units_remaining": 278.5966,
-         "unrealised_gain": 9419.182400000002,
-         "unrealised_gain_pct": 111.9864748543574
+         "units_remaining": 203.3755,
+         "unrealised_gain": 6876.031999999999,
+         "unrealised_gain_pct": 111.98749185667751
         },
         {
-         "buy_amount_inr": 37500.0,
-         "buy_date": "2023-04-10",
-         "buy_price_per_unit": 30.96132690834886,
+         "buy_amount_inr": 27375.0,
+         "buy_date": "2023-04-13",
+         "buy_price_per_unit": 30.96132802890855,
          "current_price": 64.0,
-         "current_value": 77516.0576,
-         "holding_days": 1350,
+         "current_value": 56586.72,
+         "holding_days": 1347,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000dc",
-         "units_remaining": 1211.1884,
-         "unrealised_gain": 40016.0576,
-         "unrealised_gain_pct": 106.70948693333332
+         "units_remaining": 884.1675,
+         "unrealised_gain": 29211.72,
+         "unrealised_gain_pct": 106.70947945205481
         },
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-04-10",
-         "buy_price_per_unit": 30.961325031334955,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-04-13",
+         "buy_price_per_unit": 30.961172974627466,
          "current_price": 64.0,
-         "current_value": 17386.336,
-         "holding_days": 1350,
+         "current_value": 12692.0256,
+         "holding_days": 1347,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000db",
-         "units_remaining": 271.6615,
-         "unrealised_gain": 8975.336,
-         "unrealised_gain_pct": 106.70949946498631
+         "units_remaining": 198.3129,
+         "unrealised_gain": 6552.025600000001,
+         "unrealised_gain_pct": 106.71051465798047
         },
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-05-10",
-         "buy_price_per_unit": 31.707185592399625,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-05-13",
+         "buy_price_per_unit": 31.707031163260744,
          "current_price": 64.0,
-         "current_value": 16977.3504,
-         "holding_days": 1320,
+         "current_value": 12393.4656,
+         "holding_days": 1317,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000dd",
-         "units_remaining": 265.2711,
-         "unrealised_gain": 8566.3504,
-         "unrealised_gain_pct": 101.8469908453216
+         "units_remaining": 193.6479,
+         "unrealised_gain": 6253.4655999999995,
+         "unrealised_gain_pct": 101.84797394136807
         },
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-06-10",
-         "buy_price_per_unit": 32.47790047035229,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-06-13",
+         "buy_price_per_unit": 32.47773371008915,
          "current_price": 64.0,
-         "current_value": 16574.4704,
-         "holding_days": 1289,
+         "current_value": 12099.3664,
+         "holding_days": 1286,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000de",
-         "units_remaining": 258.9761,
-         "unrealised_gain": 8163.470399999998,
-         "unrealised_gain_pct": 97.05707288075138
+         "units_remaining": 189.0526,
+         "unrealised_gain": 5959.366400000001,
+         "unrealised_gain_pct": 97.05808469055376
         },
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-07-10",
-         "buy_price_per_unit": 33.342384787214854,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-07-13",
+         "buy_price_per_unit": 33.342220972039776,
          "current_price": 64.0,
-         "current_value": 16144.736,
-         "holding_days": 1259,
+         "current_value": 11785.6576,
+         "holding_days": 1256,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000df",
-         "units_remaining": 252.2615,
-         "unrealised_gain": 7733.736000000001,
-         "unrealised_gain_pct": 91.9478777790988
+         "units_remaining": 184.1509,
+         "unrealised_gain": 5645.6576000000005,
+         "unrealised_gain_pct": 91.94882084690555
         },
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-08-10",
-         "buy_price_per_unit": 34.52173584695022,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-08-13",
+         "buy_price_per_unit": 34.52157260943732,
          "current_price": 64.0,
-         "current_value": 15593.1904,
-         "holding_days": 1228,
+         "current_value": 11383.0272,
+         "holding_days": 1225,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000e0",
-         "units_remaining": 243.6436,
-         "unrealised_gain": 7182.1903999999995,
-         "unrealised_gain_pct": 85.39044584472714
+         "units_remaining": 177.8598,
+         "unrealised_gain": 5243.0272,
+         "unrealised_gain_pct": 85.39132247557004
         },
         {
-         "buy_amount_inr": 8411.0,
-         "buy_date": "2023-09-10",
-         "buy_price_per_unit": 35.70108206834522,
+         "buy_amount_inr": 6140.0,
+         "buy_date": "2023-09-13",
+         "buy_price_per_unit": 35.70091240833471,
          "current_price": 64.0,
-         "current_value": 15078.0864,
-         "holding_days": 1197,
+         "current_value": 11007.0016,
+         "holding_days": 1194,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-0000000000e1",
-         "units_remaining": 235.5951,
-         "unrealised_gain": 6667.0864,
-         "unrealised_gain_pct": 79.26627511591963
+         "units_remaining": 171.9844,
+         "unrealised_gain": 4867.0016,
+         "unrealised_gain_pct": 79.26712703583061
         }
        ],
        "page": 1,
@@ -13122,18 +13122,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 6142.6600000000035,
+      "absolute_return": 8029.720000000001,
       "accrued_value_today": null,
-      "alltime_pnl": 6142.66,
+      "alltime_pnl": 8029.72,
       "asset_id": 42,
       "asset_type": "NPS",
-      "avg_price": 20.782317570665345,
-      "cagr": 0.02603308107560376,
+      "avg_price": 20.787046538693286,
+      "cagr": 0.02602881849179317,
       "current_price": 23.0,
-      "current_value": 63706.66,
+      "current_value": 83455.72,
       "days_to_maturity": null,
       "lt_realised_gain": null,
-      "lt_unrealised_gain": 6127.9942,
+      "lt_unrealised_gain": 8011.833,
       "maturity_amount": null,
       "message": null,
       "pension_contributed": null,
@@ -13141,11 +13141,11 @@
       "price_fetched_at": "2026-12-26T14:26:20.412197",
       "price_is_stale": false,
       "st_realised_gain": null,
-      "st_unrealised_gain": 14.663900000000012,
+      "st_unrealised_gain": 17.890100000000075,
       "taxable_interest": null,
-      "total_invested": 57564.0,
-      "total_units": 2769.854700000001,
-      "xirr": 0.043504
+      "total_invested": 75426.0,
+      "total_units": 3628.5096999999996,
+      "xirr": 0.043557
      },
      "status": 200
     }
@@ -13223,134 +13223,134 @@
       "open_lots": {
        "items": [
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-01-10",
-         "buy_price_per_unit": 18.534796694879073,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-01-13",
+         "buy_price_per_unit": 18.53902157294108,
          "current_price": 23.0,
-         "current_value": 1831.582,
-         "holding_days": 1440,
+         "current_value": 2399.3714999999997,
+         "holding_days": 1437,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000102",
-         "units_remaining": 79.634,
-         "unrealised_gain": 355.5820000000001,
-         "unrealised_gain_pct": 24.0909214092141
+         "units_remaining": 104.3205,
+         "unrealised_gain": 465.37149999999974,
+         "unrealised_gain_pct": 24.062642192347454
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-02-10",
-         "buy_price_per_unit": 18.65468857033803,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-02-13",
+         "buy_price_per_unit": 18.65893038212216,
          "current_price": 23.0,
-         "current_value": 1819.8106000000002,
-         "holding_days": 1409,
+         "current_value": 2383.9523,
+         "holding_days": 1406,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000103",
-         "units_remaining": 79.1222,
-         "unrealised_gain": 343.81060000000025,
-         "unrealised_gain_pct": 23.293401084010856
+         "units_remaining": 103.6501,
+         "unrealised_gain": 449.9522999999999,
+         "unrealised_gain_pct": 23.265372285418817
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-03-10",
-         "buy_price_per_unit": 18.7629901290909,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-03-13",
+         "buy_price_per_unit": 18.76726073683332,
          "current_price": 23.0,
-         "current_value": 1809.3065,
-         "holding_days": 1381,
+         "current_value": 2370.1914,
+         "holding_days": 1378,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000104",
-         "units_remaining": 78.6655,
-         "unrealised_gain": 333.3064999999999,
-         "unrealised_gain_pct": 22.58174119241192
+         "units_remaining": 103.0518,
+         "unrealised_gain": 436.19140000000016,
+         "unrealised_gain_pct": 22.553846949327827
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-04-10",
-         "buy_price_per_unit": 18.882866101801163,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-04-13",
+         "buy_price_per_unit": 18.887161417845732,
          "current_price": 23.0,
-         "current_value": 1797.8203,
-         "holding_days": 1350,
+         "current_value": 2355.1448,
+         "holding_days": 1347,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000105",
-         "units_remaining": 78.1661,
-         "unrealised_gain": 321.8203000000001,
-         "unrealised_gain_pct": 21.80354336043361
+         "units_remaining": 102.3976,
+         "unrealised_gain": 421.14480000000003,
+         "unrealised_gain_pct": 21.775842812823164
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-05-10",
-         "buy_price_per_unit": 18.998902028222897,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-05-13",
+         "buy_price_per_unit": 19.003224849222086,
          "current_price": 23.0,
-         "current_value": 1786.8401,
-         "holding_days": 1320,
+         "current_value": 2340.7606,
+         "holding_days": 1317,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000106",
-         "units_remaining": 77.6887,
-         "unrealised_gain": 310.8400999999999,
-         "unrealised_gain_pct": 21.059627371273706
+         "units_remaining": 101.7722,
+         "unrealised_gain": 406.76060000000007,
+         "unrealised_gain_pct": 21.032088934850055
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-06-10",
-         "buy_price_per_unit": 19.118774740419887,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-06-13",
+         "buy_price_per_unit": 19.123124643418986,
          "current_price": 23.0,
-         "current_value": 1775.6368,
-         "holding_days": 1289,
+         "current_value": 2326.0843,
+         "holding_days": 1286,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000107",
-         "units_remaining": 77.2016,
-         "unrealised_gain": 299.6368,
-         "unrealised_gain_pct": 20.30059620596206
+         "units_remaining": 101.1341,
+         "unrealised_gain": 392.0843,
+         "unrealised_gain_pct": 20.2732316442606
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-07-10",
-         "buy_price_per_unit": 19.239141485897814,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-07-13",
+         "buy_price_per_unit": 19.243513025689193,
          "current_price": 23.0,
-         "current_value": 1764.5277999999998,
-         "holding_days": 1259,
+         "current_value": 2311.5322,
+         "holding_days": 1256,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000108",
-         "units_remaining": 76.7186,
-         "unrealised_gain": 288.52779999999984,
-         "unrealised_gain_pct": 19.547953929539286
+         "units_remaining": 100.5014,
+         "unrealised_gain": 377.5322000000001,
+         "unrealised_gain_pct": 19.520796277145816
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-08-10",
-         "buy_price_per_unit": 19.3739179286184,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-08-13",
+         "buy_price_per_unit": 19.37833033740739,
          "current_price": 23.0,
-         "current_value": 1752.2527,
-         "holding_days": 1228,
+         "current_value": 2295.4506,
+         "holding_days": 1225,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000109",
-         "units_remaining": 76.1849,
-         "unrealised_gain": 276.2527,
-         "unrealised_gain_pct": 18.716307588075882
+         "units_remaining": 99.8022,
+         "unrealised_gain": 361.4506000000001,
+         "unrealised_gain_pct": 18.689276111685633
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-09-10",
-         "buy_price_per_unit": 19.508687710319776,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-09-13",
+         "buy_price_per_unit": 19.513120404226296,
          "current_price": 23.0,
-         "current_value": 1740.1478000000002,
-         "holding_days": 1197,
+         "current_value": 2279.5944,
+         "holding_days": 1194,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000010a",
-         "units_remaining": 75.6586,
-         "unrealised_gain": 264.1478000000002,
-         "unrealised_gain_pct": 17.896192411924133
+         "units_remaining": 99.1128,
+         "unrealised_gain": 345.59439999999995,
+         "unrealised_gain_pct": 17.869410548086865
         },
         {
-         "buy_amount_inr": 1476.0,
-         "buy_date": "2023-10-10",
-         "buy_price_per_unit": 19.63912443567455,
+         "buy_amount_inr": 1934.0,
+         "buy_date": "2023-10-13",
+         "buy_price_per_unit": 19.643591709876137,
          "current_price": 23.0,
-         "current_value": 1728.5902999999998,
-         "holding_days": 1167,
+         "current_value": 2264.4535,
+         "holding_days": 1164,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000010b",
-         "units_remaining": 75.1561,
-         "unrealised_gain": 252.59029999999984,
-         "unrealised_gain_pct": 17.113163956639553
+         "units_remaining": 98.4545,
+         "unrealised_gain": 330.4535000000001,
+         "unrealised_gain_pct": 17.086530506721825
         }
        ],
        "page": 1,
@@ -13389,18 +13389,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 12782.39,
+      "absolute_return": 20701.23999999999,
       "accrued_value_today": null,
-      "alltime_pnl": 12782.39,
+      "alltime_pnl": 20701.24,
       "asset_id": 43,
       "asset_type": "NPS",
-      "avg_price": 25.325456027384078,
-      "cagr": 0.03493835872363471,
+      "avg_price": 25.326562713688713,
+      "cagr": 0.03500108034357119,
       "current_price": 29.0,
-      "current_value": 100880.39,
+      "current_value": 163426.24,
       "days_to_maturity": null,
       "lt_realised_gain": null,
-      "lt_unrealised_gain": 12762.489099999999,
+      "lt_unrealised_gain": 20669.4782,
       "maturity_amount": null,
       "message": null,
       "pension_contributed": null,
@@ -13408,11 +13408,11 @@
       "price_fetched_at": "2026-12-26T14:26:20.413420",
       "price_is_stale": false,
       "st_realised_gain": null,
-      "st_unrealised_gain": 19.905599999999822,
+      "st_unrealised_gain": 31.76509999999962,
       "taxable_interest": null,
-      "total_invested": 88098.0,
-      "total_units": 3478.6343,
-      "xirr": 0.056364
+      "total_invested": 142725.0,
+      "total_units": 5635.3877,
+      "xirr": 0.056537
      },
      "status": 200
     }
@@ -13490,134 +13490,134 @@
       "open_lots": {
        "items": [
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-01-10",
-         "buy_price_per_unit": 22.054706686824478,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-01-13",
+         "buy_price_per_unit": 22.056008501883056,
          "current_price": 29.0,
-         "current_value": 2211.6821,
-         "holding_days": 1440,
+         "current_value": 3582.9239,
+         "holding_days": 1437,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000129",
-         "units_remaining": 76.2649,
-         "unrealised_gain": 529.6821,
-         "unrealised_gain_pct": 31.49120689655172
+         "units_remaining": 123.5491,
+         "unrealised_gain": 857.9238999999998,
+         "unrealised_gain_pct": 31.483445871559624
         },
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-02-10",
-         "buy_price_per_unit": 22.243087054840714,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-02-13",
+         "buy_price_per_unit": 22.244389515994737,
          "current_price": 29.0,
-         "current_value": 2192.951,
-         "holding_days": 1409,
+         "current_value": 3552.5811999999996,
+         "holding_days": 1406,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000012a",
-         "units_remaining": 75.619,
-         "unrealised_gain": 510.951,
-         "unrealised_gain_pct": 30.377586206896552
+         "units_remaining": 122.5028,
+         "unrealised_gain": 827.5811999999996,
+         "unrealised_gain_pct": 30.369952293577967
         },
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-03-10",
-         "buy_price_per_unit": 22.413248601837033,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-03-13",
+         "buy_price_per_unit": 22.414571692493464,
          "current_price": 29.0,
-         "current_value": 2176.3021,
-         "holding_days": 1381,
+         "current_value": 3525.6083,
+         "holding_days": 1378,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000012b",
-         "units_remaining": 75.0449,
-         "unrealised_gain": 494.3020999999999,
-         "unrealised_gain_pct": 29.387758620689645
+         "units_remaining": 121.5727,
+         "unrealised_gain": 800.6082999999999,
+         "unrealised_gain_pct": 29.380121100917428
         },
         {
-         "buy_amount_inr": 7500.0,
-         "buy_date": "2023-04-10",
-         "buy_price_per_unit": 22.60165546578848,
+         "buy_amount_inr": 12150.0,
+         "buy_date": "2023-04-13",
+         "buy_price_per_unit": 22.60165723163741,
          "current_price": 29.0,
-         "current_value": 9623.1889,
-         "holding_days": 1350,
+         "current_value": 15589.5648,
+         "holding_days": 1347,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000012d",
-         "units_remaining": 331.8341,
-         "unrealised_gain": 2123.188899999999,
-         "unrealised_gain_pct": 28.30918533333332
+         "units_remaining": 537.5712,
+         "unrealised_gain": 3439.5648,
+         "unrealised_gain_pct": 28.309175308641976
         },
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-04-10",
-         "buy_price_per_unit": 22.60166381570372,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-04-13",
+         "buy_price_per_unit": 22.60298458932658,
          "current_price": 29.0,
-         "current_value": 2158.1597,
-         "holding_days": 1350,
+         "current_value": 3496.2196999999996,
+         "holding_days": 1347,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000012c",
-         "units_remaining": 74.4193,
-         "unrealised_gain": 476.15970000000016,
-         "unrealised_gain_pct": 28.309137931034495
+         "units_remaining": 120.5593,
+         "unrealised_gain": 771.2196999999996,
+         "unrealised_gain_pct": 28.301640366972464
         },
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-05-10",
-         "buy_price_per_unit": 22.78398023401667,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-05-13",
+         "buy_price_per_unit": 22.785309704618772,
          "current_price": 29.0,
-         "current_value": 2140.8902000000003,
-         "holding_days": 1320,
+         "current_value": 3468.2434,
+         "holding_days": 1317,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000012e",
-         "units_remaining": 73.8238,
-         "unrealised_gain": 458.8902000000003,
-         "unrealised_gain_pct": 27.282413793103466
+         "units_remaining": 119.5946,
+         "unrealised_gain": 743.2433999999998,
+         "unrealised_gain_pct": 27.2749871559633
         },
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-06-10",
-         "buy_price_per_unit": 22.972367601586484,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-06-13",
+         "buy_price_per_unit": 22.973718066531887,
          "current_price": 29.0,
-         "current_value": 2123.3336,
-         "holding_days": 1289,
+         "current_value": 3439.8002,
+         "holding_days": 1286,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000012f",
-         "units_remaining": 73.2184,
-         "unrealised_gain": 441.33359999999993,
-         "unrealised_gain_pct": 26.238620689655168
+         "units_remaining": 118.6138,
+         "unrealised_gain": 714.8002000000001,
+         "unrealised_gain_pct": 26.231200000000005
         },
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-07-10",
-         "buy_price_per_unit": 23.158697660586018,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-07-13",
+         "buy_price_per_unit": 23.160050824625298,
          "current_price": 29.0,
-         "current_value": 2106.2497,
-         "holding_days": 1259,
+         "current_value": 3412.1254999999996,
+         "holding_days": 1256,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000130",
-         "units_remaining": 72.6293,
-         "unrealised_gain": 424.24969999999985,
-         "unrealised_gain_pct": 25.222931034482748
+         "units_remaining": 117.6595,
+         "unrealised_gain": 687.1254999999996,
+         "unrealised_gain_pct": 25.21561467889907
         },
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-08-10",
-         "buy_price_per_unit": 23.36088399140564,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-08-13",
+         "buy_price_per_unit": 23.362262530103028,
          "current_price": 29.0,
-         "current_value": 2088.0202999999997,
-         "holding_days": 1228,
+         "current_value": 3382.5919,
+         "holding_days": 1225,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000131",
-         "units_remaining": 72.0007,
-         "unrealised_gain": 406.0202999999997,
-         "unrealised_gain_pct": 24.139137931034462
+         "units_remaining": 116.6411,
+         "unrealised_gain": 657.5918999999999,
+         "unrealised_gain_pct": 24.131812844036695
         },
         {
-         "buy_amount_inr": 1682.0,
-         "buy_date": "2023-09-10",
-         "buy_price_per_unit": 23.563033215191293,
+         "buy_amount_inr": 2725.0,
+         "buy_date": "2023-09-13",
+         "buy_price_per_unit": 23.5644086630549,
          "current_price": 29.0,
-         "current_value": 2070.107,
-         "holding_days": 1197,
+         "current_value": 3353.5745,
+         "holding_days": 1194,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000132",
-         "units_remaining": 71.383,
-         "unrealised_gain": 388.10699999999997,
-         "unrealised_gain_pct": 23.074137931034482
+         "units_remaining": 115.6405,
+         "unrealised_gain": 628.5745000000002,
+         "unrealised_gain_pct": 23.066954128440372
         }
        ],
        "page": 1,
@@ -13666,7 +13666,7 @@
       "current_price": 59.0,
       "current_value": null,
       "days_to_maturity": null,
-      "lt_realised_gain": 338.2392744255851,
+      "lt_realised_gain": 284.12127223459106,
       "lt_unrealised_gain": null,
       "maturity_amount": null,
       "message": "Sold more units than were bought. Add the missing purchase to see profit and XIRR.",
@@ -13674,10 +13674,10 @@
       "potential_tax_30pct": null,
       "price_fetched_at": "2026-12-26T14:26:20.414501",
       "price_is_stale": false,
-      "st_realised_gain": 16875.443717924485,
+      "st_realised_gain": 14175.36966348773,
       "st_unrealised_gain": null,
       "taxable_interest": null,
-      "total_invested": 180000.0,
+      "total_invested": 151200.0,
       "total_units": null,
       "xirr": 0.412716
      },
@@ -13750,114 +13750,114 @@
       "matched_sells": {
        "items": [
         {
-         "buy_date": "2023-04-15",
-         "buy_price_per_unit": 28.58563971803125,
+         "buy_date": "2023-04-18",
+         "buy_price_per_unit": 28.585643609168915,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-000000000153",
-         "realised_gain_inr": 1366.7380605598137,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
+         "realised_gain_inr": 1148.0592243414603,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
          "units_remaining": 0.0,
-         "units_sold": 174.913
+         "units_sold": 146.9269
         },
         {
-         "buy_date": "2023-05-15",
-         "buy_price_per_unit": 29.331499919045058,
+         "buy_date": "2023-05-18",
+         "buy_price_per_unit": 29.33149336409881,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-000000000154",
-         "realised_gain_inr": 1204.8405598265463,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
+         "realised_gain_inr": 1012.0672169686641,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
          "units_remaining": 0.0,
-         "units_sold": 170.4652
+         "units_sold": 143.1908
         },
         {
-         "buy_date": "2023-06-15",
-         "buy_price_per_unit": 30.102202999624325,
+         "buy_date": "2023-06-18",
+         "buy_price_per_unit": 30.1021969586747,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-000000000155",
-         "realised_gain_inr": 1045.9787737299876,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
+         "realised_gain_inr": 878.6231715123304,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
          "units_remaining": 0.0,
-         "units_sold": 166.1008
+         "units_sold": 139.5247
         },
         {
-         "buy_date": "2023-07-15",
-         "buy_price_per_unit": 30.99456603268315,
+         "buy_date": "2023-07-18",
+         "buy_price_per_unit": 30.994571522187687,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-000000000156",
-         "realised_gain_inr": 871.9092948850248,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
+         "realised_gain_inr": 732.4029170177337,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
          "units_remaining": 0.0,
-         "units_sold": 161.3186
+         "units_sold": 135.5076
         },
         {
-         "buy_date": "2023-08-15",
-         "buy_price_per_unit": 32.08966622896362,
+         "buy_date": "2023-08-18",
+         "buy_price_per_unit": 32.0896554411449,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-000000000157",
-         "realised_gain_inr": 671.5230092973661,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
+         "realised_gain_inr": 564.0809128706223,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
          "units_remaining": 0.0,
-         "units_sold": 155.8134
+         "units_sold": 130.8833
         },
         {
-         "buy_date": "2023-09-15",
-         "buy_price_per_unit": 33.18477615209246,
+         "buy_date": "2023-09-18",
+         "buy_price_per_unit": 33.18476566419704,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-000000000158",
-         "realised_gain_inr": 484.36064610199446,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
+         "realised_gain_inr": 406.86438273369276,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
          "units_remaining": 0.0,
-         "units_sold": 150.6715
+         "units_sold": 126.5641
         },
         {
-         "buy_date": "2023-10-15",
-         "buy_price_per_unit": 34.24455819725687,
+         "buy_date": "2023-10-18",
+         "buy_price_per_unit": 34.24456489834257,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-000000000159",
-         "realised_gain_inr": 314.63362236685407,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
+         "realised_gain_inr": 264.2913537252334,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
          "units_remaining": 0.0,
-         "units_sold": 146.0086
+         "units_sold": 122.6472
         },
         {
-         "buy_date": "2023-11-15",
-         "buy_price_per_unit": 35.33968505272681,
+         "buy_date": "2023-11-18",
+         "buy_price_per_unit": 35.33967315850853,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-00000000015a",
-         "realised_gain_inr": 149.94064340697787,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
+         "realised_gain_inr": 125.95158144369634,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
          "units_remaining": 0.0,
-         "units_sold": 141.484
+         "units_sold": 118.8466
         },
         {
-         "buy_date": "2023-12-15",
-         "buy_price_per_unit": 36.39945342580736,
+         "buy_date": "2023-12-18",
+         "buy_price_per_unit": 36.39946856775891,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-00000000015b",
-         "realised_gain_inr": 0.00028319323564574006,
-         "sell_date": "2023-12-15",
-         "sell_price_per_unit": 36.39945607564797,
-         "units_remaining": 30.49290000000019,
-         "units_sold": 106.87179999999981
+         "realised_gain_inr": -0.001132771997617965,
+         "sell_date": "2023-12-18",
+         "sell_price_per_unit": 36.39945594946508,
+         "units_remaining": 25.61409999999998,
+         "units_sold": 89.77220000000003
         },
         {
-         "buy_date": "2023-12-15",
-         "buy_price_per_unit": 36.39945342580736,
+         "buy_date": "2023-12-18",
+         "buy_price_per_unit": 36.39946856775891,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000015b",
-         "realised_gain_inr": 338.2392744255851,
-         "sell_date": "2024-12-15",
-         "sell_price_per_unit": 47.49184786600764,
+         "realised_gain_inr": 284.12127223459106,
+         "sell_date": "2024-12-18",
+         "sell_price_per_unit": 47.491846290754886,
          "units_remaining": 0.0,
-         "units_sold": 30.49290000000019
+         "units_sold": 25.61409999999998
         }
        ],
        "page": 1,
@@ -14079,28 +14079,28 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 374500.0,
+      "absolute_return": 464380.0,
       "accrued_value_today": null,
-      "alltime_pnl": 374500.0,
+      "alltime_pnl": 464380.0,
       "asset_id": 46,
       "asset_type": "EPF",
       "avg_price": null,
       "cagr": null,
       "current_price": null,
-      "current_value": 3301142.0,
+      "current_value": 4093416.0,
       "days_to_maturity": null,
       "lt_realised_gain": null,
       "lt_unrealised_gain": null,
       "maturity_amount": null,
       "message": null,
-      "pension_contributed": 51458.0,
+      "pension_contributed": 51508.0,
       "potential_tax_30pct": null,
       "price_fetched_at": null,
       "price_is_stale": null,
       "st_realised_gain": null,
       "st_unrealised_gain": null,
       "taxable_interest": null,
-      "total_invested": 2926642.0,
+      "total_invested": 3629036.0,
       "total_units": null,
       "xirr": 0.042765
      },
@@ -14214,30 +14214,30 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 311514.3031558101,
-      "accrued_value_today": 2571514.30315581,
-      "alltime_pnl": 311514.3,
+      "absolute_return": 233977.61474269093,
+      "accrued_value_today": 2083977.614742691,
+      "alltime_pnl": 233977.61,
       "asset_id": 47,
       "asset_type": "FD",
       "avg_price": null,
       "cagr": null,
       "current_price": null,
-      "current_value": 2571514.30315581,
+      "current_value": 2083977.614742691,
       "days_to_maturity": 0,
       "lt_realised_gain": null,
       "lt_unrealised_gain": null,
-      "maturity_amount": 2571514.30315581,
+      "maturity_amount": 2083977.614742691,
       "message": null,
       "pension_contributed": null,
-      "potential_tax_30pct": 93454.29,
+      "potential_tax_30pct": 70193.28,
       "price_fetched_at": null,
       "price_is_stale": null,
       "st_realised_gain": null,
       "st_unrealised_gain": null,
-      "taxable_interest": 311514.3031558101,
-      "total_invested": 2260000.0,
+      "taxable_interest": 233977.61474269093,
+      "total_invested": 1850000.0,
       "total_units": null,
-      "xirr": 0.069754
+      "xirr": 0.07028
      },
      "status": 200
     }
@@ -14349,30 +14349,30 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 19970.653311333823,
-      "accrued_value_today": 195970.65331133382,
-      "alltime_pnl": 19970.65,
+      "absolute_return": 16128.66151016744,
+      "accrued_value_today": 161128.66151016744,
+      "alltime_pnl": 16128.66,
       "asset_id": 48,
       "asset_type": "FD",
       "avg_price": null,
       "cagr": null,
       "current_price": null,
-      "current_value": 195970.65331133382,
+      "current_value": 161128.66151016744,
       "days_to_maturity": 0,
       "lt_realised_gain": null,
       "lt_unrealised_gain": null,
-      "maturity_amount": 195970.65331133382,
+      "maturity_amount": 161128.66151016744,
       "message": null,
       "pension_contributed": null,
-      "potential_tax_30pct": 5991.2,
+      "potential_tax_30pct": 4838.6,
       "price_fetched_at": null,
       "price_is_stale": null,
       "st_realised_gain": null,
       "st_unrealised_gain": null,
-      "taxable_interest": 19970.653311333823,
-      "total_invested": 176000.0,
+      "taxable_interest": 16128.66151016744,
+      "total_invested": 145000.0,
       "total_units": null,
-      "xirr": 0.074495
+      "xirr": 0.072913
      },
      "status": 200
     }
@@ -14484,30 +14484,30 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 11330.466467620732,
-      "accrued_value_today": 111330.46646762073,
-      "alltime_pnl": 11330.47,
+      "absolute_return": 13794.072219072114,
+      "accrued_value_today": 133794.0722190721,
+      "alltime_pnl": 13794.07,
       "asset_id": 49,
       "asset_type": "FD",
       "avg_price": null,
       "cagr": null,
       "current_price": null,
-      "current_value": 111330.46646762073,
+      "current_value": 133794.0722190721,
       "days_to_maturity": 0,
       "lt_realised_gain": null,
       "lt_unrealised_gain": null,
-      "maturity_amount": 111330.46646762073,
+      "maturity_amount": 133794.0722190721,
       "message": null,
       "pension_contributed": null,
-      "potential_tax_30pct": 3399.14,
+      "potential_tax_30pct": 4138.22,
       "price_fetched_at": null,
       "price_is_stale": null,
       "st_realised_gain": null,
       "st_unrealised_gain": null,
-      "taxable_interest": 11330.466467620732,
-      "total_invested": 100000.0,
+      "taxable_interest": 13794.072219072114,
+      "total_invested": 120000.0,
       "total_units": null,
-      "xirr": 0.073967
+      "xirr": 0.075023
      },
      "status": 200
     }
@@ -14619,28 +14619,28 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 30005.181720642053,
-      "accrued_value_today": 230005.18172064205,
-      "alltime_pnl": 30005.18,
+      "absolute_return": 41257.124865882855,
+      "accrued_value_today": 316257.12486588286,
+      "alltime_pnl": 41257.12,
       "asset_id": 50,
       "asset_type": "FD",
       "avg_price": null,
       "cagr": null,
       "current_price": null,
-      "current_value": 230005.18172064205,
+      "current_value": 316257.12486588286,
       "days_to_maturity": 0,
       "lt_realised_gain": null,
       "lt_unrealised_gain": null,
-      "maturity_amount": 230005.18172064205,
+      "maturity_amount": 316257.12486588286,
       "message": null,
       "pension_contributed": null,
-      "potential_tax_30pct": 9001.55,
+      "potential_tax_30pct": 12377.14,
       "price_fetched_at": null,
       "price_is_stale": null,
       "st_realised_gain": null,
       "st_unrealised_gain": null,
-      "taxable_interest": 30005.181720642053,
-      "total_invested": 200000.0,
+      "taxable_interest": 41257.124865882855,
+      "total_invested": 275000.0,
       "total_units": null,
       "xirr": 0.07229
      },
@@ -14754,30 +14754,30 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 22693.924217424792,
-      "accrued_value_today": 222693.9242174248,
-      "alltime_pnl": 22693.92,
+      "absolute_return": 17997.192982548935,
+      "accrued_value_today": 177997.19298254894,
+      "alltime_pnl": 17997.19,
       "asset_id": 51,
       "asset_type": "FD",
       "avg_price": null,
       "cagr": null,
       "current_price": null,
-      "current_value": 222693.9242174248,
+      "current_value": 177997.19298254894,
       "days_to_maturity": 0,
       "lt_realised_gain": null,
       "lt_unrealised_gain": null,
-      "maturity_amount": 222693.9242174248,
+      "maturity_amount": 177997.19298254894,
       "message": null,
       "pension_contributed": null,
-      "potential_tax_30pct": 6808.18,
+      "potential_tax_30pct": 5399.16,
       "price_fetched_at": null,
       "price_is_stale": null,
       "st_realised_gain": null,
       "st_unrealised_gain": null,
-      "taxable_interest": 22693.924217424792,
-      "total_invested": 200000.0,
+      "taxable_interest": 17997.192982548935,
+      "total_invested": 160000.0,
       "total_units": null,
-      "xirr": 0.074495
+      "xirr": 0.07344
      },
      "status": 200
     }
@@ -14889,30 +14889,30 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 4902.042342034918,
-      "accrued_value_today": 49902.04234203492,
-      "alltime_pnl": 4902.04,
+      "absolute_return": 5195.5803268576055,
+      "accrued_value_today": 57195.580326857606,
+      "alltime_pnl": 5195.58,
       "asset_id": 52,
       "asset_type": "FD",
       "avg_price": null,
       "cagr": null,
       "current_price": null,
-      "current_value": 49902.04234203492,
-      "days_to_maturity": 162,
+      "current_value": 57195.580326857606,
+      "days_to_maturity": 199,
       "lt_realised_gain": null,
       "lt_unrealised_gain": null,
-      "maturity_amount": 51395.602596905206,
+      "maturity_amount": 59273.750455867936,
       "message": null,
       "pension_contributed": null,
-      "potential_tax_30pct": 1470.61,
+      "potential_tax_30pct": 1558.67,
       "price_fetched_at": null,
       "price_is_stale": null,
       "st_realised_gain": null,
       "st_unrealised_gain": null,
-      "taxable_interest": 4902.042342034918,
-      "total_invested": 45000.0,
+      "taxable_interest": 5195.5803268576055,
+      "total_invested": 52000.0,
       "total_units": null,
-      "xirr": 0.068702
+      "xirr": 0.067652
      },
      "status": 200
     }
@@ -15024,19 +15024,19 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 9098.904780246667,
+      "absolute_return": 10756.662691286649,
       "accrued_value_today": null,
-      "alltime_pnl": 9098.9,
+      "alltime_pnl": 10756.66,
       "asset_id": 53,
       "asset_type": "RD",
       "avg_price": null,
       "cagr": null,
       "current_price": null,
-      "current_value": 129098.90478024667,
+      "current_value": 154756.66269128665,
       "days_to_maturity": 0,
       "lt_realised_gain": null,
       "lt_unrealised_gain": null,
-      "maturity_amount": 129098.90478024667,
+      "maturity_amount": 154756.66269128665,
       "message": null,
       "pension_contributed": null,
       "potential_tax_30pct": null,
@@ -15045,9 +15045,9 @@
       "st_realised_gain": null,
       "st_unrealised_gain": null,
       "taxable_interest": null,
-      "total_invested": 120000.0,
+      "total_invested": 144000.0,
       "total_units": null,
-      "xirr": 0.071915
+      "xirr": 0.07094
      },
      "status": 200
     }
@@ -15159,18 +15159,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 341158.4000000004,
+      "absolute_return": 276049.0,
       "accrued_value_today": null,
-      "alltime_pnl": 341158.4,
+      "alltime_pnl": 276049.0,
       "asset_id": 54,
       "asset_type": "STOCK_US",
-      "avg_price": 17761.37037037037,
-      "cagr": 0.02126676392595206,
-      "current_price": 19024.92,
-      "current_value": 5136728.4,
+      "avg_price": 37718.269841269845,
+      "cagr": 0.03610480614759215,
+      "current_price": 42100.0,
+      "current_value": 2652300.0,
       "days_to_maturity": null,
       "lt_realised_gain": null,
-      "lt_unrealised_gain": 306072.5599999999,
+      "lt_unrealised_gain": 268618.0,
       "maturity_amount": null,
       "message": null,
       "pension_contributed": null,
@@ -15178,11 +15178,11 @@
       "price_fetched_at": "2026-12-26T14:26:20.561434",
       "price_is_stale": false,
       "st_realised_gain": null,
-      "st_unrealised_gain": 35085.83999999962,
+      "st_unrealised_gain": 7431.0,
       "taxable_interest": null,
-      "total_invested": 4795570.0,
-      "total_units": 270.0,
-      "xirr": 0.046565
+      "total_invested": 2376251.0,
+      "total_units": 63.0,
+      "xirr": 0.059248
      },
      "status": 200
     }
@@ -15217,7 +15217,7 @@
       "asset_id": 54,
       "fetched_at": "2026-12-26T14:26:20.561434",
       "is_stale": false,
-      "price_inr": 19024.92,
+      "price_inr": 42100.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -15260,69 +15260,69 @@
       "open_lots": {
        "items": [
         {
-         "buy_amount_inr": 198490.0,
-         "buy_date": "2023-09-15",
-         "buy_price_per_unit": 11675.882352941177,
-         "current_price": 19024.92,
-         "current_value": 323423.63999999996,
-         "holding_days": 1192,
+         "buy_amount_inr": 276424.0,
+         "buy_date": "2023-11-15",
+         "buy_price_per_unit": 30713.777777777777,
+         "current_price": 42100.0,
+         "current_value": 378900.0,
+         "holding_days": 1131,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000216",
-         "units_remaining": 17.0,
-         "unrealised_gain": 124933.63999999996,
-         "unrealised_gain_pct": 62.94203234419867
+         "units_remaining": 9.0,
+         "unrealised_gain": 102476.0,
+         "unrealised_gain_pct": 37.07203426619975
         },
         {
-         "buy_amount_inr": 789132.0,
-         "buy_date": "2024-09-16",
-         "buy_price_per_unit": 15473.176470588236,
-         "current_price": 19024.92,
-         "current_value": 970270.9199999999,
-         "holding_days": 825,
+         "buy_amount_inr": 423946.0,
+         "buy_date": "2024-05-15",
+         "buy_price_per_unit": 35328.833333333336,
+         "current_price": 42100.0,
+         "current_value": 505200.0,
+         "holding_days": 949,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000217",
-         "units_remaining": 51.0,
-         "unrealised_gain": 181138.91999999993,
-         "unrealised_gain_pct": 22.954197776797788
+         "units_remaining": 12.0,
+         "unrealised_gain": 81254.0,
+         "unrealised_gain_pct": 19.166120213423408
         },
         {
-         "buy_amount_inr": 1167259.0,
-         "buy_date": "2025-03-17",
-         "buy_price_per_unit": 17165.573529411766,
-         "current_price": 19024.92,
-         "current_value": 1293694.5599999998,
-         "holding_days": 643,
-         "is_short_term": true,
+         "buy_amount_inr": 420312.0,
+         "buy_date": "2024-11-15",
+         "buy_price_per_unit": 35026.0,
+         "current_price": 42100.0,
+         "current_value": 505200.0,
+         "holding_days": 765,
+         "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-000000000218",
-         "units_remaining": 68.0,
-         "unrealised_gain": 126435.55999999982,
-         "unrealised_gain_pct": 10.831834237302932
+         "units_remaining": 12.0,
+         "unrealised_gain": 84888.0,
+         "unrealised_gain_pct": 20.196425512476445
         },
         {
-         "buy_amount_inr": 1384971.0,
-         "buy_date": "2025-09-15",
-         "buy_price_per_unit": 20367.220588235294,
-         "current_price": 19024.92,
-         "current_value": 1293694.5599999998,
-         "holding_days": 461,
+         "buy_amount_inr": 581101.0,
+         "buy_date": "2025-05-15",
+         "buy_price_per_unit": 38740.066666666666,
+         "current_price": 42100.0,
+         "current_value": 631500.0,
+         "holding_days": 584,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-000000000219",
-         "units_remaining": 68.0,
-         "unrealised_gain": -91276.44000000018,
-         "unrealised_gain_pct": -6.590494674617749
+         "units_remaining": 15.0,
+         "unrealised_gain": 50399.0,
+         "unrealised_gain_pct": 8.673018976047194
         },
         {
-         "buy_amount_inr": 1255718.0,
-         "buy_date": "2026-03-16",
-         "buy_price_per_unit": 19026.030303030304,
-         "current_price": 19024.92,
-         "current_value": 1255644.72,
-         "holding_days": 279,
+         "buy_amount_inr": 674468.0,
+         "buy_date": "2025-11-17",
+         "buy_price_per_unit": 44964.53333333333,
+         "current_price": 42100.0,
+         "current_value": 631500.0,
+         "holding_days": 398,
          "is_short_term": true,
          "lot_id": "00000000-0000-4000-8000-00000000021a",
-         "units_remaining": 66.0,
-         "unrealised_gain": -73.28000000002794,
-         "unrealised_gain_pct": -0.005835705150362417
+         "units_remaining": 15.0,
+         "unrealised_gain": -42968.0,
+         "unrealised_gain_pct": -6.370650646138882
         }
        ],
        "page": 1,
@@ -15361,18 +15361,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": -10575.0,
+      "absolute_return": -204.0,
       "accrued_value_today": null,
-      "alltime_pnl": -10575.0,
+      "alltime_pnl": -204.0,
       "asset_id": 55,
       "asset_type": "STOCK_IN",
-      "avg_price": 111.15,
-      "cagr": -0.1950834175421905,
-      "current_price": 90.0,
-      "current_value": 45000.0,
+      "avg_price": 104.6,
+      "cagr": -0.005196669108633478,
+      "current_price": 104.0,
+      "current_value": 35360.0,
       "days_to_maturity": null,
       "lt_realised_gain": null,
-      "lt_unrealised_gain": 0.0,
+      "lt_unrealised_gain": -204.0,
       "maturity_amount": null,
       "message": null,
       "pension_contributed": null,
@@ -15380,11 +15380,11 @@
       "price_fetched_at": "2026-12-26T14:26:20.563763",
       "price_is_stale": false,
       "st_realised_gain": null,
-      "st_unrealised_gain": -10575.0,
+      "st_unrealised_gain": 0.0,
       "taxable_interest": null,
-      "total_invested": 55575.0,
-      "total_units": 500.0,
-      "xirr": -0.195083
+      "total_invested": 35564.0,
+      "total_units": 340.0,
+      "xirr": -0.005197
      },
      "status": 200
     }
@@ -15419,7 +15419,7 @@
       "asset_id": 55,
       "fetched_at": "2026-12-26T14:26:20.563763",
       "is_stale": false,
-      "price_inr": 90.0,
+      "price_inr": 104.0,
       "source": "demo_seed"
      },
      "status": 200
@@ -15462,17 +15462,17 @@
       "open_lots": {
        "items": [
         {
-         "buy_amount_inr": 55575.0,
-         "buy_date": "2025-12-30",
-         "buy_price_per_unit": 111.15,
-         "current_price": 90.0,
-         "current_value": 45000.0,
-         "holding_days": 355,
-         "is_short_term": true,
+         "buy_amount_inr": 35564.0,
+         "buy_date": "2025-11-12",
+         "buy_price_per_unit": 104.6,
+         "current_price": 104.0,
+         "current_value": 35360.0,
+         "holding_days": 403,
+         "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000021b",
-         "units_remaining": 500.0,
-         "unrealised_gain": -10575.0,
-         "unrealised_gain_pct": -19.02834008097166
+         "units_remaining": 340.0,
+         "unrealised_gain": -204.0,
+         "unrealised_gain_pct": -0.5736137667304015
         }
        ],
        "page": 1,
@@ -15511,18 +15511,18 @@
    "py_answers": [
     {
      "body": {
-      "absolute_return": 70620.0,
+      "absolute_return": 56520.0,
       "accrued_value_today": null,
-      "alltime_pnl": 78706.5,
+      "alltime_pnl": 62986.5,
       "asset_id": 56,
       "asset_type": "SGB",
-      "avg_price": 4792.0,
-      "cagr": 0.13274453689450305,
+      "avg_price": 4790.0,
+      "cagr": 0.1366752899829684,
       "current_price": 9500.0,
-      "current_value": 142500.0,
+      "current_value": 114000.0,
       "days_to_maturity": null,
       "lt_realised_gain": null,
-      "lt_unrealised_gain": 70620.0,
+      "lt_unrealised_gain": 56520.0,
       "maturity_amount": null,
       "message": null,
       "pension_contributed": null,
@@ -15532,9 +15532,9 @@
       "st_realised_gain": null,
       "st_unrealised_gain": 0.0,
       "taxable_interest": null,
-      "total_invested": 71880.0,
-      "total_units": 15.0,
-      "xirr": 0.150208
+      "total_invested": 57480.0,
+      "total_units": 12.0,
+      "xirr": 0.154516
      },
      "status": 200
     }
@@ -15612,17 +15612,17 @@
       "open_lots": {
        "items": [
         {
-         "buy_amount_inr": 71880.0,
-         "buy_date": "2021-06-25",
-         "buy_price_per_unit": 4792.0,
+         "buy_amount_inr": 57480.0,
+         "buy_date": "2021-08-17",
+         "buy_price_per_unit": 4790.0,
          "current_price": 9500.0,
-         "current_value": 142500.0,
-         "holding_days": 2004,
+         "current_value": 114000.0,
+         "holding_days": 1951,
          "is_short_term": false,
          "lot_id": "00000000-0000-4000-8000-00000000021c",
-         "units_remaining": 15.0,
-         "unrealised_gain": 70620.0,
-         "unrealised_gain_pct": 98.24707846410683
+         "units_remaining": 12.0,
+         "unrealised_gain": 56520.0,
+         "unrealised_gain_pct": 98.32985386221294
         }
        ],
        "page": 1,
@@ -15786,23 +15786,23 @@
       "allocations": [
        {
         "asset_class": "DEBT",
-        "pct_of_total": 40.6371,
-        "value_inr": 10502807.489786578
+        "pct_of_total": 44.8068,
+        "value_inr": 10951967.833129968
        },
        {
         "asset_class": "REAL_ESTATE",
-        "pct_of_total": 32.8879,
+        "pct_of_total": 34.7753,
         "value_inr": 8500000.0
        },
        {
         "asset_class": "EQUITY",
-        "pct_of_total": 23.6138,
-        "value_inr": 6103083.61
+        "pct_of_total": 14.1609,
+        "value_inr": 3461307.94
        },
        {
         "asset_class": "GOLD",
-        "pct_of_total": 2.8612,
-        "value_inr": 739500.0
+        "pct_of_total": 6.2569,
+        "value_inr": 1529360.0
        }
       ],
       "plan": {
@@ -15810,33 +15810,33 @@
        "classes": [
         {
          "asset_class": "EQUITY",
-         "drift_pts": -36.39,
-         "move_inr": 9404151.05,
-         "new_money_inr": 23510377.62,
+         "drift_pts": -45.84,
+         "move_inr": 11204273.52,
+         "new_money_inr": 28010683.81,
          "outside_range": true,
-         "pct": 23.61,
+         "pct": 14.16,
          "target_pct": 60,
-         "value_inr": 6103083.61
+         "value_inr": 3461307.94
         },
         {
          "asset_class": "DEBT",
-         "drift_pts": 10.64,
-         "move_inr": -2749190.16,
-         "new_money_inr": 9163967.2,
+         "drift_pts": 14.81,
+         "move_inr": -3619177.1,
+         "new_money_inr": 12063923.67,
          "outside_range": true,
-         "pct": 40.64,
+         "pct": 44.81,
          "target_pct": 30,
-         "value_inr": 10502807.489786578
+         "value_inr": 10951967.833129968
         },
         {
          "asset_class": "GOLD",
-         "drift_pts": -7.14,
-         "move_inr": 1845039.11,
-         "new_money_inr": 2050043.46,
-         "outside_range": true,
-         "pct": 2.86,
+         "drift_pts": -3.74,
+         "move_inr": 914903.58,
+         "new_money_inr": 1016559.53,
+         "outside_range": false,
+         "pct": 6.26,
          "target_pct": 10,
-         "value_inr": 739500.0
+         "value_inr": 1529360.0
         },
         {
          "asset_class": "REAL_ESTATE",
@@ -15844,14 +15844,14 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 32.89,
+         "pct": 34.78,
          "target_pct": null,
          "value_inr": 8500000.0
         }
        ],
        "targets_apply": true
       },
-      "total_value": 25845391.09978658
+      "total_value": 24442635.77312997
      },
      "status": 200
     }
@@ -15981,23 +15981,23 @@
       "allocations": [
        {
         "asset_class": "DEBT",
-        "pct_of_total": 40.6371,
-        "value_inr": 10502807.489786578
+        "pct_of_total": 44.8068,
+        "value_inr": 10951967.833129968
        },
        {
         "asset_class": "REAL_ESTATE",
-        "pct_of_total": 32.8879,
+        "pct_of_total": 34.7753,
         "value_inr": 8500000.0
        },
        {
         "asset_class": "EQUITY",
-        "pct_of_total": 23.6138,
-        "value_inr": 6103083.61
+        "pct_of_total": 14.1609,
+        "value_inr": 3461307.94
        },
        {
         "asset_class": "GOLD",
-        "pct_of_total": 2.8612,
-        "value_inr": 739500.0
+        "pct_of_total": 6.2569,
+        "value_inr": 1529360.0
        }
       ],
       "plan": {
@@ -16005,33 +16005,33 @@
        "classes": [
         {
          "asset_class": "EQUITY",
-         "drift_pts": -36.39,
-         "move_inr": 9404151.05,
-         "new_money_inr": 23510377.62,
+         "drift_pts": -45.84,
+         "move_inr": 11204273.52,
+         "new_money_inr": 28010683.81,
          "outside_range": true,
-         "pct": 23.61,
+         "pct": 14.16,
          "target_pct": 60,
-         "value_inr": 6103083.61
+         "value_inr": 3461307.94
         },
         {
          "asset_class": "DEBT",
-         "drift_pts": 10.64,
-         "move_inr": -2749190.16,
-         "new_money_inr": 9163967.2,
+         "drift_pts": 14.81,
+         "move_inr": -3619177.1,
+         "new_money_inr": 12063923.67,
          "outside_range": true,
-         "pct": 40.64,
+         "pct": 44.81,
          "target_pct": 30,
-         "value_inr": 10502807.489786578
+         "value_inr": 10951967.833129968
         },
         {
          "asset_class": "GOLD",
-         "drift_pts": -7.14,
-         "move_inr": 1845039.11,
-         "new_money_inr": 2050043.46,
-         "outside_range": true,
-         "pct": 2.86,
+         "drift_pts": -3.74,
+         "move_inr": 914903.58,
+         "new_money_inr": 1016559.53,
+         "outside_range": false,
+         "pct": 6.26,
          "target_pct": 10,
-         "value_inr": 739500.0
+         "value_inr": 1529360.0
         },
         {
          "asset_class": "REAL_ESTATE",
@@ -16039,14 +16039,14 @@
          "move_inr": null,
          "new_money_inr": null,
          "outside_range": false,
-         "pct": 32.89,
+         "pct": 34.78,
          "target_pct": null,
          "value_inr": 8500000.0
         }
        ],
        "targets_apply": true
       },
-      "total_value": 25845391.09978658
+      "total_value": 24442635.77312997
      },
      "status": 200
     }

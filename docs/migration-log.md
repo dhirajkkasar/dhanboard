@@ -2126,3 +2126,14 @@ each has a test, mostly in the `owner_fixes.rs` files of `dhan-services` and `dh
     and later imported or auto-filled is therefore saved twice. `dhan` names it as Python
     did until decided; the fix would be to name it by the account, as the importer does.
     (Found in the G1 review.)
+
+## The demo household's holdings invented afresh (2026-12-30)
+
+The Python app's demo seed was modelled on its author's own holdings: some dates, units and names were
+the same. `tools/parity/python/invent.py` now gives the seeded database other companies, funds, banks,
+dates, units and amounts before anything is recorded from it. The ids and the number of rows stay.
+The demo's digital gold was bought by the ten grams and priced by the gram; it now uses grams for both.
+
+**Recorded again** with the Python app at the same commit: `store/demo.sqlite`, `store/rows.json`,
+`returns/demo.json` and `api/portfolio.json`; and from the Rust server, the web tests' answers.
+No code that works out a figure changed.

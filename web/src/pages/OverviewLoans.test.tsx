@@ -59,13 +59,13 @@ describe('loans on the overview', () => {
     served.routes['/api/loans'] = () => json({ error: { code: 'INTERNAL', message: 'Something went wrong' } }, 500)
     openApp('/')
     expect(await screen.findByText('Loans could not be read, so none are taken off.')).toBeInTheDocument()
-    expect((await screen.findAllByText('₹2.11 Cr')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('₹2.01 Cr')).length).toBeGreaterThan(0)
   })
 
   it('leaves net worth as the holdings when there are no loans', async () => {
     served.routes['/api/loans'] = () => json({ loans: [] })
     openApp('/')
-    expect((await screen.findAllByText('₹2.11 Cr')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('₹2.01 Cr')).length).toBeGreaterThan(0)
     expect(screen.queryByRole('heading', { name: 'Loans' })).toBeNull()
     expect(screen.queryByText(/owed on loans/)).toBeNull()
   })

@@ -20,13 +20,13 @@ afterEach(() => {
 describe('a holding', () => {
   it('shows a share holding’s value, units and transactions', async () => {
     openApp('/assets/detail?id=54')
-    expect(await screen.findByRole('heading', { name: 'AMZN' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'MSFT' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '← US stocks' })).toHaveAttribute('href', '/holdings?type=STOCK_US')
-    expect(screen.getAllByText('₹51,36,728')).toHaveLength(2)                // value, as Holdings has it, and in the sum below
-    expect(screen.getByText('Invested').nextSibling).toHaveTextContent('₹47,95,570')
-    expect(screen.getByText('+4.6%')).toBeInTheDocument()                    // XIRR
-    expect(screen.getByText('270')).toBeInTheDocument()                      // units
-    expect(screen.getByText(/at ₹19,024.92, cost ₹17,761.37/)).toBeInTheDocument()
+    expect(screen.getAllByText('₹26,52,300')).toHaveLength(2)                // value, as Holdings has it, and in the sum below
+    expect(screen.getByText('Invested').nextSibling).toHaveTextContent('₹23,76,251')
+    expect(screen.getByText('+5.8%')).toBeInTheDocument()                    // XIRR
+    expect(screen.getByText('63')).toBeInTheDocument()                      // units
+    expect(screen.getByText(/at ₹42,100.00, cost ₹37,718.27/)).toBeInTheDocument()
     const rows = within(await screen.findByRole('table')).getAllByRole('row')
     expect(rows).toHaveLength(1 + 5)
   })
@@ -40,15 +40,15 @@ describe('a holding', () => {
     expect(within(held).getAllByRole('row')).toHaveLength(1 + fixtures.asset54Lots.open_lots.total)
     expect(within(held).getAllByText('Long-term').length).toBeGreaterThan(0)
     expect(within(held).getByText(`${lot.holding_days} days`)).toBeInTheDocument()
-    expect(within(held).getByText('+₹1,24,934')).toBeInTheDocument()
+    expect(within(held).getByText('+₹1,02,476')).toBeInTheDocument()
   })
 
   it('shows a deposit’s term', async () => {
     openApp('/assets/detail?id=52')
-    expect(await screen.findByRole('heading', { name: 'SBI FD — Family 2027' })).toBeInTheDocument()
-    expect(screen.getByText('Opened 31 May 2025')).toBeInTheDocument()
-    expect(screen.getByText('Matures 31 May 2027')).toBeInTheDocument()
-    expect(screen.getByText(/SBI, 6.7% a year\. Pays ₹51,396 at maturity\./)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Canara Bank FD 2027' })).toBeInTheDocument()
+    expect(screen.getByText('Opened 7 Jul 2025')).toBeInTheDocument()
+    expect(screen.getByText('Matures 7 Jul 2027')).toBeInTheDocument()
+    expect(screen.getByText(/Canara Bank, 6.6% a year\. Pays ₹59,274 at maturity\./)).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Tax lots' })).toBeNull()
   })
 
@@ -75,7 +75,7 @@ describe('a holding', () => {
   it('notes the EPF pension share that is not counted, and pages through its entries', async () => {
     const user = userEvent.setup()
     openApp('/assets/detail?id=46')
-    expect(await screen.findByText(/Pension \(EPS\):/)).toHaveTextContent('₹51,458 paid in')
+    expect(await screen.findByText(/Pension \(EPS\):/)).toHaveTextContent('₹51,508 paid in')
     const table = await screen.findByRole('table')
     expect(within(table).getAllByText('Pension Contribution (EPS)').length).toBeGreaterThan(0)
     expect(screen.getByText('1 of 6')).toBeInTheDocument()
@@ -88,10 +88,10 @@ describe('a holding', () => {
   it('hides amounts in the name in private mode, and keeps the maturity amount', async () => {
     const user = userEvent.setup()
     openApp('/assets/detail?id=53')
-    expect(await screen.findByRole('heading', { name: 'SBI RD — Monthly ₹5k' })).toBeInTheDocument()
-    expect(screen.getByText(/Paid ₹1,29,099 at maturity/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Canara Bank RD — Monthly ₹6k' })).toBeInTheDocument()
+    expect(screen.getByText(/Paid ₹1,54,757 at maturity/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Hide amounts' }))
-    expect(screen.getByRole('heading', { name: 'SBI RD — Monthly ₹ •••••' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Canara Bank RD — Monthly ₹ •••••' })).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/₹\s?\d/)
   })
 

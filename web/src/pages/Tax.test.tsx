@@ -24,11 +24,11 @@ describe('tax', () => {
     const user = userEvent.setup()
     openApp('/tax')
     expect(await screen.findByText('Still to pay, 2026-27')).toBeInTheDocument()
-    expect((await screen.findAllByText('₹28,098')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('₹27,869')).length).toBeGreaterThan(0)
     expect(screen.getByText('15 Mar 2027')).toBeInTheDocument()
     const taxed = screen.getByRole('heading', { name: 'What is taxed' }).closest('section')!
     await user.click(within(taxed).getByRole('button', { name: 'Interest' }))
-    expect(within(taxed).getByRole('link', { name: 'SBI FD — Family 2027' })).toHaveAttribute('href', '/assets/detail?id=52')
+    expect(within(taxed).getByRole('link', { name: 'Canara Bank FD 2027' })).toHaveAttribute('href', '/assets/detail?id=52')
     // The tax page has its own choice of person.
     expect(screen.queryByRole('button', { name: /Whose holdings/ })).toBeNull()
     expect(screen.getByRole('group', { name: 'Whose tax' })).toBeInTheDocument()
@@ -40,7 +40,7 @@ describe('tax', () => {
     await screen.findByRole('heading', { name: 'What is taxed' })
     await user.selectOptions(screen.getByRole('combobox', { name: /Year/ }), '2025-26')
     expect(await screen.findByText('Estimated tax, 2025-26')).toBeInTheDocument()
-    expect((await screen.findAllByText('₹39,168')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('₹38,474')).length).toBeGreaterThan(0)
     // The tab, and the link in the sentence.
     for (const link of screen.getAllByRole('link', { name: 'File a return' })) expect(link.getAttribute('href')).toMatch(/^\/itr\?member=1/)
   })

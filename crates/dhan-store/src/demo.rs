@@ -78,7 +78,7 @@ impl SqliteStore {
 }
 
 /// What each member's holdings are worth in the recorded demo, in paise.
-const WORTH: [(i64, i64); 2] = [(1, 2_019_849_500), (2, 88_602_300)];
+const WORTH: [(i64, i64); 2] = [(1, 1_860_487_000), (2, 150_961_000)];
 /// Two years, a point a week.
 const WEEKS: i32 = 104;
 /// Growth in a week, and the ups and downs around it, in thousandths of today's worth.

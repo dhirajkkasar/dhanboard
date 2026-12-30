@@ -25,16 +25,16 @@ describe('holdings', () => {
     openApp('/holdings')
     expect(await screen.findByRole('button', { name: 'Current 39' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Closed 17' })).toBeInTheDocument()
-    expect(groupNames().slice(0, 3)).toEqual(['Real estate', 'US stocks', 'EPF'])
+    expect(groupNames().slice(0, 3)).toEqual(['Real estate', 'EPF', 'US stocks'])
     const total = within(table()).getByText('Total').closest('tr')!
-    expect(total).toHaveTextContent('₹2,10,84,500')
-    expect(total).toHaveTextContent('+₹40,27,711')
+    expect(total).toHaveTextContent('₹2,01,14,486')
+    expect(total).toHaveTextContent('+₹47,98,592')
   })
 
   it('opens a holding from its row', async () => {
     const user = userEvent.setup()
     const router = openApp('/holdings')
-    const link = await screen.findByRole('link', { name: 'AMZN' })
+    const link = await screen.findByRole('link', { name: 'MSFT' })
     expect(link.getAttribute('href')).toMatch(/^\/assets\/detail\?id=\d+$/)
     await user.click(link)
     await waitFor(() => expect(router.state.location.pathname).toBe('/assets/detail'))
@@ -62,8 +62,8 @@ describe('holdings', () => {
     const user = userEvent.setup()
     openApp('/holdings')
     await screen.findByRole('button', { name: 'Current 39' })
-    await user.type(screen.getByRole('searchbox', { name: 'Search holdings' }), 'amzn')
-    expect(within(table()).getAllByRole('link').map((a) => a.textContent)).toEqual(['AMZN'])
+    await user.type(screen.getByRole('searchbox', { name: 'Search holdings' }), 'msft')
+    expect(within(table()).getAllByRole('link').map((a) => a.textContent)).toEqual(['MSFT'])
   })
 
   it('sorts by a column and turns the order round', async () => {
@@ -83,9 +83,9 @@ describe('holdings', () => {
     const user = userEvent.setup()
     openApp('/holdings?type=FD')
     await user.click(await screen.findByRole('button', { name: /^Closed/ }))
-    expect(screen.getByRole('link', { name: 'SBI RD — Monthly ₹5k' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Canara Bank RD — Monthly ₹6k' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Hide amounts' }))
-    expect(screen.getByRole('link', { name: 'SBI RD — Monthly ₹ •••••' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Canara Bank RD — Monthly ₹ •••••' })).toBeInTheDocument()
     expect(table().textContent).not.toMatch(/₹\s?\d/)
   })
 })
