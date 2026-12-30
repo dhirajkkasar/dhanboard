@@ -1,0 +1,6 @@
+[{"name": "nw-hero", "base": "http://127.0.0.1:8010", "path": "/", "wait": "owed on loans", "selector": "main > div:first-child"},
+ {"name": "nw-loans", "base": "http://127.0.0.1:8010", "path": "/", "wait": "taken off net worth", "selector": "section[aria-labelledby=loans]"},
+ {"name": "nw-full", "base": "http://127.0.0.1:8010", "path": "/", "wait": "owed on loans"},
+ {"name": "nw-unread", "base": "http://127.0.0.1:8010", "path": "/", "wait": "Loans could not be read", "selector": "main > div:first-child",
+  "fake": {"**/api/loans": {"error": {"code": "FAILED", "message": "Something went wrong"}}}},
+ {"name": "nw-before-hero", "base": "http://127.0.0.1:8011", "path": "/", "wait": "Net worth"}]
