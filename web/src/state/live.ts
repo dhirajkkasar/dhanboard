@@ -15,16 +15,33 @@ export function useLiveUpdates() {
     }
     window.addEventListener(CHANGED, changed, { signal: stop.signal })
     let opened = 0
-    void listen(
-      ({ area }) => {
-        for (const key of staleAfter(area)) void client.invalidateQueries({ queryKey: [key] })
-      },
-      // Opened again after a break: whatever changed meanwhile was missed.
-      () => {
-        if (opened++ > 0) void client.invalidateQueries()
-      },
-      stop.signal,
-    )
-    return () => stop.abort()
+    let line: AbortController | null = null
+    // Only while the page is in view: a browser opens six connections to one site at most, and
+    // a page in the background, or left but kept for the Back button, would go on holding one.
+    const follow = () => {
+      if (document.visibilityState === 'hidden') {
+        line?.abort()
+        line = null
+        return
+      }
+      if (line) return
+      line = new AbortController()
+      void listen(
+        ({ area }) => {
+          for (const key of staleAfter(area)) void client.invalidateQueries({ queryKey: [key] })
+        },
+        // Opened again after a break: whatever changed meanwhile was missed.
+        () => {
+          if (opened++ > 0) void client.invalidateQueries()
+        },
+        line.signal,
+      )
+    }
+    follow()
+    document.addEventListener('visibilitychange', follow, { signal: stop.signal })
+    return () => {
+      stop.abort()
+      line?.abort()
+    }
   }, [client])
 }
