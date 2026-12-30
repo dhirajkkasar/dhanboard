@@ -182,6 +182,35 @@ describe('imports', () => {
     finish()
   })
 
+  it('turns starting at login on, and says when it cannot', async () => {
+    const user = userEvent.setup()
+    let on = false
+    served.routes['/api/start-at-login'] = (_, init) => {
+      if (init.method === 'PUT') on = JSON.parse(String(init.body)).on
+      return json({ available: true, on, note: null })
+    }
+    openApp('/imports')
+    const box = await screen.findByRole('checkbox', { name: /Start Dhanboard when I log in/ })
+    expect(box).not.toBeChecked()
+    await user.click(box)
+    expect(await screen.findByText('Dhanboard starts by itself from your next login.')).toBeInTheDocument()
+    await waitFor(() => expect(box).toBeChecked())
+    expect(JSON.parse(String(sent('/api/start-at-login', 'PUT')[0].init.body))).toEqual({ on: true })
+    served.routes['/api/start-at-login'] = (_, init) => init.method === 'PUT'
+      ? json({ error: { code: 'NOT_CHANGED', message: 'Your computer did not allow the change.' } }, 409)
+      : json({ available: true, on: true, note: null })
+    await user.click(box)
+    expect(await screen.findByText('Your computer did not allow the change.')).toBeInTheDocument()
+    await waitFor(() => expect(box).toBeChecked())
+  })
+
+  it('says why there is no such switch outside a download', async () => {
+    served.routes['/api/start-at-login'] = () => json({ available: false, on: false, note: 'Only a download can.' })
+    openApp('/imports')
+    expect(await screen.findByText('Only a download can.')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /log in/ })).toBeNull()
+  })
+
   it('checks the mailbox and says what came of it', async () => {
     const user = userEvent.setup()
     served.routes['/api/inbox/check'] = () => json({ error: { code: 'MAILBOX_UNAVAILABLE', message: 'Set the mailbox address and app password first.' } }, 503)

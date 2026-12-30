@@ -154,3 +154,24 @@ Remove-Item -Recurse -Force $dir
 # Made by this check: it was not there at the start.
 Remove-Item -Force "$db*"
 "OK: $name follows START-HERE.txt on Windows: checksum, start, demo, own data, update, start at sign-in."
+
+"Start at sign-in from the Imports page: on, started as a sign-in would, off"
+function Set-AtLogin([bool]$on) {
+  $body = @{ on = $on } | ConvertTo-Json -Compress
+  $now = Invoke-RestMethod -Method Put -ContentType 'application/json' -Body $body -TimeoutSec 60 "$base/api/start-at-login"
+  if ($now.on -ne $on) { throw "Start at sign-in was asked to be $on and is $($now.on): $($now.note)" }
+  "  on: $($now.on)"
+}
+$w = Start-Window '.\dhanboard-server.exe'
+Set-AtLogin $true
+if (-not (Test-Up)) { throw 'Turning it on stopped the running server' }
+Stop-Window $w
+Invoke-LoginTask 'start'
+Wait-Up $true
+# Asked of the server the task started: it goes on running.
+Set-AtLogin $false
+Start-Sleep -Seconds 2
+if (-not (Test-Up)) { throw 'Turning it off stopped the running server' }
+if (Get-ScheduledTask -TaskName 'Dhanboard server' -ErrorAction SilentlyContinue) { throw 'The task is still there' }
+Invoke-LoginTask 'remove'
+Wait-Up $false

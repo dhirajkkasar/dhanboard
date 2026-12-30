@@ -85,6 +85,7 @@ export function demoRoutes(): Routes {
     '/api/tax/1/2025-26': () => json(tax1Last),
     '/api/meta': () => json(meta),
     '/api/setup': () => json({ owned: [], missing: [], accepted: false, incomplete: false, banner: false }),
+    '/api/start-at-login': () => json({ available: true, on: false, note: null }),
     '/api/inbox/summary-email': () => json(null),
     '/api/inbox': (q) => json(q.get('status') === 'waiting' ? inbox : inboxAll),
     '/api/imports/batches': () => json(importBatches),

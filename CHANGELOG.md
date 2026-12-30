@@ -27,6 +27,7 @@ What a user notices in each release. Dates are when it was published.
 - Bring back a statement file you dismissed
 - A sign that a mailbox check or price update is running
 - Set up statements by email in the browser, on a Mac, Windows and Linux
+- Starting Dhanboard at each login is a switch on the Imports page, on a Mac, Windows and Linux; no terminal needed
 - The Imports page says whether the last summary email was sent, to whom, and why not; a failure is in the server's log too
 - When the page waits for the computer to allow the use of saved passwords, it says so instead of showing grey bars
 - Start at login, and notifications, on Windows and Linux too

@@ -69,6 +69,9 @@ Start at login
 First move this folder out of Downloads, Desktop and Documents (for example to a "dhanboard"
 folder in your home folder): macOS may not let a program started at login use those folders.
 
+Then, in the app, open Imports and tick "Start Dhanboard when I log in to this computer". It
+starts from your next login. Or in a terminal:
+
   ./login_agent.sh install    the server runs now and at every login
   ./login_agent.sh stop       ./login_agent.sh start    ./login_agent.sh remove
 

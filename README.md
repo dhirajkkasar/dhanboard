@@ -159,7 +159,7 @@ Everything here is in the browser.
 
 While Dhanboard runs, prices and net worth update once a day, the statements mailbox is checked once a month if you set one up,
 and a backup follows each check (see [Running by Itself](#running-by-itself)). It does this only while it is running: to start
-it at every login, see [Start at login](#start-at-login), which for now takes one command in a terminal.
+it at every login, open **Imports** and tick **Start Dhanboard when I log in to this computer** (see [Start at login](#start-at-login)).
 
 <a id="where-your-data-is"></a>
 ### Where your data is
@@ -215,8 +215,11 @@ the server starts in, so always start it from the same one. Every command is und
 <a id="start-at-login"></a>
 #### Start at login
 
-To have Dhanboard start each time you log in, with prices, statements and backups running by themselves, run once in the
-`dhanboard` folder:
+To have Dhanboard start each time you log in, with prices, statements and backups running by themselves, open **Imports** and
+tick **Start Dhanboard when I log in to this computer**. It takes effect at the next login. On a Mac, keep the `dhanboard`
+folder outside Downloads, Desktop and Documents; on Linux it needs a desktop with systemd. The switch is not in v0.1.0.
+
+In a terminal, these do the same and also start the server at once. Run one in the `dhanboard` folder:
 
 - **Mac:** `./login_agent.sh install`, from a folder outside Downloads, Desktop and Documents.
 - **Linux** (a desktop with systemd): `./login_agent.sh install`, a systemd user service.

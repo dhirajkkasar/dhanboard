@@ -236,7 +236,7 @@ pub(crate) async fn sign_in<S: Store + TrialCopy + 'static>(
 }
 
 /// The request came over loopback, whatever its `Host` says. With no peer known, it did not.
-fn from_this_computer(extensions: &Extensions) -> bool {
+pub(crate) fn from_this_computer(extensions: &Extensions) -> bool {
     let peer = extensions
         .get::<ConnectInfo<SocketAddr>>()
         .map(|ConnectInfo(p)| *p)

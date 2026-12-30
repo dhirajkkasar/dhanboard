@@ -8,7 +8,7 @@ use std::sync::{Arc, PoisonError};
 
 use dhan_ports::{
     Backup, Clock, CorpActionFeed, MailSender, Mailbox, Notifier, Offsite, OffsiteCopy,
-    OffsiteError, SecretStore, Store, TrialCopy, Web,
+    OffsiteError, SecretStore, StartAtLogin, Store, TrialCopy, Web,
 };
 use dhan_services::epf::EpfFillService;
 use dhan_services::imports::us::MonthlyRates;
@@ -84,6 +84,8 @@ pub struct App<S> {
     pub(crate) streams: Arc<tokio::sync::Semaphore>,
     /// Where copies of the database are kept off this computer, when that is set up.
     offsite: Option<Arc<dyn Offsite>>,
+    /// Turns starting at login on and off, where the server was started from a download.
+    login: Option<Arc<dyn StartAtLogin>>,
     /// Makes the made-up household to try the app on.
     demo: Option<DemoMaker<S>>,
     /// Where a person can choose to keep them, instead of `offsite`.
@@ -153,6 +155,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             last_email: std::sync::Mutex::new(None),
             streams: Arc::new(tokio::sync::Semaphore::new(MAX_STREAMS)),
             offsite: None,
+            login: None,
             demo: None,
             places: Vec::new(),
             backing_up: std::sync::Mutex::new(()),
@@ -175,6 +178,17 @@ impl<S: Store + TrialCopy + 'static> App<S> {
 
     pub(crate) fn demo(&self) -> Option<DemoMaker<S>> {
         self.demo.clone()
+    }
+
+    /// The server can be set to start at each login.
+    #[must_use]
+    pub fn with_start_at_login(mut self, login: Option<Arc<dyn StartAtLogin>>) -> App<S> {
+        self.login = login;
+        self
+    }
+
+    pub fn start_at_login(&self) -> Option<&dyn StartAtLogin> {
+        self.login.as_deref()
     }
 
     /// The places a person can choose from. None when the server's settings name one.

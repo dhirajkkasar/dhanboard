@@ -144,3 +144,82 @@ fn a_folder_the_service_file_cannot_hold_is_refused() {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
+
+/// `login_agent.sh` in a download at `dir`, with `home` as the home folder and stand-ins for
+/// launchctl and systemctl: this computer's own login items are never touched.
+fn at_login(dir: &Path, home: &Path, command: &str) -> (bool, String, String) {
+    let bin = home.join("bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    let kept = home.join("enabled");
+    let called = home.join("called");
+    for (name, body) in [
+        (
+            "launchctl",
+            format!("echo \"$@\" >> '{}'", called.display()),
+        ),
+        (
+            "systemctl",
+            format!(
+                "echo \"$@\" >> '{1}'\ncase \"$*\" in\n*is-enabled*) [ -e '{0}' ] ;;\n*enable*--now*) exit 9 ;;\n*disable*) rm -f '{0}' ;;\n*enable*) touch '{0}' ;;\nesac",
+                kept.display(),
+                called.display()
+            ),
+        ),
+    ] {
+        fake_server(&bin.join(name));
+        std::fs::write(bin.join(name), format!("#!/bin/sh\n{body}\n")).unwrap();
+    }
+    std::fs::copy(SCRIPT, dir.join("login_agent.sh")).unwrap();
+    let out = Command::new("/bin/sh")
+        .arg(dir.join("login_agent.sh"))
+        .arg(command)
+        .env("HOME", home)
+        .env_remove("XDG_CONFIG_HOME")
+        .env("PATH", format!("{}:/usr/bin:/bin", bin.display()))
+        .output()
+        .unwrap();
+    (
+        out.status.success(),
+        String::from_utf8(out.stdout).unwrap(),
+        String::from_utf8(out.stderr).unwrap(),
+    )
+}
+
+#[test]
+fn enable_and_disable_change_the_next_login_only() {
+    let dir = scratch("enable");
+    let home = scratch("enable-home");
+    fake_server(&dir.join("dhanboard-server"));
+    let status = |dir: &Path| at_login(dir, &home, "status").1;
+    assert_eq!(status(&dir), "off\n");
+    let (ok, _, err) = at_login(&dir, &home, "enable");
+    assert!(ok, "{err}");
+    assert_eq!(status(&dir), "on\n");
+
+    // The same page in another folder: it is that one that starts.
+    let other = scratch("enable-other");
+    fake_server(&other.join("dhanboard-server"));
+    assert_eq!(status(&other), "other\n");
+
+    let (ok, _, err) = at_login(&dir, &home, "disable");
+    assert!(ok, "{err}");
+    assert_eq!(status(&dir), "off\n");
+    // Nothing was started or stopped.
+    let called = std::fs::read_to_string(home.join("called")).unwrap_or_default();
+    for word in ["bootstrap", "bootout", "--now", " start", " stop"] {
+        assert!(!called.contains(word), "{word}: {called}");
+    }
+    for folder in [dir, home, other] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn status_says_when_macos_guards_the_folder() {
+    let home = scratch("guarded");
+    let dir = home.join("Downloads/dhanboard");
+    fake_server(&dir.join("dhanboard-server"));
+    assert_eq!(at_login(&dir, &home, "status").1, "off\nprotected\n");
+    std::fs::remove_dir_all(home).unwrap();
+}

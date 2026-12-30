@@ -9,6 +9,7 @@ pub(crate) mod goals;
 pub(crate) mod imports;
 pub(crate) mod inbox;
 pub(crate) mod itr;
+pub(crate) mod login;
 pub(crate) mod market;
 pub(crate) mod members;
 pub(crate) mod meta;
@@ -142,6 +143,12 @@ fn records<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
         .route(
             "/backup",
             get(backup::status::<S>).post(backup::back_up::<S>),
+        )
+        .route(
+            "/start-at-login",
+            get(login::status::<S>)
+                .put(login::change::<S>)
+                .layer(DefaultBodyLimit::max(SMALL_BODY)),
         )
         .route("/backup/place", put(backup::choose::<S>))
         .route("/backup/sign-in", post(backup::sign_in::<S>))

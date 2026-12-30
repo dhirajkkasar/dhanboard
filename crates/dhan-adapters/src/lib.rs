@@ -5,6 +5,7 @@ mod clock;
 mod drive;
 mod folder;
 mod imap;
+mod login;
 mod notify;
 mod offline;
 mod pdf;
@@ -20,6 +21,7 @@ pub use clock::SystemClock;
 pub use drive::{DEFAULT_FOLDER, DRIVE_SIGN_IN, Endpoints, GoogleDrive, GoogleSettings, Snapshot};
 pub use folder::{FolderBackup, KEEP as BACKUPS_KEPT};
 pub use imap::GmailMailbox;
+pub use login::LoginScript;
 pub use notify::SystemNotifier;
 pub use offline::Offline;
 pub use pdf::{

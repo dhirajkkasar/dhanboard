@@ -70,8 +70,9 @@ Updating
 Start at sign-in
 ----------------
 The server can start each time you sign in to Windows, as a Task Scheduler entry of your own.
-It then reads statements by email and shows notifications on its own. In PowerShell in this
-folder:
+It then reads statements by email and shows notifications on its own. In
+the app, open Imports and tick "Start Dhanboard when I log in to this computer". It starts from
+your next sign-in. Or in PowerShell in this folder:
 
   powershell -ExecutionPolicy Bypass -File .\login_task.ps1 install
 

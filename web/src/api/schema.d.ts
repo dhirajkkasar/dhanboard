@@ -792,6 +792,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/start-at-login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["status"];
+        put: operations["change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tax/payments/{payment_id}": {
         parameters: {
             query?: never;
@@ -939,6 +955,13 @@ export interface components {
             name: string;
             notes?: string | null;
             scheme_category?: string | null;
+        };
+        AtLogin: {
+            /** @description It can be turned on and off here. */
+            available: boolean;
+            /** @description Why not, or what to know. */
+            note?: string | null;
+            on: boolean;
         };
         BackupStatus: {
             /** @description The Google account signed in, when known. */
@@ -1426,6 +1449,10 @@ export interface components {
         ShareOut: {
             /** @description A holding left out keeps its shares. */
             holdings: components["schemas"]["HoldingSharesBody"][];
+        };
+        /** @description On or off, from the next login. */
+        Switch: {
+            on: boolean;
         };
         Targets: {
             /**
@@ -3437,6 +3464,61 @@ export interface operations {
         responses: {
             /** @description Today's totals, of each member, saved over any taken earlier today */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtLogin"];
+                };
+            };
+        };
+    };
+    change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Switch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtLogin"];
+                };
+            };
+            /** @description NOT_AVAILABLE, NOT_ON_THIS_COMPUTER, or NOT_CHANGED with why */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

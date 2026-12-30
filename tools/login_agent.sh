@@ -10,6 +10,8 @@
 # and the server runs in the repository's folder, with its .env (README.md lists the settings).
 #
 # Usage: login_agent.sh install | remove | stop | start | where
+# The Imports page uses these, which leave the running server alone:
+#        login_agent.sh enable | disable | status
 set -eu
 HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 if [ -x "$HERE/dhanboard-server" ]; then
@@ -33,20 +35,20 @@ if [ "$(uname)" = Darwin ]; then
   PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
   LOG="$HOME/Library/Logs/dhanboard.log"
 
-  case "${1:-}" in
-  install)
-    need_server
+  # macOS keeps programs started at login out of these folders unless they are given access.
+  protected() {
+    case "$DIR/" in
+    "$HOME/Downloads/"* | "$HOME/Desktop/"* | "$HOME/Documents/"*) return 0 ;;
+    esac
+    return 1
+  }
+
+  # The agent's file, which macOS reads at each login.
+  write_plist() {
     case "$DIR$HOME" in
     *'&'* | *'<'* | *'>'*)
       echo "The folder's path has & < or > in it, which the agent's file cannot hold." >&2
       exit 1 ;;
-    esac
-    case "$DIR/" in
-    "$HOME/Downloads/"* | "$HOME/Desktop/"* | "$HOME/Documents/"*)
-      # macOS keeps programs started at login out of these folders unless they are given access.
-      echo "Warning: $DIR is in Downloads, Desktop or Documents, where macOS may not let the" >&2
-      echo "server start at login. If $LOG says \"Operation not permitted\", run" >&2
-      echo "\"$0 remove\", move the folder (for example to ~/dhanboard) and install again." >&2 ;;
     esac
     mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
     # The schedule and the EPF months on. These win over .env.
@@ -73,6 +75,17 @@ if [ "$(uname)" = Darwin ]; then
 </plist>
 PLIST
     chmod 600 "$PLIST"
+  }
+
+  case "${1:-}" in
+  install)
+    need_server
+    if protected; then
+      echo "Warning: $DIR is in Downloads, Desktop or Documents, where macOS may not let the" >&2
+      echo "server start at login. If $LOG says \"Operation not permitted\", run" >&2
+      echo "\"$0 remove\", move the folder (for example to ~/dhanboard) and install again." >&2
+    fi
+    write_plist
     launchctl bootstrap "gui/$(id -u)" "$PLIST"
     echo "Installed. The server runs now and at each login. Log: ~/Library/Logs/dhanboard.log" ;;
   remove)
@@ -83,10 +96,20 @@ PLIST
     launchctl bootout "gui/$(id -u)/$LABEL" && echo "Stopped until the next login, or until: $0 start" ;;
   start)
     launchctl bootstrap "gui/$(id -u)" "$PLIST" && echo "Started." ;;
+  enable) # from the next login; what runs now goes on
+    need_server
+    write_plist ;;
+  disable)
+    rm -f "$PLIST" ;;
+  status) # on, off or other (another folder's server); then "protected" for such a folder
+    if [ ! -f "$PLIST" ]; then echo off
+    elif grep -qF "<string>$SERVER</string>" "$PLIST"; then echo on
+    else echo other; fi
+    if protected; then echo protected; fi ;;
   where)  # the server and folder that install would use
     printf 'Label: %s\nServer: %s\nFolder: %s\n' "$LABEL" "$SERVER" "$DIR" ;;
   *)
-    echo "Usage: $0 install | remove | stop | start | where" >&2
+    echo "Usage: $0 install | remove | stop | start | enable | disable | status | where" >&2
     exit 2 ;;
   esac
   exit 0
@@ -134,17 +157,21 @@ systemd_user() {
   fi
 }
 
+write_unit() {
+  file="$(unit)"
+  mkdir -p "$UNITS"
+  umask 077
+  printf '%s\n' "$file" > "$UNIT"
+  systemctl --user daemon-reload
+}
+
 case "${1:-}" in
 unit)   # what install would write
   unit ;;
 install)
   need_server
   systemd_user
-  file="$(unit)"
-  mkdir -p "$UNITS"
-  umask 077
-  printf '%s\n' "$file" > "$UNIT"
-  systemctl --user daemon-reload
+  write_unit
   systemctl --user enable --now "$LABEL"
   echo "Installed. The server runs now and at each login. Log: journalctl --user -u $LABEL" ;;
 remove)
@@ -159,9 +186,24 @@ stop)   # before running a development server on the same port
 start)
   systemd_user
   systemctl --user start "$LABEL" && echo "Started." ;;
+enable) # from the next login; what runs now goes on
+  need_server
+  systemd_user
+  write_unit
+  systemctl --user --quiet enable "$LABEL" ;;
+disable)
+  systemd_user
+  systemctl --user --quiet disable "$LABEL" 2>/dev/null || true
+  rm -f "$UNIT"
+  systemctl --user daemon-reload ;;
+status) # on, off or other (another folder's server); unavailable without systemd's user services
+  if ! systemctl --user show-environment > /dev/null 2>&1; then echo unavailable
+  elif ! systemctl --user --quiet is-enabled "$LABEL" 2>/dev/null; then echo off
+  elif grep -qxF "ExecStart=\"$SERVER\"" "$UNIT" 2>/dev/null; then echo on
+  else echo other; fi ;;
 where)  # the server and folder that install would use
   printf 'Label: %s\nServer: %s\nFolder: %s\n' "$LABEL" "$SERVER" "$DIR" ;;
 *)
-  echo "Usage: $0 install | remove | stop | start | where" >&2
+  echo "Usage: $0 install | remove | stop | start | enable | disable | status | where" >&2
   exit 2 ;;
 esac
