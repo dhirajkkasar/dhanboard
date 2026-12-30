@@ -1936,6 +1936,12 @@ one in the folder started in, or beside the program, is still used first.
 
 **Different from Python:** with no mailbox set up, the schedule skips the statement check. Python's failed, and notified, every hour.
 
+## No other web page by default (2026-12-30)
+
+- `CORS_ORIGINS` left out lists no pages. Python's default was `http://localhost:3000`, its old frontend's
+  development server; with no token, whatever ran on that port could read and change the data. `.env.example`
+  no longer sets it. A page that needs access is listed by its address, as before.
+
 ## Python behaviour to confirm with the owner
 
 Possible bugs in the Python app, found while porting. Rust matched Python until the owner decided.
