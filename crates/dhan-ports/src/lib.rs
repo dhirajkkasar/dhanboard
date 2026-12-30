@@ -5,6 +5,7 @@
 
 mod error;
 mod inbox;
+mod login;
 mod market;
 mod offsite;
 mod records;
@@ -16,6 +17,7 @@ pub use inbox::{
     ADDRESS, APP_PASSWORD, CAMS_PASSWORD, LOGO, MailSender, Mailbox, MailboxError, Notifier,
     NullNotifier, RawHeader, SecretError, SecretStore, birth_date_key,
 };
+pub use login::{LoginStatus, StartAtLogin};
 pub use market::{
     CorpActionFeed, CorpNotice, NoCorpActions, UsdRates, Web, WebRequest, WebResponse,
 };

@@ -2328,6 +2328,56 @@
         }
       }
     },
+    "/api/start-at-login": {
+      "get": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtLogin"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "app"
+        ],
+        "operationId": "change",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Switch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtLogin"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_AVAILABLE, NOT_ON_THIS_COMPUTER, or NOT_CHANGED with why"
+          },
+          "422": {}
+        }
+      }
+    },
     "/api/tax/payments/{payment_id}": {
       "delete": {
         "tags": [
@@ -2771,6 +2821,29 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "AtLogin": {
+        "type": "object",
+        "required": [
+          "available",
+          "on"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "It can be turned on and off here."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why not, or what to know."
+          },
+          "on": {
+            "type": "boolean"
           }
         }
       },
@@ -4150,6 +4223,19 @@
             "description": "A holding left out keeps its shares."
           }
         }
+      },
+      "Switch": {
+        "type": "object",
+        "description": "On or off, from the next login.",
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "Targets": {
         "type": "object",

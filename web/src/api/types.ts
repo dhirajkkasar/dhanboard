@@ -849,6 +849,14 @@ export interface CheckResult {
   ignored_emails?: IgnoredEmail[]
 }
 
+/** Whether Dhanboard starts at each login on the computer it runs on. */
+export interface AtLogin {
+  available: boolean
+  on: boolean
+  /** Why it cannot be changed, or what to know. */
+  note: string | null
+}
+
 /** The last summary email tried since the server started. */
 export interface SummaryEmail {
   at: string

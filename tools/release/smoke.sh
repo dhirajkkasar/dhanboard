@@ -128,6 +128,18 @@ if [ -z "$exe" ]; then
     sleep 1
   done
   [ ! -e dhanboard.db ] || { echo "The database was made in the download's folder" >&2; exit 1; }
+  # The switch on the Imports page, on a Mac: in this check's own home folder, never yours.
+  if [ "$(uname)" = Darwin ]; then
+    at_login="$base/api/start-at-login"
+    agent="$home/Library/LaunchAgents/local.dhanboard.server.plist"
+    curl -fsS "$at_login" | grep -q '"available":true,"on":false' || { echo "Start at login is not offered" >&2; exit 1; }
+    curl -fsS -X PUT -H 'content-type: application/json' -d '{"on":true}' "$at_login" | grep -q '"on":true' \
+      || { echo "Start at login was not turned on" >&2; exit 1; }
+    plutil -lint "$agent" > /dev/null || { echo "The login agent's file is not valid" >&2; exit 1; }
+    curl -fsS -X PUT -H 'content-type: application/json' -d '{"on":false}' "$at_login" | grep -q '"on":false' \
+      || { echo "Start at login was not turned off" >&2; exit 1; }
+    [ ! -e "$agent" ] || { echo "The login agent's file is still there" >&2; exit 1; }
+  fi
   [ -n "$(find "$home" -name dhanboard.db)" ] || { echo "No database in the usual folder:" >&2; cat server.log >&2; exit 1; }
 fi
 echo "OK: $(basename "$archive") unpacks, makes the demo, serves /health and the app, and the CLI reads it."

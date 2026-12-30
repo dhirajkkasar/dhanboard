@@ -9,6 +9,7 @@
 #
 # Usage, in PowerShell in this folder (the script is not signed, so Windows needs Bypass):
 #   powershell -ExecutionPolicy Bypass -File .\login_task.ps1 install | remove | stop | start | where
+# The Imports page uses enable, disable and status, which leave the running server alone.
 param([Parameter(Position = 0)][string]$Command = '')
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -46,25 +47,30 @@ function Stop-Server {
 
 function Get-Task { Get-ScheduledTask -TaskName $Name -TaskPath '\' -ErrorAction SilentlyContinue }
 
+# Registers the task, for the next sign-in.
+function Register-Server {
+  # Task Scheduler reads %NAME% in a task's arguments as an environment variable.
+  if ("$Dir$Logs".Contains('%')) {
+    throw "The folder's path has % in it, which a scheduled task cannot hold. Move the folder (for example to $env:USERPROFILE\dhanboard) and try again."
+  }
+  if (-not (Test-Path -LiteralPath $Server -PathType Leaf)) {
+    throw "No server found beside this file or in target\release. Build it first: cargo build --release -p dhanboard-server"
+  }
+  New-Item -ItemType Directory -Force -Path $Logs | Out-Null
+  $action = New-ScheduledTaskAction -Execute 'powershell.exe' -WorkingDirectory $Dir `
+    -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -Command `"$((Get-TaskCommand).Replace('"', '\"'))`""
+  $trigger = New-ScheduledTaskTrigger -AtLogOn -User $Me
+  $principal = New-ScheduledTaskPrincipal -UserId $Me -LogonType Interactive -RunLevel Limited
+  $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+    -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew `
+    -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+  Register-ScheduledTask -TaskName $Name -TaskPath '\' -Action $action -Trigger $trigger `
+    -Principal $principal -Settings $settings -Description 'Starts the Dhanboard server at sign-in.' -Force | Out-Null
+}
+
 switch ($Command) {
   'install' {
-    # Task Scheduler reads %NAME% in a task's arguments as an environment variable.
-    if ("$Dir$Logs".Contains('%')) {
-      throw "The folder's path has % in it, which a scheduled task cannot hold. Move the folder (for example to $env:USERPROFILE\dhanboard) and try again."
-    }
-    if (-not (Test-Path -LiteralPath $Server -PathType Leaf)) {
-      throw "No server found beside this file or in target\release. Build it first: cargo build --release -p dhanboard-server"
-    }
-    New-Item -ItemType Directory -Force -Path $Logs | Out-Null
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -WorkingDirectory $Dir `
-      -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -Command `"$((Get-TaskCommand).Replace('"', '\"'))`""
-    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $Me
-    $principal = New-ScheduledTaskPrincipal -UserId $Me -LogonType Interactive -RunLevel Limited
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
-      -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew `
-      -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
-    Register-ScheduledTask -TaskName $Name -TaskPath '\' -Action $action -Trigger $trigger `
-      -Principal $principal -Settings $settings -Description 'Starts the Dhanboard server at sign-in.' -Force | Out-Null
+    Register-Server
     Start-ScheduledTask -TaskName $Name -TaskPath '\'
     "Installed. The server runs now and at each sign-in. Log: $Log"
   }
@@ -86,6 +92,20 @@ switch ($Command) {
     Start-ScheduledTask -TaskName $Name -TaskPath '\'
     'Started.'
   }
+  'enable' {
+    # From the next sign-in; what runs now goes on.
+    Register-Server
+  }
+  'disable' {
+    if (Get-Task) { Unregister-ScheduledTask -TaskName $Name -TaskPath '\' -Confirm:$false }
+  }
+  'status' {
+    # on, off or other (another folder's server).
+    $task = Get-Task
+    if (-not $task -or $task.State -eq 'Disabled') { 'off' }
+    elseif (([string]$task.Actions[0].Arguments).Contains((Get-TaskCommand).Replace('"', '\"'))) { 'on' }
+    else { 'other' }
+  }
   'command' {
     # What the task runs.
     Get-TaskCommand
@@ -95,7 +115,7 @@ switch ($Command) {
     "Task: $Name`nServer: $Server`nFolder: $Dir"
   }
   default {
-    Write-Error 'Usage: powershell -ExecutionPolicy Bypass -File .\login_task.ps1 install | remove | stop | start | where' -ErrorAction Continue
+    Write-Error 'Usage: powershell -ExecutionPolicy Bypass -File .\login_task.ps1 install | remove | stop | start | enable | disable | status | where' -ErrorAction Continue
     exit 2
   }
 }

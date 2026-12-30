@@ -1,7 +1,7 @@
 // Each call the screens make, by what it does. Paths are the Rust server's (see /docs).
 import { ApiError, call, pathWith, send } from '@/api/client'
 import type {
-  BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, Retirement, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Loan, Member, Meta,
+  AtLogin, BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, Retirement, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Loan, Member, Meta,
   Benchmark, PortfolioPage, PortfolioSnapshot, PricesRefreshed, SummaryEmail,
 } from '@/api/types'
 
@@ -157,6 +157,11 @@ export const api = {
   corpActions: {
     /** Asks the exchange about every share ever held: far longer than other calls. */
     fetch: () => call<CorpActionsFetched>('/corp-actions/fetch', { method: 'POST', timeoutMs: 360_000 }),
+  },
+  login: {
+    status: (signal?: Signal) => call<AtLogin>('/start-at-login', { signal, timeoutMs: 60_000 }),
+    /** From the next login. The computer's own tools can take several seconds. */
+    set: (on: boolean) => call<AtLogin>('/start-at-login', { method: 'PUT', json: { on }, timeoutMs: 90_000 }),
   },
   backup: {
     status: (signal?: Signal) => call<BackupStatus>('/backup', { signal }),

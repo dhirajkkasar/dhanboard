@@ -10,11 +10,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use dhan_adapters::{
-    FolderBackup, GmailMailbox, GmailSender, GoogleDrive, HttpWeb, Offline, Snapshot, SystemClock,
-    SystemNotifier, SystemSecrets,
+    FolderBackup, GmailMailbox, GmailSender, GoogleDrive, HttpWeb, LoginScript, Offline, Snapshot,
+    SystemClock, SystemNotifier, SystemSecrets,
 };
 use dhan_api::{App, BackupPlace, DemoMaker, Options, Ports};
-use dhan_ports::{Clock, Notifier, NullNotifier, Offsite, SecretStore};
+use dhan_ports::{Clock, Notifier, NullNotifier, Offsite, SecretStore, StartAtLogin};
 use dhan_store::{Database, LocalBackup, SqliteStore};
 use settings::{BackupTo, Settings};
 
@@ -158,7 +158,8 @@ async fn serve(settings: Settings, database: &Path, opening: bool) -> Result<(),
         App::new(store, ports, settings.options.clone())
             .with_offsite(offsite)
             .with_backup_places(places)
-            .with_demo(demo),
+            .with_demo(demo)
+            .with_start_at_login(at_login()),
     );
     {
         let app = Arc::clone(&app);
@@ -213,6 +214,14 @@ async fn serve(settings: Settings, database: &Path, opening: bool) -> Result<(),
             Ok(())
         }
     }
+}
+
+/// The switch for starting at login, when the script for it is beside this program, as in a
+/// download.
+fn at_login() -> Option<Arc<dyn StartAtLogin>> {
+    let program = std::env::current_exe().ok()?;
+    let script = LoginScript::beside(program.parent()?)?;
+    Some(Arc::new(script))
 }
 
 /// The app over a made-up household kept in memory: no internet, mailbox, passwords or

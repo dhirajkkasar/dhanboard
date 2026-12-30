@@ -14,6 +14,7 @@ import { IgnoredEmails } from '@/components/domain/IgnoredEmails'
 import { MailboxNote, mailboxSet } from '@/components/domain/MailboxNote'
 import { Link } from '@/components/ui/Link'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
+import { StartAtLogin } from '@/components/domain/StartAtLogin'
 import { AskingPermission } from '@/components/domain/AskingPermission'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
 import type { CheckResult, CorpActionsFetched, MissingStatement, PricesRefreshed, SummaryEmail } from '@/api/types'
@@ -153,6 +154,7 @@ export default function ImportsPage() {
             {status.statements.last_error && <p className="text-warn">The last check failed: {status.statements.last_error}</p>}
             {status.backup.last_error && <p className="text-warn">The last backup failed: {status.backup.last_error}</p>}
             {status.prices.last_error && <p className="text-warn">The last price update failed: {status.prices.last_error}</p>}
+            <StartAtLogin />
           </div>
           <MailboxNote settings={settings} settingsMessage={settingsMessage} />
           {message && <p role="status" className="mt-4 rounded-xl border border-border bg-card px-4 py-3">{message}</p>}
