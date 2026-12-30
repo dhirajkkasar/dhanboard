@@ -51,6 +51,9 @@ What a user notices in each release. Dates are when it was published.
 
 ### Fixed
 - On Linux, the library that talks to the Secret Service is updated for a security advisory (RUSTSEC-2026-0740)
+- The summary email goes out when people were added in the app: to the first person with an address. The Statements by email page
+  says who gets it
+- Google Drive sign-in problems point to the Backup page, not to a command
 - On a Mac, a Keychain problem says what went wrong and what to do
 - Dhanboard opens from a link on another site
 - The demo's tax return can be opened, and its net worth history reaches today

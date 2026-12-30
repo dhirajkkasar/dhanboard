@@ -569,22 +569,23 @@ impl<S: Store> SummaryService<S> {
         })
     }
 
-    /// The default member's first address, where the email goes.
+    /// Where the email goes: the default member's first address. Members added in the app are
+    /// never the default, so with none it is the first member who has an address.
     ///
     /// # Errors
     /// When the store cannot be read.
     pub fn recipient(&self) -> ServiceResult<Option<String>> {
         self.store.read(|r| -> ServiceResult<_> {
-            let Some(default) = r.default_member()? else {
-                return Ok(None);
+            let mut addresses = r.addresses()?;
+            let to = match r.default_member()? {
+                Some(default) => addresses.remove(&default.row.id),
+                None => addresses.into_values().find(|a| !a.is_empty()),
             };
-            Ok(r.addresses()?
-                .remove(&default.row.id)
-                .and_then(|a| a.into_iter().next()))
+            Ok(to.and_then(|a| a.into_iter().next()))
         })
     }
 
-    /// Sends the email for a check; nothing when the default member has no address.
+    /// Sends the email for a check; nothing when there is no one to send it to.
     ///
     /// # Errors
     /// When the store cannot be read, or the email cannot go.

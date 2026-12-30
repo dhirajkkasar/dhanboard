@@ -1936,6 +1936,12 @@ one in the folder started in, or beside the program, is still used first.
 
 **Different from Python:** with no mailbox set up, the schedule skips the statement check. Python's failed, and notified, every hour.
 
+## Who gets the summary email (2026-12-30)
+
+- With no default member, the summary goes to the first member who has an address. Python sent nothing and
+  said nothing, and members added in the app are never the default, so a new household never got the email.
+  With a default member nothing changes: they get it, or no one does.
+
 ## No other web page by default (2026-12-30)
 
 - `CORS_ORIGINS` left out lists no pages. Python's default was `http://localhost:3000`, its old frontend's
