@@ -11,6 +11,7 @@ use dhan_services::inbox::summary::{
 };
 use dhan_services::inbox::summary_view::FOOTER;
 use dhan_services::inbox::{CheckResponse, CheckedFile};
+use dhan_services::records::LoanRow;
 use jiff::civil::Date;
 use serde_json::Value;
 
@@ -78,6 +79,7 @@ fn facts(c: &Value) -> Facts {
                 xirr: b["xirr"].as_f64(),
             })
             .collect(),
+        loans: Vec::new(),
         late: c["missing"]
             .as_array()
             .expect("missing")
@@ -238,6 +240,76 @@ fn the_email_is_branded_and_says_when_a_part_is_empty() {
             "{part}"
         );
     }
+}
+
+fn loan(label: &str, member_id: Option<i64>, owed: Option<f64>, ends: Option<Date>) -> LoanRow {
+    LoanRow {
+        card_id: 1,
+        member_id,
+        label: label.into(),
+        owed,
+        paid_off: ends,
+        note: owed
+            .is_none()
+            .then(|| "Add \"Balance Owed\" and \"Balance As Of\" to work out what is owed".into()),
+    }
+}
+
+#[test]
+fn open_loans_are_taken_off_net_worth_and_listed_after_the_holdings() {
+    let all = reference();
+    let mut f = facts(&all["cases"][0]);
+    let c = check(&all["cases"][0]);
+    f.total = 1_000_000.0;
+    f.names = [(1, "Asha".to_owned())].into();
+    f.snapshots = vec![SnapshotTotal {
+        date: f.today.saturating_sub(jiff::ToSpan::days(40)),
+        total_value: Paise(80_000_000),
+    }];
+    f.loans = vec![
+        loan(
+            "Home Loan",
+            Some(1),
+            Some(300_000.0),
+            Some("2035-12-01".parse().unwrap()),
+        ),
+        loan("Car Loan A/c 12345678", None, Some(50_000.0), None),
+        loan("Personal Loan", Some(1), None, None),
+    ];
+    let (subject, plain, html) = compose(&f, &c).expect("composed");
+    assert!(!subject.contains('₹'));
+    for part in [&plain, &html] {
+        for said in [
+            "₹6,50,000",
+            "₹10,00,000 in holdings, less ₹3,50,000 owed on loans.",
+            "1 loan has no balance yet, so it is not taken off.",
+            // Past balances of the loans are not kept, so the change is of the holdings.
+            "Holdings up ₹2,00,000 (25.0%) since",
+            "Home Loan",
+            "Asha",
+            "₹3,00,000",
+            "Dec 2035",
+            "Not known",
+        ] {
+            assert!(part.contains(said), "{said}: {part}");
+        }
+        assert!(
+            !part.contains("12345678"),
+            "a typed label can hold a number"
+        );
+        let at = |s: &str| part.find(s).unwrap_or_else(|| panic!("{s}: {part}"));
+        assert!(at("By type") < at("Home Loan"));
+        assert!(at("Home Loan") < at("This month's statements"));
+    }
+
+    // Owing nothing that is known, net worth is the holdings, as it was.
+    f.loans.clear();
+    let (_, plain, html) = compose(&f, &c).expect("composed");
+    assert!(plain.contains("Net worth ₹10,00,000, up ₹2,00,000 (25.0%) since"));
+    assert!(!plain.contains("Loan") && !html.contains("Loan"));
+
+    f.loans = vec![loan("Home Loan", None, Some(f64::INFINITY), None)];
+    assert!(compose(&f, &c).is_err());
 }
 
 #[test]

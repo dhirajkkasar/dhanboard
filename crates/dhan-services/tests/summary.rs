@@ -6,11 +6,13 @@ use std::sync::{Arc, Mutex};
 
 use dhan_domain::{Asset, AssetClass, AssetType, Compounding, DepositType, Member, Paise, Pan};
 use dhan_ports::{
-    Clock, Deposit, MailSender, MailboxError, Notifier, PortfolioSnapshot, Repos, Store,
+    Clock, Deposit, FamilyCategory, MailSender, MailboxError, Notifier, PortfolioSnapshot, Repos,
+    Store,
 };
 use dhan_services::ServiceError;
-use dhan_services::inbox::summary::SummaryService;
+use dhan_services::inbox::summary::{SummaryService, inr};
 use dhan_services::inbox::{CheckResponse, CheckedFile};
+use dhan_services::records::{self, CardInput};
 use dhan_store::{Database, SqliteStore};
 use jiff::Timestamp;
 use jiff::civil::{Date, date};
@@ -181,6 +183,43 @@ fn the_email_goes_to_the_default_member_with_the_month_in_figures() {
             );
         }
     }
+}
+
+#[test]
+fn an_open_loan_on_the_family_page_is_in_the_email() {
+    let s = household();
+    let outbox = Arc::new(Outbox::default());
+    let summary = SummaryService::new(Arc::clone(&s), Arc::new(Fixed), outbox.clone());
+    let holdings = summary.facts().expect("facts").total;
+    write(&s, |r| {
+        let fields = serde_json::json!({"Balance Owed": "1,00,000", "Balance As Of": "05/12/2026", "Interest Rate": "12", "EMI": "10,000"});
+        records::create_card(
+            r,
+            &CardInput {
+                category: FamilyCategory::Loan,
+                label: "Home Loan".into(),
+                member_id: Some(1),
+                fields: fields.as_object().cloned(),
+                notes: None,
+            },
+        )
+    });
+    let check = CheckResponse {
+        dry_run: false,
+        ignored: 0,
+        ignored_by: Vec::new(),
+        ignored_emails: Vec::new(),
+        files: Vec::new(),
+    };
+    assert!(summary.send(&check).expect("sent"));
+    let sent = outbox.sent.lock().expect("lock");
+    let body = &sent[0][2];
+    assert!(
+        body.contains(&format!("Net worth {}.", inr(holdings - 100_000.0))),
+        "{body}"
+    );
+    assert!(body.contains("less ₹1,00,000 owed on loans."), "{body}");
+    assert!(body.contains("Home Loan, Asha: ₹1,00,000 · "), "{body}");
 }
 
 /// People added in the app: none of them is the default.

@@ -724,8 +724,8 @@ missing statements, and recent imports with undo. The eye hides all amounts.
 
 **Loans and net worth.** Net worth on the Overview is what the holdings are worth less what is owed today on the open loans
 of the Family page, for the people chosen; a loan that is nobody's in particular counts when everyone is chosen. A loan with no
-balance yet is listed but not taken off. The chart and the change over time are of the holdings, as before, and the daily
-snapshots and the summary email still record the holdings.
+balance yet is listed but not taken off. The chart, the change over time and the daily
+snapshots are of the holdings, as before. The summary email takes the loans off too, and lists them after the holdings.
 
 **Asset allocation.** Shares are of everything you hold, real estate included. Set a target for equity, debt or gold with **Edit targets**,
 and the range you accept; outside it, Overview says how much to move or add. Real estate takes no target.
