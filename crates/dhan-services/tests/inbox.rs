@@ -5,14 +5,15 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use dhan_domain::{Member, Pan};
+use dhan_domain::{AssetClass, AssetType, Member, Pan, TxnType};
 use dhan_ports::{
-    APP_PASSWORD, Backup, Clock, Mailbox, MailboxError, NoCorpActions, Notifier, RawHeader,
-    SecretError, SecretStore, Store,
+    APP_PASSWORD, Backup, Clock, InboxFile, Mailbox, MailboxError, NoCorpActions, Notifier,
+    RawHeader, SecretError, SecretStore, Store,
 };
 use dhan_services::ServiceError;
 use dhan_services::imports::ImportService;
 use dhan_services::inbox::{InboxService, SettingsUpdate, StatementCheckService};
+use dhan_services::records::{self, NewAsset, NewTxn};
 use dhan_store::{Database, SqliteStore};
 use jiff::Timestamp;
 use jiff::civil::{Date, date};
@@ -472,4 +473,115 @@ fn the_schedule_runs_what_is_due_and_records_it() {
             .all(|m| m == "The statement check failed: the mailbox is not set up yet")
     );
     assert!(matches!(s.run("backup"), Err(ServiceError::NotFound(_))));
+}
+
+fn share(w: &World, name: &str, isin: &str, member: i64) -> i64 {
+    w.store
+        .write(|r| {
+            records::create_asset(
+                r,
+                &NewAsset {
+                    name: name.into(),
+                    member_id: Some(member),
+                    identifier: Some(isin.into()),
+                    mfapi_scheme_code: None,
+                    asset_type: AssetType::StockIn,
+                    asset_class: AssetClass::Equity,
+                    currency: "INR".into(),
+                    is_active: true,
+                    notes: None,
+                },
+            )
+        })
+        .expect("asset")
+        .id
+}
+
+fn trade(w: &World, asset: i64, kind: TxnType, on: Date, units: f64) {
+    w.store
+        .write(|r| {
+            records::create_txn(
+                r,
+                asset,
+                &NewTxn {
+                    kind,
+                    date: on,
+                    units: Some(units),
+                    price_per_unit: None,
+                    forex_rate: None,
+                    amount_inr: 1_000.0,
+                    charges_inr: 0.0,
+                    lot_id: None,
+                    notes: None,
+                    txn_id: None,
+                },
+            )
+        })
+        .expect("trade");
+}
+
+#[test]
+fn a_demat_difference_goes_once_the_trades_are_here() {
+    let _turn = turn();
+    let w = world();
+    let on =
+        |what: &str| format!("{what}, on 31 Oct 2026. Import the tradebook if trades are missing.");
+    let short = share(&w, "TITAN", "INE280A01028", 1);
+    let sold = share(&w, "WIPRO", "INE075A01022", 1);
+    trade(&w, short, TxnType::Buy, date(2025, 12, 1), 50.0);
+    trade(&w, sold, TxnType::Buy, date(2025, 12, 1), 8.0);
+    let said = [
+        on("TITAN: 71 in the demat account, 50 in the tracker"),
+        on(
+            "HAVELLS INDIA LTD (INE176B01034): 5 in the demat account, none in the tracker under this ISIN",
+        ),
+        on("WIPRO: none in the demat account, 8 in the tracker"),
+        "Something else about the statement".to_owned(),
+    ];
+    w.store
+        .write(|r| {
+            r.save_inbox_file(&InboxFile {
+                id: 0,
+                message_key: "made-up".into(),
+                digest: "made-up".into(),
+                filename: "demat.pdf".into(),
+                sender: "someone@example.com".into(),
+                subject: "Statement".into(),
+                received_at: None,
+                kind: Some("cdsl".into()),
+                member_id: Some(1),
+                status: "matched".into(),
+                reasons: said.to_vec(),
+                added: 0,
+                matched: 1,
+                batch_id: None,
+                updated_at: Fixed.now(),
+            })
+            .map_err(ServiceError::from)
+        })
+        .expect("file");
+    let shown = || w.check.files(None).expect("files")[0].reasons.clone();
+    assert_eq!(shown(), said, "nothing changed yet");
+
+    // Part of what is missing: the line says how many there are now.
+    trade(&w, short, TxnType::Buy, date(2026, 3, 24), 10.0);
+    assert_eq!(
+        shown()[0],
+        on("TITAN: 71 in the demat account, 60 in the tracker")
+    );
+    // A trade after the statement's day settles nothing.
+    trade(&w, short, TxnType::Buy, date(2026, 12, 1), 11.0);
+    assert_eq!(
+        shown()[0],
+        on("TITAN: 71 in the demat account, 60 in the tracker")
+    );
+
+    trade(&w, short, TxnType::Buy, date(2026, 3, 25), 11.0);
+    trade(&w, sold, TxnType::Sell, date(2026, 5, 4), 8.0);
+    let missing = share(&w, "HAVELLS", "INE176B01034", 1);
+    trade(&w, missing, TxnType::Buy, date(2026, 6, 1), 5.0);
+    assert_eq!(shown(), ["Something else about the statement"]);
+    // The record itself stays as the statement was read.
+    let kept = w.store.read(|r| r.inbox_files(None)).expect("read");
+    assert_eq!(kept[0].reasons, said);
 }

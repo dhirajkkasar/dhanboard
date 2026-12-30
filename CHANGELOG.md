@@ -60,6 +60,7 @@ What a user notices in each release. Dates are when it was published.
 - A holding with no price is named on the overview, because net worth leaves it out
 
 ### Fixed
+- The demat warning on the Imports and setup pages goes away once the missing trades are imported
 - The pages no longer stop loading after several reloads, or with six Dhanboard tabs open
 - On Linux, the library that talks to the Secret Service is updated for a security advisory (RUSTSEC-2026-0740)
 - The summary email goes out when people were added in the app: to the first person with an address. The Statements by email page

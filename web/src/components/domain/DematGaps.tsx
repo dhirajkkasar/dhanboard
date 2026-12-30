@@ -41,7 +41,7 @@ export function DematGaps({ files }: { files: readonly InboxFile[] }) {
           </details>
         )
       })}
-      <p className="mt-3 text-sm text-secondary">Compared when the statement was read. The next demat statement compares again.</p>
+      <p className="mt-3 text-sm text-secondary">Import what is missing and this goes away.</p>
     </section>
   )
 }

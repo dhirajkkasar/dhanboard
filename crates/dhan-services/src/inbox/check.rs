@@ -20,6 +20,7 @@ use super::expected::{MONTHLY, Missing, missing_statements, one_month_after};
 use super::service::{InboxService, OpenedFile, OpenedMessage};
 use crate::error::{ServiceError, ServiceResult};
 use crate::imports::commit::{TxnPreview, preview_of};
+use crate::imports::trial::demat_notes_now;
 use crate::imports::{FileToRead, ImportService, format_of};
 
 /// One check at a time, in this program.
@@ -589,17 +590,25 @@ impl<S: Store + TrialCopy> StatementCheckService<S> {
         })
     }
 
-    /// The files read, with one status or all.
+    /// The files read, with one status or all. What a demat statement differed on is compared
+    /// again with the holdings as they are now.
     ///
     /// # Errors
     /// When the store cannot be read.
     pub fn files(&self, status: Option<&str>) -> ServiceResult<Vec<CheckedFile>> {
-        Ok(self
-            .store
-            .read(|r| r.inbox_files(status))?
-            .into_iter()
-            .map(CheckedFile::from)
-            .collect())
+        self.store.read(|r| {
+            let mut files = Vec::new();
+            for row in r.inbox_files(status)? {
+                let mut file = CheckedFile::from(row);
+                if file.kind.as_deref() == Some("cdsl")
+                    && matches!(file.status.as_str(), "saved" | "matched")
+                {
+                    file.reasons = demat_notes_now(r, file.member_id, &file.reasons)?;
+                }
+                files.push(file);
+            }
+            Ok(files)
+        })
     }
 
     /// Monthly statements that have not come for a member who gets them.
