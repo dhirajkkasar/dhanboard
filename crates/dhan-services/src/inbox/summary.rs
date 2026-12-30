@@ -16,9 +16,9 @@ use jiff::{Span, ToSpan};
 use regex::Regex;
 
 use super::check::{CheckResponse, CheckedFile, late_statements};
-use super::summary_view::{GoalBar, Report, TypeRow, as_html, as_text};
+use super::summary_view::{GoalBar, LoanLine, Report, TypeRow, as_html, as_text};
 use crate::error::{ServiceError, ServiceResult};
-use crate::records::RecordsService;
+use crate::records::{self, LoanRow, RecordsService};
 use crate::returns::ReturnsService;
 
 /// FDs maturing within this many days are listed.
@@ -213,6 +213,8 @@ pub struct Facts {
     pub total: f64,
     pub breakdown: Vec<TypeFigures>,
     pub late: Vec<LateStatement>,
+    /// The open loans of the Family page.
+    pub loans: Vec<LoanRow>,
     /// Each goal's target and what it holds.
     pub goals: Vec<(f64, f64)>,
 }
@@ -231,6 +233,7 @@ pub fn compose(facts: &Facts, check: &CheckResponse) -> ServiceResult<(String, S
     );
     let amounts = std::iter::once(facts.total)
         .chain(facts.breakdown.iter().flat_map(|b| [b.invested, b.value]))
+        .chain(facts.loans.iter().filter_map(|l| l.owed))
         .chain(
             facts
                 .goals
@@ -275,24 +278,6 @@ fn report(f: &Facts, files: &[CheckedFile]) -> Report {
             .and_then(|id| f.names.get(&id))
             .map_or("someone not known", String::as_str)
     };
-
-    let mut breakdown: Vec<&TypeFigures> = f.breakdown.iter().collect();
-    breakdown.sort_by(|a, b| {
-        b.value
-            .partial_cmp(&a.value)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
-    let types = breakdown
-        .iter()
-        .map(|row| TypeRow {
-            label: type_label(&row.asset_type).to_owned(),
-            invested: inr(row.invested),
-            value: inr(row.value),
-            xirr: row
-                .xirr
-                .map_or_else(|| "—".to_owned(), |x| format!("{}%", fixed_2(x * 100.0))),
-        })
-        .collect();
 
     let mut sections = vec![(
         "This month's statements".to_owned(),
@@ -354,14 +339,25 @@ fn report(f: &Facts, files: &[CheckedFile]) -> Report {
     let month_ago = today.saturating_sub(days(MONTH_AGO));
     let earlier = f.snapshots.iter().rfind(|s| s.date <= month_ago);
     let (change, fell) = change(f.total, earlier);
+    // As on the Overview: the holdings less what is owed today on the open loans.
+    let owed = py_sum(f.loans.iter().filter_map(|l| l.owed));
     Report {
         date: day(today),
         month: today.strftime("%B %Y").to_string(),
-        net_worth: inr(f.total),
-        change,
+        net_worth: inr(f.total - owed),
+        after_loans: after_loans(f.total, owed, &f.loans),
+        // The loans' past balances are not kept, so the change is of the holdings alone.
+        change: change.map(|c| {
+            if owed > 0.0 {
+                format!("holdings {c}")
+            } else {
+                c
+            }
+        }),
         fell,
         goals: goal_bar(&f.goals),
-        types,
+        types: type_rows(&f.breakdown),
+        loans: loan_lines(&f.loans, &whose),
         sections,
     }
 }
@@ -369,6 +365,62 @@ fn report(f: &Facts, files: &[CheckedFile]) -> Report {
 #[allow(clippy::cast_precision_loss)]
 fn rupees(p: Paise) -> f64 {
     p.0 as f64 / 100.0
+}
+
+/// How net worth comes from the holdings and the loans, in the Overview's words.
+fn after_loans(total: f64, owed: f64, loans: &[LoanRow]) -> Vec<String> {
+    let mut said = Vec::new();
+    if owed > 0.0 {
+        said.push(format!(
+            "{} in holdings, less {} owed on loans.",
+            inr(total),
+            inr(owed)
+        ));
+    }
+    match loans.iter().filter(|l| l.owed.is_none()).count() {
+        0 => {}
+        1 => said.push("1 loan has no balance yet, so it is not taken off.".into()),
+        n => said.push(format!(
+            "{n} loans have no balance yet, so they are not taken off."
+        )),
+    }
+    said
+}
+
+/// The types, the largest first.
+fn type_rows(breakdown: &[TypeFigures]) -> Vec<TypeRow> {
+    let mut breakdown: Vec<&TypeFigures> = breakdown.iter().collect();
+    breakdown.sort_by(|a, b| {
+        b.value
+            .partial_cmp(&a.value)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    breakdown
+        .iter()
+        .map(|row| TypeRow {
+            label: type_label(&row.asset_type).to_owned(),
+            invested: inr(row.invested),
+            value: inr(row.value),
+            xirr: row
+                .xirr
+                .map_or_else(|| "—".to_owned(), |x| format!("{}%", fixed_2(x * 100.0))),
+        })
+        .collect()
+}
+
+fn loan_lines<'a>(loans: &[LoanRow], whose: &impl Fn(Option<i64>) -> &'a str) -> Vec<LoanLine> {
+    loans
+        .iter()
+        .map(|l| LoanLine {
+            // Typed by hand: it can hold an account number.
+            label: safe(&l.label),
+            owner: l.member_id.map(|id| whose(Some(id)).to_owned()),
+            owed: l.owed.map_or_else(|| "Not known".into(), inr),
+            ends: l
+                .paid_off
+                .map_or_else(|| "—".into(), |d| d.strftime("%b %Y").to_string()),
+        })
+        .collect()
 }
 
 /// Files of one kind, member and outcome.
@@ -530,7 +582,7 @@ impl<S: Store> SummaryService<S> {
                 since: m.last_received.to_zoned_datetime(tz.clone()).date(),
             })
             .collect();
-        let (names, snapshots, fds) = self.store.read(|r| -> ServiceResult<_> {
+        let (names, snapshots, fds, loans) = self.store.read(|r| -> ServiceResult<_> {
             let names = r
                 .members()?
                 .into_iter()
@@ -555,7 +607,7 @@ impl<S: Store> SummaryService<S> {
                     });
                 }
             }
-            Ok((names, snapshots, fds))
+            Ok((names, snapshots, fds, records::loans(r, today)?))
         })?;
         Ok(Facts {
             today,
@@ -565,6 +617,7 @@ impl<S: Store> SummaryService<S> {
             total,
             breakdown,
             late,
+            loans,
             goals,
         })
     }

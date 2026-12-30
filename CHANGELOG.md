@@ -31,7 +31,8 @@ What a user notices in each release. Dates are when it was published.
 
 ### Changed
 - Net worth on the Overview takes off what is owed on the open loans of the Family page, and the Overview lists those loans.
-  The chart, the daily snapshots and the summary email are still of the holdings
+  The chart and the daily snapshots are still of the holdings
+- The summary email takes open loans off net worth too, and lists them after the holdings
 - No other web page may reach the data unless you list it in `CORS_ORIGINS`. A page at `http://localhost:3000` could before; if your
   `.env` was copied from `.env.example`, delete its `CORS_ORIGINS` line
 - The summary email has the Dhanboard name and logo, comes from "Dhanboard", keeps amounts out of the inbox preview, and says so when

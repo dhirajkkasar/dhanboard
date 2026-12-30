@@ -44,6 +44,17 @@ pub struct TypeRow {
     pub xirr: String,
 }
 
+/// An open loan.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LoanLine {
+    pub label: String,
+    /// `None` when it is the household's.
+    pub owner: Option<String>,
+    pub owed: String,
+    /// `Dec 2035`, or a dash.
+    pub ends: String,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Report {
     /// `30 Dec 2026`.
@@ -51,11 +62,14 @@ pub struct Report {
     /// `December 2026`.
     pub month: String,
     pub net_worth: String,
+    /// How the loans change net worth; empty with none.
+    pub after_loans: Vec<String>,
     /// `up ₹50,000 (5.0%) since 21 Nov 2026`.
     pub change: Option<String>,
     pub fell: bool,
     pub goals: Option<GoalBar>,
     pub types: Vec<TypeRow>,
+    pub loans: Vec<LoanLine>,
     /// Each section's title and lines.
     pub sections: Vec<(String, Vec<String>)>,
 }
@@ -67,17 +81,18 @@ const NO_GOALS: &str = "No goals yet. Add one on the Goals page to follow it her
 const PREVIEW: &str = "Your net worth, goals and statements, in one place.";
 
 pub fn as_text(r: &Report) -> String {
-    let mut lines = vec![
-        format!("Dhanboard, {}", r.date),
-        String::new(),
-        format!(
-            "Net worth {}{}.",
-            r.net_worth,
-            r.change
-                .as_ref()
-                .map_or(String::new(), |c| format!(", {c}"))
-        ),
-    ];
+    let mut lines = vec![format!("Dhanboard, {}", r.date), String::new()];
+    if r.after_loans.is_empty() {
+        let change = r
+            .change
+            .as_ref()
+            .map_or(String::new(), |c| format!(", {c}"));
+        lines.push(format!("Net worth {}{change}.", r.net_worth));
+    } else {
+        lines.push(format!("Net worth {}.", r.net_worth));
+        lines.extend(r.after_loans.iter().cloned());
+        lines.extend(r.change.iter().map(|c| format!("{}.", capitalised(c))));
+    }
     if r.change.is_none() {
         lines.push(NO_CHANGE.into());
     }
@@ -95,6 +110,14 @@ pub fn as_text(r: &Report) -> String {
             "  {}: {} · {} · {}",
             t.label, t.invested, t.value, t.xirr
         ));
+    }
+    if !r.loans.is_empty() {
+        lines.push(String::new());
+        lines.push("Loans (owed now · paid off in)".into());
+    }
+    for l in &r.loans {
+        let whose = l.owner.as_ref().map_or(String::new(), |o| format!(", {o}"));
+        lines.push(format!("  {}{whose}: {} · {}", l.label, l.owed, l.ends));
     }
     for (title, said) in &r.sections {
         lines.push(String::new());
@@ -151,32 +174,56 @@ fn goal_bar(g: &GoalBar) -> String {
     )
 }
 
-fn types(rows: &[TypeRow]) -> String {
-    let cells = |values: [&str; 4], tag: &str, style: &str| {
+/// A table: the first column to the left, the others to the right.
+fn table<const N: usize>(head: [&str; N], rows: &[[String; N]]) -> String {
+    let cells = |values: [&str; N], tag: &str, style: &str| {
         let mut out = String::from("<tr>");
         for (i, v) in values.iter().enumerate() {
             let (align, pad) = if i == 0 { ("left", 0) } else { ("right", 10) };
             let _ = write!(
                 out,
-                r#"<{tag} align="{align}" style="padding:10px 0 10px {pad}px;{style}">{}</{tag}>"#,
-                text(v)
+                r#"<{tag} align="{align}" style="padding:10px 0 10px {pad}px;{style}">{v}</{tag}>"#,
             );
         }
         out + "</tr>"
     };
     let head = cells(
-        ["Type", "Invested", "Current value", "XIRR"],
+        head,
         "th",
         &format!("font-size:13px;font-weight:400;color:{GREY}"),
     );
     let style = format!("font-size:14px;color:{INK};border-top:1px solid {LINE}");
     let body: String = rows
         .iter()
-        .map(|t| cells([&t.label, &t.invested, &t.value, &t.xirr], "td", &style))
+        .map(|r| cells(r.each_ref().map(String::as_str), "td", &style))
         .collect();
     format!(
         r#"<table width="100%" cellpadding="0" cellspacing="0" border="0">{head}{body}</table>"#
     )
+}
+
+fn types(rows: &[TypeRow]) -> String {
+    let rows: Vec<_> = rows
+        .iter()
+        .map(|t| [&t.label, &t.invested, &t.value, &t.xirr].map(|v| text(v)))
+        .collect();
+    table(["Type", "Invested", "Current value", "XIRR"], &rows)
+}
+
+fn loans(rows: &[LoanLine]) -> String {
+    let rows: Vec<_> = rows
+        .iter()
+        .map(|l| {
+            let owner = l.owner.as_ref().map_or(String::new(), |o| {
+                format!(
+                    r#"<br><span style="font-size:13px;color:{GREY}">{}</span>"#,
+                    text(o)
+                )
+            });
+            [text(&l.label) + &owner, text(&l.owed), text(&l.ends)]
+        })
+        .collect();
+    table(["Loan", "Owed now", "Paid off in"], &rows)
 }
 
 /// The first character in capitals, as Python's `s[0].upper() + s[1:]`.
@@ -209,12 +256,20 @@ pub fn as_html(r: &Report) -> String {
         Some(c) => (GAIN, capitalised(c)),
         None => (GREY, NO_CHANGE.to_owned()),
     };
+    let mut after_loans = String::new();
+    for l in &r.after_loans {
+        let _ = write!(
+            after_loans,
+            r#"<p style="margin:8px 0 0;font-size:14px;line-height:1.4;color:{GREY}">{}</p>"#,
+            text(l)
+        );
+    }
     let mut blocks = vec![
         format!(
             r#"<tr><td height="4" bgcolor="{GOLD}" style="height:4px;font-size:0;line-height:0;border-radius:14px 14px 0 0"></td></tr>"#
         ),
         format!(
-            r#"<tr><td style="padding:26px 24px 24px"><p style="margin:0;font-size:15px;color:{GREY}">Net worth, {}</p><p style="margin:6px 0 0;{SERIF};font-size:42px;line-height:1.1;color:{INK}">{}</p><p style="margin:10px 0 0;font-size:15px;color:{colour}">{}</p></td></tr>"#,
+            r#"<tr><td style="padding:26px 24px 24px"><p style="margin:0;font-size:15px;color:{GREY}">Net worth, {}</p><p style="margin:6px 0 0;{SERIF};font-size:42px;line-height:1.1;color:{INK}">{}</p>{after_loans}<p style="margin:10px 0 0;font-size:15px;color:{colour}">{}</p></td></tr>"#,
             text(&r.month),
             text(&r.net_worth),
             text(&change)
@@ -229,6 +284,9 @@ pub fn as_html(r: &Report) -> String {
         )),
         block(&(heading("By type") + &types(&r.types))),
     ];
+    if !r.loans.is_empty() {
+        blocks.push(block(&(heading("Loans") + &loans(&r.loans))));
+    }
     for (title, said) in &r.sections {
         let mut lines = String::new();
         for l in said {

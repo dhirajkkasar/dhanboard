@@ -1936,6 +1936,12 @@ one in the folder started in, or beside the program, is still used first.
 
 **Different from Python:** with no mailbox set up, the schedule skips the statement check. Python's failed, and notified, every hour.
 
+## Loans in the summary email (2026-12-30)
+
+- Net worth in the email is the holdings less what is owed on the Family page's open loans, as on the Overview,
+  and a Loans section follows the holdings. The change since a month ago is of the holdings, and says so, because
+  the loans' past balances are not kept. With no loans the email is as before. Python left loans out.
+
 ## The summary email's look (2026-12-30)
 
 - Asked for by the owner: Dhanboard's name in the subject and as the sender, the logo (carried in the email), a
