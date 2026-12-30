@@ -48,6 +48,7 @@ What a user notices in each release. Dates are when it was published.
 - A holding with no price is named on the overview, because net worth leaves it out
 
 ### Fixed
+- On Linux, the library that talks to the Secret Service is updated for a security advisory (RUSTSEC-2026-0740)
 - On a Mac, a Keychain problem says what went wrong and what to do
 - Dhanboard opens from a link on another site
 - The demo's tax return can be opened, and its net worth history reaches today
