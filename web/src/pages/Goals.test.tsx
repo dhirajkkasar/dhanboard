@@ -48,7 +48,7 @@ describe('goals', () => {
     const user = userEvent.setup()
     served.routes['/api/goals/allocations'] = () => json(fixtures.goals)
     const router = openApp('/goals?tab=assign')
-    const share = await screen.findByRole('combobox', { name: 'AMZN, share for Wealth Corpus' })
+    const share = await screen.findByRole('combobox', { name: 'MSFT, share for Wealth Corpus' })
     await user.selectOptions(share, '100')
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(sent('/api/goals/allocations', 'PUT')).toHaveLength(1))
@@ -102,7 +102,7 @@ describe('family info', () => {
     expect(await screen.findByRole('heading', { name: 'Family info' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: /^SBI Savings Account/, expanded: false })).toBeInTheDocument()
     const gaps = screen.getByRole('heading', { name: 'No card mentions these yet' }).closest('section')!
-    expect(within(gaps).getByText('AAPL')).toBeInTheDocument()
+    expect(within(gaps).getByText('GOOGL')).toBeInTheDocument()
   })
 
   it('keeps numbers hidden until asked, and always in private mode', async () => {

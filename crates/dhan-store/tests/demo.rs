@@ -35,8 +35,8 @@ fn the_demo_has_history_up_to_today_and_no_unreadable_return() {
     assert_eq!(points[0].0, "2025-03-07");
     assert_eq!(points[104].0, "2027-03-05");
     // It ends at what the holdings are worth, having grown on the way, with falls too.
-    assert_eq!(points[104].1, 2_108_451_000);
-    assert!(points[0].1 < 1_800_000_000, "{:?}", points[0]);
+    assert_eq!(points[104].1, 2_011_448_000);
+    assert!(points[0].1 < 1_700_000_000, "{:?}", points[0]);
     assert!(points.windows(2).filter(|w| w[1].1 < w[0].1).count() > 10);
     let returns: i64 = db
         .query_row("SELECT count(*) FROM itr_returns", [], |r| r.get(0))

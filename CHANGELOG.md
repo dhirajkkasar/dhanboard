@@ -33,6 +33,7 @@ What a user notices in each release. Dates are when it was published.
 - Start at login, and notifications, on Windows and Linux too
 
 ### Changed
+- The demo household holds other, newly made-up investments
 - Net worth on the Overview takes off what is owed on the open loans of the Family page, and the Overview lists those loans.
   The chart and the daily snapshots are still of the holdings
 - Schedule FA of the tax return has a row for each vesting or purchase of a foreign share (Table A3), each with its own values,

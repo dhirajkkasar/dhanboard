@@ -26,20 +26,20 @@ describe('the overview', () => {
   it('shows net worth and its figures as the server worked them out', async () => {
     const errors = vi.spyOn(console, 'error')
     openApp('/')
-    expect(await screen.findByText('₹2.11 Cr')).toBeInTheDocument()
-    expect(screen.getByText('₹2,10,84,500')).toBeInTheDocument()
-    expect(screen.getByText('₹1.89 Cr')).toBeInTheDocument()                // invested
-    expect(screen.getByText('+₹23.4 L')).toBeInTheDocument()                // gain on what is held
-    expect(screen.getByText('+12.4%')).toBeInTheDocument()
-    expect(screen.getByText('+₹40.3 L')).toBeInTheDocument()                // all-time P&L
-    await waitFor(() => expect(screen.getAllByText('+4.0%')).toHaveLength(2)) // XIRR, and again beside the index fund
+    expect(await screen.findByText('₹2.01 Cr')).toBeInTheDocument()
+    expect(screen.getByText('₹2,01,14,486')).toBeInTheDocument()
+    expect(screen.getByText('₹1.71 Cr')).toBeInTheDocument()                // invested
+    expect(screen.getByText('+₹31.9 L')).toBeInTheDocument()                // gain on what is held
+    expect(screen.getByText('+18.7%')).toBeInTheDocument()
+    expect(screen.getByText('+₹48.0 L')).toBeInTheDocument()                // all-time P&L
+    await waitFor(() => expect(screen.getAllByText('+4.8%')).toHaveLength(2)) // XIRR, and again beside the index fund
     expect(errors).not.toHaveBeenCalled()
   })
 
   it('lists what needs attention', async () => {
     openApp('/')
     const att = (await screen.findByRole('heading', { name: 'Needs attention' })).closest('section')!
-    expect(await within(att).findByText('Equity is 31.1 points below your target')).toBeInTheDocument()
+    expect(await within(att).findByText('Equity is 42.8 points below your target')).toBeInTheDocument()
     expect(await within(att).findByText('Bengaluru Apartment (Whitefield) has an old value')).toBeInTheDocument()
     expect(within(att).getByText('11 months')).toBeInTheDocument()
     expect(within(att).getByText('Unrecognised file needs your check')).toBeInTheDocument()
@@ -47,10 +47,10 @@ describe('the overview', () => {
 
   it('shows each type’s share and result, largest first', async () => {
     openApp('/')
-    await screen.findByText('₹2.11 Cr')
+    await screen.findByText('₹2.01 Cr')
     const types = section('What each type returned')
     const names = within(types).getAllByRole('link').map((a) => a.querySelector('b')?.textContent).filter(Boolean)
-    expect(names.slice(0, 3)).toEqual(['Real estate', 'US stocks', 'EPF'])
+    expect(names.slice(0, 3)).toEqual(['Real estate', 'EPF', 'US stocks'])
     expect(within(types).getByRole('link', { name: /Real estate/ })).toHaveAttribute('href', '/holdings?type=REAL_ESTATE')
     // A type with nothing held now is left out.
     expect(names).not.toContain('Mutual funds')
@@ -60,16 +60,16 @@ describe('the overview', () => {
     openApp('/')
     const list = (await screen.findByRole('heading', { name: 'Best and worst' })).closest('section')!
     const best = fixtures.portfolio.gainers.gainers[0]
-    expect(within(list).getByRole('link', { name: /SGBJUN29II/ })).toHaveAttribute('href', `/assets/detail?id=${best.asset_id}`)
-    expect(within(list).getByText('+98.2%')).toBeInTheDocument()
-    expect(within(list).getByText('\u221284.2%')).toBeInTheDocument()
+    expect(within(list).getByRole('link', { name: /Alphabet Inc/ })).toHaveAttribute('href', `/assets/detail?id=${best.asset_id}`)
+    expect(within(list).getByText('+99.0%')).toBeInTheDocument()
+    expect(within(list).getByText('\u22120.6%')).toBeInTheDocument()
   })
 
   it('compares the classes with their targets', async () => {
     openApp('/')
     const alloc = (await screen.findByRole('heading', { name: 'Asset allocation' })).closest('section')!
     expect(within(alloc).getByText(/Equity is outside your range/)).toBeInTheDocument()
-    expect(within(alloc).getByText('28.9%')).toBeInTheDocument()
+    expect(within(alloc).getByText('17.2%')).toBeInTheDocument()
   })
 
   it('saves new targets for the household', async () => {
@@ -96,14 +96,14 @@ describe('the overview', () => {
   it('follows whose holdings are chosen', async () => {
     const user = userEvent.setup()
     openApp('/')
-    await screen.findByText('₹2.11 Cr')
+    await screen.findByText('₹2.01 Cr')
     await user.click(screen.getByRole('button', { name: 'Whose holdings: Everyone' }))
     await user.click(screen.getByRole('button', { name: 'Only Ravi Tester' }))
     expect(await screen.findByRole('heading', { name: 'Net worth, Ravi Tester' })).toBeInTheDocument()
     // Ravi's own figures, and none of everyone's.
     // In the hero, and again beside the index fund.
     await waitFor(() => expect(screen.getAllByText(formatINRShort(fixtures.holdings2.total.current_value))).toHaveLength(2))
-    expect(screen.queryByText('₹2.11 Cr')).toBeNull()
+    expect(screen.queryByText('₹2.01 Cr')).toBeNull()
     expect(served.calls.some((c) => c.url.startsWith('/api/holdings?member_ids=2'))).toBe(true)
     expect(served.calls.some((c) => c.url.startsWith('/api/portfolio?member_ids=2'))).toBe(true)
   })
@@ -111,9 +111,9 @@ describe('the overview', () => {
   it('hides every amount in private mode', async () => {
     const user = userEvent.setup()
     openApp('/')
-    await screen.findByText('₹2.11 Cr')
+    await screen.findByText('₹2.01 Cr')
     await user.click(screen.getByRole('button', { name: 'Hide amounts' }))
-    expect(screen.queryByText('₹2.11 Cr')).toBeNull()
+    expect(screen.queryByText('₹2.01 Cr')).toBeNull()
     expect(document.body.textContent).not.toMatch(/₹\s?\d/)
   })
 
@@ -136,7 +136,7 @@ describe('the overview', () => {
 
   it('names a deposit that matures soon, and gains that can still be booked tax-free', async () => {
     const holdings = structuredClone(fixtures.holdings)
-    const fd = holdings.holdings.find((h) => h.name === 'SBI FD — Family 2027')!
+    const fd = holdings.holdings.find((h) => h.name === 'Canara Bank FD 2027')!
     fd.matures_on = '2027-01-10'
     served.routes['/api/holdings'] = () => json(holdings)
     served.routes['/api/tax/1/2026-27'] = () => json({
@@ -148,7 +148,7 @@ describe('the overview', () => {
     served.routes['/api/tax/2/2026-27'] = () => json({ error: { code: 'UNWORKABLE', message: 'No rules' } }, 422)
     openApp('/')
     const att = (await screen.findByRole('heading', { name: 'Needs attention' })).closest('section')!
-    expect(await within(att).findByText('SBI FD — Family 2027 matures on 10 Jan 2027')).toBeInTheDocument()
+    expect(await within(att).findByText('Canara Bank FD 2027 matures on 10 Jan 2027')).toBeInTheDocument()
     expect(within(att).getByText('14 days')).toBeInTheDocument()
     expect(await within(att).findByText('₹1,00,000 of gains can still be booked tax-free')).toBeInTheDocument()
     expect(within(att).getByRole('link', { name: /tax-free/ })).toHaveAttribute('href', '/tax?tab=save&member=1')
@@ -174,7 +174,7 @@ describe('the overview', () => {
 
     it('is not offered when holdings are saved', async () => {
       openApp('/')
-      await screen.findByText('₹2.11 Cr')
+      await screen.findByText('₹2.01 Cr')
       expect(screen.queryByRole('heading', { name: 'Get started' })).toBeNull()
     })
 

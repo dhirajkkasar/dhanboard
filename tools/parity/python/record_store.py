@@ -1,6 +1,6 @@
 """A Python app database at its last migration, for `dhan migrate` to be checked against.
 
-Builds it with the app's own migrations and demo seed (made-up data only), adds made-up rows
+Builds it with the app's own migrations and demo seed, gives it invented holdings (invent.py), adds made-up rows
 to the tables the seed leaves empty, and writes, under DIR (tools/parity/reference/store):
   demo.sqlite   the database
   rows.json     every row of every table, as Python's sqlite3 reads it
@@ -17,6 +17,8 @@ import sys
 import tempfile
 from datetime import date, datetime
 from pathlib import Path
+
+from invent import invent
 
 FIXED = datetime(2026, 12, 20, 9, 30, 0, 123456)
 
@@ -147,6 +149,7 @@ def main(folder: str) -> None:
         db = Path(tmp) / "demo.sqlite"
         build(db)
         tidy(db)
+        invent(db)
         con = sqlite3.connect(db)
         con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         con.execute("PRAGMA journal_mode=DELETE")

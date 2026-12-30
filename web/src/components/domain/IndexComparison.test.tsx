@@ -24,7 +24,7 @@ describe('the index fund comparison', () => {
     openApp('/')
     const box = await section()
     expect(await within(box).findByText('₹1.97 Cr')).toBeInTheDocument()       // the fund
-    expect(within(box).getByText('₹2.11 Cr')).toBeInTheDocument()              // the holdings
+    expect(within(box).getByText('₹2.01 Cr')).toBeInTheDocument()              // the holdings
     expect(within(box).getByText('+8.1%')).toBeInTheDocument()                 // the fund's XIRR
     expect(within(box).getByText(/UTI Nifty 50 Index Fund, Direct Plan, Growth/)).toBeInTheDocument()
     expect(within(box).getByText(/dividends of its shares are in its price/)).toBeInTheDocument()
@@ -36,12 +36,12 @@ describe('the index fund comparison', () => {
     served.routes['/api/benchmark'] = (q) => json({
       fund: 'UTI Nifty 50 Index Fund, Direct Plan, Growth', scheme_code: '120716', dividends_included: true, message: null,
       compared: q.get('asset_id') === '54'
-        ? { from: '2023-03-15', priced_on: '2026-12-24', your_value: 5136728.4, your_xirr: 0.045972, fund_value: 5400000, fund_xirr: 0.062 }
+        ? { from: '2023-11-15', priced_on: '2026-12-24', your_value: 2652300, your_xirr: 0.058392, fund_value: 2800000, fund_xirr: 0.062 }
         : null,
     })
     openApp('/assets/detail?id=54')
     const box = await section()
-    expect(await within(box).findByText('₹54.0 L')).toBeInTheDocument()
+    expect(await within(box).findByText('₹28.0 L')).toBeInTheDocument()
     expect(served.calls.some((c) => c.url.includes('/api/benchmark?asset_id=54'))).toBe(true)
   })
 
