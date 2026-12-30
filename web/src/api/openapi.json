@@ -1424,6 +1424,19 @@
         }
       }
     },
+    "/api/inbox/summary-email": {
+      "get": {
+        "tags": [
+          "inbox"
+        ],
+        "operationId": "summary_email",
+        "responses": {
+          "200": {
+            "description": "When the last summary email was tried since the server started (`at`), and its `outcome`: `sent_to` an address, `not_sent` with why, or `no_address`. Null before the first"
+          }
+        }
+      }
+    },
     "/api/inbox/test": {
       "post": {
         "tags": [

@@ -28,7 +28,7 @@ use crate::routes::{
         tax::page, tax::income, tax::add_payment, tax::delete_payment,
         setup::page, setup::change,
         imports::preview, imports::preview_file, imports::commit, imports::batches, imports::undo,
-        inbox::page, inbox::settings, inbox::test, inbox::check, inbox::file, inbox::later,
+        inbox::page, inbox::settings, inbox::test, inbox::check, inbox::summary_email, inbox::file, inbox::later,
         itr::list, itr::create, itr::get, itr::input, itr::document, itr::foreign_values,
         itr::settle, itr::revise, itr::assemble, itr::generate, itr::file,
     ),

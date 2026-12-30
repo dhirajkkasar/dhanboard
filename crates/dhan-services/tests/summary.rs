@@ -11,7 +11,7 @@ use dhan_ports::{
 };
 use dhan_services::ServiceError;
 use dhan_services::inbox::summary::{SummaryService, inr};
-use dhan_services::inbox::{CheckResponse, CheckedFile};
+use dhan_services::inbox::{CheckResponse, CheckedFile, SummaryEmail};
 use dhan_services::records::{self, CardInput};
 use dhan_store::{Database, SqliteStore};
 use jiff::Timestamp;
@@ -160,7 +160,10 @@ fn the_email_goes_to_the_default_member_with_the_month_in_figures() {
             ),
         ],
     };
-    assert!(summary.send(&check).expect("sent"));
+    assert_eq!(
+        summary.send(&check).expect("sent").as_deref(),
+        Some("asha@example.com")
+    );
     let sent = outbox.sent.lock().expect("lock");
     let [to, subject, body, html] = &sent[0];
     assert_eq!(to, "asha@example.com");
@@ -211,7 +214,10 @@ fn an_open_loan_on_the_family_page_is_in_the_email() {
         ignored_emails: Vec::new(),
         files: Vec::new(),
     };
-    assert!(summary.send(&check).expect("sent"));
+    assert_eq!(
+        summary.send(&check).expect("sent").as_deref(),
+        Some("asha@example.com")
+    );
     let sent = outbox.sent.lock().expect("lock");
     let body = &sent[0][2];
     assert!(
@@ -261,7 +267,9 @@ fn without_an_address_nothing_is_sent_and_a_failed_send_is_told() {
         ignored_emails: Vec::new(),
         files: Vec::new(),
     };
-    assert!(!summary.send(&check).expect("nothing to send"));
+    assert_eq!(summary.send(&check).expect("nothing to send"), None);
+    let said = summary.report(&check, &Notes::default());
+    assert_eq!(said, SummaryEmail::NoAddress);
     assert!(outbox.sent.lock().expect("lock").is_empty());
 
     let s = household();
@@ -270,9 +278,12 @@ fn without_an_address_nothing_is_sent_and_a_failed_send_is_told() {
         ..Outbox::default()
     });
     let notes = Notes::default();
-    SummaryService::new(s, Arc::new(Fixed), broken).report(&check, &notes);
+    let said = SummaryService::new(s, Arc::new(Fixed), broken).report(&check, &notes);
+    assert_eq!(said, SummaryEmail::NotSent("no network".into()));
+    let sent = SummaryEmail::SentTo("asha@example.com".into());
+    assert!(!format!("{sent:?}").contains('@'), "no address in a log");
     assert_eq!(
         *notes.0.lock().expect("lock"),
-        ["The monthly email could not be sent: no network"]
+        ["The summary email could not be sent: no network"]
     );
 }

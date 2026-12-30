@@ -2,7 +2,7 @@
 import { ApiError, call, pathWith, send } from '@/api/client'
 import type {
   BackupStatus, CorpActionsFetched, AllocationResponse, AllocationTargets, ChosenPreview, ImportCommitted, SetupChange, SetupState, NewEntry, NewTypedAsset, Transaction, Asset, AssetPage, ItrDecision, ItrDraft, ItrFiledImport, ItrForm16Upload, ItrInput, ItrReadiness, ItrReturnDetail, ItrReturnPage, ItrReturnSummary, ItrValidation, CheckResult, Retirement, ImportBatch, InboxFile, IncomeKind, TaxPayment, TaxPaymentInput, TaxSummaryResponse, UnrealisedResponse, FamilyCard, FamilyCardInput, GoalInput, GoalProjection, HoldingShares, MissingFamilyCard, MailboxSettings, MailboxSettingsInput, ConnectionTest, AssetType, LotsResponse, PaginatedTransactions, Valuation, Goal, HarvestResponse, HoldingsResponse, InboxPage, Loan, Member, Meta,
-  Benchmark, PortfolioPage, PortfolioSnapshot, PricesRefreshed,
+  Benchmark, PortfolioPage, PortfolioSnapshot, PricesRefreshed, SummaryEmail,
 } from '@/api/types'
 
 type Signal = AbortSignal | undefined
@@ -191,6 +191,7 @@ export const api = {
     remindLater: (memberId: number, kind: string) =>
       call<{ hidden_until: string }>('/inbox/missing/later', { method: 'POST', json: { member_id: memberId, kind } }),
     page: (status: string | undefined, signal?: Signal) => call<InboxPage>('/inbox', { query: { status }, signal }),
+    summaryEmail: (signal?: Signal) => call<SummaryEmail | null>('/inbox/summary-email', { signal }),
     /** Secrets go to the server's secret store, and only whether each is saved comes back. */
     saveSettings: (input: MailboxSettingsInput) => call<MailboxSettings>('/inbox/settings', { method: 'PUT', json: input }),
     /** Signs in to the mailbox: up to the mail server's own wait. */
