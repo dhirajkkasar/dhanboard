@@ -1,6 +1,6 @@
 import {
   AssetsLiabilitiesInput, FoundAssets,
-  BankAccountInput, ChallanInput, ForeignAssetOverride, ItrDraft, ItrInput, PaymentInput, PropertyInput, TcsCreditInput, TdsCreditInput,
+  BankAccountInput, ChallanInput, ForeignAccountInput, ForeignAssetOverride, ItrDraft, ItrInput, PaymentInput, PropertyInput, TcsCreditInput, TdsCreditInput,
 } from '@/api/types'
 
 /** One box of a repeated record: a number unless `type` says otherwise, or a choice. */
@@ -133,6 +133,40 @@ export function foreignRows(form: ItrInput, draft: ItrDraft | null): ForeignAsse
     ...saved,
     ...found.map((h) => ({ asset: h.name, country: 'UNITED STATES OF AMERICA', entity: h.name })),
   ]
+}
+
+/** The rows of one company together: each vesting or purchase of it is a row of its own. */
+export function byCompany(rows: ForeignAssetOverride[]): { row: ForeignAssetOverride; i: number }[][] {
+  const groups = new Map<string, { row: ForeignAssetOverride; i: number }[]>()
+  rows.forEach((row, i) => {
+    const key = row.lot && row.asset ? row.asset : `row ${i}`
+    groups.set(key, [...(groups.get(key) ?? []), { row, i }])
+  })
+  return [...groups.values()]
+}
+
+export const ACCOUNT_COLUMNS: Column<ForeignAccountInput>[] = [
+  { key: 'institution', text: 'Broker or bank', type: 'text' },
+  { key: 'account_number', text: 'Account number', type: 'password' },
+  { key: 'address', text: 'Its address', type: 'text' },
+  { key: 'zip_code', text: 'ZIP code', type: 'text' },
+  { key: 'country', text: 'Country', type: 'text' },
+  { key: 'opened', text: 'Opened on', type: 'date' },
+  { key: 'status', text: 'You are its', options: [['OWNER', 'Owner'], ['BENEFICIAL_OWNER', 'Beneficial owner'], ['BENIFICIARY', 'Beneficiary']] },
+  { key: 'peak', text: 'Highest value (INR)' },
+  { key: 'closing', text: 'Value on 31 Dec (INR)' },
+  { key: 'gross_paid', text: 'Paid or credited (INR)' },
+  { key: 'nature', text: 'What was paid', options: [['', 'Not chosen'], ['N', 'Nothing'], ['D', 'Dividends'], ['S', 'Sale proceeds'], ['I', 'Interest'], ['O', 'Other income']] },
+]
+
+/** Accounts as edited: a figure typed over is the person's own from then on. */
+export function ownFigures(before: ForeignAccountInput[], after: ForeignAccountInput[]): ForeignAccountInput[] {
+  // A removed row moves the others: nothing was typed then.
+  if (before.length !== after.length) return after
+  return after.map((a, i) => ({
+    ...a,
+    derived: a.derived?.filter((k) => a[k as keyof ForeignAccountInput] === before[i][k as keyof ForeignAccountInput] && !(k === 'gross_paid' && a.nature !== before[i].nature)),
+  }))
 }
 
 /** Everything already paid towards the year: by the employer, by banks and others, and by the member. */

@@ -680,7 +680,26 @@ export interface ForeignAssetOverride {
   peak?: number
   closing?: number
   gross_paid?: number
+  gross_proceeds?: number
+  lot?: string              // the vesting or purchase this row is, when the app made a row for each
+  acquire_date?: string
   derived?: string[]        // cells the app filled; typing in one makes it yours
+}
+
+/** A foreign account shares are held in (Schedule FA, Table A2). */
+export interface ForeignAccountInput {
+  institution?: string
+  address?: string
+  zip_code?: string
+  country?: string
+  account_number?: string
+  status?: 'OWNER' | 'BENEFICIAL_OWNER' | 'BENIFICIARY'   // as the department spells it
+  opened?: string
+  peak?: number
+  closing?: number
+  gross_paid?: number
+  nature?: string
+  derived?: string[]
 }
 
 export interface ForeignInput {
@@ -742,6 +761,7 @@ export interface ItrInput {
   salary?: Form16SummaryInput[]
   other_income?: OtherIncomeInput
   foreign?: ForeignInput
+  foreign_accounts?: ForeignAccountInput[]
   tds_credits?: TdsCreditInput[]
   tcs_credits?: TcsCreditInput[]
   challans?: ChallanInput[]

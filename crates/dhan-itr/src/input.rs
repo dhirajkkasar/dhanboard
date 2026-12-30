@@ -85,6 +85,7 @@ shown_in_debug! {
     HealthInsuranceIn { self_premium, self_checkup, parents_premium, parents_checkup, parents_senior }
     PropertyIn { description, city, state_code, amount }
     ForeignIncomeIn { country, dividends, tax_paid_abroad, relief_section }
+    ForeignAccountIn { country, institution, status, nature }
     ReturnInput { member_id, fy_label, ay_label, regime, residential_status }
 }
 
@@ -307,6 +308,83 @@ impl Default for ForeignIncomeIn {
     }
 }
 
+/// A foreign brokerage or custodial account the shares are held in (Schedule FA, Table A2).
+/// Its details carry over to the next year; its figures are the year's.
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ForeignAccountIn {
+    pub country: String,
+    pub institution: String,
+    pub address: String,
+    pub zip_code: String,
+    pub account_number: String,
+    pub status: AccountStatus,
+    pub opened: String,
+    pub peak: f64,
+    pub closing: f64,
+    pub gross_paid: f64,
+    /// I, D, S, O or N; empty until worked out or chosen.
+    pub nature: String,
+    /// Figures the app filled, which it may fill again; typing in one makes it the person's.
+    pub derived: Vec<String>,
+}
+
+impl Default for ForeignAccountIn {
+    fn default() -> Self {
+        ForeignAccountIn {
+            country: usa(),
+            institution: String::new(),
+            address: String::new(),
+            zip_code: String::new(),
+            account_number: String::new(),
+            status: AccountStatus::Owner,
+            opened: String::new(),
+            peak: 0.0,
+            closing: 0.0,
+            gross_paid: 0.0,
+            nature: String::new(),
+            derived: Vec::new(),
+        }
+    }
+}
+
+impl ForeignAccountIn {
+    /// The same account in another year: no figures.
+    #[must_use]
+    pub fn another_year(&self) -> ForeignAccountIn {
+        ForeignAccountIn {
+            peak: 0.0,
+            closing: 0.0,
+            gross_paid: 0.0,
+            nature: String::new(),
+            derived: Vec::new(),
+            ..self.clone()
+        }
+    }
+}
+
+/// How the account is held, as the department's schema spells it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AccountStatus {
+    #[default]
+    #[serde(rename = "OWNER")]
+    Owner,
+    #[serde(rename = "BENEFICIAL_OWNER")]
+    BeneficialOwner,
+    #[serde(rename = "BENIFICIARY")]
+    Beneficiary,
+}
+
+impl AccountStatus {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AccountStatus::Owner => "OWNER",
+            AccountStatus::BeneficialOwner => "BENEFICIAL_OWNER",
+            AccountStatus::Beneficiary => "BENIFICIARY",
+        }
+    }
+}
+
 /// Tax deducted by someone other than an employer (Form 26AS or Form 16A).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -461,6 +539,9 @@ pub struct ReturnInput {
     pub deductions: DeductionsIn,
     #[serde(default)]
     pub foreign: ForeignIncomeIn,
+    /// Left out when there is none, as Python's input has no such list.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub foreign_accounts: Vec<ForeignAccountIn>,
     #[serde(default)]
     pub tds_credits: Vec<TdsCreditIn>,
     #[serde(default)]
@@ -505,6 +586,7 @@ impl ReturnInput {
             assets_liabilities: None,
             deductions: DeductionsIn::default(),
             foreign: ForeignIncomeIn::default(),
+            foreign_accounts: Vec::new(),
             tds_credits: Vec::new(),
             tcs_credits: Vec::new(),
             challans: Vec::new(),
@@ -658,6 +740,7 @@ impl ReturnInput {
             ("tds_credits", self.tds_credits.len()),
             ("tcs_credits", self.tcs_credits.len()),
             ("challans", self.challans.len()),
+            ("foreign_accounts", self.foreign_accounts.len()),
             ("fa_asset_overrides", self.foreign.fa_asset_overrides.len()),
             ("settled", self.settled.len()),
             (

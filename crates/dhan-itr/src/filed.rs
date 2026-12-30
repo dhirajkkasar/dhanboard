@@ -10,8 +10,9 @@ use serde_json::{Map, Value, json};
 use crate::al::{self, truthy};
 use crate::cfl::{BLOCK_KEYS, MAX_CARRY_YEARS};
 use crate::error::ItrError;
-use crate::input::LossType;
+use crate::input::{AccountStatus, LossType};
 use crate::labels::{ay_to_fy, year_label};
+use crate::rounding::AMOUNT_LIMIT;
 use crate::text::py_str;
 use dhan_pytext as pytext;
 
@@ -106,6 +107,10 @@ pub fn parse_filed_return(raw: &[u8]) -> Read<FiledReturn> {
             al::from_filed(found, &fy_label).into(),
         );
     }
+    let accounts = foreign_accounts(body);
+    if !accounts.is_empty() {
+        facts.insert("foreign_accounts".into(), accounts.into());
+    }
     let pan = personal(body, form)?
         .get("PAN")
         .and_then(Value::as_str)
@@ -135,6 +140,49 @@ pub fn parse_filed_return(raw: &[u8]) -> Read<FiledReturn> {
         revised,
         warnings,
     })
+}
+
+/// The accounts of Table A2, so the next year's return need not ask for them. Python did not
+/// read them, so one that cannot be read is left out and never refuses the file.
+fn foreign_accounts(body: &Value) -> Vec<Value> {
+    body.pointer("/ScheduleFA/DtlsForeignCustodialAcc")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_object)
+        .map(|a| {
+            let status = a
+                .get("Status")
+                .filter(|s| serde_json::from_value::<AccountStatus>((*s).clone()).is_ok());
+            json!({
+                "country": text_of(a, "CountryName"),
+                "institution": text_of(a, "FinancialInstName"),
+                "address": text_of(a, "FinancialInstAddress"),
+                "zip_code": text_of(a, "ZipCode"),
+                "account_number": text_of(a, "AccountNumber"),
+                "status": status.cloned().unwrap_or_else(|| "OWNER".into()),
+                "opened": text_of(a, "AccOpenDate"),
+                "peak": amount_of(a, "PeakBalanceDuringPeriod"),
+                "closing": amount_of(a, "ClosingBalance"),
+                "gross_paid": amount_of(a, "GrossAmtPaidCredited"),
+                "nature": text_of(a, "NatureOfAmount"),
+            })
+        })
+        .collect()
+}
+
+fn text_of(row: &Map<String, Value>, key: &str) -> String {
+    row.get(key)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_owned()
+}
+
+fn amount_of(row: &Map<String, Value>, key: &str) -> f64 {
+    row.get(key)
+        .and_then(Value::as_f64)
+        .filter(|v| (0.0..=AMOUNT_LIMIT).contains(v))
+        .unwrap_or(0.0)
 }
 
 /// Python's `int()` of a value read from the file.

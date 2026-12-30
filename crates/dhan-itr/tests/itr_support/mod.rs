@@ -118,6 +118,7 @@ pub(crate) fn blank_draft() -> ReturnDraft {
     d.setoff = SetOff::default();
     d.carryforward = CarryForward::default();
     d.foreign_assets.clear();
+    d.foreign_accounts.clear();
     d.foreign_income.clear();
     d.foreign_holdings.clear();
     d.dividend_periods.clear();

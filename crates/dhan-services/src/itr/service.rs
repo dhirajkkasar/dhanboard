@@ -14,10 +14,11 @@ use dhan_itr::draft::{
 use dhan_itr::error::ItrError;
 use dhan_itr::filed::{FiledReturn, parse_filed_return};
 use dhan_itr::foreign::{
-    ForeignHolding, MarketHistory, calendar_year_window, detect_foreign_holding, value_holding,
+    ForeignHolding, LotValue, MarketHistory, calendar_year_window, detect_foreign_holding,
+    value_holding, value_lots,
 };
 use dhan_itr::form16::parse_form16_text;
-use dhan_itr::input::{EmployerIn, FilingIn, FilingKind, Form16Source};
+use dhan_itr::input::{EmployerIn, FilingIn, FilingKind, ForeignAccountIn, Form16Source};
 use dhan_itr::labels::{ay_to_fy, fy_to_ay};
 use dhan_itr::prefill::{merge_prefill, parse_prefill, wrong_year};
 use dhan_itr::taxes_paid::{merge_26as, merge_ais, merge_challan};
@@ -267,17 +268,40 @@ fn whole(x: f64) -> Value {
         .map_or(Value::Null, Value::from)
 }
 
+/// What describes the company in a Schedule FA row, the same for all its lots.
+const COMPANY: [&str; 5] = ["entity", "address", "zip_code", "nature", "country"];
+const FIGURES: [&str; 6] = [
+    "acquire_date",
+    "initial",
+    "peak",
+    "closing",
+    "gross_paid",
+    "gross_proceeds",
+];
+
+/// The cells of a row the app filled, which it may fill again.
+fn derived(row: &Map<String, Value>) -> Vec<String> {
+    row.get("derived")
+        .and_then(Value::as_array)
+        .map_or_else(Vec::new, |d| d.iter().map(py_str).collect())
+}
+
+/// A figure of the row is the person's own.
+fn typed_figures(row: &Map<String, Value>) -> bool {
+    let ours = derived(row);
+    FIGURES
+        .iter()
+        .any(|k| row.get(*k).is_some_and(truthy) && !ours.iter().any(|o| o == k))
+}
+
 /// Fills the row's blanks; `derived` lists what was filled here, so a later run may redo it.
 fn fill_fa_row(
     row: &mut Map<String, Value>,
     h: &ForeignHolding,
     market: &MarketHistory,
-    value: &dhan_itr::foreign::HoldingValue,
+    figures: &[(&'static str, Value)],
 ) {
-    let mut ours: Vec<String> = row
-        .get("derived")
-        .and_then(Value::as_array)
-        .map_or_else(Vec::new, |d| d.iter().map(py_str).collect());
+    let mut ours = derived(row);
     let entity = row
         .get("entity")
         .filter(|v| truthy(v))
@@ -289,10 +313,7 @@ fn fill_fa_row(
     if !row.get("asset").is_some_and(truthy) {
         row.insert("asset".into(), json!(h.name));
     }
-    let facts: [(&str, Value); 7] = [
-        ("peak", whole(value.peak_inr)),
-        ("closing", whole(value.closing_inr)),
-        ("gross_paid", whole(value.dividends_inr)),
+    let company: [(&'static str, Value); 4] = [
         (
             "entity",
             json!(if market.name.is_empty() {
@@ -313,13 +334,133 @@ fn fill_fa_row(
         ),
     ];
     let mut filled = Vec::new();
-    for (k, v) in facts {
+    for (k, v) in figures.iter().cloned().chain(company) {
         if ours.iter().any(|o| o == k) || !row.get(k).is_some_and(truthy) {
             row.insert(k.into(), v);
             filled.push(k);
         }
     }
     row.insert("derived".into(), json!(filled));
+}
+
+/// Puts one row for each lot in place of the holding's rows, keeping what was typed: the
+/// company's details in all of them, a figure in its own lot's.
+fn fill_lot_rows(
+    rows: &mut Vec<Map<String, Value>>,
+    matches: &[usize],
+    h: &ForeignHolding,
+    market: &MarketHistory,
+    lots: &[LotValue],
+) {
+    let old: Vec<Map<String, Value>> = matches.iter().map(|i| rows[*i].clone()).collect();
+    let at = matches.first().copied().unwrap_or(rows.len());
+    let mut i = 0;
+    rows.retain(|_| {
+        i += 1;
+        !matches.contains(&(i - 1))
+    });
+    let new = lots.iter().map(|lot| {
+        let same = old
+            .iter()
+            .find(|r| r.get("lot").and_then(Value::as_str) == Some(&lot.lot_id));
+        let mut row = same.cloned().unwrap_or_else(|| {
+            let mut row = Map::new();
+            row.insert("asset".into(), json!(h.name));
+            row.insert("country".into(), json!("UNITED STATES OF AMERICA"));
+            if let Some(first) = old.first() {
+                for k in COMPANY {
+                    if let Some(v) = first.get(k) {
+                        row.insert(k.into(), v.clone());
+                    }
+                }
+                let ours: Vec<String> = derived(first)
+                    .into_iter()
+                    .filter(|k| COMPANY.contains(&k.as_str()))
+                    .collect();
+                row.insert("derived".into(), json!(ours));
+            }
+            row
+        });
+        row.insert("lot".into(), json!(lot.lot_id));
+        let figures = [
+            ("acquire_date", json!(lot.acquired.to_string())),
+            ("initial", whole(lot.initial_inr)),
+            ("peak", whole(lot.peak_inr)),
+            ("closing", whole(lot.closing_inr)),
+            ("gross_paid", whole(lot.dividends_inr)),
+            ("gross_proceeds", whole(lot.proceeds_inr)),
+        ];
+        fill_fa_row(&mut row, h, market, &figures);
+        row
+    });
+    let new: Vec<_> = new.collect();
+    rows.splice(at..at, new);
+}
+
+/// Fills the figures of the account the shares are held in from what they were worth
+/// together each day. With several accounts, which one holds a share is not known.
+fn fill_foreign_account(
+    accounts: &mut [ForeignAccountIn],
+    days: &BTreeMap<Date, f64>,
+    lots: &[LotValue],
+    complete: bool,
+) -> String {
+    let account = match accounts {
+        [] => {
+            return "Schedule FA also lists the account the shares are held in (Table A2): add it below, then work out the values again".into();
+        }
+        [only] if complete => only,
+        _ => {
+            return "The figures of your foreign accounts could not be worked out from the shares: enter them from the broker's statements".into();
+        }
+    };
+    let mut peak = days.values().copied().fold(0.0, f64::max);
+    if peak == 0.0 {
+        // Everything was sold on the day it came.
+        peak = lots.iter().map(|l| l.peak_inr).fold(0.0, f64::max);
+    }
+    let closing = py_sum(lots.iter().map(|l| l.closing_inr));
+    let sold = py_sum(lots.iter().map(|l| l.proceeds_inr));
+    let paid = py_sum(lots.iter().map(|l| l.dividends_inr));
+    // One row says one nature: the sales when there were any, as dividends are in Table A3 too.
+    let (nature, gross) = if sold > 0.0 {
+        ("S", sold)
+    } else if paid > 0.0 {
+        ("D", paid)
+    } else {
+        ("N", 0.0)
+    };
+    let whole = |v: f64| dhan_domain::py_round(v, 0);
+    let ours = std::mem::take(&mut account.derived);
+    let may = |k: &str, blank: bool| blank || ours.iter().any(|o| o == k);
+    let mut filled = Vec::new();
+    if may("peak", account.peak == 0.0) {
+        account.peak = whole(peak);
+        filled.push("peak".to_owned());
+    }
+    if may("closing", account.closing == 0.0) {
+        account.closing = whole(closing);
+        filled.push("closing".to_owned());
+    }
+    if may(
+        "gross_paid",
+        account.gross_paid == 0.0 && account.nature.is_empty(),
+    ) {
+        account.gross_paid = whole(gross);
+        nature.clone_into(&mut account.nature);
+        filled.push("gross_paid".to_owned());
+    }
+    account.derived = filled;
+    format!(
+        "{}: highest value Rs {}, Rs {} at the end. These are the shares alone: add any cash kept in the account",
+        if account.institution.is_empty() {
+            "Your foreign account"
+        } else {
+            &account.institution
+        },
+        thousands(account.peak),
+        thousands(account.closing)
+    )
 }
 
 /// Is this Form 16 for this person and this year?
@@ -955,6 +1096,9 @@ impl<S: Store> ItrService<S> {
         })?;
         let mut notes = Vec::new();
         let rows = &mut inp.foreign.fa_asset_overrides;
+        let mut together: BTreeMap<Date, f64> = BTreeMap::new();
+        let mut all_lots: Vec<LotValue> = Vec::new();
+        let mut complete = true;
         for h in &holdings {
             let matches: Vec<usize> = (0..rows.len())
                 .filter(|i| describes(&rows[*i], h))
@@ -966,7 +1110,10 @@ impl<S: Store> ItrService<S> {
                     .map_or_else(|| "INR".to_owned(), py_str);
                 upper(&c) != "INR"
             });
-            if matches.len() > 1 || foreign_currency {
+            // Rows of an earlier run name their lots; several others are the person's own.
+            let lots_known = matches.iter().all(|i| rows[*i].contains_key("lot"));
+            if (matches.len() > 1 && !lots_known) || foreign_currency {
+                complete = false;
                 notes.push(format!("{}: left as you entered it", h.name));
                 continue;
             }
@@ -977,6 +1124,7 @@ impl<S: Store> ItrService<S> {
                     b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'.' || b == b'-'
                 });
             if !ticker {
+                complete = false;
                 notes.push(format!(
                     "{}: no ticker to price it by, so enter its values",
                     h.name
@@ -984,25 +1132,26 @@ impl<S: Store> ItrService<S> {
                 continue;
             }
             let symbol = &h.identifier;
-            let priced = market.history(symbol, start).and_then(|m| {
-                value_holding(&txns[&h.asset_id], &record.fy_label, &m, &rates)
-                    .map(|v| (m, v))
-                    .map_err(|e| e.to_string())
-            });
-            let (history, value) = match priced {
-                Ok(p) => p,
+            let failed = |e: String| format!("{}: {e}. Enter its values by hand", h.name);
+            let history = match market.history(symbol, start) {
+                Ok(h) => h,
                 Err(e) => {
-                    notes.push(format!("{}: {e}. Enter its values by hand", h.name));
+                    complete = false;
+                    notes.push(failed(e));
                     continue;
                 }
             };
-            let i = matches.first().copied().unwrap_or_else(|| {
-                let mut row = Map::new();
-                row.insert("asset".into(), json!(h.name));
-                row.insert("country".into(), json!("UNITED STATES OF AMERICA"));
-                rows.push(row);
-                rows.len() - 1
-            });
+            let of_year = &txns[&h.asset_id];
+            let valued = value_holding(of_year, &record.fy_label, &history, &rates)
+                .and_then(|v| Ok((v, value_lots(of_year, &record.fy_label, &history, &rates)?)));
+            let (value, valued) = match valued {
+                Ok(v) => v,
+                Err(e) => {
+                    complete = false;
+                    notes.push(failed(e.to_string()));
+                    continue;
+                }
+            };
             // Python's note fails for a year without a peak, and nothing is saved.
             let Some(peak_on) = value.peak_on else {
                 return Err(ServiceError::Unworkable(format!(
@@ -1010,7 +1159,22 @@ impl<S: Store> ItrService<S> {
                     h.name
                 )));
             };
-            fill_fa_row(&mut rows[i], h, &history, &value);
+            match matches[..] {
+                // One row with the person's own figures stays one row for the whole holding.
+                [only] if !lots_known && typed_figures(&rows[only]) => {
+                    let figures = [
+                        ("peak", whole(value.peak_inr)),
+                        ("closing", whole(value.closing_inr)),
+                        ("gross_paid", whole(value.dividends_inr)),
+                    ];
+                    fill_fa_row(&mut rows[only], h, &history, &figures);
+                }
+                _ => fill_lot_rows(rows, &matches, h, &history, &valued.lots),
+            }
+            for (day, v) in &valued.days {
+                *together.entry(*day).or_insert(0.0) += v;
+            }
+            all_lots.extend(valued.lots);
             notes.push(format!(
                 "{}: peak Rs {} on {}, closing Rs {}",
                 h.name,
@@ -1028,6 +1192,12 @@ impl<S: Store> ItrService<S> {
                 ));
             }
         }
+        notes.push(fill_foreign_account(
+            &mut inp.foreign_accounts,
+            &together,
+            &all_lots,
+            complete,
+        ));
         let text = to_json(&inp)?;
         self.save_input_if_editable(id, &text)?;
         Ok((inp, notes))
@@ -1176,7 +1346,17 @@ fn seed_fixed_blocks(
         al.insert("typed".into(), json!([]));
     }
     *inp = parse_input(&v)?;
+    inp.foreign_accounts = accounts_of_another_year(&prior_input);
     Ok(())
+}
+
+/// The foreign accounts of another year's return, without that year's figures.
+fn accounts_of_another_year(prior: &ReturnInput) -> Vec<ForeignAccountIn> {
+    prior
+        .foreign_accounts
+        .iter()
+        .map(ForeignAccountIn::another_year)
+        .collect()
 }
 
 /// Fills the blanks of a next-year return opened before the filed one was added.
@@ -1201,7 +1381,10 @@ fn fill_next_year(
     let Value::Object(base) = to_value(&load_input(&next.row)?)? else {
         return Ok(());
     };
-    let merged = parse_input(&Value::Object(fill_blanks(&base, &source)))?;
+    let mut merged = parse_input(&Value::Object(fill_blanks(&base, &source)))?;
+    if merged.foreign_accounts.is_empty() {
+        merged.foreign_accounts = accounts_of_another_year(filed);
+    }
     r.save_itr_input(next.row.id, &to_json(&merged)?)?;
     Ok(())
 }

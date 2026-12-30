@@ -1936,6 +1936,14 @@ one in the folder started in, or beside the program, is still used first.
 
 **Different from Python:** with no mailbox set up, the schedule skips the statement check. Python's failed, and notified, every hour.
 
+## Schedule FA by lot, and Table A2 (2026-12-30)
+
+- "Work out values" makes one Table A3 row for each vesting or purchase, where Python made one for each company. The
+  initial value is the price in dollars at SBI's rate of that day, where the portfolio knows the price; Python added up the
+  recorded rupee costs. A row the person gave their own figures stays as it is.
+- Table A2 is new: `foreign_accounts` in a return's input and draft, left out when there is none, so inputs and drafts
+  without one read as Python's. A filed return's accounts are read too. The recorded answers are unchanged.
+
 ## Loans in the summary email (2026-12-30)
 
 - Net worth in the email is the holdings less what is owed on the Family page's open loans, as on the Overview,

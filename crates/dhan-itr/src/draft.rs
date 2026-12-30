@@ -20,7 +20,9 @@ use crate::al::{self, Found};
 use crate::comparison::{ComparisonRow, OwnLosses, compare, uses_theirs};
 use crate::deductions;
 use crate::error::ItrError;
-use crate::foreign::{ForeignAssetRow, ForeignHolding, ForeignIncomeRow, calendar_year_window};
+use crate::foreign::{
+    ForeignAccountRow, ForeignAssetRow, ForeignHolding, ForeignIncomeRow, calendar_year_window,
+};
 use crate::form_selector::{FormSelectionInput, select_form};
 use crate::identity;
 use crate::input::{Dict, LossType, ResidentialStatus, ReturnInput};
@@ -221,6 +223,7 @@ pub struct ReturnDraft {
     pub setoff: SetOff,
     pub carryforward: CarryForward,
     pub foreign_assets: Vec<ForeignAssetRow>,
+    pub foreign_accounts: Vec<ForeignAccountRow>,
     pub foreign_income: Vec<ForeignIncomeRow>,
     pub regime_comparison: RegimeComparison,
     pub foreign_holdings: Vec<ForeignHolding>,
@@ -328,6 +331,9 @@ impl Serialize for ReturnDraft {
         )?;
         map.serialize_entry("cyl", &buckets_json(&self.setoff.current_year))?;
         map.serialize_entry("foreign_assets", &self.foreign_assets)?;
+        if !self.foreign_accounts.is_empty() {
+            map.serialize_entry("foreign_accounts", &self.foreign_accounts)?;
+        }
         map.serialize_entry("foreign_income", &self.foreign_income)?;
         map.serialize_entry("regime_comparison", &self.regime_comparison)?;
         map.serialize_entry("foreign_holdings", &self.foreign_holdings)?;
@@ -841,6 +847,79 @@ fn foreign_asset_rows(
     Ok(rows)
 }
 
+/// Table A2's rows from the accounts entered. One that is not complete is a blocker: the
+/// form has no blank cell for it.
+fn foreign_account_rows(
+    inp: &ReturnInput,
+    blockers: &mut Vec<String>,
+) -> Result<Vec<ForeignAccountRow>, ItrError> {
+    // Only an ordinary resident owes Schedule FA.
+    if inp.residential_status != ResidentialStatus::Res {
+        return Ok(Vec::new());
+    }
+    let (start, end) = calendar_year_window(&inp.fy_label).ok_or_else(|| {
+        ItrError::Refused(format!("Invalid year label {}", quoted(&inp.fy_label)))
+    })?;
+    let mut rows = Vec::new();
+    for a in &inp.foreign_accounts {
+        let text = |s: &str| pytext::strip(s).to_owned();
+        let name = text(&a.institution);
+        let shown = if name.is_empty() {
+            "a foreign account".to_owned()
+        } else {
+            dhan_domain::echo(&name)
+        };
+        let opened = crate::input::parse_day(&text(&a.opened));
+        for (missing, what) in [
+            (name.is_empty(), "the institution's name"),
+            (text(&a.address).is_empty(), "its address"),
+            (text(&a.zip_code).is_empty(), "its ZIP code"),
+            (text(&a.account_number).is_empty(), "the account number"),
+            (opened.is_none(), "the date it was opened"),
+            (a.peak <= 0.0, "its highest value in the year"),
+        ] {
+            if missing {
+                blockers.push(format!("Schedule FA: enter {what} for {shown}"));
+            }
+        }
+        if opened.is_some_and(|d| d > end) {
+            blockers.push(format!(
+                "Schedule FA: {shown} was opened after calendar year {}, so it belongs in a later return",
+                start.year()
+            ));
+        }
+        if [a.peak, a.closing, a.gross_paid]
+            .iter()
+            .any(|v| !(v.is_finite() && *v >= 0.0 && *v <= AMOUNT_LIMIT))
+        {
+            return Err(ItrError::Refused(format!(
+                "Schedule FA: a figure of {shown} is not usable"
+            )));
+        }
+        let nature = if ["I", "D", "S", "O"].contains(&a.nature.as_str()) && a.gross_paid > 0.0 {
+            a.nature.clone()
+        } else if a.gross_paid > 0.0 {
+            "O".to_owned()
+        } else {
+            "N".to_owned()
+        };
+        rows.push(ForeignAccountRow {
+            country: text(&a.country),
+            institution: name,
+            address: text(&a.address),
+            zip_code: text(&a.zip_code),
+            account_number: text(&a.account_number),
+            status: a.status.as_str().to_owned(),
+            opened: opened.map_or_else(String::new, |d| d.to_string()),
+            peak: a.peak,
+            closing: a.closing,
+            gross_paid: a.gross_paid,
+            nature,
+        });
+    }
+    Ok(rows)
+}
+
 fn lots_112a(summary: &TaxSummary, warnings: &mut Vec<String>) -> Vec<Schedule112ALot> {
     let mut lots = Vec::new();
     let before = jiff::civil::date(2018, 1, 31);
@@ -1286,6 +1365,7 @@ pub fn assemble_draft(
         + (after[Bucket::Ltcg112a] + after[Bucket::LtcgOther]);
     let foreign_assets =
         foreign_asset_rows(inp, summary, &holdings, fx, &mut warnings, &mut blockers)?;
+    let foreign_accounts = foreign_account_rows(inp, &mut blockers)?;
     blockers.extend(taxes_paid::problems(inp));
     warnings.extend(taxes_paid::undeclared_income(
         inp,
@@ -1308,7 +1388,7 @@ pub fn assemble_draft(
         summary,
         total_income,
         (&gains, &losses),
-        !foreign_assets.is_empty() || !holdings.is_empty(),
+        !foreign_assets.is_empty() || !holdings.is_empty() || !foreign_accounts.is_empty(),
         [cf_stcl, cf_ltcl, setoff.unused_stcl, setoff.unused_ltcl],
     );
     let basic_pay = deductions::basic_pay_problems(inp);
@@ -1343,6 +1423,7 @@ pub fn assemble_draft(
             created_ltcl: setoff.unused_ltcl,
         },
         foreign_assets,
+        foreign_accounts,
         foreign_income,
         regime_comparison,
         foreign_holdings: holdings,

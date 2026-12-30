@@ -63,6 +63,22 @@ What a fund holds decides its tax, not that it is called an equity fund.
 - >24 months: LTCG taxed at 12.5%
 - No exemption threshold
 
+**Schedule FA** (an ordinary resident's return, ITR-2), for the calendar year that ends in the financial year:
+
+- **Table A2** lists the broker's account: its highest balance at the end of a day in the year (shares sold for tax on
+  the day they vest are not in it), its value on 31 December, and what was paid or
+  credited to it, with its nature. The app puts one row for each account; with both sales and dividends the row is the
+  sales (dividends are in Table A3 as well).
+- **Table A3** lists each vesting or purchase held at any time in the year as its own row, because the form asks for one
+  date of acquiring and one initial value.
+- Rupee figures use SBI's telegraphic transfer buying rate of the day in question: the day of the investment, of the highest
+  value, of the sale, or 31 December. Where the portfolio has no price in dollars, its rupee amount is used.
+- Not said by the department: the rate for sale proceeds, that each vesting needs its own row, and which nature to give an
+  account with several. Those are this app's reading.
+
+Source: the Income Tax Department's [Step-by-Step Guide to Fill FSI, TR and FA](https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/Step%20by%20Step%20Guide%20FA%20FSI.pdf)
+(March 2026, sections 5 and 6), and its ITR-2 schema for AY 2026-27.
+
 ---
 
 ### 1.6 Real Estate (Property)
