@@ -550,7 +550,7 @@ checksum = "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e"
 
 [[package]]
 name = "dhan"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "clap",
@@ -571,7 +571,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-adapters"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "base64",
@@ -598,7 +598,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-api"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "dhan-domain",
@@ -626,7 +626,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-domain"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dhan-pytext",
  "hex",
@@ -642,7 +642,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-engine"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dhan-domain",
  "dhan-pytext",
@@ -658,7 +658,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-importers"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dhan-domain",
  "dhan-itr",
@@ -679,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-itr"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csv",
  "dhan-domain",
@@ -697,7 +697,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-pdf"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "lopdf",
  "serde",
@@ -706,7 +706,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-ports"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dhan-domain",
  "indexmap",
@@ -718,7 +718,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-pytext"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "regex",
  "serde_json",
@@ -726,7 +726,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-rules"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csv",
  "dhan-domain",
@@ -742,7 +742,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-services"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dhan-domain",
  "dhan-engine",
@@ -766,7 +766,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dhan-domain",
  "dhan-ports",
@@ -779,7 +779,7 @@ dependencies = [
 
 [[package]]
 name = "dhan-testkit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dhan-ports",
  "jiff",
@@ -788,7 +788,7 @@ dependencies = [
 
 [[package]]
 name = "dhanboard-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "cap",
