@@ -1,7 +1,8 @@
 import { ItrWork } from '@/hooks/useItrReturn'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
-import { DIVIDEND_PERIODS, foreignRows, num } from '@/lib/itr'
-import { Fields, Input, Notes, Part, StateField } from '@/components/domain/itr/fields'
+import { ACCOUNT_COLUMNS, DIVIDEND_PERIODS, byCompany, foreignRows, num, ownFigures } from '@/lib/itr'
+import { formatDate } from '@/lib/format'
+import { Fields, Input, Notes, Part, RowsEditor, StateField } from '@/components/domain/itr/fields'
 import type { ForeignAssetOverride, Form16SummaryInput } from '@/api/types'
 
 const orNull = (v: string) => (v.trim() === '' ? null : num(v))
@@ -17,9 +18,10 @@ export function IncomeStep({ work }: { work: ItrWork }) {
   const setForeign = (patch: typeof foreign) => setForm({ ...form, foreign: { ...foreign, ...patch } })
   const rows = foreignRows(form, found)
   // typing in a cell the app filled makes it the user's own
-  const setAsset = (i: number, patch: Partial<ForeignAssetOverride>) => setForeign({
-    fa_asset_overrides: rows.map((r, j) => (j === i ? { ...r, ...patch, derived: r.derived?.filter((k) => !(k in patch)) } : r)),
+  const setAssets = (at: number[], patch: Partial<ForeignAssetOverride>) => setForeign({
+    fa_asset_overrides: rows.map((r, j) => (at.includes(j) ? { ...r, ...patch, derived: r.derived?.filter((k) => !(k in patch)) } : r)),
   })
+  const accounts = form.foreign_accounts ?? []
   const interest = (other.savings_interest ?? 0) + (other.other_interest ?? 0)
 
   // the employer's NPS is limited to a share of basic pay, so the return waits for it
@@ -75,25 +77,50 @@ export function IncomeStep({ work }: { work: ItrWork }) {
       </Part>
       <Part title="Foreign shares (Schedule FA)" note="Every one held at any time in the calendar year, sold or not" value={rows.length || undefined}>
         <p className="text-sm text-secondary">
-          The values come from your holdings with each day&apos;s share price and SBI rate, once the calendar year has ended. Only ticker symbols are sent out.
+          Each vesting or purchase has its own values. They come from your holdings with each day&apos;s share price and SBI rate, once the calendar year has ended. Only ticker symbols are sent out.
           Holdings the tracker finds appear here after Review.
         </p>
         <button type="button" className="ctl" onClick={work.fillForeign} disabled={busy !== null}>{busy === 'foreign' ? 'Working out…' : 'Work out values'}</button>
         <Notes items={work.notes} />
-        {rows.map((r, i) => (
-          <div key={i} className="rounded-xl border border-border bg-card p-4">
-            <Fields>
-              <Input label="Company" type="text" value={r.entity} onChange={(entity) => setAsset(i, { entity })} />
-              <Input label="Country" type="text" value={r.country} onChange={(country) => setAsset(i, { country })} />
-              <Input label="Company address" type="text" value={r.address} onChange={(address) => setAsset(i, { address })} />
-              <Input label="ZIP code" type="text" value={r.zip_code} onChange={(zip_code) => setAsset(i, { zip_code })} />
-              <Input label={`Highest value (${r.currency ?? 'INR'})`} value={r.peak} onChange={(v) => setAsset(i, { peak: num(v) })} />
-              <Input label={`Value on 31 Dec (${r.currency ?? 'INR'})`} value={r.closing} onChange={(v) => setAsset(i, { closing: num(v) })} />
-              <Input label={`Dividends received (${r.currency ?? 'INR'})`} value={r.gross_paid} onChange={(v) => setAsset(i, { gross_paid: num(v) })} />
-            </Fields>
-          </div>
-        ))}
+        {byCompany(rows).map((group) => {
+          const { row: first, i: at } = group[0]
+          const all = group.map((g) => g.i)
+          return (
+            <div key={at} className="rounded-xl border border-border bg-card p-4">
+              <Fields>
+                <Input label="Company" type="text" value={first.entity} onChange={(entity) => setAssets(all, { entity })} />
+                <Input label="Country" type="text" value={first.country} onChange={(country) => setAssets(all, { country })} />
+                <Input label="Company address" type="text" value={first.address} onChange={(address) => setAssets(all, { address })} />
+                <Input label="ZIP code" type="text" value={first.zip_code} onChange={(zip_code) => setAssets(all, { zip_code })} />
+              </Fields>
+              {group.map(({ row: r, i }) => {
+                const unit = r.currency ?? 'INR'
+                return (
+                  <fieldset key={r.lot ?? i} className="mt-5 border-t border-border pt-3">
+                    {r.lot && r.acquire_date && <legend className="float-left mb-3 w-full font-medium">Acquired {formatDate(r.acquire_date)}</legend>}
+                    <div className="clear-both">
+                      <Fields>
+                        {r.lot && <Input label={`Value when acquired (${unit})`} value={r.initial} onChange={(v) => setAssets([i], { initial: num(v) })} />}
+                        <Input label={`Highest value (${unit})`} value={r.peak} onChange={(v) => setAssets([i], { peak: num(v) })} />
+                        <Input label={`Value on 31 Dec (${unit})`} value={r.closing} onChange={(v) => setAssets([i], { closing: num(v) })} />
+                        <Input label={`Dividends received (${unit})`} value={r.gross_paid} onChange={(v) => setAssets([i], { gross_paid: num(v) })} />
+                        {r.lot && <Input label={`Received from sales (${unit})`} value={r.gross_proceeds} onChange={(v) => setAssets([i], { gross_proceeds: num(v) })} />}
+                      </Fields>
+                    </div>
+                  </fieldset>
+                )
+              })}
+            </div>
+          )
+        })}
         <button type="button" className="ctl" onClick={() => setForeign({ fa_asset_overrides: [...rows, { country: 'UNITED STATES OF AMERICA', entity: '' }] })}>Add a foreign share</button>
+        <h3 className="pt-4">Accounts they are held in</h3>
+        <p className="text-sm text-secondary">
+          The return also lists the broker&apos;s account (Table A2). Its details are on the account&apos;s statement, and are kept for next year.
+          With one account, <b className="font-medium">Work out values</b> fills its figures from the shares; add any cash kept in it.
+        </p>
+        <RowsEditor columns={ACCOUNT_COLUMNS} rows={accounts} blank={{ country: 'UNITED STATES OF AMERICA', status: 'OWNER' }} addText="Add an account"
+          onChange={(next) => setForm({ ...form, foreign_accounts: ownFigures(accounts, next) })} />
       </Part>
     </>
   )

@@ -55,6 +55,34 @@ describe('a return', () => {
     expect(await screen.findByText('Made-up note')).toBeInTheDocument()
   })
 
+  it('shows each vesting under its company, and the account they are held in', async () => {
+    const user = userEvent.setup()
+    const lot = (id: string, day: string, initial: number) => ({
+      asset: 'EXMP', country: 'UNITED STATES OF AMERICA', entity: 'Example Corp', lot: id, acquire_date: day, initial, peak: 5, closing: 5,
+      derived: ['entity', 'acquire_date', 'initial', 'peak', 'closing'],
+    })
+    const page = fixtures.itrReturn3 as { input: object }
+    served.routes['/api/itr/returns/3'] = () => json({ ...page, input: { ...page.input,
+      foreign: { fa_asset_overrides: [lot('1', '2025-03-15', 86000), lot('2', '2025-09-15', 116160)] },
+      foreign_accounts: [{ institution: 'Sample Brokerage', peak: 10, closing: 9, gross_paid: 0, nature: 'N', derived: ['peak', 'closing', 'gross_paid'] }] } })
+    openApp('/itr?member=2')
+    await user.click(within(await screen.findByRole('navigation', { name: 'Steps' })).getByRole('button', { name: /Income/ }))
+    const part = (await screen.findByText('Foreign shares (Schedule FA)')).closest('details')!
+    // One company, with its two vestings.
+    expect(within(part).getAllByLabelText('Company')).toHaveLength(1)
+    const september = within(part).getByRole('group', { name: /Acquired 15 Sept? 2025/, hidden: true })
+    expect(within(september).getByLabelText('Value when acquired (INR)')).toHaveValue(116160)
+    await user.type(within(part).getByLabelText('Company address'), 'X')
+    const peak = within(part).getByLabelText('Highest value (INR)', { selector: 'input[value="10"]' })
+    await user.type(peak, '0')
+    served.routes['/api/itr/returns/3/input'] = () => json({ ...page })
+    await user.click(screen.getAllByRole('button', { name: /^Save/ })[0])
+    await waitFor(() => expect(sent('/api/itr/returns/3/input', 'PATCH').length + sent('/api/itr/returns/3/input', 'PUT').length).toBeGreaterThan(0))
+    const body = JSON.parse(String(served.calls.filter((c) => c.url === '/api/itr/returns/3/input').at(-1)!.init.body))
+    expect(body.foreign.fa_asset_overrides.map((r: { address: string }) => r.address)).toEqual(['X', 'X'])
+    expect(body.foreign_accounts[0]).toMatchObject({ peak: 100, derived: ['closing', 'gross_paid'] })
+  })
+
   it('starts a return for a year with none', async () => {
     const user = userEvent.setup()
     served.routes['/api/itr/returns'] = (q, init) =>

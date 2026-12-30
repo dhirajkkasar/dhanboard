@@ -39,7 +39,10 @@ pub(super) fn guard_eligibility(draft: &ReturnDraft) -> Result<(), ItrError> {
     if gains[Bucket::Ltcg112a] > LTCG_112A_LIMIT {
         problems.push("LTCG u/s 112A above the Rs 1.25L ITR-1 limit");
     }
-    if !draft.foreign_assets.is_empty() || !draft.foreign_income.is_empty() {
+    if !draft.foreign_assets.is_empty()
+        || !draft.foreign_accounts.is_empty()
+        || !draft.foreign_income.is_empty()
+    {
         problems.push("foreign assets/income (Schedule FA/FSI)");
     }
     if tax.surcharge_inr != 0.0 {

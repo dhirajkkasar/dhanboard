@@ -14,7 +14,8 @@ use super::{Ctx, at, or, or_na};
 use crate::cfl::{BroughtForwardLoss, build_schedule_bfla, build_schedule_cfl};
 use crate::error::ItrError;
 use crate::foreign::{
-    build_schedule_fa, build_schedule_fsi, build_schedule_tr1, calendar_year_window, relief_for,
+    build_foreign_accounts, build_schedule_fa, build_schedule_fsi, build_schedule_tr1,
+    calendar_year_window, relief_for,
 };
 use crate::input::Form16SummaryIn;
 use crate::rounding::{round_half_even, rupees};
@@ -735,7 +736,9 @@ fn part_b_tti(ctx: &Ctx<'_>, body: &mut Map<String, Value>) {
     let tti = at(body, "PartB_TTI");
     // The surcharge, cess and total directly under PartB_TTI are for alternate minimum tax
     // (s.115JC), which does not apply: they stay 0.
-    let abroad = !draft.foreign_assets.is_empty() || !draft.foreign_income.is_empty();
+    let abroad = !draft.foreign_assets.is_empty()
+        || !draft.foreign_accounts.is_empty()
+        || !draft.foreign_income.is_empty();
     tti.insert(
         "AssetOutIndiaFlag".into(),
         if abroad { "YES" } else { "NO" }.into(),
@@ -893,11 +896,24 @@ fn schedule_fa(ctx: &Ctx<'_>, body: &mut Map<String, Value>) -> Result<(), ItrEr
             crate::text::quoted(&ctx.draft.fy_label)
         ))
     })?;
-    match build_schedule_fa(
+    let assets = build_schedule_fa(
         &ctx.draft.foreign_assets,
         i32::from(start.year()),
         ctx.year.ay_label,
-    )? {
+    )?;
+    let accounts = build_foreign_accounts(&ctx.draft.foreign_accounts, ctx.year.ay_label)?;
+    // Table A2 before A3, as on the form; each only with rows.
+    let node = if accounts.is_empty() {
+        assets
+    } else {
+        let mut both = Map::new();
+        both.insert("DtlsForeignCustodialAcc".into(), accounts.into());
+        if let Some(Value::Object(a3)) = assets {
+            both.extend(a3);
+        }
+        Some(Value::Object(both))
+    };
+    match node {
         // Optional: left out rather than filled with empty rows.
         None => {
             body.shift_remove("ScheduleFA");

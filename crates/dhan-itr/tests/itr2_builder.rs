@@ -10,7 +10,8 @@ mod itr_support;
 use dhan_engine::{Bucket, PerBucket};
 use dhan_itr::draft::{BroughtForward, CarryForward, ReturnDraft};
 use dhan_itr::error::ItrError;
-use dhan_itr::foreign::{ForeignAssetRow, ForeignIncomeRow};
+use dhan_itr::filed::parse_filed_return;
+use dhan_itr::foreign::{ForeignAccountRow, ForeignAssetRow, ForeignIncomeRow};
 use dhan_itr::forms::get_builder;
 use dhan_itr::input::{LossType, ReturnInput};
 use dhan_itr::s112a::{Schedule112ALot, build_schedule_112a};
@@ -447,6 +448,54 @@ fn foreign_assets_populate_schedule_fa_and_the_flag() {
     assert_eq!(num(&row["ClosingBalance"]), 140_000.0);
     assert_eq!(body["PartB_TTI"]["AssetOutIndiaFlag"], "YES");
     assert_schema_valid(&doc, "ITR-2");
+}
+
+#[test]
+fn a_foreign_account_is_table_a2_beside_a3() {
+    let (mut draft, _) = rich_draft();
+    draft.foreign_accounts = vec![ForeignAccountRow {
+        country: "UNITED STATES OF AMERICA".into(),
+        institution: "Sample Brokerage".into(),
+        address: "1 Example St".into(),
+        zip_code: "19801-1234".into(),
+        account_number: "TEST-1".into(),
+        status: "OWNER".into(),
+        opened: "2021-02-01".into(),
+        peak: 229_680.4,
+        closing: 200_970.0,
+        gross_paid: 0.0,
+        nature: "N".into(),
+    }];
+    let alone = build_draft(&draft);
+    assert!(
+        body(&alone)["ScheduleFA"]
+            .get("DtlsForeignEquityDebtInterest")
+            .is_none()
+    );
+    assert_eq!(body(&alone)["PartB_TTI"]["AssetOutIndiaFlag"], "YES");
+    assert_schema_valid(&alone, "ITR-2");
+    let mut row = ForeignAssetRow::new("UNITED STATES OF AMERICA", "Example Corp");
+    row.acquire_date = "2025-03-15".into();
+    draft.foreign_assets = vec![row];
+    let doc = build_draft(&draft);
+    let fa = body(&doc)["ScheduleFA"].as_object().unwrap();
+    let tables: Vec<&str> = fa.keys().map(String::as_str).collect();
+    assert_eq!(
+        tables,
+        ["DtlsForeignCustodialAcc", "DtlsForeignEquityDebtInterest"]
+    );
+    let a2 = &fa["DtlsForeignCustodialAcc"][0];
+    assert_eq!(a2["ZipCode"], "19801");
+    assert_eq!(a2["PeakBalanceDuringPeriod"], 229_680);
+    assert_eq!(a2["NatureOfAmount"], "N");
+    assert_schema_valid(&doc, "ITR-2");
+
+    // Read back from the return once filed.
+    let filed = parse_filed_return(doc.to_string().as_bytes()).unwrap();
+    let account = &filed.identity["foreign_accounts"][0];
+    assert_eq!(account["account_number"], "TEST-1");
+    assert_eq!(account["opened"], "2021-02-01");
+    assert_eq!(account["status"], "OWNER");
 }
 
 // Ports test_no_foreign_assets_omits_schedule_fa_and_clears_the_flag.

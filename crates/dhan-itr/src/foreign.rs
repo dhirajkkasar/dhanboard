@@ -203,6 +203,50 @@ pub fn build_schedule_fa(
     Ok(Some(json!({"DtlsForeignEquityDebtInterest": details})))
 }
 
+/// One foreign brokerage or custodial account (Table A2), in rupees.
+#[derive(Clone, Default, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct ForeignAccountRow {
+    pub country: String,
+    pub institution: String,
+    pub address: String,
+    pub zip_code: String,
+    pub account_number: String,
+    /// `OWNER`, `BENEFICIAL_OWNER` or `BENIFICIARY`, as the schema spells them.
+    pub status: String,
+    /// `YYYY-MM-DD`.
+    pub opened: String,
+    pub peak: f64,
+    pub closing: f64,
+    pub gross_paid: f64,
+    /// I interest, D dividend, S sale proceeds, O other, N nothing paid.
+    pub nature: String,
+}
+
+/// Table A2's rows.
+pub fn build_foreign_accounts(
+    rows: &[ForeignAccountRow],
+    ay_label: &str,
+) -> Result<Vec<Value>, ItrError> {
+    rows.iter()
+        .map(|row| {
+            Ok(json!({
+                "CountryName": canonical_country_name(&row.country, ay_label)?,
+                "CountryCodeExcludingIndia": country_code(&row.country, ay_label)?,
+                "FinancialInstName": or(&row.institution, "NA"),
+                "FinancialInstAddress": or(&row.address, DEFAULT_ADDRESS),
+                "ZipCode": zip(&row.zip_code),
+                "AccountNumber": row.account_number,
+                "Status": or(&row.status, "OWNER"),
+                "AccOpenDate": row.opened,
+                "PeakBalanceDuringPeriod": rupees(row.peak),
+                "ClosingBalance": rupees(row.closing),
+                "GrossAmtPaidCredited": rupees(row.gross_paid),
+                "NatureOfAmount": or(&row.nature, "N"),
+            }))
+        })
+        .collect()
+}
+
 // ── Schedules FSI and TR1 ─────────────────────────────────────────────────────
 
 const RELIEF_SECTIONS: [&str; 3] = ["90", "90A", "91"];
@@ -436,6 +480,164 @@ impl Series {
     }
 }
 
+fn refuse_split(market: &MarketHistory, start: Date) -> Result<(), ItrError> {
+    if market.splits.iter().any(|d| *d >= start) {
+        return Err(ItrError::Refused(
+            "The share has split since the year began, so past prices no longer match the units held".into(),
+        ));
+    }
+    Ok(())
+}
+
+/// One lot held at any time in the window: a vesting or a purchase, with its own values.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LotValue {
+    pub lot_id: String,
+    pub acquired: Date,
+    /// Held when the window began, or acquired in it.
+    pub units: f64,
+    pub initial_inr: f64,
+    pub peak_inr: f64,
+    pub closing_inr: f64,
+    pub dividends_inr: f64,
+    pub proceeds_inr: f64,
+}
+
+/// A holding's lots, and what they were worth together on each day of the window.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ValuedLots {
+    pub lots: Vec<LotValue>,
+    pub days: Vec<(Date, f64)>,
+}
+
+/// What each lot cost in dollars, where every transaction of it says so.
+fn dollar_costs(txns: &[&Txn]) -> HashMap<String, Option<f64>> {
+    let mut costs: HashMap<String, Option<f64>> = HashMap::new();
+    for t in txns.iter().filter(|t| t.kind.adds_units()) {
+        let id = t
+            .lot_id
+            .clone()
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| t.id.to_string());
+        let cost = match (t.units, t.price_per_unit, t.forex_rate) {
+            // A rate beside the price: the price is in dollars.
+            (Some(u), Some(p), Some(_)) if u * p > 0.0 => Some(u * p),
+            _ => None,
+        };
+        costs
+            .entry(id)
+            .and_modify(|c| *c = c.zip(cost).map(|(a, b)| a + b))
+            .or_insert(cost);
+    }
+    costs
+}
+
+/// Table A3's figures for each lot held in the window. The initial value is the lot's price
+/// in dollars at SBI's TT buying rate of the day it was acquired, or its recorded cost in
+/// rupees where either is not known. Peak and closing are as in [`value_holding`]; a lot
+/// acquired in the window was worth at least its cost on that day. Sales are matched to lots
+/// as the gains are: the lot a sale names, else the earliest first.
+pub fn value_lots<'a>(
+    txns: impl IntoIterator<Item = &'a Txn>,
+    fy_label: &str,
+    market: &MarketHistory,
+    usd_rates: &[(Date, f64)],
+) -> Result<ValuedLots, ItrError> {
+    let (start, end) = calendar_year_window(fy_label)
+        .ok_or_else(|| ItrError::Refused(format!("Invalid year label {}", quoted(fy_label))))?;
+    refuse_split(market, start)?;
+    let txns: Vec<&Txn> = txns.into_iter().filter(|t| t.date <= end).collect();
+    let costs = dollar_costs(&txns);
+    let (lots, sells) = build_lots_sells(txns).map_err(|e| ItrError::Refused(e.to_string()))?;
+    let matches = match_lots(&lots, &sells, 365);
+    let dividends_on: IndexMap<Date, f64> = market.dividends.iter().copied().collect();
+    let price = Series::new(&market.closes, "share price");
+    let rate = Series::new(usd_rates, "SBI exchange rate");
+    let mut days: Vec<(Date, f64)> = Vec::new();
+    let mut day = start;
+    while day <= end {
+        days.push((day, 0.0));
+        day = day
+            .checked_add(1.day())
+            .map_err(|_| ItrError::Refused("date out of range".into()))?;
+    }
+    let mut out = Vec::new();
+    for lot in &lots {
+        let sold = |on: &dyn Fn(Date) -> bool| -> f64 {
+            py_sum(
+                matches
+                    .iter()
+                    .filter(|m| m.lot_id == lot.lot_id && on(m.sell_date))
+                    .map(|m| m.units_sold),
+            )
+        };
+        let units = lot.units - sold(&|d| d < start);
+        if units <= EPS {
+            continue;
+        }
+        let in_dollars = costs
+            .get(&lot.lot_id)
+            .copied()
+            .flatten()
+            .and_then(|c| Some(c / lot.units * units * rate.on(lot.buy_date).ok()?));
+        let initial = in_dollars.unwrap_or(lot.buy_price_per_unit * units);
+        let (mut held, mut peak, mut dividends) = (units, 0.0, 0.0);
+        for (day, together) in days.iter_mut().filter(|(d, _)| *d >= lot.buy_date) {
+            if held <= EPS {
+                break;
+            }
+            // Shares bought on the ex-date do not earn that dividend.
+            if let Some(per_share) = dividends_on.get(day)
+                && *day > lot.buy_date
+            {
+                dividends += held * per_share * rate.on(*day)?;
+            }
+            // Before the day's sales.
+            let mut value = held * price.on(*day)? * rate.on(*day)?;
+            // Worth its cost on the day it came, here and in the account's total.
+            if *day == lot.buy_date && initial > value {
+                value = initial;
+            }
+            *together += value;
+            if value > peak {
+                peak = value;
+            }
+            let today = *day;
+            held -= sold(&|d| d == today);
+        }
+        let closing = if held > EPS {
+            held * price.on(end)? * rate.on(end)?
+        } else {
+            0.0
+        };
+        let proceeds = py_sum(
+            matches
+                .iter()
+                .filter(|m| m.lot_id == lot.lot_id && m.sell_date >= start)
+                .map(|m| m.units_sold * m.sell_price_per_unit),
+        );
+        if ![initial, peak, closing, dividends, proceeds]
+            .iter()
+            .all(|v| v.is_finite())
+        {
+            return Err(ItrError::Refused(
+                "The prices or exchange rates give no usable value for this holding".into(),
+            ));
+        }
+        out.push(LotValue {
+            lot_id: lot.lot_id.clone(),
+            acquired: lot.buy_date,
+            units,
+            initial_inr: initial,
+            peak_inr: peak,
+            closing_inr: closing,
+            dividends_inr: dividends,
+            proceeds_inr: proceeds,
+        });
+    }
+    Ok(ValuedLots { lots: out, days })
+}
+
 /// Peak, closing and dividend values in rupees over the calendar year: each day's units ×
 /// that day's close × that day's SBI TT buying rate. A hole in the prices or rates is an
 /// error, never an estimate.
@@ -447,11 +649,7 @@ pub fn value_holding<'a>(
 ) -> Result<HoldingValue, ItrError> {
     let (start, end) = calendar_year_window(fy_label)
         .ok_or_else(|| ItrError::Refused(format!("Invalid year label {}", quoted(fy_label))))?;
-    if market.splits.iter().any(|d| *d >= start) {
-        return Err(ItrError::Refused(
-            "The share has split since the year began, so past prices no longer match the units held".into(),
-        ));
-    }
+    refuse_split(market, start)?;
     let (lots, sells) = build_lots_sells(txns.into_iter().filter(|t| t.date <= end))
         .map_err(|e| ItrError::Refused(e.to_string()))?;
     let mut bought: IndexMap<Date, f64> = IndexMap::new();
@@ -603,6 +801,7 @@ fn median(mut values: Vec<f64>) -> f64 {
 shown_in_debug! {
     ForeignHolding { asset_id, units_opening, units_closing }
     ForeignAssetRow { country, entity, nature, initial, peak, closing }
+    ForeignAccountRow { country, institution, status, nature, peak, closing }
 }
 
 shown_in_debug! {

@@ -142,3 +142,44 @@ fn figures_that_cannot_be_filed_are_refused() {
         (840.0, 420.0)
     );
 }
+
+#[test]
+fn a_foreign_account_needs_all_its_details() {
+    let part = json!({"foreign_accounts": [{"institution": "Sample Brokerage", "peak": 10.0}]});
+    let d = draft(&[], part.clone());
+    assert_eq!(d.form, "ITR2");
+    for what in [
+        "address",
+        "ZIP code",
+        "account number",
+        "date it was opened",
+    ] {
+        assert!(
+            d.blockers
+                .iter()
+                .any(|b| b.contains(what) && b.contains("Sample Brokerage")),
+            "{what}: {:?}",
+            d.blockers
+        );
+    }
+    let full = json!([{
+        "institution": "Sample Brokerage", "address": "1 Example St", "zip_code": "19801",
+        "account_number": "TEST-1", "opened": "2021-02-01", "peak": 229_680.0,
+        "closing": 200_970.0, "gross_paid": 500.0, "nature": "D"
+    }]);
+    let d = draft(&[], json!({"foreign_accounts": full}));
+    assert!(d.blockers.is_empty(), "{:?}", d.blockers);
+    let a = &d.foreign_accounts[0];
+    assert_eq!((a.status.as_str(), a.nature.as_str()), ("OWNER", "D"));
+    assert!(!format!("{a:?}").contains("TEST-1"));
+    // Opened after the calendar year; and somebody who owes no Schedule FA.
+    let mut late = full.clone();
+    late[0]["opened"] = json!("2026-02-01");
+    let d = draft(&[], json!({"foreign_accounts": late}));
+    assert!(d.blockers.iter().any(|b| b.contains("later return")));
+    let away = draft(
+        &[],
+        json!({"foreign_accounts": part["foreign_accounts"], "residential_status": "NRI"}),
+    );
+    assert!(away.foreign_accounts.is_empty() && away.blockers.is_empty());
+}
