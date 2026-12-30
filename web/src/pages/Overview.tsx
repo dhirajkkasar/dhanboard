@@ -1,14 +1,16 @@
 import { Link } from '@/components/ui/Link'
 import { useAllocation } from '@/hooks/data'
 import { useGainers } from '@/hooks/data'
-import { useHoldings } from '@/hooks/data'
+import { useHoldings, useLoans } from '@/hooks/data'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { useMembers } from '@/state/members'
 import { assetHref, holdingTypeOf, holdingsHref } from '@/lib/labels'
 import { formatAbsolutePct, formatPoints } from '@/lib/format'
+import { loansOf } from '@/lib/loans'
 import { AllocationSection } from '@/components/domain/AllocationSection'
 import { GetStarted } from '@/components/domain/GetStarted'
 import { HouseholdIndexComparison } from '@/components/domain/IndexComparison'
+import { LoansSection } from '@/components/domain/LoansSection'
 import { NeedsAttention } from '@/components/domain/NeedsAttention'
 import { NetWorthHero } from '@/components/domain/NetWorthHero'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
@@ -21,12 +23,15 @@ export default function OverviewPage() {
   const holdings = useHoldings()
   const allocation = useAllocation()
   const gainers = useGainers()
+  const { loans: allLoans, error: loansError } = useLoans()
   const { short, signedShort, hideAmounts } = usePrivateMoney()
 
   const total = holdings.data?.total ?? null
   const types = (holdings.data?.groups.asset_type ?? []).filter((t) => t.current_value > 0).sort((a, b) => b.current_value - a.current_value)
   const owner = selectedMemberIds.length === members.length ? ''
     : selectedMemberIds.length === 1 ? members.find((m) => m.id === selectedMemberIds[0])?.name ?? '' : `${selectedMemberIds.length} people`
+  const loans = loansOf(allLoans, selectedMemberIds, selectedMemberIds.length === members.length)
+  const ownerOf = (id: number | null | undefined) => (members.length > 1 && id !== null && id !== undefined ? members.find((m) => m.id === id)?.name ?? null : null)
   const best = gainers.data?.gainers ?? []
   const worst = (gainers.data?.losers ?? []).filter((l) => !best.some((g) => g.asset_id === l.asset_id)).reverse()
   // Nothing saved for the whole household (not only for the people chosen).
@@ -34,7 +39,7 @@ export default function OverviewPage() {
 
   return (
     <>
-      <NetWorthHero total={total} owner={owner} />
+      <NetWorthHero total={total} owner={owner} loans={loans} loansUnread={loansError !== null} />
       <div className="wrap">
         {holdings.error && <div className="mt-8"><ErrorBanner message={holdings.error} onRetry={holdings.reload} /></div>}
         {empty && <GetStarted />}
@@ -44,7 +49,7 @@ export default function OverviewPage() {
 
         {!empty && <section className="mt-12">
           <div className="mb-4 flex items-baseline justify-between gap-4"><h2>What each type returned</h2><Link href="/holdings" className="lnk whitespace-nowrap">All holdings</Link></div>
-          <div className="types only-wide border-0! pb-2! pt-0! text-sm text-secondary"><span>Type</span><span>Share of net worth</span><span /><span>Value</span><span>All-time P&amp;L</span></div>
+          <div className="types only-wide border-0! pb-2! pt-0! text-sm text-secondary"><span>Type</span><span>Share of holdings</span><span /><span>Value</span><span>All-time P&amp;L</span></div>
           {types.map((t) => {
             const pct = total ? (t.current_value / total.current_value) * 100 : 0
             return (
@@ -53,12 +58,14 @@ export default function OverviewPage() {
                 <span className="bar"><i style={{ width: `${pct}%` }} /></span>
                 <span className="only-wide text-secondary">{formatPoints(pct)}</span>
                 <b>{short(t.current_value)}</b>
-                <span className="text-sm text-secondary only-phone text-left!">{formatPoints(pct)} of net worth</span>
+                <span className="text-sm text-secondary only-phone text-left!">{formatPoints(pct)} of holdings</span>
                 <span className={tone(t.alltime_pnl)}>{t.alltime_pnl === null ? '—' : signedShort(t.alltime_pnl)}</span>
               </Link>
             )
           })}
         </section>}
+
+        <LoansSection loans={loans} ownerOf={ownerOf} />
 
         {!empty && <HouseholdIndexComparison />}
 
