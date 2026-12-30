@@ -1,5 +1,6 @@
-//! The monthly summary email matches Python's character for character on made-up figures
-//! (`tools/parity/python/record_summary.py`), and amounts and masking match on their own.
+//! The summary email says what Python's said, line for line, on made-up figures
+//! (`tools/parity/python/record_summary.py`), and amounts and masking match on their own. Its
+//! look, subject and footer are Dhanboard's own (migration log, 2026-12-30).
 
 use std::path::Path;
 
@@ -8,6 +9,7 @@ use dhan_ports::SnapshotTotal;
 use dhan_services::inbox::summary::{
     Facts, FdTerms, LateStatement, TypeFigures, compose, inr, inr_short, safe,
 };
+use dhan_services::inbox::summary_view::FOOTER;
 use dhan_services::inbox::{CheckResponse, CheckedFile};
 use jiff::civil::Date;
 use serde_json::Value;
@@ -134,16 +136,52 @@ fn check(c: &Value) -> CheckResponse {
     }
 }
 
+/// What Dhanboard says where Python left a part out.
+const NO_CHANGE: &str = "There is no figure from a month ago to compare with yet.";
+const NO_GOALS: &str = "No goals yet. Add one on the Goals page to follow it here.";
+const PYTHON_FOOTER: &str = "Details are on the Imports page of the tracker.";
+
+/// The words a reader sees in the HTML, from the net worth on, without the footer.
+fn seen(html: &str, footer: &str) -> Vec<String> {
+    let mut words: Vec<String> = html
+        .split('<')
+        .filter_map(|part| part.split_once('>'))
+        .map(|(_, said)| said.trim().to_owned())
+        .filter(|said| !said.is_empty() && said != NO_CHANGE && said != NO_GOALS)
+        .skip_while(|said| !said.starts_with("Net worth, "))
+        .collect();
+    assert_eq!(words.pop().as_deref(), Some(footer));
+    words
+}
+
 #[test]
-fn the_email_matches_python() {
+fn the_email_says_what_python_said() {
     let all = reference();
     let cases = all["cases"].as_array().expect("cases");
     assert!(cases.len() >= 200);
     for (i, c) in cases.iter().enumerate() {
         let (subject, plain, html) = compose(&facts(c), &check(c)).expect("composed");
-        assert_eq!(subject, text(&c["subject"]), "case {i}");
-        assert_eq!(plain, decided(&all, &text(&c["text"])), "case {i}");
-        assert_eq!(html, decided(&all, &text(&c["html"])), "case {i}");
+        let month = text(&c["subject"]).replace("Portfolio for ", "");
+        assert_eq!(subject, format!("Dhanboard: your portfolio for {month}"));
+        let python = decided(&all, &text(&c["text"]));
+        let said: Vec<&str> = plain
+            .lines()
+            .skip(2)
+            .filter(|l| *l != NO_CHANGE && *l != NO_GOALS)
+            .collect();
+        let theirs: Vec<&str> = python.lines().collect();
+        assert_eq!(said.last(), Some(&FOOTER), "case {i}");
+        assert_eq!(theirs.last(), Some(&PYTHON_FOOTER), "case {i}");
+        assert_eq!(
+            said[..said.len() - 1],
+            theirs[..theirs.len() - 1],
+            "case {i}"
+        );
+        assert_eq!(
+            seen(&html, FOOTER),
+            seen(&decided(&all, &text(&c["html"])), PYTHON_FOOTER),
+            "case {i}"
+        );
     }
 }
 
@@ -164,6 +202,41 @@ fn amounts_and_masking_match_python() {
             .find(|(t, _)| *t == said)
             .map_or(python.as_str(), |(_, w)| w);
         assert_eq!(got, want, "{s}");
+    }
+}
+
+#[test]
+fn the_email_is_branded_and_says_when_a_part_is_empty() {
+    let all = reference();
+    let mut f = facts(&all["cases"][0]);
+    let c = check(&all["cases"][0]);
+    f.goals = vec![(400_000.0, 100_000.0)];
+    let (_, _, html) = compose(&f, &c).expect("composed");
+    assert!(html.contains(&format!("src=\"{}\"", dhan_ports::LOGO)));
+    assert!(html.contains("All goals together") && html.contains("25.0%"));
+    assert!(!html.contains(NO_GOALS));
+    // The line an inbox shows beside the subject, also on a locked phone, has no amount.
+    let shown_first: String = html
+        .split_once("<body")
+        .expect("body")
+        .1
+        .split('<')
+        .filter_map(|part| part.split_once('>'))
+        .map(|(_, said)| said)
+        .take(2)
+        .collect();
+    assert!(shown_first.starts_with("Your net worth, goals and statements"));
+    assert!(!shown_first.contains('₹'));
+    assert!(shown_first.matches("&zwnj;").count() >= 80);
+
+    f.goals.clear();
+    f.snapshots.clear();
+    let (_, plain, html) = compose(&f, &c).expect("composed");
+    for part in [&plain, &html] {
+        assert!(
+            part.contains(NO_GOALS) && part.contains(NO_CHANGE),
+            "{part}"
+        );
     }
 }
 
@@ -208,7 +281,8 @@ const DECIDED: &[(&str, &str)] = &[
 /// Python's email as it reads with the owner's mask: each masked reason Python wrote is
 /// replaced by the one the stricter mask writes.
 fn decided(all: &Value, python: &str) -> String {
-    let mut out = python.to_owned();
+    // A line starts with a capital now.
+    let mut out = python.replace("contract note for", "Contract note for");
     for s in all["safe"].as_array().expect("safe") {
         let said = text(&s["text"]);
         if let Some((_, now)) = DECIDED.iter().find(|(t, _)| *t == said) {

@@ -13,7 +13,7 @@ mod store;
 
 pub use error::{RepoError, RepoResult};
 pub use inbox::{
-    ADDRESS, APP_PASSWORD, CAMS_PASSWORD, MailSender, Mailbox, MailboxError, Notifier,
+    ADDRESS, APP_PASSWORD, CAMS_PASSWORD, LOGO, MailSender, Mailbox, MailboxError, Notifier,
     NullNotifier, RawHeader, SecretError, SecretStore, birth_date_key,
 };
 pub use market::{
