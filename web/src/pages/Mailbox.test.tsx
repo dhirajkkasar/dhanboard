@@ -70,6 +70,28 @@ describe('statements by email', () => {
     expect(screen.getByText('from:(paasa.co)')).toBeInTheDocument()
   })
 
+  it('says who gets the summary email, also when no one is the default', async () => {
+    withSettings({ ...SAVED, member_addresses: { 1: ['asha.madeup@example.com', 'asha.two@example.com'], 2: ['ravi.madeup@example.com'] } })
+    openApp('/imports/mailbox')
+    await page()
+    expect(await screen.findByText(/summary email goes to/)).toHaveTextContent('Asha Tester, at asha.madeup@example.com')
+  })
+
+  it('without a default member, the first person with an address gets the summary email', async () => {
+    withSettings(SAVED)
+    served.routes['/api/members'] = () => json(fixtures.members.map((m) => ({ ...m, is_default: false })))
+    openApp('/imports/mailbox')
+    await page()
+    expect(await screen.findByText(/summary email goes to/)).toHaveTextContent('Ravi Tester, at ravi.madeup@example.com')
+  })
+
+  it('says when nobody gets the summary email', async () => {
+    withSettings(NOTHING_SAVED)
+    openApp('/imports/mailbox')
+    await page()
+    expect(await screen.findByText(/Nobody gets the summary email yet/)).toBeInTheDocument()
+  })
+
   it('shows saved passwords only as saved, never their value', async () => {
     withSettings(SAVED)
     openApp('/imports/mailbox')

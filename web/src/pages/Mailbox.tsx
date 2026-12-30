@@ -34,6 +34,20 @@ const tested = (r: ConnectionTest): string =>
 
 const listOf = (typed: string): string[] => typed.split(',').map((a) => a.trim()).filter((a) => a !== '')
 
+/** Who gets the summary email, as the server picks it: the default member, or with none the first who has an address. */
+function SummaryGoesTo({ saved, members }: { saved: MailboxSettings; members: Member[] }) {
+  const first = (m: Member) => saved.member_addresses[String(m.id)]?.[0]
+  const to = members.find((m) => m.is_default) ?? [...members].sort((a, b) => a.id - b.id).find((m) => first(m))
+  const address = to && first(to)
+  return (
+    <p className="border-t border-border pt-4 text-sm text-secondary">
+      {to && address
+        ? `After each statement check, a summary email goes to ${to.name}, at ${address}. It has the household’s net worth and other amounts.`
+        : `Nobody gets the summary email yet. To get one after each statement check, save an address ${to ? `for ${to.name}` : 'for a person'} above.`}
+    </p>
+  )
+}
+
 function MailboxForm({ saved, members }: { saved: MailboxSettings; members: Member[] }) {
   const client = useQueryClient()
   const savedAddresses = (id: number) => (saved.member_addresses[String(id)] ?? []).join(', ')
@@ -137,6 +151,7 @@ function MailboxForm({ saved, members }: { saved: MailboxSettings; members: Memb
           </Field>
         </fieldset>
       ))}
+      <SummaryGoesTo saved={saved} members={members} />
       <div className="flex flex-wrap items-center gap-3 pt-2">
         <button type="submit" className="ctl ctl-main" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
         {ready && <button type="button" className="ctl" disabled={busy} onClick={testOnly}>Test the mailbox</button>}

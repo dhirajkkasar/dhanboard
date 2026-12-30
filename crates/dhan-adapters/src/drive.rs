@@ -195,7 +195,7 @@ impl GoogleDrive {
                         let _ = self.secrets.set(DRIVE_ACCOUNT, "");
                     }
                     OffsiteError::SignInNeeded(
-                        "The Google sign-in has expired or was withdrawn. Run: dhan backup".into(),
+                        "The Google sign-in has expired or was withdrawn. Sign in again on the Backup page.".into(),
                     )
                 }
                 "invalid_client" | "unauthorized_client" | "deleted_client" => OffsiteError::NotSetUp(format!(
@@ -274,7 +274,7 @@ impl GoogleDrive {
         match status {
             200..300 => Ok(answer),
             401 => Err(OffsiteError::SignInNeeded(
-                "Google Drive refused the sign-in. Run: dhan backup".into(),
+                "Google Drive refused the sign-in. Sign in again on the Backup page.".into(),
             )),
             _ => {
                 let reason = answer["error"]["message"]
@@ -460,7 +460,8 @@ impl Offsite for GoogleDrive {
             .filter(|p| p.at.elapsed() < SIGN_IN_FOR)
             .ok_or_else(|| {
                 OffsiteError::Failed(
-                    "This sign-in is unknown or has expired. Start it again: dhan backup".into(),
+                    "This sign-in is unknown or has expired. Start it again on the Backup page."
+                        .into(),
                 )
             })?;
         let answer = self
@@ -535,7 +536,7 @@ fn no_keychain(e: dhan_ports::SecretError) -> String {
 }
 
 fn sign_in_needed() -> String {
-    "Sign in to Google Drive first. Run: dhan backup".into()
+    "Sign in to Google Drive first, on the Backup page.".into()
 }
 
 /// The access token of a token answer and when to stop using it (a minute early).

@@ -385,7 +385,7 @@ fn a_kept_sign_in_is_used_and_a_withdrawn_one_asks_for_another() {
     secrets.set(DRIVE_SIGN_IN, "revoked").unwrap();
     let d = drive(secrets.clone(), endpoints);
     match d.back_up(None) {
-        Err(OffsiteError::SignInNeeded(m)) => assert!(m.contains("dhan backup"), "{m}"),
+        Err(OffsiteError::SignInNeeded(m)) => assert!(m.contains("on the Backup page"), "{m}"),
         other => panic!("{other:?}"),
     }
     assert_eq!(secrets.get(DRIVE_SIGN_IN).unwrap().as_deref(), Some(""));

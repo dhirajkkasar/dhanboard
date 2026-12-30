@@ -180,6 +180,30 @@ fn the_email_goes_to_the_default_member_with_the_month_in_figures() {
     }
 }
 
+/// People added in the app: none of them is the default.
+#[test]
+fn with_no_default_member_the_first_with_an_address_gets_the_email() {
+    let s = household();
+    write(&s, |r| {
+        for mut m in r.members()? {
+            m.row.is_default = false;
+            r.update_member(&m.row)?;
+        }
+        Ok(())
+    });
+    let summary = SummaryService::new(Arc::clone(&s), Arc::new(Fixed), Arc::new(Outbox::default()));
+    let to = || summary.recipient().expect("read");
+    assert_eq!(to().as_deref(), Some("asha@example.com"));
+    write(&s, |r| {
+        Ok(r.replace_addresses(&BTreeMap::from([(1, Vec::new())]))?)
+    });
+    assert_eq!(to().as_deref(), Some("ravi@example.com"));
+    write(&s, |r| {
+        Ok(r.replace_addresses(&BTreeMap::from([(2, Vec::new())]))?)
+    });
+    assert_eq!(to(), None);
+}
+
 #[test]
 fn without_an_address_nothing_is_sent_and_a_failed_send_is_told() {
     let s = household();
