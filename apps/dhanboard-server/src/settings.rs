@@ -67,7 +67,7 @@ impl Settings {
             None => 8000,
         };
         let cors_origins = get("CORS_ORIGINS")
-            .unwrap_or_else(|| "http://localhost:3000".to_owned())
+            .unwrap_or_default()
             .split(',')
             .map(str::trim)
             .filter(|o| !o.is_empty())
@@ -251,7 +251,7 @@ mod tests {
         assert_eq!(s.database, None);
         assert!(!s.port_named && !s.schedule_named);
         assert_eq!(s.listen, "127.0.0.1:8000".parse().unwrap());
-        assert_eq!(s.http.cors_origins, ["http://localhost:3000"]);
+        assert_eq!(s.http.cors_origins, [] as [String; 0]);
         assert!(s.http.token.is_none());
         assert!(!s.options.scheduled && !s.options.epf_autofill && !s.options.allow_manual_entry);
         assert_eq!(s.http.hosts, Some(HttpConfig::loopback_hosts()));

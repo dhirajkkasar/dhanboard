@@ -297,6 +297,32 @@ fn guarded(token: Option<&str>) -> Router {
     dhan_api::router(app(Options::default()).0, &config)
 }
 
+#[tokio::test]
+async fn with_no_pages_listed_a_page_on_another_port_reaches_nothing() {
+    let config = HttpConfig {
+        token: None,
+        cors_origins: Vec::new(),
+        hosts: Some(HttpConfig::loopback_hosts()),
+    };
+    let (app, _) = app(Options::default());
+    let r = dhan_api::router(app, &config);
+    let host = "localhost:8000";
+    let other = "http://localhost:3000";
+
+    let (status, headers, _) = call(&r, from(Some(host), Some(other))).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(header(&headers, "access-control-allow-origin"), None);
+    let change = Request::delete("/api/goals/1")
+        .header(header::HOST, host)
+        .header(header::ORIGIN, other)
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(call(&r, change).await.0, StatusCode::FORBIDDEN);
+
+    let own = from(Some(host), Some("http://localhost:8000"));
+    assert_eq!(call(&r, own).await.0, StatusCode::OK);
+}
+
 fn from(host: Option<&str>, origin: Option<&str>) -> Request<Body> {
     let mut r = Request::get("/api/meta");
     if let Some(h) = host {
