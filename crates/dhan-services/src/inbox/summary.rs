@@ -1,5 +1,5 @@
 //! The summary email, sent after each statement check (scheduled or Check now) to the
-//! default member's own address. Ported from `app/services/inbox/summary.py`.
+//! default member's own address. What it says is ported from `app/services/inbox/summary.py`.
 //!
 //! It holds amounts, by the user's choice, but never a PAN, an account or folio number, or a
 //! file name: those can sit in asset names, file names and reasons, so FDs are named by bank
@@ -16,7 +16,7 @@ use jiff::{Span, ToSpan};
 use regex::Regex;
 
 use super::check::{CheckResponse, CheckedFile, late_statements};
-use super::summary_view::{FOOTER, GoalBar, Report, TypeRow, as_html, as_text};
+use super::summary_view::{GoalBar, Report, TypeRow, as_html, as_text};
 use crate::error::{ServiceError, ServiceResult};
 use crate::records::RecordsService;
 use crate::returns::ReturnsService;
@@ -52,7 +52,7 @@ fn kind_label(kind: Option<&str>) -> &'static str {
         "epf" => "EPF passbook",
         "ppf" => "PPF statement",
         "zerodha" => "Zerodha trades",
-        "contract_note" => "contract note",
+        "contract_note" => "Contract note",
         "ibkr" => "IBKR trades",
         "fidelity_open" => "Fidelity open lots",
         "fidelity_closed" => "Fidelity closed lots",
@@ -247,7 +247,7 @@ pub fn compose(facts: &Facts, check: &CheckResponse) -> ServiceResult<(String, S
     }
     let report = report(facts, &check.files);
     Ok((
-        format!("Portfolio for {}", report.month),
+        format!("Dhanboard: your portfolio for {}", report.month),
         as_text(&report),
         as_html(&report),
     ))
@@ -355,6 +355,7 @@ fn report(f: &Facts, files: &[CheckedFile]) -> Report {
     let earlier = f.snapshots.iter().rfind(|s| s.date <= month_ago);
     let (change, fell) = change(f.total, earlier);
     Report {
+        date: day(today),
         month: today.strftime("%B %Y").to_string(),
         net_worth: inr(f.total),
         change,
@@ -362,7 +363,6 @@ fn report(f: &Facts, files: &[CheckedFile]) -> Report {
         goals: goal_bar(&f.goals),
         types,
         sections,
-        footer: FOOTER.into(),
     }
 }
 

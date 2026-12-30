@@ -162,9 +162,12 @@ fn the_email_goes_to_the_default_member_with_the_month_in_figures() {
     let sent = outbox.sent.lock().expect("lock");
     let [to, subject, body, html] = &sent[0];
     assert_eq!(to, "asha@example.com");
-    assert_eq!(subject, "Portfolio for December 2026");
+    assert_eq!(subject, "Dhanboard: your portfolio for December 2026");
     // The FD is the only holding with a value: the principal and its interest so far.
-    assert!(body.starts_with("Net worth ₹"), "{body}");
+    assert!(
+        body.starts_with("Dhanboard, 22 Dec 2026\n\nNet worth ₹"),
+        "{body}"
+    );
     assert!(body.contains("since 21 Nov 2026"), "{body}");
     for part in [body, html] {
         assert!(part.contains("HDFC FD advice for Ravi: 2 added"));

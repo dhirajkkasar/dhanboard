@@ -34,6 +34,8 @@ What a user notices in each release. Dates are when it was published.
   The chart, the daily snapshots and the summary email are still of the holdings
 - No other web page may reach the data unless you list it in `CORS_ORIGINS`. A page at `http://localhost:3000` could before; if your
   `.env` was copied from `.env.example`, delete its `CORS_ORIGINS` line
+- The summary email has the Dhanboard name and logo, comes from "Dhanboard", keeps amounts out of the inbox preview, and says so when
+  there are no goals or no earlier month to compare with
 - A statement in a name that is not in the household is saved only once you accept that
 - The README, website and wiki start with the double-click and the browser; the terminal steps come after, for
   v0.1.0 and for those who prefer them

@@ -1107,7 +1107,7 @@ Ported `app/services/inbox/summary.py`, `summary_view.py` and
   (read from the tracker by `SummaryService::facts`); `SummaryService::send` sends to the
   default member's first address, and `report` tells the user when it cannot go, as
   `check_and_report` does. Parity: 200 made-up months recorded from Python
-  (`tools/parity/python/record_summary.py`) match character for character, with amounts and
+  (`tools/parity/python/record_summary.py`) matched character for character until the email got its own look (2026-12-30, below), with amounts and
   masking checked on their own.
 - `dhan_services::epf::EpfFillService` fills each open EPF holding up to last month and makes
   estimates again after a passbook confirms other amounts, as Python's tests check.
@@ -1935,6 +1935,13 @@ schedule on unless `INBOX_SYNC_ENABLED` says otherwise. With no `DHANBOARD_DB`, 
 one in the folder started in, or beside the program, is still used first.
 
 **Different from Python:** with no mailbox set up, the schedule skips the statement check. Python's failed, and notified, every hour.
+
+## The summary email's look (2026-12-30)
+
+- Asked for by the owner: Dhanboard's name in the subject and as the sender, the logo (carried in the email), a
+  preview line with no amounts, and a sentence where goals or last month's figure are missing. Python left both
+  parts out. What the email says otherwise is unchanged: `parity_summary.rs` compares its words, not its HTML, with
+  the 200 recorded emails.
 
 ## Who gets the summary email (2026-12-30)
 

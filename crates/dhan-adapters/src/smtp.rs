@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use dhan_ports::{ADDRESS, APP_PASSWORD, MailSender, MailboxError, SecretStore};
+use dhan_ports::{ADDRESS, APP_PASSWORD, LOGO, MailSender, MailboxError, SecretStore};
 
 use crate::tls;
 
@@ -22,6 +22,10 @@ const MAX_LINES: usize = 100;
 const DEADLINE: Duration = Duration::from_mins(5);
 /// Never part of base64, so the boundary cannot occur in a part.
 const BOUNDARY: &str = "=_dhanboard_part_=";
+const WITH_LOGO: &str = "=_dhanboard_page_=";
+/// The app's icon: the middle of `web/public/apple-touch-icon.png`. Its background is solid, so it
+/// shows in dark mode too.
+const LOGO_PNG: &[u8] = include_bytes!("logo.png");
 
 const NOT_SET_UP: &str =
     "The mailbox is not set up yet. Set it up on the Imports page, under Statements by email.";
@@ -108,7 +112,7 @@ fn header_text(value: &str) -> String {
 }
 
 /// A part's text in base64, in lines of 76 characters.
-fn base64_lines(text: &str) -> String {
+fn base64_lines(text: impl AsRef<[u8]>) -> String {
     let encoded = STANDARD.encode(text);
     let mut out = String::with_capacity(encoded.len() + encoded.len() / 38 + 2);
     for line in encoded.as_bytes().chunks(76) {
@@ -129,21 +133,32 @@ fn message(
     let (from, to) = (plain_address(from)?, plain_address(to)?);
     let part = |kind: &str, body: &str| {
         format!(
-            "--{BOUNDARY}\r\nContent-Type: text/{kind}; charset=\"utf-8\"\r\n\
+            "Content-Type: text/{kind}; charset=\"utf-8\"\r\n\
              Content-Transfer-Encoding: base64\r\n\r\n{}",
             base64_lines(body)
         )
     };
+    let mut page = part("html", html);
+    if html.contains(LOGO) {
+        page = format!(
+            "Content-Type: multipart/related; boundary=\"{WITH_LOGO}\"\r\n\r\n\
+             --{WITH_LOGO}\r\n{page}--{WITH_LOGO}\r\n\
+             Content-Type: image/png; name=\"dhanboard.png\"\r\n\
+             Content-Transfer-Encoding: base64\r\nContent-ID: <{}>\r\n\
+             Content-Disposition: inline; filename=\"dhanboard.png\"\r\n\r\n{}--{WITH_LOGO}--\r\n",
+            LOGO.trim_start_matches("cid:"),
+            base64_lines(LOGO_PNG),
+        );
+    }
     Ok(format!(
-        "From: {from}\r\nTo: {to}\r\nSubject: {}\r\nMIME-Version: 1.0\r\n\
-         Content-Type: multipart/alternative; boundary=\"{BOUNDARY}\"\r\n\r\n{}{}--{BOUNDARY}--\r\n",
+        "From: Dhanboard <{from}>\r\nTo: {to}\r\nSubject: {}\r\nMIME-Version: 1.0\r\n\
+         Content-Type: multipart/alternative; boundary=\"{BOUNDARY}\"\r\n\r\n\
+         --{BOUNDARY}\r\n{}--{BOUNDARY}\r\n{page}--{BOUNDARY}--\r\n",
         header_text(subject),
         part("plain", text),
-        part("html", html),
     ))
 }
 
-/// An SMTP conversation over any stream: TLS to Gmail, or a script in tests.
 struct Session<T: Read + Write> {
     io: BufReader<T>,
     started: std::time::Instant,
@@ -303,6 +318,32 @@ mod tests {
                 .and_then(|a| a.first())
                 .and_then(|a| a.address()),
             Some("asha@example.com")
+        );
+        let from = parsed.from().and_then(|a| a.first()).expect("from");
+        assert_eq!(from.name(), Some("Dhanboard"));
+        assert_eq!(from.address(), Some("box@example.com"));
+        assert_eq!(parsed.attachments().len(), 0);
+    }
+
+    #[test]
+    fn the_logo_travels_in_the_email_when_the_page_shows_it() {
+        let html = format!("<img src=\"{LOGO}\"><p>₹1</p>\n");
+        let m =
+            message("box@example.com", "asha@example.com", "s", "₹1\n", &html).expect("message");
+        let parsed = mail_parser::MessageParser::default()
+            .parse(m.as_bytes())
+            .expect("email");
+        assert_eq!(parsed.body_text(0).as_deref(), Some("₹1\n"));
+        assert_eq!(parsed.body_html(0).as_deref(), Some(html.as_str()));
+        let picture = parsed
+            .parts()
+            .find(|p| p.content_id() == Some("logo@dhanboard"))
+            .expect("the logo");
+        assert_eq!(picture.decoded().as_ref(), LOGO_PNG);
+        assert_eq!(picture.content_type().map(|t| t.ctype()), Some("image"));
+        assert!(
+            m.lines().all(|l| l.len() <= 200),
+            "no line too long to send"
         );
     }
 

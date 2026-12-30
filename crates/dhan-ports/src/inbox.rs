@@ -81,6 +81,10 @@ impl Notifier for NullNotifier {
     fn notify(&self, _title: &str, _message: &str) {}
 }
 
+/// Where an email's HTML shows the logo: the sender puts the picture in the email itself, since
+/// mail programs block pictures on the web and drop SVG.
+pub const LOGO: &str = "cid:logo@dhanboard";
+
 /// Sends an email from the statements mailbox.
 pub trait MailSender: Send + Sync {
     /// # Errors
