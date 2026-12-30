@@ -60,17 +60,16 @@ fn holder(at: SocketAddr) -> Holder {
     let Ok(mut stream) = TcpStream::connect_timeout(&at, WAIT) else {
         return Holder::Nobody;
     };
+    // Sent whole: a program that answers and closes after a first piece can lose its answer.
+    let request = format!(
+        "GET / HTTP/1.1\r\nHost: localhost:{}\r\nConnection: close\r\n\r\n",
+        at.port()
+    );
     let mut page = Vec::new();
     let asked = stream
         .set_read_timeout(Some(WAIT))
         .and_then(|()| stream.set_write_timeout(Some(WAIT)))
-        .and_then(|()| {
-            write!(
-                stream,
-                "GET / HTTP/1.1\r\nHost: localhost:{}\r\nConnection: close\r\n\r\n",
-                at.port()
-            )
-        });
+        .and_then(|()| stream.write_all(request.as_bytes()));
     if asked.is_ok() {
         // What came before an error is enough.
         let _ = stream.take(16 << 10).read_to_end(&mut page);
@@ -142,8 +141,14 @@ mod tests {
         let here = listener.local_addr().unwrap();
         std::thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
-            let mut asked = [0_u8; 1024];
-            let _ = stream.read(&mut asked).unwrap();
+            // All of it: closing with some unread throws the answer away on Windows.
+            let mut asked = Vec::new();
+            while !asked.ends_with(b"\r\n\r\n") {
+                let mut some = [0_u8; 1024];
+                let n = stream.read(&mut some).unwrap();
+                assert_ne!(n, 0, "the request ended early");
+                asked.extend_from_slice(&some[..n]);
+            }
             stream.write_all(page.as_bytes()).unwrap();
         });
         here
