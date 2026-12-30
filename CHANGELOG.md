@@ -4,6 +4,8 @@ What a user notices in each release. Dates are when it was published.
 
 ## Unreleased
 
+## 0.1.1 (2026-12-30)
+
 ### Added
 - Against a Nifty 50 index fund: what the same money, put in and taken out on the same days, would be worth in an index fund, with
   its XIRR, on the overview and on each holding's page
