@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 
 use dhan_ports::{
     Backup, Clock, CorpActionFeed, MailSender, Mailbox, Notifier, Offsite, OffsiteCopy,
@@ -14,7 +14,9 @@ use dhan_services::epf::EpfFillService;
 use dhan_services::imports::us::MonthlyRates;
 use dhan_services::imports::{ImportService, PreviewStore};
 use dhan_services::inbox::summary::SummaryService;
-use dhan_services::inbox::{CheckResponse, Imports, InboxService, StatementCheckService};
+use dhan_services::inbox::{
+    CheckResponse, Imports, InboxService, StatementCheckService, SummaryEmail,
+};
 use dhan_services::itr::{ForeignMarket, ItrArchive, ItrJsonService, ItrService};
 use dhan_services::market::{Feeds, ForeignFeeds, NseNotices, PriceService, Refreshed, SbiRates};
 use dhan_services::records::{EntryRules, RecordsService};
@@ -22,6 +24,7 @@ use dhan_services::returns::{BenchmarkService, FundPrices, ReturnsService};
 use dhan_services::scheduler::{Job, Scheduler};
 use dhan_services::tax::TaxService;
 use dhan_services::{ServiceError, ServiceResult};
+use jiff::Timestamp;
 
 /// The outside world, as traits, so tests put in their own.
 #[derive(Clone)]
@@ -75,6 +78,8 @@ pub struct App<S> {
     /// A price refresh or a corporate actions fetch under way: a second one waits its turn.
     refreshing: std::sync::Mutex<()>,
     fetching: std::sync::Mutex<()>,
+    /// The last check's summary email, for the Imports page.
+    last_email: std::sync::Mutex<Option<(Timestamp, SummaryEmail)>>,
     /// Event streams open now.
     pub(crate) streams: Arc<tokio::sync::Semaphore>,
     /// Where copies of the database are kept off this computer, when that is set up.
@@ -145,6 +150,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
             stopping: tokio::sync::watch::channel(false).0,
             refreshing: std::sync::Mutex::new(()),
             fetching: std::sync::Mutex::new(()),
+            last_email: std::sync::Mutex::new(None),
             streams: Arc::new(tokio::sync::Semaphore::new(MAX_STREAMS)),
             offsite: None,
             demo: None,
@@ -268,7 +274,7 @@ impl<S: Store + TrialCopy + 'static> App<S> {
                 drop(
                     self.backing_up
                         .lock()
-                        .unwrap_or_else(std::sync::PoisonError::into_inner),
+                        .unwrap_or_else(PoisonError::into_inner),
                 );
                 return Ok(());
             }
@@ -465,8 +471,29 @@ impl<S: Store + TrialCopy + 'static> App<S> {
     /// What the check answers.
     pub fn check_and_report(self: &Arc<Self>) -> ServiceResult<CheckResponse> {
         let result = self.statement_check().check(false)?;
-        self.summary().report(&result, self.ports.notifier.as_ref());
+        let email = self.summary().report(&result, self.ports.notifier.as_ref());
+        match &email {
+            SummaryEmail::SentTo(_) => tracing::info!("the summary email was sent"),
+            SummaryEmail::NoAddress => {
+                tracing::info!("no summary email: no one has an address to send it to");
+            }
+            SummaryEmail::NotSent(why) => {
+                tracing::warn!(why, "the summary email could not be sent");
+            }
+        }
+        *self
+            .last_email
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some((self.ports.clock.now(), email));
         Ok(result)
+    }
+
+    /// When the last summary email was tried since the server started, and what came of it.
+    pub fn last_summary_email(&self) -> Option<(Timestamp, SummaryEmail)> {
+        self.last_email
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 
     /// Check now: the statement check and the summary email, counted as the statement job's

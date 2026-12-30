@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use dhan_ports::{Store, TrialCopy};
 use dhan_services::inbox::{
     CheckResponse, CheckedFile, ConnectionTest, InboxSettings, Missing, SettingsUpdate,
+    SummaryEmail,
 };
 use dhan_services::scheduler::JobStatus;
 use dhan_services::{ServiceError, ServiceResult};
@@ -182,6 +183,25 @@ pub(crate) async fn check<S: Store + TrialCopy + 'static>(
     })
     .await?;
     Ok(axum::Json(done))
+}
+
+/// The last summary email.
+#[derive(Serialize)]
+pub(crate) struct LastEmail {
+    at: String,
+    outcome: SummaryEmail,
+}
+
+#[utoipa::path(get, path = "/api/inbox/summary-email", tag = "inbox",
+    responses((status = 200, description = "When the last summary email was tried since the server started (`at`), and its `outcome`: `sent_to` an address, `not_sent` with why, or `no_address`. Null before the first")))]
+pub(crate) async fn summary_email<S: Store + TrialCopy + 'static>(
+    app: Shared<S>,
+) -> Answer<Option<LastEmail>> {
+    let last = app.0.last_summary_email();
+    Ok(axum::Json(last.map(|(at, outcome)| LastEmail {
+        at: dhan_services::pytime::local(at),
+        outcome,
+    })))
 }
 
 /// What to do with a waiting file.

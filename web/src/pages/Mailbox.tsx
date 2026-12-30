@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/endpoints'
 import { useImports } from '@/hooks/data'
 import { useMembers } from '@/state/members'
+import { AskingPermission } from '@/components/domain/AskingPermission'
 import { EmailsToTurnOn } from '@/components/domain/EmailsToTurnOn'
 import { People } from '@/components/domain/People'
 import { Field } from '@/components/ui/Field'
@@ -176,7 +177,7 @@ export default function MailboxPage() {
         required: importing files by hand works with or without it.
       </p>
       {error && <div className="mt-6"><ErrorBanner message={error} onRetry={reload} /></div>}
-      {loading || membersLoading ? <div className="mt-6"><RowsSkeleton rows={3} /></div> : !settings ? (
+      {loading || membersLoading ? <div className="mt-6"><AskingPermission /><RowsSkeleton rows={3} /></div> : !settings ? (
         settingsMessage && <p className="mt-6 rounded-xl border border-border bg-card px-4 py-3">{settingsMessage}</p>
       ) : !here ? (
         <p className="mt-6 rounded-xl border border-border bg-card px-4 py-3">

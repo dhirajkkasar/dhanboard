@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/endpoints'
 import { useImports } from '@/hooks/data'
+import { useApi } from '@/hooks/useApi'
 import { UPDATING_PRICES, useWork } from '@/state/work'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
 import { useMembers } from '@/state/members'
@@ -13,14 +14,24 @@ import { IgnoredEmails } from '@/components/domain/IgnoredEmails'
 import { MailboxNote, mailboxSet } from '@/components/domain/MailboxNote'
 import { Link } from '@/components/ui/Link'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
+import { AskingPermission } from '@/components/domain/AskingPermission'
 import { RowsSkeleton } from '@/components/ui/Skeleton'
-import type { CheckResult, CorpActionsFetched, MissingStatement, PricesRefreshed } from '@/api/types'
+import type { CheckResult, CorpActionsFetched, MissingStatement, PricesRefreshed, SummaryEmail } from '@/api/types'
 
 function summary(r: CheckResult): string {
   const count = (s: string) => r.files.filter((f) => f.status === s).length
   const parts = [`${count('saved')} saved`, `${count('matched')} already in the tracker`, `${count('waiting')} waiting`]
   if (r.ignored) parts.push(`${r.ignored} other ${r.ignored === 1 ? 'email' : 'emails'} ignored`)
   return `Check finished: ${parts.join(', ')}.`
+}
+
+/** What came of the last summary email. */
+function EmailNote({ email: { at, outcome } }: { email: SummaryEmail }) {
+  if (outcome === 'no_address') {
+    return <p>No summary email was sent, because no one has an address for it. <Link href="/imports/mailbox" className="lnk ml-1">Add one</Link></p>
+  }
+  if ('sent_to' in outcome) return <p>Summary email sent to {outcome.sent_to} {formatDateTime(at)}.</p>
+  return <p className="text-warn">The summary email could not be sent {formatDateTime(at)}: {outcome.not_sent}</p>
 }
 
 function pricesSummary(r: PricesRefreshed): string {
@@ -47,6 +58,7 @@ const CHECKING = {
 
 export default function ImportsPage() {
   const { status, settings, settingsMessage, waiting, dismissed, recentFiles, missing, batches, batchesFailed, loading, error, reload } = useImports()
+  const email = useApi(['inbox', 'summary-email'], (signal) => api.inbox.summaryEmail(signal), null)
   const client = useQueryClient()
   const { members } = useMembers()
   const { hideAmounts } = usePrivateMoney()
@@ -116,13 +128,14 @@ export default function ImportsPage() {
     <div className="wrap pt-8">
       <h1>Imports</h1>
       {error && <div className="mt-6"><ErrorBanner message={error} onRetry={reload} /></div>}
-      {loading ? <div className="mt-6"><RowsSkeleton /></div> : status && (
+      {loading ? <div className="mt-6"><AskingPermission /><RowsSkeleton /></div> : status && (
         <>
           <div className="mt-2 text-secondary">
             <p>
               Last mailbox check {formatDateTime(status.statements.last_ok)}. {status.enabled ? `Next check ${formatDate(status.statements.next)}.` : 'Automatic checks are off for this server.'}{' '}
               <button className="lnk ml-1" onClick={checkNow} disabled={running !== null}>Check now</button>
             </p>
+            {email.data && <EmailNote email={email.data} />}
             <p>
               Prices updated {formatDateTime(status.prices.last_ok)}.{' '}
               <button className="lnk ml-1" onClick={updatePrices} disabled={running !== null}>Update now</button>

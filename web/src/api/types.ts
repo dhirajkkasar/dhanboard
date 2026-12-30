@@ -849,6 +849,12 @@ export interface CheckResult {
   ignored_emails?: IgnoredEmail[]
 }
 
+/** The last summary email tried since the server started. */
+export interface SummaryEmail {
+  at: string
+  outcome: 'no_address' | { sent_to: string } | { not_sent: string }
+}
+
 /** An email a check did not use. Known only from the check's answer: it is not stored. */
 export interface IgnoredEmail {
   reason: string

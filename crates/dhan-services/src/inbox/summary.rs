@@ -15,7 +15,7 @@ use jiff::civil::Date;
 use jiff::{Span, ToSpan};
 use regex::Regex;
 
-use super::check::{CheckResponse, CheckedFile, late_statements};
+use super::check::{CheckResponse, CheckedFile, SummaryEmail, late_statements};
 use super::summary_view::{GoalBar, LoanLine, Report, TypeRow, as_html, as_text};
 use crate::error::{ServiceError, ServiceResult};
 use crate::records::{self, LoanRow, RecordsService};
@@ -638,31 +638,36 @@ impl<S: Store> SummaryService<S> {
         })
     }
 
-    /// Sends the email for a check; nothing when there is no one to send it to.
+    /// Sends the email for a check, and says to whom; `None` when there is no one to send it to.
     ///
     /// # Errors
     /// When the store cannot be read, or the email cannot go.
-    pub fn send(&self, check: &CheckResponse) -> ServiceResult<bool> {
+    pub fn send(&self, check: &CheckResponse) -> ServiceResult<Option<String>> {
         let Some(to) = self.recipient()? else {
-            return Ok(false);
+            return Ok(None);
         };
         let (subject, text, html) = compose(&self.facts()?, check)?;
         self.sender.send(&to, &subject, &text, &html)?;
-        Ok(true)
+        Ok(Some(to))
     }
 
     /// Sends the email after a check, telling the user when it cannot go: an email that
     /// cannot go does not undo the check.
-    pub fn report(&self, check: &CheckResponse, notifier: &dyn Notifier) {
-        if let Err(e) = self.send(check) {
-            let why = match e {
-                ServiceError::MailboxUnavailable(why) => why,
-                other => other.to_string(),
-            };
-            notifier.notify(
-                "Portfolio tracker",
-                &format!("The monthly email could not be sent: {why}"),
-            );
+    pub fn report(&self, check: &CheckResponse, notifier: &dyn Notifier) -> SummaryEmail {
+        match self.send(check) {
+            Ok(Some(to)) => SummaryEmail::SentTo(to),
+            Ok(None) => SummaryEmail::NoAddress,
+            Err(e) => {
+                let why = match e {
+                    ServiceError::MailboxUnavailable(why) => why,
+                    other => other.to_string(),
+                };
+                notifier.notify(
+                    "Dhanboard",
+                    &format!("The summary email could not be sent: {why}"),
+                );
+                SummaryEmail::NotSent(why)
+            }
         }
     }
 }

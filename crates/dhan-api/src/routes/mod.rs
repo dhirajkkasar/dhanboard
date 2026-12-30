@@ -249,6 +249,7 @@ fn tax_and_imports<S: Store + TrialCopy + 'static>() -> Router<Arc<App<S>>> {
         )
         .route("/inbox/test", post(inbox::test::<S>))
         .route("/inbox/check", post(inbox::check::<S>))
+        .route("/inbox/summary-email", get(inbox::summary_email::<S>))
         .route(
             "/inbox/files/{file_id}",
             post(inbox::file::<S>).layer(DefaultBodyLimit::max(SMALL_BODY)),

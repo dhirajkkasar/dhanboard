@@ -1,6 +1,6 @@
 // The Imports page against the Rust server's own answers on the made-up demo database.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { fixtures, json, openApp, serve, type Served } from '@/test/server'
 
@@ -153,6 +153,33 @@ describe('imports', () => {
     const rows = within(screen.getByRole('list', { name: 'Other ignored emails', hidden: true })).getAllByRole('listitem', { hidden: true })
     expect(rows).toHaveLength(2)
     expect(rows[1]).toHaveTextContent('No subject')
+  })
+
+  it.each([
+    [{ sent_to: 'asha@example.com' }, 'Summary email sent to asha@example.com 27 Dec 2026, 09:30.'],
+    [{ not_sent: 'no network' }, 'The summary email could not be sent 27 Dec 2026, 09:30: no network'],
+    ['no_address', 'No summary email was sent, because no one has an address for it.'],
+  ])('says what came of the summary email: %j', async (outcome, said) => {
+    const user = userEvent.setup()
+    served.routes['/api/inbox/check'] = () => json({ dry_run: false, files: [], ignored: 0 })
+    openApp('/imports')
+    await screen.findByRole('button', { name: 'Check now' })
+    served.routes['/api/inbox/summary-email'] = () => json({ at: '2026-12-27T09:30:00', outcome })
+    await user.click(await screen.findByRole('button', { name: 'Check now' }))
+    expect(await screen.findByText(said, { exact: false })).toBeInTheDocument()
+  })
+
+  it('says that the computer may be asking for permission when the page takes long', async () => {
+    const answer = served.routes['/api/inbox']
+    let finish: () => void = () => undefined
+    served.routes['/api/inbox'] = (q) => new Promise<Response>((done) => { finish = () => void Promise.resolve(answer(q, {})).then(done) })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], shouldAdvanceTime: true })
+    openApp('/imports')
+    await screen.findByRole('heading', { name: 'Imports' })
+    expect(screen.queryByText(/asking whether Dhanboard may use/)).toBeNull()
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    expect(screen.getByText(/asking whether Dhanboard may use/)).toBeInTheDocument()
+    finish()
   })
 
   it('checks the mailbox and says what came of it', async () => {
