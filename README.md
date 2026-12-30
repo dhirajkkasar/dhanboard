@@ -713,14 +713,19 @@ page shows (Goals use everyone's; Tax picks one PAN of its own).
 
 | Tab | What it shows |
 |---|---|
-| Overview | Net worth, split into money added and growth; progress of all goals together; what needs attention; asset allocation against your targets; what each type returned; the same money in a Nifty 50 index fund |
+| Overview | Net worth: the holdings less what is owed on open loans. The holdings split into money added and growth; progress of all goals together; what needs attention; asset allocation against your targets; the open loans; what each type returned; the same money in a Nifty 50 index fund |
 | Holdings | Every holding in one table, open or closed, grouped by type or asset class, with all-time P&L and XIRR per group. A holding opens its lots and transactions |
 | Goals | Progress of all goals together, then funding and projection of each: try a monthly amount and growth rate before saving. Share out all holdings on one screen; a closed holding drops out of its goals, and what replaces it is listed under "Not in any goal". **Retirement:** whether the money lasts, and what more to save each month |
 | Tax | **This year:** estimated tax, total income, payments. **Save tax:** gains to take tax-free and losses to use. **File a return:** five steps to the ITR file |
-| Family | Accounts, insurance, loans, property, utilities, contacts, documents and links. An open loan with its balance, the date of that balance, its interest rate and EMI says about what is owed now and the month the EMI pays it off |
+| Family | Accounts, insurance, loans, property, utilities, contacts, documents and links. An open loan with its balance, the date of that balance, its interest rate and EMI says about what is owed now and the month the EMI pays it off; that amount is taken off net worth on the Overview |
 
 The button in the top bar with the last update opens **Imports**: last and next check, Check now, the last price update, Update now, waiting files,
 missing statements, and recent imports with undo. The eye hides all amounts.
+
+**Loans and net worth.** Net worth on the Overview is what the holdings are worth less what is owed today on the open loans
+of the Family page, for the people chosen; a loan that is nobody's in particular counts when everyone is chosen. A loan with no
+balance yet is listed but not taken off. The chart and the change over time are of the holdings, as before, and the daily
+snapshots and the summary email still record the holdings.
 
 **Asset allocation.** Shares are of everything you hold, real estate included. Set a target for equity, debt or gold with **Edit targets**,
 and the range you accept; outside it, Overview says how much to move or add. Real estate takes no target.

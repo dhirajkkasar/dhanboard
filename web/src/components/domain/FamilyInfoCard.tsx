@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FamilyCard, Loan } from '@/api/types'
 import { usePrivateMoney } from '@/hooks/usePrivateMoney'
+import { paidOffMonth } from '@/lib/loans'
 import { cardSummary, isIdentifier, isLink, maskDigits, missingFields } from '@/lib/familyInfo'
 import { usePrefs as usePrivateMode } from '@/state/prefs'
 
@@ -42,15 +43,12 @@ function FieldValue({ name, value }: { name: string; value: string }) {
   return isIdentifier(name, value) ? <Hidden name={name} value={value} /> : <>{value}</>
 }
 
-/** The month a loan's last EMI falls in, as `Jun 2037`. */
-const month = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' })
-
 /** What an open loan comes to today, worked out by the server from the card's own fields. */
 function LoanToday({ loan }: { loan: Loan }) {
   const { formatINR } = usePrivateMoney()
   return (
     <p className="mt-3 max-w-[70ch]">
-      {loan.owed != null && <>About {formatINR(loan.owed)} owed now{loan.paid_off ? `, paid off in ${month(loan.paid_off)} at this EMI` : ''}. </>}
+      {loan.owed != null && <>About {formatINR(loan.owed)} owed now{loan.paid_off ? `, paid off in ${paidOffMonth(loan.paid_off)} at this EMI` : ''}. </>}
       {loan.note && <span className="text-secondary">{loan.note}</span>}
     </p>
   )

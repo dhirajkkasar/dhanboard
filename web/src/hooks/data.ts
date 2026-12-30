@@ -165,8 +165,8 @@ export function useFamilyInfo() {
 
 /** The Family page's open loans today, kept with its cards so that a change to one reloads both. */
 export function useLoans() {
-  const { data } = useApi(['family-info', 'loans'], (signal) => api.familyInfo.loans(signal), null)
-  return data?.loans ?? []
+  const { data, error } = useApi(['family-info', 'loans'], (signal) => api.familyInfo.loans(signal), null)
+  return { loans: data?.loans ?? [], error }
 }
 
 /** The years the tax rules cover. */

@@ -16,7 +16,7 @@ const anchor = (title: string) => title.toLowerCase().replace(/\W+/g, '-')
 
 export default function FamilyInfoPage() {
   const { cards, gaps, loading, error, reload, save, remove } = useFamilyInfo()
-  const loans = useLoans()
+  const { loans } = useLoans()
   const { members, selectedMemberIds } = useMembers()
   const { isPrivate } = usePrivateMode()
   const { hideAmounts } = usePrivateMoney()

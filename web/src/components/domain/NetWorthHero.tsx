@@ -8,7 +8,8 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { Figure, tone } from '@/components/ui/Figure'
 import { Segmented } from '@/components/ui/Segmented'
 import { Skeleton } from '@/components/ui/Skeleton'
-import type { HoldingTotals, PortfolioSnapshot } from '@/api/types'
+import { owedOn } from '@/lib/loans'
+import type { HoldingTotals, Loan, PortfolioSnapshot } from '@/api/types'
 
 // The chart library is large: it loads after the figures.
 const NetWorthChart = lazy(() => import('@/components/charts/NetWorthChart').then((m) => ({ default: m.NetWorthChart })))
@@ -51,7 +52,21 @@ function Change({ rows, start, words }: { rows: PortfolioSnapshot[]; start: stri
   )
 }
 
-export function NetWorthHero({ total, owner }: { total: HoldingTotals | null; owner: string }) {
+/** What the holdings are worth less what is owed on the loans, and the loans with no balance to take off yet. */
+function AfterLoans({ holdings, loans }: { holdings: number; loans: readonly Loan[] }) {
+  const { formatINR } = usePrivateMoney()
+  const owed = owedOn(loans)
+  const unknown = loans.filter((l) => l.owed === null || l.owed === undefined).length
+  if (loans.length === 0) return null
+  return (
+    <>
+      {owed > 0 && <p className="mt-1 text-sm text-secondary">{formatINR(holdings)} in holdings, less {formatINR(owed)} owed on loans.</p>}
+      {unknown > 0 && <p className="mt-1 text-sm text-secondary">{unknown === 1 ? '1 loan has no balance yet, so it is not taken off.' : `${unknown} loans have no balance yet, so they are not taken off.`}</p>}
+    </>
+  )
+}
+
+export function NetWorthHero({ total, owner, loans = [], loansUnread = false }: { total: HoldingTotals | null; owner: string; loans?: readonly Loan[]; loansUnread?: boolean }) {
   const { formatINR, short, signedShort } = usePrivateMoney()
   const { data: snapshots, loading, error, reload } = useSnapshots()
   const { goals, loading: loadingGoals, error: goalsError, reload: reloadGoals } = useGoals()
@@ -66,8 +81,10 @@ export function NetWorthHero({ total, owner }: { total: HoldingTotals | null; ow
             <h1 className="text-xl text-secondary">Net worth{owner && `, ${owner}`}</h1>
             {total ? (
               <>
-                <p className="mt-1 font-serif text-[clamp(44px,7vw,64px)] leading-none">{short(total.current_value)}</p>
-                <p className="mt-2 text-sm text-secondary">{formatINR(total.current_value)}</p>
+                <p className="mt-1 font-serif text-[clamp(44px,7vw,64px)] leading-none">{short(total.current_value - owedOn(loans))}</p>
+                <p className="mt-2 text-sm text-secondary">{formatINR(total.current_value - owedOn(loans))}</p>
+                {loansUnread ? <p className="mt-1 text-sm text-warn">Loans could not be read, so none are taken off.</p>
+                  : <AfterLoans holdings={total.current_value} loans={loans} />}
               </>
             ) : <Skeleton className="mt-2 h-20 w-56" />}
           </div>
@@ -97,7 +114,7 @@ export function NetWorthHero({ total, owner }: { total: HoldingTotals | null; ow
             <>
               <Suspense fallback={<Skeleton className="h-[260px] w-full" />}><NetWorthChart data={rows} /></Suspense>
               <p className="mt-2 flex gap-5 text-sm text-secondary">
-                <span className="flex items-center gap-2"><span className="h-[3px] w-5 bg-gold" />Net worth</span>
+                <span className="flex items-center gap-2"><span className="h-[3px] w-5 bg-gold" />Holdings</span>
                 <span className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed border-secondary" />Money put in, less what you took out</span>
               </p>
             </>
