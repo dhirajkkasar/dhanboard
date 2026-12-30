@@ -193,6 +193,89 @@ pub fn demat_differences(printed: &[DematHolding], held: &[Held]) -> Vec<String>
         .collect()
 }
 
+/// A saved line of `demat_differences`, compared with the holdings as they are now: `None` once
+/// they agree. Trades can be imported after the statement was read.
+fn difference_now(note: &str, held: &[Held]) -> Option<String> {
+    static LINE: LazyLock<Regex> = LazyLock::new(|| {
+        py_regex(
+            r"(?s)\A(?P<name>.+?)(?: \((?P<isin>IN[A-Z0-9]{10})\))?: (?P<printed>none|[0-9.e+]+) in the demat account, (?P<tracker>none|[0-9.e+-]+) in the tracker(?: under this ISIN)?, on (?P<day>\d{2} [A-Z][a-z]{2} \d{4})\.",
+        )
+    });
+    let same = || Some(note.to_owned());
+    let Some(line) = LINE.captures(note) else {
+        return same();
+    };
+    let printed = match &line["printed"] {
+        "none" => Some(0.0),
+        units => units.parse::<f64>().ok(),
+    };
+    let (Some(printed), Ok(day)) = (printed, Date::strptime("%d %b %Y", &line["day"])) else {
+        return same();
+    };
+    // The statement's ISIN, or that of the holding the line names.
+    let isin = line.name("isin").map(|i| i.as_str()).or_else(|| {
+        held.iter()
+            .find(|h| h.name == line["name"])
+            .map(|h| h.isin.as_str())
+    });
+    let Some(isin) = isin else {
+        return same();
+    };
+    let exact: Vec<&Held> = held.iter().filter(|h| h.isin == isin).collect();
+    let matching = if exact.is_empty() && isin.starts_with("INE") {
+        // A new face value changes only the end of the ISIN.
+        held.iter()
+            .filter(|h| h.isin.chars().take(9).eq(isin.chars().take(9)))
+            .collect()
+    } else {
+        exact
+    };
+    if matching.is_empty() {
+        return same();
+    }
+    let txns: Vec<Stored<Txn>> = matching
+        .iter()
+        .flat_map(|h| h.txns.iter().cloned())
+        .collect();
+    let tracker = units_near(&txns, day, printed, SETTLEMENT_DAYS, 0);
+    if (tracker - printed).abs() <= TOLERANCE {
+        return None;
+    }
+    if &line["tracker"] == "none" {
+        return same();
+    }
+    let was = format!(", {} in the tracker", &line["tracker"]);
+    Some(note.replacen(&was, &format!(", {} in the tracker", py_g(tracker)), 1))
+}
+
+/// What a demat statement read earlier said, less the differences that are gone since.
+pub(crate) fn demat_notes_now(
+    r: &mut dyn Repos,
+    member_id: Option<i64>,
+    notes: &[String],
+) -> RepoResult<Vec<String>> {
+    if notes.is_empty() {
+        return Ok(Vec::new());
+    }
+    let held = demat_holdings(r, member_id)?;
+    Ok(notes
+        .iter()
+        .filter_map(|n| difference_now(n, &held))
+        .collect())
+}
+
+/// The holdings a demat account can have.
+fn demat_holdings(r: &mut dyn Repos, member_id: Option<i64>) -> RepoResult<Vec<Held>> {
+    let mut held = Vec::new();
+    for kind in [AssetType::StockIn, AssetType::Gold, AssetType::Sgb] {
+        for a in member_assets(r, member_id, Some(kind))? {
+            let txns = r.txns_of_asset(a.id)?;
+            held.push(held_of(&a, txns));
+        }
+    }
+    Ok(held)
+}
+
 /// Paasa's weekly holdings next to the Paasa trades in the tracker: a difference means an
 /// order email is missing.
 pub fn account_differences(printed: &[DematHolding], held: &[Held]) -> Vec<String> {
@@ -501,12 +584,6 @@ fn demat_notes(
     if result.demat.is_empty() {
         return Ok(Vec::new());
     }
-    let mut held = Vec::new();
-    for kind in [AssetType::StockIn, AssetType::Gold, AssetType::Sgb] {
-        for a in member_assets(r, Some(member_id), Some(kind))? {
-            let txns = r.txns_of_asset(a.id)?;
-            held.push(held_of(&a, txns));
-        }
-    }
+    let held = demat_holdings(r, Some(member_id))?;
     Ok(demat_differences(&result.demat, &held))
 }
