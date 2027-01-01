@@ -29,7 +29,7 @@ dhan-testkit = { path = "crates/dhan-testkit" }
 # Third-party crates, one version for the whole workspace.
 # The dhan command line: its commands and flags, and passwords typed without showing them.
 clap = { version = "4.6", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "derive"] }
-rpassword = "7.4"
+rpassword = "8.0"
 csv = "1.4.0"
 # gzip for the copy of the database sent to Google Drive.
 flate2 = "1.1"
